@@ -11,46 +11,45 @@ local function matcher_checks()
     assert(condition, name)
     checked = checked + 1
   end
-  local confirmed = exact.parse('ni\'xiao;;ma;;')
-  check('unmarked input stays free and double semicolons confirm complete chunks',
+  local confirmed = exact.parse('ni\'xiao;ma;')
+  check('unmarked input stays free and semicolons confirm complete chunks',
     exact.parse('xiao') == nil and #confirmed.locks == 0 and confirmed.whole
-    and confirmed.exact_end == 13 and confirmed.prefix_markers[8] and confirmed.prefix_markers[9]
-    and confirmed.prefix_markers[12] and confirmed.prefix_markers[13])
-  check('prefix encoding preserves raw offsets at and inside the pair',
-    exact.encode('xiao;;', string.upper, nil, exact.parse('xiao;;ma')) == "XIAO''"
-    and exact.encode('xiao;', string.upper, nil, exact.parse('xiao;;ma')) == "XIAO'")
-  local plan = exact.parse('ni\'xiao;ma;')
+    and confirmed.exact_end == 11 and confirmed.prefix_markers[8] and confirmed.prefix_markers[11])
+  check('prefix encoding preserves raw offsets before and after the marker',
+    exact.encode('xiao;', string.upper, nil, exact.parse('xiao;ma')) == "XIAO'"
+    and exact.encode('xiao', string.upper, nil, exact.parse('xiao;ma')) == "XIAO")
+  local plan = exact.parse('ni\'xiao/ma/')
   check('apostrophe bounds first lock', #plan.locks == 2
     and plan.locks[1].first == 4 and plan.locks[1].last == 7
     and plan.locks[1].closing == 8)
-  check('semicolon bounds next lock', plan.locks[2].first == 9
+  check('slash bounds next lock', plan.locks[2].first == 9
     and plan.locks[2].last == 10 and plan.locks[2].closing == 11)
-  local encoded = exact.encode('ni\'xiao;ma', string.upper)
+  local encoded = exact.encode('ni\'xiao/ma', string.upper)
   check('atom encoding keeps byte positions', encoded == 'NI\'@XIAoMA'
-    and #encoded == #'ni\'xiao;ma')
+    and #encoded == #'ni\'xiao/ma')
   check('unmarked prefix remains free', exact.unmarked(plan, 1, 3)
     and not exact.unmarked(plan, 4, 7))
-  check('complete locked syllable', matcher.classify('xiao;', {'xiao'}, forms) == 0)
-  check('a single semicolon locks one syllable and a pair keeps complete alternate paths',
-    matcher.classify('xiao;', {'xi', 'ao'}, forms) == nil
-    and matcher.classify('xiao;;', {'xi', 'ao'}, forms) == 0)
+  check('complete locked syllable', matcher.classify('xiao/', {'xiao'}, forms) == 0)
+  check('slash locks one syllable and semicolon keeps complete alternate paths',
+    matcher.classify('xiao/', {'xi', 'ao'}, forms) == nil
+    and matcher.classify('xiao;', {'xi', 'ao'}, forms) == 0)
   check('unmarked abbreviation is unchanged', matcher.classify('x', {'xiao'}, forms) == 1)
-  check('lock rejects abbreviation', matcher.classify('x;', {'xiao'}, forms) == nil)
+  check('lock rejects abbreviation', matcher.classify('x/', {'xiao'}, forms) == nil)
   check('unmarked correction is unchanged', matcher.classify('xioa', {'xiao'}, forms) == 2)
-  check('lock rejects correction', matcher.classify('xioa;', {'xiao'}, forms) == nil)
+  check('lock rejects correction', matcher.classify('xioa/', {'xiao'}, forms) == nil)
   check('xin normalization retains both full paths',
-    matcher.classify('xin;', {'xin'}, forms) == 0
-    and matcher.classify('xin;', {'xing'}, forms) == 0)
+    matcher.classify('xin/', {'xin'}, forms) == 0
+    and matcher.classify('xin/', {'xing'}, forms) == 0)
   check('right unmarked correction remains available',
-    matcher.classify('xiao;hoa', {'xiao', 'hao'}, forms) == 2)
+    matcher.classify('xiao/hoa', {'xiao', 'hao'}, forms) == 2)
   check('candidate truncated inside lock is rejected',
-    matcher.classify('xi', {'xi'}, forms, 'xiao;', nil, 0,
-      exact.parse('xiao;')) == nil)
+    matcher.classify('xi', {'xi'}, forms, 'xiao/', nil, 0,
+      exact.parse('xiao/')) == nil)
   check('later candidate uses original base offset',
-    matcher.classify('hao;', {'hao'}, forms, 'ni\'hao;', nil, 3,
-      exact.parse('ni\'hao;')) == 0)
-  local endings = matcher.prefix_ends('xiao;ma', {'xiao'}, forms)
-  check('prefix DP consumes closing semicolon atomically',
+    matcher.classify('hao/', {'hao'}, forms, 'ni\'hao/', nil, 3,
+      exact.parse('ni\'hao/')) == 0)
+  local endings = matcher.prefix_ends('xiao/ma', {'xiao'}, forms)
+  check('prefix DP consumes closing slash atomically',
     endings[5] and endings[5][1] == 0 and not endings[2])
   return checked
 end

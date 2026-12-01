@@ -320,7 +320,7 @@ end
 
 local function chinese_query(input, seg, env, exact, cache, normal_only)
   if not input:match("^[a-z' ]+$")
-      and not (cache.exact_plan and input:match('^[a-z\'"; ]+$')) then return end
+      and not (cache.exact_plan and input:match('^[a-z\'/; ]+$')) then return end
   -- Decide spelling eligibility from the whole queried input.
   -- qi keeps qi characters; qijin still permits qian+jing as a normal prefix.
   local ordinary = input:match("^([a-z]+)[' ]*$")

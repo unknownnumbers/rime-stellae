@@ -3,18 +3,17 @@
 local M = {}
 
 function M.parse(input)
-  if not input:find(';', 1, true) then return nil end
+  if not input:find('[/;]') then return nil end
   local plan = {input=input, locks={}, closing={}, prefix_markers={}, whole=false, invalid=false}
-  local first, position = 1, 1
-  while position <= #input do
+  local first = 1
+  for position = 1, #input do
     local character = input:sub(position, position)
-    if character == ';' and input:sub(position + 1, position + 1) == ';' then
+    if character == ';' then
       if not input:sub(position-1, position-1):match('[a-z]') then plan.invalid = true end
-      plan.prefix_markers[position], plan.prefix_markers[position+1] = true, true
-      position = position+1
+      plan.prefix_markers[position] = true
       plan.exact_end = position
       first = position+1
-    elseif character == ';' then
+    elseif character == '/' then
       local lock = {first=first, last=position-1, closing=position}
       plan.locks[#plan.locks+1] = lock
       plan.closing[position] = lock
@@ -22,13 +21,12 @@ function M.parse(input)
     elseif character == "'" or character == ' ' then
       first = position+1
     end
-    position = position+1
   end
   plan.whole = plan.exact_end == #input
   return plan
 end
 
--- Prefix-free atoms have exactly as many bytes as spelling plus its semicolon.
+-- Prefix-free atoms have exactly as many bytes as spelling plus its slash.
 -- Only the generated kind-0 aliases exist in the native spelling prism.
 function M.atom(spelling)
   return '@' .. spelling:sub(1, -2):upper() .. spelling:sub(-1)
@@ -37,7 +35,7 @@ end
 local function encode_atoms(input, free)
   local result, position = {}, 1
   while true do
-    local first, last, spelling = input:find('([a-z]+);', position)
+    local first, last, spelling = input:find('([a-z]+)/', position)
     if not first then
       result[#result+1] = free(input:sub(position))
       break
@@ -53,12 +51,8 @@ function M.encode(input, free, confirmed, plan)
   free = free or function(value) return value end
   confirmed = confirmed or free
   plan = plan or M.parse(input)
-  -- Native delimiters retain one byte for each key in the pending prefix.
-  -- The full plan also identifies the first semicolon when the caret splits a pair.
-  input = (input:gsub(';;', "''"))
-  if plan and plan.prefix_markers[#input] and input:sub(-1) == ';' then
-    input = input:sub(1, -2) .. "'"
-  end
+  -- Preserve byte offsets when representing prefix markers in the native query.
+  input = (input:gsub(';', "'"))
   local ending = math.min(plan and plan.exact_end or 0, #input)
   return encode_atoms(input:sub(1, ending), confirmed)
       .. encode_atoms(input:sub(ending+1), free)
@@ -91,7 +85,7 @@ function M.advance(plan, first, length, kind)
     local character = plan.input:sub(following, following)
     if plan.prefix_markers[following] then
       if kind ~= 0 then return nil end
-    elseif character == ';' then
+    elseif character == '/' then
       local lock = plan.closing[following]
       if not lock or first ~= lock.first or last ~= lock.last or kind ~= 0 then return nil end
     elseif character ~= "'" and character ~= ' ' then

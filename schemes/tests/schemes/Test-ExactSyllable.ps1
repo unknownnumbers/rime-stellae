@@ -1,5 +1,5 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
-# Single-semicolon syllable locks and double-semicolon prefix confirmation.
+# Slash syllable locks and semicolon prefix confirmation.
 param(
  [Parameter(Mandatory=$true)][string]$EngineDll,
  [Parameter(Mandatory=$true)][string]$ProfileRoot,
@@ -262,28 +262,28 @@ try {
 
     $menu = Query 'xiao'
     Check 'unmarked-xiao-keeps-correction-and-split' ($menu.Candidates -ccontains '喜愛' -and $menu.Candidates -ccontains '西澳')
-    $menu = Query 'xiao;'
+    $menu = Query 'xiao/'
     Check 'single-mark-excludes-xi-ai-and-xi-ao' (-not ($menu.Candidates -ccontains '喜愛') -and -not ($menu.Candidates -ccontains '西澳'))
     [void](Selected 'single-mark' '笑' 0 5 'xiao')
-    Check 'single-mark-visible' ([RimeProbe]::Snapshot($script:s,6).Preedit.Contains(';'))
+    Check 'single-mark-visible' ([RimeProbe]::Snapshot($script:s,6).Preedit.Contains('/'))
     Stroke 0x20
     Commit-Is 'single-mark-commit-has-no-marker' '笑'
 
-    Inspect-Lock 'xiao;' 'xiao'
-    Inspect-Lock 'xiao;sr' 'xiao'
+    Inspect-Lock 'xiao/' 'xiao'
+    Inspect-Lock 'xiao/sr' 'xiao'
 
-    [void](Query 'xiao;sr')
+    [void](Query 'xiao/sr')
     [void](Selected 'mixed-prefix-phrase' '笑死人' 0 7 'xiao si ren')
     Stroke 0x20
     Commit-Is 'mixed-prefix-phrase-commit' '笑死人'
-    [void](Query 'xiao;si;ren;')
+    [void](Query 'xiao/si/ren/')
     [void](Selected 'all-marked-learned-phrase' '笑死人' 0 12 'xiao si ren')
     Stroke 0x20
     Commit-Is 'all-marked-phrase-commit' '笑死人'
 
-    foreach ($raw in @('xi''an;','xi;an;')) {
+    foreach ($raw in @('xi''an/','xi/an/')) {
         $menu = Query $raw
-        if ($raw -ceq 'xi;an;') {
+        if ($raw -ceq 'xi/an/') {
             Check 'both-marked-exclude-ci-an' (-not ($menu.Candidates -ccontains '此案'))
         } else {
             Check 'apostrophe-keeps-unmarked-xi-correction' ($menu.Candidates -ccontains '此案')
@@ -293,12 +293,12 @@ try {
         Commit-Is ('apostrophe-commit-' + $raw) '西安'
     }
 
-    [void](Query 'xiao;ren;')
+    [void](Query 'xiao/ren/')
     [void](Selected 'marked-two-syllables' '小人' 0 9 'xiao ren')
     Stroke 0x20
     Commit-Is 'marked-two-syllables-commit' '小人'
 
-    [void](Query 'xiao;ren;ni;hao;')
+    [void](Query 'xiao/ren/ni/hao/')
     $menu = [RimeProbe]::Snapshot($script:s,40)
     $sentenceFound = $false
     $sentenceRows = [Collections.Generic.List[object]]::new()
@@ -315,74 +315,92 @@ try {
     $observations.Add([pscustomobject]@{Id='native-sentence-bounded-metadata';Candidates=$sentenceRows.ToArray()})
     Check 'native-sentence-path-observed' $sentenceFound $sentenceRows.ToArray()
 
-    $menu = Query 'xioa;'
+    $menu = Query 'xioa/'
     Check 'invalid-locked-code-no-candidates' ($menu.Candidates.Count -eq 0) $menu.Candidates.Count
     Stroke 0xff08
     Check 'backspace-removes-marker' ([RimeProbe]::Input($script:s) -ceq 'xioa')
     Check 'backspace-unlocks-correction' ([RimeProbe]::Snapshot($script:s,400).Candidates -ccontains '笑')
 
-    [void](Query 'xioa;')
+    [void](Query 'xioa/')
     [RimeProbe]::SetCaret($script:s,4)
     Stroke 0xffff
     Check 'delete-removes-marker' ([RimeProbe]::Input($script:s) -ceq 'xioa')
     Check 'delete-unlocks-correction' ([RimeProbe]::Snapshot($script:s,400).Candidates -ccontains '笑')
 
-    [void](Query 'xi''ao;')
+    [void](Query 'xi''ao/')
     [RimeProbe]::SetCaret($script:s,2)
     Stroke 0xffff
     $menu = [RimeProbe]::Snapshot($script:s,400)
-    Check 'delete-apostrophe-recomputes-whole-locked-block' ([RimeProbe]::Input($script:s) -ceq 'xiao;' -and [RimeProbe]::Caret($script:s) -eq 2 -and $menu.Candidates.Count -eq 0 -and $script:commits.Count -eq 0) $menu.Candidates.Count
+    Check 'delete-apostrophe-recomputes-whole-locked-block' ([RimeProbe]::Input($script:s) -ceq 'xiao/' -and [RimeProbe]::Caret($script:s) -eq 2 -and $menu.Candidates.Count -eq 0 -and $script:commits.Count -eq 0) $menu.Candidates.Count
     Stroke 0xff57
     $menu = [RimeProbe]::Snapshot($script:s,400)
     Check 'merged-locked-block-valid-at-end' ([RimeProbe]::Caret($script:s) -eq 5 -and $menu.Candidates -ccontains '笑')
     Check 'merged-locked-block-excludes-old-splits' (-not ($menu.Candidates -ccontains '西澳') -and -not ($menu.Candidates -ccontains '喜愛'))
 
-    $menu = Query 'xiaoren;'
+    $menu = Query 'xiaoren/'
     Check 'whole-marked-block-cannot-resplit-into-two-syllables' ($menu.Candidates.Count -eq 0) $menu.Candidates.Count
+
+    $menu = Query 'xiaoren;'
+    Check 'semicolon-confirms-multiple-syllables' ($menu.Candidates -ccontains '小人')
+    Check 'semicolon-keeps-the-typed-symbol-visible' ($menu.Preedit.Contains(';'))
+    Stroke 0xff08
+    Check 'one-backspace-removes-the-prefix-marker' ([RimeProbe]::Input($script:s) -ceq 'xiaoren')
     Stroke 0x3b
-    Check 'two-semicolons-confirm-multiple-syllables' (
-        [RimeProbe]::Input($script:s) -ceq 'xiaoren;;' -and
-        [RimeProbe]::Snapshot($script:s,40).Candidates -ccontains '小人' -and $script:commits.Count -eq 0)
-    Check 'two-semicolons-display-both-keys' ([RimeProbe]::Snapshot($script:s,6).Preedit.Contains(';;'))
-    Stroke 0xff08
-    Check 'one-backspace-restores-single-syllable-lock' (
-        [RimeProbe]::Input($script:s) -ceq 'xiaoren;' -and
-        [RimeProbe]::Snapshot($script:s,40).Candidates.Count -eq 0)
-    Stroke 0xff08
-    Check 'two-backspaces-remove-both-markers' ([RimeProbe]::Input($script:s) -ceq 'xiaoren')
-    Type-Raw ';;'
     Pick '小人'
-    Commit-Is 'double-semicolon-commits-only-Chinese' '小人'
-    [void](Query 'xiaoren;;')
+    Commit-Is 'confirmed-prefix-commits-only-Chinese' '小人'
+    [void](Query 'xiaoren;')
     Stroke 0xff0d
-    Commit-Is 'raw-return-preserves-both-semicolons' 'xiaoren;;'
+    Commit-Is 'raw-return-preserves-semicolon' 'xiaoren;'
 
-    [void](Query 'xiao;ma')
-    [RimeProbe]::SetCaret($script:s,5)
+    [void](Query 'xiaoma')
+    [RimeProbe]::SetCaret($script:s,4)
     Stroke 0x3b
-    Check 'two-semicolons-preserve-caret-and-remainder' (
-        [RimeProbe]::Input($script:s) -ceq 'xiao;;ma' -and
-        [RimeProbe]::Caret($script:s) -eq 6 -and $script:commits.Count -eq 0)
+    Check 'prefix-marker-preserves-caret-and-remainder' (
+        [RimeProbe]::Input($script:s) -ceq 'xiao;ma' -and
+        [RimeProbe]::Caret($script:s) -eq 5 -and $script:commits.Count -eq 0)
 
-    [void](Query 'xiao;')
+    New-Session
+    Event 0xffe5
+    Event 0xffe5 0x40000002
+    foreach ($letter in 'XIAO'.ToCharArray()) { Stroke ([int]$letter) 2 }
+    Stroke 0x2f 2
+    Check 'caps-lock-slash-locks-uppercase-pinyin' (
+        [RimeProbe]::Input($script:s) -ceq 'xiao/' -and
+        [RimeProbe]::Snapshot($script:s,40).Candidates -ccontains '小' -and $script:commits.Count -eq 0)
+    Stroke 0xff08 2
+    Check 'caps-lock-backspace-removes-slash' ([RimeProbe]::Input($script:s) -ceq 'xiao')
+    foreach ($letter in 'REN'.ToCharArray()) { Stroke ([int]$letter) 2 }
+    Stroke 0x3b 2
+    Check 'caps-lock-semicolon-confirms-mixed-case-pinyin' (
+        [RimeProbe]::Input($script:s) -ceq 'xiaoren;' -and
+        [RimeProbe]::Snapshot($script:s,40).Candidates -ccontains '小人' -and $script:commits.Count -eq 0)
+    Stroke 0xff08 2
+    Check 'caps-lock-backspace-removes-semicolon' ([RimeProbe]::Input($script:s) -ceq 'xiaoren')
+    Stroke 0x3b 2
+    Stroke 0x20 2
+    Commit-Is 'caps-lock-space-commits-confirmed-Chinese' '小人'
+    Event 0xffe5 2
+    Event 0xffe5 0x40000000
+
+    [void](Query 'xiao/')
     [RimeProbe]::SetCaret($script:s,3)
     Stroke 0xff08
-    Check 'edit-inside-locked-block-recomputes' ([RimeProbe]::Input($script:s) -ceq 'xio;' -and [RimeProbe]::Snapshot($script:s,6).Candidates.Count -eq 0)
+    Check 'edit-inside-locked-block-recomputes' ([RimeProbe]::Input($script:s) -ceq 'xio/' -and [RimeProbe]::Snapshot($script:s,6).Candidates.Count -eq 0)
     Stroke 0x61
-    Check 'edit-restores-raw-without-candidates-past-caret' ([RimeProbe]::Input($script:s) -ceq 'xiao;' -and [RimeProbe]::Caret($script:s) -eq 3 -and [RimeProbe]::Snapshot($script:s,6).Candidates.Count -eq 0)
+    Check 'edit-restores-raw-without-candidates-past-caret' ([RimeProbe]::Input($script:s) -ceq 'xiao/' -and [RimeProbe]::Caret($script:s) -eq 3 -and [RimeProbe]::Snapshot($script:s,6).Candidates.Count -eq 0)
     Stroke 0xff57
     Check 'edit-restores-valid-locked-block-at-end' ([RimeProbe]::Caret($script:s) -eq 5 -and [RimeProbe]::Snapshot($script:s,400).Candidates -ccontains '笑')
 
-    [void](Query 'xin;g')
+    [void](Query 'xin/g')
     [RimeProbe]::SetCaret($script:s,4)
-    Check 'focus-xin-keeps-original-g-tail' ([RimeProbe]::Input($script:s) -ceq 'xin;g' -and [RimeProbe]::Caret($script:s) -eq 4 -and $script:commits.Count -eq 0)
+    Check 'focus-xin-keeps-original-g-tail' ([RimeProbe]::Input($script:s) -ceq 'xin/g' -and [RimeProbe]::Caret($script:s) -eq 4 -and $script:commits.Count -eq 0)
     [void](Selected 'locked-xing-reading-keeps-next-g' '星' 0 4 'xing')
     [void](Selected 'locked-xin-keeps-next-g' '心' 0 4 'xin')
     Stroke 0x20
-    Check 'xin-g-partial-selection-keeps-full-raw' ([RimeProbe]::Input($script:s) -ceq 'xin;g' -and $script:commits.Count -eq 0)
+    Check 'xin-g-partial-selection-keeps-full-raw' ([RimeProbe]::Input($script:s) -ceq 'xin/g' -and $script:commits.Count -eq 0)
     Stroke 0xff0d
     Commit-Is 'xin-g-not-swallowed' '心g'
-    $menu = Query 'xin;'
+    $menu = Query 'xin/'
     Check 'xin-lock-keeps-project-normal-readings' ($menu.Candidates -ccontains '心' -and $menu.Candidates -ccontains '星')
 
     [void](Query 'xiaoren')
@@ -394,68 +412,68 @@ try {
         $skippedChecks.Add('ordinary-tab-word-navigation')
         Check 'ordinary-native-tab-keeps-raw-unmarked-input' ([RimeProbe]::Input($script:s) -ceq 'xiaoren' -and $script:commits.Count -eq 0)
     }
-    [void](Query 'xiao;ren;')
+    [void](Query 'xiao/ren/')
     Highlight '小人'
     Stroke 0xff09
     if ($tabWordNavigation) {
-        Check 'marked-tab-consumes-marker-position' ([RimeProbe]::Input($script:s) -ceq 'xiao;ren;' -and [RimeProbe]::Caret($script:s) -eq 5)
+        Check 'marked-tab-consumes-marker-position' ([RimeProbe]::Input($script:s) -ceq 'xiao/ren/' -and [RimeProbe]::Caret($script:s) -eq 5)
         Stroke 0xff09 1
         Check 'marked-shift-tab-returns-to-start' ([RimeProbe]::Caret($script:s) -eq 0)
     } else {
         $skippedChecks.Add('marked-tab-word-navigation')
         $skippedChecks.Add('marked-shift-tab-word-navigation')
-        Check 'marked-native-tab-keeps-raw-locks' ([RimeProbe]::Input($script:s) -ceq 'xiao;ren;' -and $script:commits.Count -eq 0)
+        Check 'marked-native-tab-keeps-raw-locks' ([RimeProbe]::Input($script:s) -ceq 'xiao/ren/' -and $script:commits.Count -eq 0)
         [RimeProbe]::SetCaret($script:s,0)
     }
     Stroke 0xff53
     Stroke 0xff51
-    Check 'marked-char-navigation-keeps-raw' ([RimeProbe]::Caret($script:s) -eq 0 -and [RimeProbe]::Input($script:s) -ceq 'xiao;ren;' -and $script:commits.Count -eq 0)
+    Check 'marked-char-navigation-keeps-raw' ([RimeProbe]::Caret($script:s) -eq 0 -and [RimeProbe]::Input($script:s) -ceq 'xiao/ren/' -and $script:commits.Count -eq 0)
 
-    [void](Query 'xiao;ren;')
+    [void](Query 'xiao/ren/')
     Highlight '小人'
     Event 0xffe3
     Stroke 0xff08 4
     Event 0xffe3 0x40000000
     $menu = [RimeProbe]::Snapshot($script:s,400)
-    Check 'Control-Backspace-removes-one-marked-syllable' ([RimeProbe]::Input($script:s) -ceq 'xiao;' -and [RimeProbe]::Caret($script:s) -eq 5 -and $script:commits.Count -eq 0)
+    Check 'Control-Backspace-removes-one-marked-syllable' ([RimeProbe]::Input($script:s) -ceq 'xiao/' -and [RimeProbe]::Caret($script:s) -eq 5 -and $script:commits.Count -eq 0)
     Check 'Control-Backspace-retains-earlier-lock' ($menu.Candidates -ccontains '笑' -and -not ($menu.Candidates -ccontains '西澳') -and -not ($menu.Candidates -ccontains '喜愛'))
 
     [void](Query 'nixiao')
     [RimeProbe]::SetCaret($script:s,2)
     Pick '你'
     Check 'confirmed-prefix-before-marker-keeps-pending-raw' ([RimeProbe]::Input($script:s) -ceq 'nixiao' -and $script:commits.Count -eq 0)
-    Type-Raw ';ren;'
-    Check 'marker-appended-after-confirmed-prefix' ([RimeProbe]::Input($script:s) -ceq 'nixiao;ren;' -and $script:commits.Count -eq 0)
+    Type-Raw '/ren/'
+    Check 'marker-appended-after-confirmed-prefix' ([RimeProbe]::Input($script:s) -ceq 'nixiao/ren/' -and $script:commits.Count -eq 0)
     [void](Selected 'nonzero-selected-prefix' '小人' 2 11 'xiao ren')
     Stroke 0x20
     Commit-Is 'nonzero-prefix-single-commit' '你小人'
 
-    [void](Query 'xiao;ren;nihao')
+    [void](Query 'xiao/ren/nihao')
     [RimeProbe]::SetCaret($script:s,9)
     [void](Selected 'middle-caret-marked-prefix' '小人' 0 9 'xiao ren')
     Stroke 0x20
-    Check 'middle-caret-retains-raw-tail' ([RimeProbe]::Input($script:s) -ceq 'xiao;ren;nihao' -and $script:commits.Count -eq 0)
+    Check 'middle-caret-retains-raw-tail' ([RimeProbe]::Input($script:s) -ceq 'xiao/ren/nihao' -and $script:commits.Count -eq 0)
     [void](Selected 'middle-caret-tail-offset' '你好' 9 14 'ni hao')
     Stroke 0x20
     Commit-Is 'middle-caret-final-single-commit' '小人你好'
 
-    [void](Query 'xiao;ren;hao')
+    [void](Query 'xiao/ren/hao')
     Highlight '小人'
     Stroke 0x5b
-    Check 'marked-bracket-preserves-pending-raw-tail' ([RimeProbe]::Input($script:s) -ceq 'xiao;ren;hao' -and $script:commits.Count -eq 0 -and [RimeProbe]::Snapshot($script:s,6).Preedit.StartsWith('小'))
+    Check 'marked-bracket-preserves-pending-raw-tail' ([RimeProbe]::Input($script:s) -ceq 'xiao/ren/hao' -and $script:commits.Count -eq 0 -and [RimeProbe]::Snapshot($script:s,6).Preedit.StartsWith('小'))
     [void](Selected 'marked-bracket-remainder-offset' '好' 9 12 'hao')
     Stroke 0x20
     Commit-Is 'marked-bracket-remainder-single-commit' '小好'
 
-    [void](Query 'xiao;')
+    [void](Query 'xiao/')
     Stroke 0xff0d
-    Commit-Is 'raw-return-preserves-marker' 'xiao;'
-    [void](Query 'ni''xiao;')
+    Commit-Is 'raw-return-preserves-marker' 'xiao/'
+    [void](Query 'ni''xiao/')
     Pick '你'
     Stroke 0xff0d
-    Commit-Is 'selected-prefix-raw-return-preserves-marker' '你xiao;'
+    Commit-Is 'selected-prefix-raw-return-preserves-marker' '你xiao/'
 
-    [void](Query 'ni''xiao;ren;')
+    [void](Query 'ni''xiao/ren/')
     Pick '你'
     Stroke 0xff1b
     Check 'escape-cancels-pending-suffix-only' ([RimeProbe]::Input($script:s) -ceq 'ni''' -and $script:commits.Count -eq 0)
@@ -507,11 +525,11 @@ try {
     Check 'marked-selection-learns-canonical-phrase' ($targetRows.Count -eq 1 -and $targetRows[0].Code -ceq 'xiao si ren' -and $targetRows[0].Count -eq 3) @($targetRows | Select-Object Code,Count)
     $bracketRows = @($learned | Where-Object { $_.Text -ceq '小好' })
     Check 'marked-bracket-learns-only-selected-character-and-tail' ($bracketRows.Count -eq 1 -and $bracketRows[0].Code -ceq 'xiao hao' -and $bracketRows[0].Count -eq 1) @($bracketRows | Select-Object Code,Count)
-    Check 'no-marker-in-any-learned-code' (@($learned | Where-Object { $_.Code.Contains('"') -or $_.Code.Contains(';') }).Count -eq 0)
+    Check 'no-marker-in-any-learned-code' (@($learned | Where-Object { $_.Code.Contains('/') -or $_.Code.Contains(';') }).Count -eq 0)
     [RimeProbe]::RimeFinalize()
     [RimeProbe]::RimeInitialize([ref]$traits)
     New-Session
-    $menu = Query 'xiao;sr'
+    $menu = Query 'xiao/sr'
     Check 'learned-phrase-persists-after-runtime-reopen' ($menu.Candidates -ccontains '笑死人')
     [void](Selected 'persisted-learned-phrase-span' '笑死人' 0 7 'xiao si ren')
 

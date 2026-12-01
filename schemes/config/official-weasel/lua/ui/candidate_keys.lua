@@ -57,7 +57,7 @@ function M.func(key, env)
         ctx.caret_pos = confirmed
         return 1
       elseif code == 0xff08 and ctx.caret_pos > confirmed
-          and ctx.input:sub(confirmed + 1):match('^[A-Za-z\'"; ]+$') then
+          and ctx.input:sub(confirmed + 1):match('^[A-Za-z\'/; ]+$') then
         -- Edit the pending spelling without native selection undo or the
         -- editor reopening the selected segment when its final suffix goes.
         ctx:confirm_previous_selection()

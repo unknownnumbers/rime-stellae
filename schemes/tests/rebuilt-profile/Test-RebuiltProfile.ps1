@@ -367,9 +367,9 @@ try{
     Record ('Chinese abbreviation and learned symbol share score scale '+$case[0]) ($normalIndex -ge 0 -and $symbolIndex -gt $normalIndex) @($state.Candidates|Select-Object -First 6)
   }
   foreach($case in @(
-    @('nihao',@('你好'),@()),@('haode''ba;;',@('好的吧'),@()),@('wenti;;s',@('问题是'),@()),
-    @('xiao;sr',@('笑死人'),@()),@('xian;ren',@('先人'),@('西安人')),@('xian;;r',@('先人','西安人'),@()),
-    @('jin;zhaoyoujiujin',@('今朝有酒今朝醉'),@()),@('jinzhaoyoujiujin;;',@(),@('今朝有酒今朝醉')),
+    @('nihao',@('你好'),@()),@('haode''ba;',@('好的吧'),@()),@('wenti;s',@('问题是'),@()),
+    @('xiao/sr',@('笑死人'),@()),@('xian/ren',@('先人'),@('西安人')),@('xian;r',@('先人','西安人'),@()),
+    @('jin/zhaoyoujiujin',@('今朝有酒今朝醉'),@()),@('jinzhaoyoujiujin;',@(),@('今朝有酒今朝醉')),
     @('in',@('∈','∞','∫'),@()),@('int',@('∫'),@()),@('alpha',@('α'),@()),
     @('U68B6',@('梶'),@()),@('uUmuwei',@('梶'),@()),@('cC1+1',@('2'),@())
   )){Candidate-Case $case[0] $case[1] $case[2]}
@@ -428,7 +428,7 @@ try{
   [void][RimeProbe]::RimeSelectSchema($session,'cn_stellae')
   [RimeProbe]::RimeSetOption($session,'probe_options_ready',1);[RimeProbe]::RimeSetOption($session,'ascii_mode',0);[RimeProbe]::RimeSetOption($session,'research_english',0);[RimeProbe]::RimeSetOption($session,'simplification',1)
   $before=@(Export-Poem 'learning-before');$old=@($before|Measure-Object Count -Sum).Sum;if(-not $old){$old=0}
-  foreach($code in 'jin;zhaoyoujiujin','jinzhaoyoujiujinzhaozui'){
+  foreach($code in 'jin/zhaoyoujiujin','jinzhaoyoujiujinzhaozui'){
     Compose $code;Select-Text '今朝有酒今朝醉';$commit=[RimeProbe]::ReadCommit($session)
     $entries=@(Export-Poem ('learning-'+$checks.Count));$count=@($entries|Measure-Object Count -Sum).Sum
     Record ('canonical learning '+$code) ($commit -ceq '今朝有酒今朝醉' -and $entries.Count -eq 1 -and $entries[0].Code -ceq 'jin zhao you jiu jin zhao zui' -and $count -eq $old+1) $entries

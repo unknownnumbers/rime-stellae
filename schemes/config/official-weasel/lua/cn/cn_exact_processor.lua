@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- One semicolon locks a syllable. Two confirm the pending prefix.
+-- Slash locks a syllable. Semicolon confirms the pending prefix.
 local M = {}
 
 function M.func(key, env)
   local code = key.keycode
-  if (code ~= 0x27 and code ~= 0x3b and code ~= 0xffff) or key:release() or key:ctrl()
+  if (code ~= 0x27 and code ~= 0x2f and code ~= 0x3b and code ~= 0xffff) or key:release() or key:ctrl()
       or key:alt() or key:super() or key:shift()
       or env.engine.schema.schema_id ~= 'cn_stellae' then return 2 end
   local ctx = env.engine.context
@@ -18,10 +18,13 @@ function M.func(key, env)
   local confirmed = ctx.composition:toSegmentation():get_confirmed_position()
   local caret = ctx.caret_pos
   local pending = ctx.input:sub(confirmed + 1)
-  if not pending:match('^[a-z\'; ]+$') then return 2 end
+  -- Caps Lock can capitalize ordinary Pinyin. Fold it when applying a
+  -- Chinese spelling marker, after excluding English and tool segments.
+  local spelling = (code == 0x2f or code == 0x3b) and key:caps() and pending:lower() or pending
+  if not spelling:match('^[a-z\'/; ]+$') then return 2 end
   if code == 0xffff then
     if caret < confirmed or caret >= #ctx.input
-        or not pending:find(';', 1, true) then return 2 end
+        or not pending:find('[/;]') then return 2 end
     -- A forward edit can change the lock beyond a middle caret while leaving
     -- its active input prefix unchanged. Discard its cached menu before the
     -- normal delete notification recomposes the new draft once.
@@ -30,16 +33,23 @@ function M.func(key, env)
     return 1
   end
   if caret <= confirmed then return 2 end
-  local left = ctx.input:sub(confirmed + 1, caret)
+  local offset = caret - confirmed
+  local left = spelling:sub(1, offset)
   -- An unknown spelling may still be closed and edited. Only the ordinary
   -- Chinese draft shape and a nonempty block immediately to the left matter.
   if code == 0x27 then
     -- Retain a separator after the confirmed prefix inside the draft.
-    if left:sub(-2) ~= ';;' then return 2 end
-  elseif not left:match('[a-z];?$') then return 2 end
+    if left:sub(-1) ~= ';' then return 2 end
+  elseif not left:match('[a-z]$') then return 2 end
   local marker = string.char(code)
   if require('shared.draft_limit').allow_context(ctx, env.engine.schema, marker) then
-    ctx:push_input(marker)
+    if spelling == pending then
+      ctx:push_input(marker)
+    else
+      ctx:clear_non_confirmed_composition()
+      ctx.input = ctx.input:sub(1, confirmed) .. left .. marker .. spelling:sub(offset + 1)
+      if caret + 1 < #ctx.input then ctx.caret_pos = caret + 1 end
+    end
   end
   return 1
 end
@@ -54,8 +64,8 @@ function M.segmentor.func(segmentation, env)
   local input = segmentation.input:sub(start + 1)
   -- Use only the supplied segmentation input, which may stop at a middle
   -- caret. Unmarked spelling and other input tools retain their segmentors.
-  local word = input:match('^[a-z\'; ]+')
-  local marker = word and word:find(';', 1, true)
+  local word = input:match('^[a-z\'/; ]+')
+  local marker = word and word:find('[/;]')
   if not marker or not word:sub(1, marker - 1):match('[a-z]$') then return true end
   local segment = Segment(start, start + #word)
   segment.tags = Set({'abc'})
