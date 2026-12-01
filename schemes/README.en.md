@@ -8,7 +8,7 @@ Stellae provides Chinese, English and Japanese input schemes for the Stellae fro
 
 ## Available features
 
-- Chinese full spelling, abbreviations, existing correction rules, composition and local learning, with TC/SC output switching. Use `;` to lock the preceding complete syllable, and `"` to confirm complete spelling across the preceding draft. Examples include `xiao;sr`, `woxiang"` and `wenti"s`.
+- Chinese full spelling, abbreviations, existing correction rules, composition and local learning, with TC/SC output switching. Use `;` to lock the preceding complete syllable and `;;` to confirm complete spelling across the preceding draft. Examples include `xiao;sr`, `woxiang;;` and `wenti;;s`.
 - From key 8, both profiles use ordinary sentence composition when the caret is at the end of a draft that can only be split into single-letter initials.
 - English words, completion, correction, case handling and existing acronym expansions.
 - Character lookup, Unicode input and calculation run on demand.

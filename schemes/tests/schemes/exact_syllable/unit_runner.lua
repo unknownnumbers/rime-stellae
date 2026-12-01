@@ -11,10 +11,14 @@ local function matcher_checks()
     assert(condition, name)
     checked = checked + 1
   end
-  local quoted = exact.parse('ni\'xiao"ma"')
-  check('unmarked input stays free and quotes confirm complete chunks',
-    exact.parse('xiao') == nil and #quoted.locks == 0 and quoted.whole
-    and quoted.exact_end == 11 and quoted.quotes[8] and quoted.quotes[11])
+  local confirmed = exact.parse('ni\'xiao;;ma;;')
+  check('unmarked input stays free and double semicolons confirm complete chunks',
+    exact.parse('xiao') == nil and #confirmed.locks == 0 and confirmed.whole
+    and confirmed.exact_end == 13 and confirmed.prefix_markers[8] and confirmed.prefix_markers[9]
+    and confirmed.prefix_markers[12] and confirmed.prefix_markers[13])
+  check('prefix encoding preserves raw offsets at and inside the pair',
+    exact.encode('xiao;;', string.upper, nil, exact.parse('xiao;;ma')) == "XIAO''"
+    and exact.encode('xiao;', string.upper, nil, exact.parse('xiao;;ma')) == "XIAO'")
   local plan = exact.parse('ni\'xiao;ma;')
   check('apostrophe bounds first lock', #plan.locks == 2
     and plan.locks[1].first == 4 and plan.locks[1].last == 7
@@ -27,9 +31,9 @@ local function matcher_checks()
   check('unmarked prefix remains free', exact.unmarked(plan, 1, 3)
     and not exact.unmarked(plan, 4, 7))
   check('complete locked syllable', matcher.classify('xiao;', {'xiao'}, forms) == 0)
-  check('semicolon locks one syllable while quote keeps complete alternate paths',
+  check('a single semicolon locks one syllable and a pair keeps complete alternate paths',
     matcher.classify('xiao;', {'xi', 'ao'}, forms) == nil
-    and matcher.classify('xiao"', {'xi', 'ao'}, forms) == 0)
+    and matcher.classify('xiao;;', {'xi', 'ao'}, forms) == 0)
   check('unmarked abbreviation is unchanged', matcher.classify('x', {'xiao'}, forms) == 1)
   check('lock rejects abbreviation', matcher.classify('x;', {'xiao'}, forms) == nil)
   check('unmarked correction is unchanged', matcher.classify('xioa', {'xiao'}, forms) == 2)

@@ -1,5 +1,5 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
-# Current semicolon syllable locks and quote chunk confirmation, using fixed synthetic input.
+# Single-semicolon syllable locks and double-semicolon prefix confirmation.
 param(
  [Parameter(Mandatory=$true)][string]$EngineDll,
  [Parameter(Mandatory=$true)][string]$ProfileRoot,
@@ -90,7 +90,7 @@ $report = [ordered]@{
     Format='cn-exact-syllable-integration-v1'; Passed=$false; Completed=$false
     SyntheticOnly=$true; PersonalLearningCopied=$false; DailyServiceChanged=$false
     PhysicalKeyDownUp=$true; ProcessBits=([IntPtr]::Size*8)
-    ProcessorUnitChecks=56; MatcherUnitChecks=16; ForeignSchemaCase=$foreignSchema
+    ProcessorUnitChecks=62; MatcherUnitChecks=17; ForeignSchemaCase=$foreignSchema
     SyntheticWordNavigation=$false; DefaultTabWordNavigation=$tabWordNavigation; SkippedChecks=@()
     SourceHashes=$sourceHashes; Error=$null; Checks=@(); Observations=@()
 }
@@ -224,7 +224,7 @@ try {
     New-Session
 
     $unitSummary = [RimeProbe]::Property($script:s, 'cn_exact_unit_checks')
-    Check 'pure-lua-unit-suites' ($unitSummary -ceq 'PASS processor=56 matcher=16') $unitSummary
+    Check 'pure-lua-unit-suites' ($unitSummary -ceq 'PASS processor=62 matcher=17') $unitSummary
 
     if (Test-Path -LiteralPath (Join-Path $user 'lua/shared/on_demand_translator.lua')) {
         $beforeThreshold = Query ('s' * 7)
@@ -339,6 +339,30 @@ try {
 
     $menu = Query 'xiaoren;'
     Check 'whole-marked-block-cannot-resplit-into-two-syllables' ($menu.Candidates.Count -eq 0) $menu.Candidates.Count
+    Stroke 0x3b
+    Check 'two-semicolons-confirm-multiple-syllables' (
+        [RimeProbe]::Input($script:s) -ceq 'xiaoren;;' -and
+        [RimeProbe]::Snapshot($script:s,40).Candidates -ccontains '小人' -and $script:commits.Count -eq 0)
+    Check 'two-semicolons-display-both-keys' ([RimeProbe]::Snapshot($script:s,6).Preedit.Contains(';;'))
+    Stroke 0xff08
+    Check 'one-backspace-restores-single-syllable-lock' (
+        [RimeProbe]::Input($script:s) -ceq 'xiaoren;' -and
+        [RimeProbe]::Snapshot($script:s,40).Candidates.Count -eq 0)
+    Stroke 0xff08
+    Check 'two-backspaces-remove-both-markers' ([RimeProbe]::Input($script:s) -ceq 'xiaoren')
+    Type-Raw ';;'
+    Pick '小人'
+    Commit-Is 'double-semicolon-commits-only-Chinese' '小人'
+    [void](Query 'xiaoren;;')
+    Stroke 0xff0d
+    Commit-Is 'raw-return-preserves-both-semicolons' 'xiaoren;;'
+
+    [void](Query 'xiao;ma')
+    [RimeProbe]::SetCaret($script:s,5)
+    Stroke 0x3b
+    Check 'two-semicolons-preserve-caret-and-remainder' (
+        [RimeProbe]::Input($script:s) -ceq 'xiao;;ma' -and
+        [RimeProbe]::Caret($script:s) -eq 6 -and $script:commits.Count -eq 0)
 
     [void](Query 'xiao;')
     [RimeProbe]::SetCaret($script:s,3)
@@ -443,7 +467,7 @@ try {
     Quote
     Check 'empty-Chinese-quote-is-punctuation' ([RimeProbe]::Input($script:s) -ceq '' -and ($script:commits -join '').Length -gt 0 -and [RimeProbe]::RimeGetOption($script:s,'research_english') -eq 0)
 
-    [void](Query 'xiao"')
+    [void](Query 'xiao')
     Pick '笑'
     Quote
     Check 'quote-after-complete-composition-is-punctuation' ([RimeProbe]::Input($script:s) -ceq '' -and ($script:commits -join '').StartsWith('笑') -and ($script:commits -join '').Length -gt 1)
@@ -461,11 +485,12 @@ try {
 
     New-Session
     [void](Query 'xiao')
-    Event 0xffe1
-    Event 0x22 1
-    Event 0xffe1 0x40000000
-    Event 0x27 0x40000000
-    Check 'quote-release-after-Shift-keeps-mode-and-marker' ([RimeProbe]::Input($script:s) -ceq 'xiao"' -and [RimeProbe]::RimeGetOption($script:s,'research_english') -eq 0 -and $script:commits.Count -eq 0)
+    Highlight '笑'
+    Quote
+    Check 'quote-during-Chinese-draft-is-punctuation' (
+        [RimeProbe]::Input($script:s) -cne 'xiao"' -and
+        ($script:commits -join '').StartsWith('笑') -and
+        [RimeProbe]::RimeGetOption($script:s,'research_english') -eq 0)
 
     Close-Session
     [RimeProbe]::RimeFinalize()

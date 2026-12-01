@@ -1,6 +1,6 @@
 {
   "format": "stellae-source-release-v1",
-  "date": "2026-11-27",
+  "date": "2026-12-01",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
   "bundleVersion": "2026.11.27.3",
@@ -852,18 +852,18 @@
     },
     {
       "path": "schemes/README.en.md",
-      "bytes": 3628,
-      "sha256": "d9d34905c42ee36ca85c44d7e20259777329aa92b9d396ee1bfae4afeebcaa7c"
+      "bytes": 3630,
+      "sha256": "a9d5216cb7a3641153b33286be463358a6171eeb0a51ae17e9b2ed06d4b8ce16"
     },
     {
       "path": "schemes/README.md",
-      "bytes": 3048,
-      "sha256": "c16c676dc48f56b74651d138f11a5c95f8013a25028cb3ae9232f76a4dc2471f"
+      "bytes": 3056,
+      "sha256": "71c2237088e69a8ae6ff537cb758b8d1d4f89b226b032ab3d24be2a6961adb15"
     },
     {
       "path": "schemes/README.zh-SC.md",
-      "bytes": 3060,
-      "sha256": "bec3905ab8d14faf204b4ffec7bcd4910e0304d6f7c49b18e5b4afa723a873f9"
+      "bytes": 3068,
+      "sha256": "343a90a0dbbd02115dee8ad708590672fbb62917d70e5a0a39a2a2b8f9262318"
     },
     {
       "path": "schemes/THIRD_PARTY_NOTICES.md",
@@ -1182,13 +1182,13 @@
     },
     {
       "path": "schemes/config/official-weasel/lua/cn/cn_exact_processor.lua",
-      "bytes": 3006,
-      "sha256": "6d8af3cf14d85b4682665c5d8db81c4ec73e063f7e5bd64497d2e095f39882e5"
+      "bytes": 2858,
+      "sha256": "c727fbf040d63e78f4d351e2e6d6cd52c4c303f5df75daf921d0adb509c605e2"
     },
     {
       "path": "schemes/config/official-weasel/lua/cn/cn_exact_spelling.lua",
-      "bytes": 3739,
-      "sha256": "20477aa5589a958c260d2924ae8a4fd47b2488e1936ca1d6c1c0d4655de3961d"
+      "bytes": 3886,
+      "sha256": "0bda75e1a3010eb7b38f4c46fcd5666ec209b850e782132192caf65f4c67e257"
     },
     {
       "path": "schemes/config/official-weasel/lua/cn/cn_match.lua",
@@ -1528,7 +1528,7 @@
     {
       "path": "schemes/config/official-weasel/profile-manifest.json",
       "bytes": 31979,
-      "sha256": "af5acd5d4961cbf00eeac0e7b73056b981ba3bb5b60d61218262d8fae94692e8"
+      "sha256": "a9d99e5478d9fffbcafb4133ca4c7b30d3974da10244371f2645ecf1776aac2c"
     },
     {
       "path": "schemes/config/official-weasel/project_radical.dict.yaml",
@@ -1903,7 +1903,7 @@
     {
       "path": "schemes/config/pc/config-source-manifest.json",
       "bytes": 32028,
-      "sha256": "7ffea8c7f45ceda00466aa97045dda546c0289daafb9dd933be10cc3bc20dc00"
+      "sha256": "e8962e3125d244785d26e82247b2724ed00e966fffe908f344b7a0a92002d56b"
     },
     {
       "path": "schemes/config/pc/default.custom.yaml",
@@ -2187,13 +2187,13 @@
     },
     {
       "path": "schemes/config/pc/lua/cn/cn_exact_processor.lua",
-      "bytes": 3006,
-      "sha256": "6d8af3cf14d85b4682665c5d8db81c4ec73e063f7e5bd64497d2e095f39882e5"
+      "bytes": 2858,
+      "sha256": "c727fbf040d63e78f4d351e2e6d6cd52c4c303f5df75daf921d0adb509c605e2"
     },
     {
       "path": "schemes/config/pc/lua/cn/cn_exact_spelling.lua",
-      "bytes": 3739,
-      "sha256": "20477aa5589a958c260d2924ae8a4fd47b2488e1936ca1d6c1c0d4655de3961d"
+      "bytes": 3886,
+      "sha256": "0bda75e1a3010eb7b38f4c46fcd5666ec209b850e782132192caf65f4c67e257"
     },
     {
       "path": "schemes/config/pc/lua/cn/cn_match.lua",
@@ -3032,8 +3032,8 @@
     },
     {
       "path": "schemes/docs/PC.md",
-      "bytes": 2912,
-      "sha256": "1c28cc594ff019bbf9729e7308dc54810f750a5fdf57794d47a0fb22b60fbada"
+      "bytes": 2990,
+      "sha256": "63d936368c72a5f216e7d9c28f4650ae161cc24691e6c396f59d376d8ce5dd00"
     },
     {
       "path": "schemes/docs/STRUCTURE.md",
@@ -3047,8 +3047,8 @@
     },
     {
       "path": "schemes/docs/official-weasel.md",
-      "bytes": 3156,
-      "sha256": "8929285d00105880d499c93b69d5f32924302de65c8dbf1c98bb94044a2b53cc"
+      "bytes": 3183,
+      "sha256": "f66036e88eced56fb1e07e5bd419857ac1e39b59f9518553e72a537656b10260"
     },
     {
       "path": "schemes/docs/sources/README.md",
@@ -3648,7 +3648,7 @@
     {
       "path": "schemes/release-manifest.json",
       "bytes": 110761,
-      "sha256": "11b0e37f5111bd0ea6f7d2a4229016b333ffe999696d482486c47cb502aed283"
+      "sha256": "943e694ddfa167ff83472cfaf0566671bd086269d05a753370eac5c6c0c87496"
     },
     {
       "path": "schemes/scripts/build_dlc.py",
@@ -3877,8 +3877,8 @@
     },
     {
       "path": "schemes/tests/rebuilt-profile/Test-RebuiltProfile.ps1",
-      "bytes": 29678,
-      "sha256": "9cb37f04942f25ab15a4bfc8bb90eb37170e49944311e59ecf1cbd516a33aa95"
+      "bytes": 29679,
+      "sha256": "fdf98077a5360b76012231aa8bf099eed277c40946ad518640c0dff00494cb80"
     },
     {
       "path": "schemes/tests/schemes/Check-ChineseDlcTables.py",
@@ -3907,8 +3907,8 @@
     },
     {
       "path": "schemes/tests/schemes/Test-ExactSyllable.ps1",
-      "bytes": 27099,
-      "sha256": "f75e29a4d3a964b1ab2b225bda35738a85a7ca394f788dcb774f3e6b05770bdb"
+      "bytes": 28210,
+      "sha256": "2e5dc9dae816eec1dbda641d3289ac12d0dfcd8edc228f974a468557fa7a9a2c"
     },
     {
       "path": "schemes/tests/schemes/Test-OfficialChinese.ps1",
@@ -3942,13 +3942,13 @@
     },
     {
       "path": "schemes/tests/schemes/exact_syllable/processor_unit.lua",
-      "bytes": 8431,
-      "sha256": "a23a049619acdf67043d85d5edc4a3c32402254431f9f63932c85616feb4ec42"
+      "bytes": 9080,
+      "sha256": "aa9c4913e5928739d0242464f98f2109385904acce07ef50531f8f009f539d91"
     },
     {
       "path": "schemes/tests/schemes/exact_syllable/unit_runner.lua",
-      "bytes": 3778,
-      "sha256": "da46e2ed02522098b05dace7f8468ca9d7868ed1af9ed79a5b44823826691f8d"
+      "bytes": 4144,
+      "sha256": "735d00de878b3c0289d685c24f87d59d9ecb4b4b5f91485c6db70393649c7e58"
     },
     {
       "path": "schemes/tests/schemes/fixtures/legacy_dlc/README.md",

@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-only
 # Run in a separate PowerShell process against a fresh generated profile.
 param(
   [Parameter(Mandatory)][ValidateSet('pc','official-weasel')][string]$Kind,
@@ -367,9 +367,9 @@ try{
     Record ('Chinese abbreviation and learned symbol share score scale '+$case[0]) ($normalIndex -ge 0 -and $symbolIndex -gt $normalIndex) @($state.Candidates|Select-Object -First 6)
   }
   foreach($case in @(
-    @('nihao',@('你好'),@()),@('haode''ba"',@('好的吧'),@()),@('wenti"s',@('问题是'),@()),
-    @('xiao;sr',@('笑死人'),@()),@('xian;ren',@('先人'),@('西安人')),@('xian"r',@('先人','西安人'),@()),
-    @('jin;zhaoyoujiujin',@('今朝有酒今朝醉'),@()),@('jinzhaoyoujiujin"',@(),@('今朝有酒今朝醉')),
+    @('nihao',@('你好'),@()),@('haode''ba;;',@('好的吧'),@()),@('wenti;;s',@('问题是'),@()),
+    @('xiao;sr',@('笑死人'),@()),@('xian;ren',@('先人'),@('西安人')),@('xian;;r',@('先人','西安人'),@()),
+    @('jin;zhaoyoujiujin',@('今朝有酒今朝醉'),@()),@('jinzhaoyoujiujin;;',@(),@('今朝有酒今朝醉')),
     @('in',@('∈','∞','∫'),@()),@('int',@('∫'),@()),@('alpha',@('α'),@()),
     @('U68B6',@('梶'),@()),@('uUmuwei',@('梶'),@()),@('cC1+1',@('2'),@())
   )){Candidate-Case $case[0] $case[1] $case[2]}

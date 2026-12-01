@@ -320,13 +320,13 @@
     },
     {
       "path": "lua/cn/cn_exact_processor.lua",
-      "bytes": 3006,
-      "sha256": "6d8af3cf14d85b4682665c5d8db81c4ec73e063f7e5bd64497d2e095f39882e5"
+      "bytes": 2858,
+      "sha256": "c727fbf040d63e78f4d351e2e6d6cd52c4c303f5df75daf921d0adb509c605e2"
     },
     {
       "path": "lua/cn/cn_exact_spelling.lua",
-      "bytes": 3739,
-      "sha256": "20477aa5589a958c260d2924ae8a4fd47b2488e1936ca1d6c1c0d4655de3961d"
+      "bytes": 3886,
+      "sha256": "0bda75e1a3010eb7b38f4c46fcd5666ec209b850e782132192caf65f4c67e257"
     },
     {
       "path": "lua/cn/cn_match.lua",

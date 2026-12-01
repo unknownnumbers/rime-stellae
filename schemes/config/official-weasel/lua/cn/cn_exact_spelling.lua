@@ -3,25 +3,26 @@
 local M = {}
 
 function M.parse(input)
-  local quote = input:find('"', 1, true)
-  if not quote and not input:find(';', 1, true) then return nil end
-  local plan = {input=input, locks={}, closing={}, quotes={}, whole=false, invalid=false}
-  local first = 1
-  for position = 1, #input do
+  if not input:find(';', 1, true) then return nil end
+  local plan = {input=input, locks={}, closing={}, prefix_markers={}, whole=false, invalid=false}
+  local first, position = 1, 1
+  while position <= #input do
     local character = input:sub(position, position)
-    if character == ';' then
+    if character == ';' and input:sub(position + 1, position + 1) == ';' then
+      if not input:sub(position-1, position-1):match('[a-z]') then plan.invalid = true end
+      plan.prefix_markers[position], plan.prefix_markers[position+1] = true, true
+      position = position+1
+      plan.exact_end = position
+      first = position+1
+    elseif character == ';' then
       local lock = {first=first, last=position-1, closing=position}
       plan.locks[#plan.locks+1] = lock
       plan.closing[position] = lock
       first = position+1
-    elseif character == '"' then
-      if not input:sub(position-1, position-1):match('[a-z]') then plan.invalid = true end
-      plan.quotes[position] = true
-      plan.exact_end = position
-      first = position+1
     elseif character == "'" or character == ' ' then
       first = position+1
     end
+    position = position+1
   end
   plan.whole = plan.exact_end == #input
   return plan
@@ -52,13 +53,15 @@ function M.encode(input, free, confirmed, plan)
   free = free or function(value) return value end
   confirmed = confirmed or free
   plan = plan or M.parse(input)
-  -- A middle caret may stop the query before a later quote. The caller's
-  -- full pending plan still owns the constraint on this truncated input.
+  -- Native delimiters retain one byte for each key in the pending prefix.
+  -- The full plan also identifies the first semicolon when the caret splits a pair.
+  input = (input:gsub(';;', "''"))
+  if plan and plan.prefix_markers[#input] and input:sub(-1) == ';' then
+    input = input:sub(1, -2) .. "'"
+  end
   local ending = math.min(plan and plan.exact_end or 0, #input)
-  local result = encode_atoms(input:sub(1, ending), confirmed)
+  return encode_atoms(input:sub(1, ending), confirmed)
       .. encode_atoms(input:sub(ending+1), free)
-  -- Quotes are hard native delimiters, with one byte per original marker.
-  return (result:gsub('"', "'"))
 end
 
 function M.unmarked(plan, first, last)
@@ -75,7 +78,7 @@ end
 function M.advance(plan, first, length, kind)
   if plan.invalid or (plan.exact_end and first <= plan.exact_end and kind ~= 0) then return nil end
   local last = first+length-1
-  for closing in pairs(plan.quotes or {}) do
+  for closing in pairs(plan.prefix_markers) do
     if first <= closing and last >= closing then return nil end
   end
   for _, lock in ipairs(plan.locks) do
@@ -86,11 +89,11 @@ function M.advance(plan, first, length, kind)
   local following = last+1
   while true do
     local character = plan.input:sub(following, following)
-    if character == ';' then
+    if plan.prefix_markers[following] then
+      if kind ~= 0 then return nil end
+    elseif character == ';' then
       local lock = plan.closing[following]
       if not lock or first ~= lock.first or last ~= lock.last or kind ~= 0 then return nil end
-    elseif character == '"' then
-      if not plan.quotes[following] or kind ~= 0 then return nil end
     elseif character ~= "'" and character ~= ' ' then
       break
     end
