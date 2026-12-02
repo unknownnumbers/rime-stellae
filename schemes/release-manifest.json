@@ -1,6 +1,6 @@
 {
   "format": "stellae-schemes-source-v1",
-  "date": "2026-11-27",
+  "date": "2026-12-02",
   "kind": "source-configuration-data-snapshot",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
@@ -354,18 +354,18 @@
     },
     {
       "path": "config/official-weasel/lua/cn/cn_exact_processor.lua",
-      "bytes": 3379,
-      "sha256": "d642bcf76a415010c9a0af77dedcd6d47b125836ffaa0236923a3d76b186f722"
+      "bytes": 3404,
+      "sha256": "d381b7f06eac2ef451051fbae7c37538d905d14572752abde447449712e90e51"
     },
     {
       "path": "config/official-weasel/lua/cn/cn_exact_spelling.lua",
-      "bytes": 3526,
-      "sha256": "b637ad56f742d29ab5ea8d4b8b6d1e9ed8a02d0e0c0d2de6b328b9cc1449e26f"
+      "bytes": 3644,
+      "sha256": "71a1e1727df165443981b89ac2f3c486a21cdfc9de3ff0e94723a444078d2e54"
     },
     {
       "path": "config/official-weasel/lua/cn/cn_match.lua",
-      "bytes": 8311,
-      "sha256": "0506f042dfc2bad733904114b3f203b4409036d71a47de6d145d6b047b81662c"
+      "bytes": 9276,
+      "sha256": "bef1a4e3bbb5d7c3a676bbe61138047af170f1d377d6105fdb1669e56c2cd977"
     },
     {
       "path": "config/official-weasel/lua/cn/cn_native_boundary.lua",
@@ -399,8 +399,8 @@
     },
     {
       "path": "config/official-weasel/lua/cn/cn_translator.lua",
-      "bytes": 35430,
-      "sha256": "abfd0370717de998ab63ac13b3d853f7a9aa9e284dacca29583f9b7ad70c00f4"
+      "bytes": 36693,
+      "sha256": "3566f763e09f415692bd4e8c9c3b2e18fd69251958ee9383e024edeca6361b0f"
     },
     {
       "path": "config/official-weasel/lua/data/cn_extra_forms.lua",
@@ -434,8 +434,8 @@
     },
     {
       "path": "config/official-weasel/lua/en/en_dlc.lua",
-      "bytes": 4517,
-      "sha256": "36419a204391b882f65e14ccab6549106632bc3b90de0f8e16cdba32aa457192"
+      "bytes": 6173,
+      "sha256": "4072f0f44a69c71a380f81cacbb07008507189aca1841988da55588c0f0238fd"
     },
     {
       "path": "config/official-weasel/lua/en/en_dlc_format.lua",
@@ -444,13 +444,13 @@
     },
     {
       "path": "config/official-weasel/lua/en/en_index.lua",
-      "bytes": 4277,
-      "sha256": "c196cefe3ca7f8094d582d09c71b4227bd1381f7dc56ebffbbaaf7c9e87a5b35"
+      "bytes": 5452,
+      "sha256": "3dac7cf6bd2835aff7afd7dbf6129316f1ae5a292661e3f69e0f5de91ec621f3"
     },
     {
       "path": "config/official-weasel/lua/en/en_indexed_translator.lua",
-      "bytes": 11660,
-      "sha256": "b74b5be4dceecd9450b9a2963cbd0953c85ed741954dd1888aefd0acec7f51cf"
+      "bytes": 12476,
+      "sha256": "c39ea06c2496047df861eb5b04701875196bf51903c55a8886dafdff6fb8eb5a"
     },
     {
       "path": "config/official-weasel/lua/en/en_processor.lua",
@@ -469,8 +469,8 @@
     },
     {
       "path": "config/official-weasel/lua/jp/jp_learning_match.lua",
-      "bytes": 2901,
-      "sha256": "0aad657408c5789d35a98d23a91f38decdbfa1ae29df2b07523bd6ba2bba5293"
+      "bytes": 3177,
+      "sha256": "93d3350a6d843fb9795ea2f57fc63ad7185e3cc26c5e700a3a6f39e888cf90d6"
     },
     {
       "path": "config/official-weasel/lua/jp/jp_memory.lua",
@@ -499,18 +499,23 @@
     },
     {
       "path": "config/official-weasel/lua/jp/jp_v.lua",
-      "bytes": 31720,
-      "sha256": "48888fdb381278c9e0a2cd4b6df8291d17fe75df2e11b964546427032e4f748c"
+      "bytes": 31773,
+      "sha256": "e10760e121745c2c38d79ed93ed09f44af2f4861c934f58e1f37406dca9ac0c2"
     },
     {
       "path": "config/official-weasel/lua/jp/jp_v_data.lua",
-      "bytes": 1974,
-      "sha256": "640472aeb9b871340b824e2ac9ddd72c0d67dd207b793d43fc6de0bfc3673cae"
+      "bytes": 2002,
+      "sha256": "f4ac42986be49e81fbc0b24ae655065598b52a492662c8e05918ec964814960d"
     },
     {
       "path": "config/official-weasel/lua/shared/draft_limit.lua",
-      "bytes": 4373,
-      "sha256": "1e3f83f3e8214017e3e1bfff622570d3b155a5491c80e80e9f78617361de1de6"
+      "bytes": 4991,
+      "sha256": "9c66bb1934b5d5667d0fdd5a48c6d7e904f8c02f013fd93297ec0559180a72c3"
+    },
+    {
+      "path": "config/official-weasel/lua/shared/literal_rows.lua",
+      "bytes": 1986,
+      "sha256": "9d4da69dc7f152ef830efd20f5b453a44d0e3b2580c5770fe71b510c65c2a240"
     },
     {
       "path": "config/official-weasel/lua/shared/on_demand_translator.lua",
@@ -524,8 +529,8 @@
     },
     {
       "path": "config/official-weasel/lua/shared/pc_probe_greek_proxy.lua",
-      "bytes": 7870,
-      "sha256": "ccb7d4e32ed3286f2af72e9471baad840d98000923eb6f29f6ccf1f867a4394c"
+      "bytes": 7939,
+      "sha256": "b042c0537b696d243131b48f234b688733b0c2e15590e281127263d61bc344be"
     },
     {
       "path": "config/official-weasel/lua/shared/scheme_data.lua",
@@ -576,6 +581,11 @@
       "path": "config/official-weasel/lua/ui/candidate_keys.lua",
       "bytes": 3729,
       "sha256": "af7d42a13ae3a3aa6361ae1a8b623d0e9a31c08979a0d4d1474c72972e908b5e"
+    },
+    {
+      "path": "config/official-weasel/lua/ui/draft_spelling.lua",
+      "bytes": 4783,
+      "sha256": "1f8a2e58c3f168d238a18062b9b8a2360502b42cacc3b72cc48d17fbda4daa7e"
     },
     {
       "path": "config/official-weasel/lua/ui/research_mode_filter.lua",
@@ -699,8 +709,8 @@
     },
     {
       "path": "config/official-weasel/profile-manifest.json",
-      "bytes": 31979,
-      "sha256": "3049717a363973b084fe73a24ae8fe0296f1a91f3fefdf466a91f8a24f1197e4"
+      "bytes": 32301,
+      "sha256": "3e06864118636fdf298ab61abd4e1fb77d8a262d80385333dc4bcce7d8019c91"
     },
     {
       "path": "config/official-weasel/project_radical.dict.yaml",
@@ -754,8 +764,8 @@
     },
     {
       "path": "config/official-weasel/samples/rime.lua",
-      "bytes": 1494,
-      "sha256": "41f3873ea57fcde2ea118b317ff1f08f2498f711e6c23831bb1c4f96c0698a72"
+      "bytes": 1496,
+      "sha256": "a06ae931fac37a6f49468079ddeb461f9fbde8644fa1e6c7bd56cc9230db08b6"
     },
     {
       "path": "config/official-weasel/samples/weasel.custom.yaml",
@@ -769,8 +779,8 @@
     },
     {
       "path": "config/official-weasel/stellae/appearance.yaml",
-      "bytes": 7091,
-      "sha256": "38cd928323561a31b28bace60d58f2fdfb2e5ef3f4b150825281fad70b50f521"
+      "bytes": 7135,
+      "sha256": "5ec1ed1ac77f3055b778d48ed468f0466b205fa8d831c7b67719370104702623"
     },
     {
       "path": "config/official-weasel/stellae/chinese.yaml",
@@ -1074,8 +1084,8 @@
     },
     {
       "path": "config/pc/config-source-manifest.json",
-      "bytes": 32028,
-      "sha256": "57c6bc25d3d81fed7f2a4273bdba9950df4759fa60677448fa29809fb65bf807"
+      "bytes": 32510,
+      "sha256": "545adadf1d607ae8ca863fe42a3386495c9df36914deefd910ed38515b725f2f"
     },
     {
       "path": "config/pc/default.custom.yaml",
@@ -1359,18 +1369,18 @@
     },
     {
       "path": "config/pc/lua/cn/cn_exact_processor.lua",
-      "bytes": 3379,
-      "sha256": "d642bcf76a415010c9a0af77dedcd6d47b125836ffaa0236923a3d76b186f722"
+      "bytes": 3404,
+      "sha256": "d381b7f06eac2ef451051fbae7c37538d905d14572752abde447449712e90e51"
     },
     {
       "path": "config/pc/lua/cn/cn_exact_spelling.lua",
-      "bytes": 3526,
-      "sha256": "b637ad56f742d29ab5ea8d4b8b6d1e9ed8a02d0e0c0d2de6b328b9cc1449e26f"
+      "bytes": 3644,
+      "sha256": "71a1e1727df165443981b89ac2f3c486a21cdfc9de3ff0e94723a444078d2e54"
     },
     {
       "path": "config/pc/lua/cn/cn_match.lua",
-      "bytes": 8311,
-      "sha256": "0506f042dfc2bad733904114b3f203b4409036d71a47de6d145d6b047b81662c"
+      "bytes": 9276,
+      "sha256": "bef1a4e3bbb5d7c3a676bbe61138047af170f1d377d6105fdb1669e56c2cd977"
     },
     {
       "path": "config/pc/lua/cn/cn_native_boundary.lua",
@@ -1404,8 +1414,8 @@
     },
     {
       "path": "config/pc/lua/cn/cn_translator.lua",
-      "bytes": 35430,
-      "sha256": "abfd0370717de998ab63ac13b3d853f7a9aa9e284dacca29583f9b7ad70c00f4"
+      "bytes": 36693,
+      "sha256": "3566f763e09f415692bd4e8c9c3b2e18fd69251958ee9383e024edeca6361b0f"
     },
     {
       "path": "config/pc/lua/data/cn_extra_forms.lua",
@@ -1439,8 +1449,8 @@
     },
     {
       "path": "config/pc/lua/en/en_dlc.lua",
-      "bytes": 4517,
-      "sha256": "36419a204391b882f65e14ccab6549106632bc3b90de0f8e16cdba32aa457192"
+      "bytes": 6173,
+      "sha256": "4072f0f44a69c71a380f81cacbb07008507189aca1841988da55588c0f0238fd"
     },
     {
       "path": "config/pc/lua/en/en_dlc_format.lua",
@@ -1449,13 +1459,13 @@
     },
     {
       "path": "config/pc/lua/en/en_index.lua",
-      "bytes": 4277,
-      "sha256": "c196cefe3ca7f8094d582d09c71b4227bd1381f7dc56ebffbbaaf7c9e87a5b35"
+      "bytes": 5452,
+      "sha256": "3dac7cf6bd2835aff7afd7dbf6129316f1ae5a292661e3f69e0f5de91ec621f3"
     },
     {
       "path": "config/pc/lua/en/en_indexed_translator.lua",
-      "bytes": 11660,
-      "sha256": "b74b5be4dceecd9450b9a2963cbd0953c85ed741954dd1888aefd0acec7f51cf"
+      "bytes": 12476,
+      "sha256": "c39ea06c2496047df861eb5b04701875196bf51903c55a8886dafdff6fb8eb5a"
     },
     {
       "path": "config/pc/lua/en/en_processor.lua",
@@ -1474,8 +1484,8 @@
     },
     {
       "path": "config/pc/lua/jp/jp_learning_match.lua",
-      "bytes": 2901,
-      "sha256": "0aad657408c5789d35a98d23a91f38decdbfa1ae29df2b07523bd6ba2bba5293"
+      "bytes": 3177,
+      "sha256": "93d3350a6d843fb9795ea2f57fc63ad7185e3cc26c5e700a3a6f39e888cf90d6"
     },
     {
       "path": "config/pc/lua/jp/jp_memory.lua",
@@ -1504,18 +1514,23 @@
     },
     {
       "path": "config/pc/lua/jp/jp_v.lua",
-      "bytes": 31720,
-      "sha256": "48888fdb381278c9e0a2cd4b6df8291d17fe75df2e11b964546427032e4f748c"
+      "bytes": 31773,
+      "sha256": "e10760e121745c2c38d79ed93ed09f44af2f4861c934f58e1f37406dca9ac0c2"
     },
     {
       "path": "config/pc/lua/jp/jp_v_data.lua",
-      "bytes": 1974,
-      "sha256": "640472aeb9b871340b824e2ac9ddd72c0d67dd207b793d43fc6de0bfc3673cae"
+      "bytes": 2002,
+      "sha256": "f4ac42986be49e81fbc0b24ae655065598b52a492662c8e05918ec964814960d"
     },
     {
       "path": "config/pc/lua/shared/draft_limit.lua",
-      "bytes": 4373,
-      "sha256": "1e3f83f3e8214017e3e1bfff622570d3b155a5491c80e80e9f78617361de1de6"
+      "bytes": 4991,
+      "sha256": "9c66bb1934b5d5667d0fdd5a48c6d7e904f8c02f013fd93297ec0559180a72c3"
+    },
+    {
+      "path": "config/pc/lua/shared/literal_rows.lua",
+      "bytes": 1986,
+      "sha256": "9d4da69dc7f152ef830efd20f5b453a44d0e3b2580c5770fe71b510c65c2a240"
     },
     {
       "path": "config/pc/lua/shared/on_demand_translator.lua",
@@ -1529,8 +1544,8 @@
     },
     {
       "path": "config/pc/lua/shared/pc_probe_greek_proxy.lua",
-      "bytes": 7870,
-      "sha256": "ccb7d4e32ed3286f2af72e9471baad840d98000923eb6f29f6ccf1f867a4394c"
+      "bytes": 7939,
+      "sha256": "b042c0537b696d243131b48f234b688733b0c2e15590e281127263d61bc344be"
     },
     {
       "path": "config/pc/lua/shared/scheme_data.lua",
@@ -1573,6 +1588,11 @@
       "sha256": "3eb2adf69d9dd59727978100d3b555ba6760768a7481f3387ae4b4fda24f2211"
     },
     {
+      "path": "config/pc/lua/ui/bracket_draft.lua",
+      "bytes": 23258,
+      "sha256": "c69b83d3f948702053336e9f2bf896adb70c93636a3950119c27f3260b646c2c"
+    },
+    {
       "path": "config/pc/lua/ui/candidate_comment_filter.lua",
       "bytes": 1820,
       "sha256": "dd5731609e9158389a5aa59c7749271d5120b1f38d9ea1da235cb09036262406"
@@ -1581,6 +1601,11 @@
       "path": "config/pc/lua/ui/candidate_keys.lua",
       "bytes": 3729,
       "sha256": "af7d42a13ae3a3aa6361ae1a8b623d0e9a31c08979a0d4d1474c72972e908b5e"
+    },
+    {
+      "path": "config/pc/lua/ui/draft_spelling.lua",
+      "bytes": 4783,
+      "sha256": "1f8a2e58c3f168d238a18062b9b8a2360502b42cacc3b72cc48d17fbda4daa7e"
     },
     {
       "path": "config/pc/lua/ui/research_mode_filter.lua",
@@ -1739,8 +1764,8 @@
     },
     {
       "path": "config/pc/rime.lua",
-      "bytes": 1494,
-      "sha256": "41f3873ea57fcde2ea118b317ff1f08f2498f711e6c23831bb1c4f96c0698a72"
+      "bytes": 1816,
+      "sha256": "cc740dd64ac4113e3122fbfc4597446c5795a9ec49477106eed9b9c0a1820816"
     },
     {
       "path": "config/pc/source-dependencies.json",
@@ -1754,13 +1779,13 @@
     },
     {
       "path": "config/pc/stellae/appearance.yaml",
-      "bytes": 7628,
-      "sha256": "b3f48ca2fdfc81461d803482fd6071a409984e708b20a1ac047a5c19a9ca1829"
+      "bytes": 7674,
+      "sha256": "cb2aedf7d8e81045f11b43b3f92aa4f93bb9c70d56a547f11b75d0354f582adf"
     },
     {
       "path": "config/pc/stellae/chinese.yaml",
-      "bytes": 3402,
-      "sha256": "d16024ee6595e68e38d11364563d2f2e1cea9852cc08d9941cc569d792c06721"
+      "bytes": 3510,
+      "sha256": "a7ced81eb7f8727c440705772941b4d0d71d98087bcdd30d5637c24d1ebe0827"
     },
     {
       "path": "config/pc/stellae/defaults.yaml",
@@ -1774,8 +1799,8 @@
     },
     {
       "path": "config/pc/stellae/japanese.yaml",
-      "bytes": 3930,
-      "sha256": "acb79a8a20bc6b500812bec7d76e2d1dc80076b73e286a78051b948422b72e95"
+      "bytes": 4038,
+      "sha256": "130a7a3afb4b158ac6809365e7e609ddfd44d2851c1612dabbbc309cd78f16f4"
     },
     {
       "path": "config/pc/stellae/spelling.yaml",
@@ -2204,8 +2229,8 @@
     },
     {
       "path": "docs/PC.md",
-      "bytes": 3064,
-      "sha256": "8f7cd3b2396936209383602f08fb8acb3614c784981f027bca86edb9e7e1fefe"
+      "bytes": 3869,
+      "sha256": "738b90173206c7a8302607a60825afe33ab5d7bd9c6e3e4bed3a873843f2f245"
     },
     {
       "path": "docs/STRUCTURE.md",
@@ -2349,8 +2374,8 @@
     },
     {
       "path": "licenses/build_index.py",
-      "bytes": 12259,
-      "sha256": "05a7aff11c32c067119f4680b9c4536a84f8653b061b9f7072dbee226468cfb3"
+      "bytes": 12457,
+      "sha256": "335de61e2c95fbb6d5fafd11d39f54cc79afbcc212994267fec11c50fdd625aa"
     },
     {
       "path": "licenses/english-core/CC-BY-3.0-legalcode.txt",
@@ -2404,8 +2429,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 251909,
-      "sha256": "57b1792cd02baa02ea4e1aaf3e31e812ffa5058fb52514dbdde716dc242ea34e"
+      "bytes": 253845,
+      "sha256": "316478c8cdc980fcde7ee4e0e0bfa75f47b54c2faac469505a6cac2f88301f72"
     },
     {
       "path": "licenses/layout-records.json",
@@ -2909,8 +2934,8 @@
     },
     {
       "path": "scripts/rebuild_profiles.py",
-      "bytes": 20448,
-      "sha256": "c601f13fa7042f0e57335e2a6467536358f6ffd3bf1b40ebab46939a02264f29"
+      "bytes": 21648,
+      "sha256": "92e275da209402e4e18aac825965afcc8b0b93482b4c28ca7ba9eef43dc8e71c"
     },
     {
       "path": "scripts/schemes/Prepare-ValidationEngines.ps1",
@@ -3044,8 +3069,8 @@
     },
     {
       "path": "tests/rebuilt-profile/Test-RebuiltProfile.ps1",
-      "bytes": 29675,
-      "sha256": "75c0d5398879589d230380699112d0ecd56adfa34831c1d4544c1eee8f8b5e45"
+      "bytes": 32888,
+      "sha256": "0f80a1f91786aff69ec4099236fa819c5959b2d44045ed041bc6f0dc3458143f"
     },
     {
       "path": "tests/schemes/Check-ChineseDlcTables.py",

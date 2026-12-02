@@ -1422,6 +1422,15 @@
       ]
     },
     {
+      "path": "native/brackets/BracketLookup.cpp",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "native/engine/librime-lua-n01.patch",
       "source_ids": [
         "project-code",
@@ -3388,6 +3397,18 @@
       "source_ids": []
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "schemes/LICENSE",
+        "schemes/docs/sources/official-weasel-sources.md"
+      ],
+      "path": "schemes/config/official-weasel/lua/shared/literal_rows.lua",
+      "source_ids": []
+    },
+    {
       "path": "schemes/config/official-weasel/lua/shared/on_demand_translator.lua",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -3568,6 +3589,18 @@
         "schemes/docs/sources/official-weasel-sources.md"
       ],
       "previous_path": "config/pc/lua/candidate_keys.lua",
+      "source_ids": []
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "schemes/LICENSE",
+        "schemes/docs/sources/official-weasel-sources.md"
+      ],
+      "path": "schemes/config/official-weasel/lua/ui/draft_spelling.lua",
       "source_ids": []
     },
     {
@@ -5842,6 +5875,17 @@
       "source_ids": []
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "schemes/LICENSE"
+      ],
+      "path": "schemes/config/pc/lua/shared/literal_rows.lua",
+      "source_ids": []
+    },
+    {
       "path": "schemes/config/pc/lua/shared/on_demand_translator.lua",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -5988,6 +6032,17 @@
       "source_ids": []
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "schemes/LICENSE"
+      ],
+      "path": "schemes/config/pc/lua/ui/bracket_draft.lua",
+      "source_ids": []
+    },
+    {
       "path": "schemes/config/pc/lua/ui/candidate_comment_filter.lua",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -6009,6 +6064,17 @@
         "schemes/LICENSE"
       ],
       "previous_path": "config/pc/lua/candidate_keys.lua",
+      "source_ids": []
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "schemes/LICENSE"
+      ],
+      "path": "schemes/config/pc/lua/ui/draft_spelling.lua",
       "source_ids": []
     },
     {
@@ -9543,6 +9609,15 @@
       ]
     },
     {
+      "path": "scripts/native/Build-BracketLookup.ps1",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/native/Build-Engine.ps1",
       "source_ids": [
         "project-code"
@@ -9642,6 +9717,15 @@
       ]
     },
     {
+      "path": "scripts/package/export_base_sources.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/package/index_bundle.py",
       "source_ids": [
         "project-code"
@@ -9679,6 +9763,15 @@
     },
     {
       "path": "scripts/package/render_installed_docs.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/package/stage_bracket_lookup.py",
       "source_ids": [
         "project-code"
       ],

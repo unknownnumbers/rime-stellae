@@ -19,6 +19,7 @@ select_hanzi = require('ui.select_hanzi')
 
 candidate_keys = require('ui.candidate_keys')
 
+
 -- Confirmed Japanese-v lookup and query information export.
 query_info_submit = require('tools.query_info_submit')
 jp_v = require('jp.jp_v')

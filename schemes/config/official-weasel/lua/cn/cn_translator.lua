@@ -1,7 +1,7 @@
 -- Chinese candidate ordering: exact and extended queries share one native Memory owner.
 local greek = require('shared.pc_probe_greek_proxy')
 local matcher = require('cn.cn_match')
-local forms = require('data.cn_forms')
+local forms = require('shared.literal_rows').open('data.cn_forms')
 local tolerance = require('cn.cn_tolerance')
 local normal_codec = require('cn.cn_normal_codec')
 local exact_spelling = require('cn.cn_exact_spelling')
@@ -10,6 +10,15 @@ local M = {}
 local native_boundary = require('cn.cn_native_boundary')
 local spacing = require('cn.cn_preedit_spacing')
 local orthography = require('cn.cn_orthography')
+
+-- Lua producers already yield Candidates. Merge them directly so that retiring
+-- a short-lived lane doesn't finalize a native Translation and collect the VM.
+local function candidate_iterator(produce, ...)
+  local args = table.pack(...)
+  return coroutine.wrap(function()
+    produce(table.unpack(args, 1, args.n))
+  end)
+end
 
 local function is_greek(text)
   if utf8.len(text) ~= 1 then return false end
@@ -30,7 +39,7 @@ local function is_completion(candidate)
   return candidate.type == 'completion'
 end
 
-local function classify(candidate, input, seg, env, cache)
+local function classify_spelling(candidate, input, seg, env, cache)
   local ending = candidate._end - seg.start
   if cache.exact_tail_cost and ending <= cache.exact_plan.exact_end
       and not cache.exact_tail_cost[ending + 1] then return nil end
@@ -90,6 +99,21 @@ local function classify(candidate, input, seg, env, cache)
     cache[key] = result
   end
   if result then return result[1], result[2], result[3], result[4] end
+end
+
+-- The merge compares each lane's current head several times before advancing.
+-- Reuse its decoded spelling until a boundary correction changes its span.
+local function classify(candidate, input, seg, env, cache)
+  if not cache.heads then cache.heads = setmetatable({}, {__mode='k'}) end
+  local start, ending, base = candidate.start, candidate._end, seg.start
+  local row = cache.heads[candidate]
+  if not row or row.start ~= start or row.ending ~= ending or row.base ~= base or row.input ~= input then
+    local kind, edits, code, completion = classify_spelling(candidate, input, seg, env, cache)
+    row = {start=start, ending=ending, base=base, input=input, kind=kind, edits=edits,
+           code=code, completion=completion}
+    cache.heads[candidate] = row
+  end
+  return row.kind,row.edits,row.code,row.completion
 end
 
 -- Query-local complete syllable endpoints, reused for ranking and boundaries.
@@ -337,12 +361,11 @@ local function chinese_query(input, seg, env, exact, cache, normal_only)
     -- spelling keeps this lane's complete-code query and native ownership.
     local query = cache.exact_plan and
       exact_spelling.encode(input, string.upper, normal_codec.encode, cache.exact_plan) or input:upper()
-    translation = Translation(boundary_query,input,seg,env,cache,query)
-  elseif normal_only then translation = Translation(normal_query, input, seg, env, cache)
-  else translation = Translation(boundary_query, input, seg, env, cache) end
-  if not translation then return end
+    translation = candidate_iterator(boundary_query,input,seg,env,cache,query)
+  elseif normal_only then translation = candidate_iterator(normal_query, input, seg, env, cache)
+  else translation = candidate_iterator(boundary_query, input, seg, env, cache) end
   local heap, span, base, order = {}, nil, math.huge, 0
-  for candidate in translation:iter() do
+  for candidate in translation do
     if not is_greek(candidate.text)
         and not (skip_single and is_single_hanzi(candidate.text)) then
       local kind, edits, code, completion = classify(candidate, input, seg, env, cache)
@@ -523,9 +546,7 @@ local function learned_score(candidate, input, seg, env, cache)
 end
 
 local function unmarked_query(func, input, seg, env, plan, argument)
-  local translation = Translation(func, input, seg, env, argument)
-  if not translation then return end
-  for candidate in translation:iter() do
+  for candidate in candidate_iterator(func, input, seg, env, argument) do
     if exact_spelling.unmarked(plan, candidate.start - seg.start + 1,
                                candidate._end - seg.start) then yield(candidate) end
   end
@@ -558,6 +579,12 @@ function M.func(input, seg, env)
   local match_cache, learned_scores = {}, {}
   if not env.only_chinese and env.engine.schema.schema_id == 'cn_stellae' then
     local suffix = env.engine.context.input:sub(seg.start + 1)
+    if suffix ~= input and suffix:find('[%[%]]') then
+      -- A middle caret can expose an ordinary syllable inside a projected
+      -- source. Constraints to its right apply only inside that source.
+      local part = require('ui.draft_spelling').parts(suffix, false, false)[1]
+      suffix = part and part.spelling or input
+    end
     if suffix:sub(1, #input) == input then match_cache.exact_plan = exact_spelling.parse(suffix) end
   end
   local plan = match_cache.exact_plan
@@ -573,32 +600,23 @@ function M.func(input, seg, env)
   end
   local normal_only = long_single_letter_abbreviations(input, seg, env)
   local full_results = not normal_only and
-    Translation(chinese_query, input, seg, env, true, match_cache) or nil
-  local normal_results = not whole and Translation(chinese_query, input, seg, env, false, match_cache, true)
+    candidate_iterator(chinese_query, input, seg, env, true, match_cache)
+  local normal_results = not whole and candidate_iterator(chinese_query, input, seg, env, false, match_cache, true)
   local _, letter_count = input:gsub('[a-z]', '')
   local extended_results = not whole and not normal_only and letter_count >= 3 and
-    Translation(chinese_query, input, seg, env, false, match_cache) or nil
+    candidate_iterator(chinese_query, input, seg, env, false, match_cache)
   local greek_results, english_results
   if not whole and not env.only_chinese then
     if match_cache.exact_plan then
-      greek_results = Translation(unmarked_query, greek.func, input, seg, env.symbol_env, match_cache.exact_plan)
-      english_results = Translation(unmarked_query, english.func, input, seg, env.english_env, match_cache.exact_plan, true)
+      greek_results = candidate_iterator(unmarked_query, greek.func, input, seg, env.symbol_env, match_cache.exact_plan)
+      english_results = candidate_iterator(unmarked_query, english.func, input, seg, env.english_env, match_cache.exact_plan, true)
     else
-      greek_results = Translation(greek.func, input, seg, env.symbol_env)
-      english_results = Translation(english.func, input, seg, env.english_env, true)
+      greek_results = candidate_iterator(greek.func, input, seg, env.symbol_env)
+      english_results = candidate_iterator(english.func, input, seg, env.english_env, true)
     end
   end
-  local fi, fs
-  if full_results then fi, fs = full_results:iter() end
-  local ni, ns
-  if normal_results then ni, ns = normal_results:iter() end
-  local xi, xs
-  if extended_results then xi, xs = extended_results:iter() end
-  local gi, gs, ei, es
-  if greek_results then gi, gs = greek_results:iter() end
-  if english_results then ei, es = english_results:iter() end
-  local f, n, x, g, e = fi and fi(fs), ni and ni(ns), xi and xi(xs),
-    gi and gi(gs), ei and ei(es)
+  local f, n, x, g, e = full_results and full_results(), normal_results and normal_results(),
+    extended_results and extended_results(), greek_results and greek_results(), english_results and english_results()
   spacing.record(env,input,seg.start,match_cache)
   local complete_end = seg.start + #input
   local function normal_whole(value)
@@ -752,11 +770,11 @@ function M.func(input, seg, env)
         end
       end
     end
-    if source == 'full' then f = fi(fs)
-    elseif source == 'normal' then n = ni(ns)
-    elseif source == 'extended' then x = xi(xs)
-    elseif source == 'symbol' then g = gi(gs)
-    elseif source == 'english' then e = ei(es) end
+    if source == 'full' then f = full_results()
+    elseif source == 'normal' then n = normal_results()
+    elseif source == 'extended' then x = extended_results()
+    elseif source == 'symbol' then g = greek_results()
+    elseif source == 'english' then e = english_results() end
   end
 end
 

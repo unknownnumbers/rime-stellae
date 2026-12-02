@@ -1,12 +1,12 @@
 {
   "schema": "stellae-frontend-source-files/1",
   "upstreamCommit": "9cc96e20dc71b80876b12f689bb5863c76c2a7ed",
-  "patchSha256": "718820f1cefb82e58db0dca9eecf19fe680553b2cbfef1733b5040240476804a",
+  "patchSha256": "848706ee99512b3ad2ce7e11e1ff9841a9f10f5d887969513e10c6cb15516b08",
   "files": [
     {
       "path": "RimeWithWeasel/RimeWithWeasel.cpp",
-      "sha256": "f29d67b8ebc66b7305ea997f02dd79c069807eebcbdac2cc4ab22a2a41f4fe54",
-      "bytes": 74437,
+      "sha256": "0ca93ed24949eeb416fc704d6c52a806eecdec71864a9678abef82c99933c2e4",
+      "bytes": 76620,
       "replayMatchesFrozen": true
     },
     {
@@ -479,14 +479,14 @@
     },
     {
       "path": "WeaselUI/WeaselPanel.cpp",
-      "sha256": "8877e271dcd3d844b5f1f9a91a061aeb8dea49e358b46a69bda95574915f4597",
-      "bytes": 53230,
+      "sha256": "20c5938d1371742cce7068c2ac16cb60ae4d2647098e0d3e226ba1c036998f0d",
+      "bytes": 54236,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselUI/WeaselPanel.h",
-      "sha256": "4c6dbb6d60da072ca680277c28d5af258a12dceec23a607b969d3c27f196bc49",
-      "bytes": 5291,
+      "sha256": "1a6ea9a0f6a91204c872a13940939e55f0df151c08f4ea2017ef4ddae6571e4d",
+      "bytes": 5372,
       "replayMatchesFrozen": true
     },
     {
@@ -557,8 +557,8 @@
     },
     {
       "path": "include/RimeWithWeasel.h",
-      "sha256": "7517d12090777013d9c18760c4a4f643093df866d961ab5f289b1dddca0d437a",
-      "bytes": 6032,
+      "sha256": "2c8d61f290a6d525b4912e1b2f8ff2a8d45ce9efb71d7a7e2eb18f0532f9c7c9",
+      "bytes": 6054,
       "replayMatchesFrozen": true
     },
     {
@@ -589,6 +589,12 @@
       "path": "include/WeaselIPC.h",
       "sha256": "dc36aa75f73b5dddc6769ad3c1b8f3082df4f9aedbeeb36a08ce49ce86856d5e",
       "bytes": 6749,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "include/WeaselIPCData.h",
+      "sha256": "c5e9553e0fcd251eb04bf7561d971281442b92264024810b0472deb2966705da",
+      "bytes": 16915,
       "replayMatchesFrozen": true
     },
     {

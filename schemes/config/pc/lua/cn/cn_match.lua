@@ -56,8 +56,23 @@ end
 function M.classify(raw, decoded_syllables, forms, segment_input, extras, base, plan)
   plan = plan or exact.parse(segment_input or raw)
   if #decoded_syllables == 0 then return nil end
+  local canonical = not plan and table.concat(decoded_syllables) == raw
   for _, syllable in ipairs(decoded_syllables) do
-    if not forms[syllable] then return nil end
+    local entry = forms[syllable]
+    if not entry then return nil end
+    if canonical and entry.values[syllable] ~= 0 then canonical = false end
+  end
+  if canonical then return 0,0 end
+
+  -- Without separators, every remaining syllable consumes at least one
+  -- letter and at most its longest dictionary spelling.
+  local max_tail
+  if #raw >= 8 and #decoded_syllables > 1 and raw:match('^[a-z]+$') then
+    max_tail = {[#decoded_syllables+1]=0}
+    for i=#decoded_syllables,1,-1 do
+      max_tail[i] = max_tail[i+1] + forms[decoded_syllables[i]].max_length
+    end
+    if #raw > max_tail[1] or #raw < #decoded_syllables then return nil end
   end
 
   -- A partial candidate may cover two letters inside a longer unconfirmed input.
@@ -78,7 +93,13 @@ function M.classify(raw, decoded_syllables, forms, segment_input, extras, base, 
     local best_kind, best_edits
     local spellings = forms[decoded_syllables[index]]
     local extra = extras and extras[decoded_syllables[index]]
-    for length = 1, math.min(spellings.max_length, #raw - position + 1) do
+    local remaining = #raw - position + 1
+    local first, last = 1, math.min(spellings.max_length,remaining)
+    if max_tail then
+      first = math.max(first,remaining-max_tail[index+1])
+      last = math.min(last,remaining-(#decoded_syllables-index))
+    end
+    for length = first,last do
       local form_kind, cost = form(spellings, extra, raw:sub(position, position + length - 1))
       if form_kind and (form_kind ~= 2 or letter_count >= 3) then
         local next_position = advance(raw, position, length, form_kind, plan, base)
@@ -90,6 +111,7 @@ function M.classify(raw, decoded_syllables, forms, segment_input, extras, base, 
           if best_kind == nil or kind < best_kind
               or (kind == best_kind and edits < best_edits) then
             best_kind, best_edits = kind, edits
+            if kind == 0 and edits == 0 then break end
           end
         end
       end

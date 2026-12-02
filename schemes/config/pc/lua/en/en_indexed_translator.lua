@@ -6,6 +6,15 @@ local scheme_data = require('shared.scheme_data')
 
 local function identity(code, text) return code .. '\t' .. text end
 
+local function lower_bound(words, key)
+  local low, high = 1, #words + 1
+  while low < high do
+    local mid = (low + high) // 2
+    if words[mid] < key then low = mid + 1 else high = mid end
+  end
+  return low
+end
+
 local function vocabulary(directory, words)
   if vocab_cache[directory] then return vocab_cache[directory] end
   local frequency = {}
@@ -18,7 +27,23 @@ local function vocabulary(directory, words)
   end
   -- The binary index already owns the same sorted, immutable vocabulary.
   -- Keep its word_id order and share the array with prefix lookup.
-  local result = {words=words, frequency=frequency}
+  local counts = {}
+  for id,word in ipairs(words) do
+    counts[id] = string.pack('<i8',frequency[word] or -1)
+    frequency[word] = nil
+  end
+  local packed = table.concat(counts)
+  local function frequency_at(id)
+    local value = string.unpack('<i8',packed,8*(id-1)+1)
+    if value >= 0 then return value end
+  end
+  local extra = {}
+  for word,count in pairs(frequency) do extra[word] = count end
+  local by_word = setmetatable(extra, {__index=function(_,word)
+    local id = lower_bound(words,word)
+    if words[id] == word then return frequency_at(id) end
+  end})
+  local result = {words=words, frequency=by_word, frequency_at=frequency_at}
   vocab_cache[directory] = result
   return result
 end
@@ -78,15 +103,14 @@ local function display(item, input, style)
   return ordinary_display(item.word, input, style)
 end
 
-local function prefix_words(words, prefix)
-  local low, high = 1, #words + 1
-  while low < high do
-    local mid = (low + high) // 2
-    if words[mid] < prefix then low = mid + 1 else high = mid end
-  end
+local function prefix_words(words, prefix, allow_completion)
+  local low = lower_bound(words,prefix)
   return function()
     local word = words[low]
-    if word and word:sub(1, #prefix) == prefix then low = low + 1; return word end
+    if word and (word == prefix or allow_completion and word:sub(1, #prefix) == prefix) then
+      low = low + 1
+      return word, low-1
+    end
   end
 end
 
@@ -126,8 +150,8 @@ local function lookup(input, env, chinese)
     end
   end
   local users, items = {}, {}
-  local function learned(code, word)
-    if env.vocab.frequency[word] and code == word and word:sub(1,#lower) == lower then
+  local function learned(code, word, base_frequency)
+    if base_frequency and code == word and word:sub(1,#lower) == lower then
       return learned_prefix[word]
     end
     if not users[code] then
@@ -139,13 +163,14 @@ local function lookup(input, env, chinese)
     end
     return users[code][word]
   end
-  local function add(code, word, tier, edit, definition)
+  local function add(code, word, tier, edit, definition, base_id)
     if definition and definition.expansion == 1 then tier = math.max(tier, 1) end
     local id = identity(code, word)
     local old = items[id]
     if old and (old.tier < tier or (old.tier == tier and old.edit <= edit)) then return end
-    local entry = learned(code, word)
-    local frequency = env.vocab.frequency[word] or definition.frequency
+    local base_frequency = base_id and env.vocab.frequency_at(base_id) or env.vocab.frequency[word]
+    local entry = learned(code, word, base_frequency)
+    local frequency = base_frequency or definition.frequency
     local shown = definition and definition.shown or env.ext.display[word]
     local item = {id=id, code=code, word=word, tier=tier, edit=edit,
       entry=entry, learned=entry ~= nil, quality=entry and entry.weight or frequency,
@@ -157,19 +182,19 @@ local function lookup(input, env, chinese)
         - tier * 0.1
     items[id] = item
   end
-  for word in prefix_words(env.vocab.words, lower) do
-    if word == lower or allow_prefix then add(word, word, word == lower and 0 or 1, 0) end
+  for word,id in prefix_words(env.vocab.words, lower, allow_prefix) do
+    add(word, word, word == lower and 0 or 1, 0, nil, id)
   end
   local function add_alias(source, alias, tier, edit)
     for _, definition in ipairs(source.aliases[alias]) do
       add(definition.code, definition.word, tier, edit, definition)
     end
   end
-  for alias in prefix_words(env.ext.words, lower) do
-    if alias == lower or allow_prefix then add_alias(env.ext, alias, alias == lower and 0 or 1, 0) end
+  for alias in prefix_words(env.ext.words, lower, allow_prefix) do
+    add_alias(env.ext, alias, alias == lower and 0 or 1, 0)
   end
-  for alias in prefix_words(env.dlc.words, lower) do
-    if alias == lower or allow_prefix then add_alias(env.dlc, alias, alias == lower and 0 or 1, 0) end
+  for alias in prefix_words(env.dlc.words, lower, allow_prefix) do
+    add_alias(env.dlc, alias, alias == lower and 0 or 1, 0)
   end
   if budget > 0 and style ~= 'mixed' then
     for _, match in ipairs(env.index:suggest(lower, budget)) do

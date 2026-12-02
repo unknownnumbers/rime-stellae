@@ -30,6 +30,21 @@ local function deletion_keys(query, budget)
   return seen, count
 end
 
+-- At distance one, unrestricted Damerau-Levenshtein admits exactly one
+-- insertion, deletion, substitution, or transposition of adjacent bytes.
+local function one_edit(a,b)
+  if a == b then return 0 end
+  if #a > #b then a,b=b,a end
+  local i=1
+  while i<=#a and a:byte(i)==b:byte(i) do i=i+1 end
+  if #a ~= #b then
+    return #b==#a+1 and a:sub(i)==b:sub(i+1) and 1 or 2
+  end
+  if a:sub(i+1)==b:sub(i+1) then return 1 end
+  return a:byte(i)==b:byte(i+1) and a:byte(i+1)==b:byte(i)
+      and a:sub(i+2)==b:sub(i+2) and 1 or 2
+end
+
 local function lookup(index, key)
   local padded = key .. string.rep('\0', KEY_WIDTH - #key)
   local low, high = 1, index.key_count
@@ -50,10 +65,24 @@ end
 function M.load(directory)
   directory = directory:gsub('[\\/]+$', '')
   if cache[directory] then return cache[directory] end
-  local words = {}
-  for word in read_file(directory .. '/words.txt'):gmatch('[^\r\n]+') do
-    words[#words + 1] = word
+  -- Word IDs index the original file directly. The GC need not traverse a
+  -- separate Lua string for every English word on each candidate update.
+  local text = read_file(directory .. '/words.txt')
+  local records = {}
+  for first, last in text:gmatch('()[^\r\n]+()') do
+    records[#records+1] = string.pack('<I4I4',first,last-1)
   end
+  local offsets = table.concat(records)
+  local count = #records
+  local words = setmetatable({}, {
+    __len=function() return count end,
+    __index=function(_,id)
+      if type(id) == 'number' and id >= 1 and id <= count then
+        local first,last = string.unpack('<I4I4',offsets,8*(id-1)+1)
+        return text:sub(first,last)
+      end
+    end,
+  })
   local keys = read_file(directory .. '/keys.bin')
   local postings = read_file(directory .. '/postings.bin')
   assert(#keys % RECORD_SIZE == 0 and #postings % 4 == 0, 'Invalid English index record size')
@@ -103,7 +132,7 @@ function Index:suggest(query, budget)
           local word = self.words[word_id]
           if math.abs(#query - #word) <= budget then
             stats.distance_checks = stats.distance_checks + 1
-            local edits = distance(query, word)
+            local edits = budget == 1 and one_edit(query, word) or distance(query, word)
             if edits > 0 and edits <= budget then
               results[#results + 1] = {word=word, edit=edits}
             end

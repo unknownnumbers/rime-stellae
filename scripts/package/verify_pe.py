@@ -118,8 +118,14 @@ def main():
             first_party = path.name.lower().startswith("stellae") or path.name.lower() == "rime.dll"
             if first_party and any(record["pathKind"] != "basename" for record in result["codeView"]):
                 errors.append(f"Non-neutral CodeView path: {relative}")
+            if first_party:
+                raw = path.read_bytes()
+                if re.search(rb"[A-Za-z]:[\\/]Users[\\/][^\\/\x00\r\n]+[\\/]", raw.replace(b"\0", b""), re.I):
+                    errors.append(f"Non-portable path in native image: {relative}")
             for dependency in result["imports"]:
-                if dependency == "rime.dll" and not (path.parent / "rime.dll").is_file():
+                # Rime loads this module inside its own x64 process.
+                loader = root if relative == "shared-payload/data/lua/ui/stellae_bracket_lookup.dll" else path.parent
+                if dependency == "rime.dll" and not (loader / "rime.dll").is_file():
                     errors.append(f"Missing sibling engine: {relative}")
             entries.append({"path": relative, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), **result})
         except (ValueError, struct.error) as error:

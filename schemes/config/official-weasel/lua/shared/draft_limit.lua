@@ -14,7 +14,7 @@ function M.shape(raw, schema_id, english, limits, confirmed)
     mode = 'japanese'
     if raw:sub(1, 2) == 'vV' or raw:sub(1, 2) == 'qQ' or raw:sub(1, 2) == 'xX' then
       prefix = math.max(0, 2 - confirmed)
-      local last = raw:sub(-1)
+      local last = raw:match("([vV])['/;%[%]]*$")
       -- Only vV has a reading suffix. qQ/xX keep the same two-byte prefix
       -- throughout this draft without reserving an invented closing marker.
       if raw:sub(1, 2) == 'vV' and #raw > 2
@@ -26,8 +26,21 @@ function M.shape(raw, schema_id, english, limits, confirmed)
     mode, prefix = 'radical', 2
     if #pending > 2 and pending:sub(-1) == 'U' then suffix = 1 end
   elseif confirmed == 0 and raw:match('^U%x*$') then mode, prefix = 'unicode', 1 end
+  local body = #pending-prefix-suffix
+  if (mode == 'chinese' or mode == 'japanese') and pending:find("['/;%[%]]") then
+    local _, markers = pending:gsub("['/;%[%]]", '')
+    body = body - markers
+    if mode == 'japanese' and raw:match("^v[a-z]") and raw:sub(1,2) ~= 'vu' and raw:find("'", 1, true) then
+      for group, first in raw:gmatch("(['/;%[%]]+)()") do
+        if group:find("'", 1, true) then
+          local width = #require('ui.draft_spelling').mode_prefix(raw:sub(first))
+          body = body - math.max(0, first+width-1-math.max(first-1, confirmed))
+        end
+      end
+    end
+  end
   return {mode=mode, prefix=prefix, suffix=suffix,
-          body=#pending-prefix-suffix, limit=limits[mode], confirmed=confirmed}
+          body=body, limit=limits[mode], confirmed=confirmed}
 end
 
 function M.allowed(raw, caret, character, schema_id, english, limits, confirmed)

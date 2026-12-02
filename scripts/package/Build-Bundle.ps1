@@ -86,6 +86,10 @@ $stage=Join-Path $output 'stage/output'
 if($LASTEXITCODE){throw 'Bundle source assembly failed'}
 & python (Join-Path $PSScriptRoot 'apply_frontend_overlays.py') --stage $stage --products $nativeProducts --sources $nativeSources --source-ref $SourceRef @engineArguments
 if($LASTEXITCODE){throw 'Native frontend verification failed'}
+$lookupBuild=Join-Path $output 'bracket-lookup'
+& (Join-Path $repo 'scripts/native/Build-BracketLookup.ps1') -Engine (Join-Path $stage 'rime.dll') -EngineSources (Join-Path $engineSourceDirectory 'engine-n01-x64-source.zip') -OutputDirectory $lookupBuild
+& python (Join-Path $PSScriptRoot 'stage_bracket_lookup.py') --stage $stage --image (Join-Path $lookupBuild 'stellae_bracket_lookup.dll') --source-ref $SourceRef
+if($LASTEXITCODE){throw 'Bracket lookup module staging failed'}
 & python (Join-Path $PSScriptRoot 'render_installed_docs.py') --repository $repo --output-directory $stage --ref $SourceRef
 if($LASTEXITCODE){throw 'Documentation rendering failed'}
 & python (Join-Path $PSScriptRoot 'index_bundle.py') --stage $stage --ref $SourceRef
@@ -114,7 +118,9 @@ if($LASTEXITCODE){throw 'Final installer extraction failed'}
 if($LASTEXITCODE){throw 'Final installer payload verification failed'}
 $parts=Join-Path $output 'source-parts'
 $null=New-Item -ItemType Directory -Path $parts
-Copy-Item -LiteralPath $baseSources,$scheme -Destination $parts
+& python (Join-Path $PSScriptRoot 'export_base_sources.py') $baseSources (Join-Path $parts 'frontend-61052-source.zip')
+if($LASTEXITCODE){throw 'Public frontend source export failed'}
+Copy-Item -LiteralPath $scheme -Destination $parts
 if($runtimeSources){
   Get-ChildItem -LiteralPath $engineSourceDirectory -File | Copy-Item -Destination $parts
 }

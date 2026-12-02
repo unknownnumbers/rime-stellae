@@ -19,6 +19,11 @@ select_hanzi = require('ui.select_hanzi')
 
 candidate_keys = require('ui.candidate_keys')
 
+local brackets = require('ui.bracket_draft')
+bracket_processor = brackets.processor
+bracket_segmentor = brackets.segmentor
+bracket_filter = brackets.filter
+
 -- Confirmed Japanese-v lookup and query information export.
 query_info_submit = require('tools.query_info_submit')
 jp_v = require('jp.jp_v')
@@ -26,14 +31,16 @@ jp_v_processor = jp_v.processor
 jp_v_segmentor = jp_v.segmentor
 jp_v_translator = jp_v.translator
 jp_v_filter = jp_v.filter
+jp_v_filter.tags_match = brackets.ordinary_segment
 
 jp_query = require('jp.jp_query')
 jp_query_processor = jp_query.processor
 jp_query_segmentor = jp_query.segmentor
-jp_query_translator = jp_query.translator
+jp_query_translator = brackets.with_translator(jp_query.translator)
 jp_query_filter = jp_query.filter
+jp_query_filter.tags_match = brackets.ordinary_segment
 
 -- Isolated exact whole-draft Japanese symbol names.
 jp_named_symbols = require('jp.jp_named_symbols')
 
-official_translator = require('shared.on_demand_translator')
+official_translator = brackets.with_translator(require('shared.on_demand_translator'))

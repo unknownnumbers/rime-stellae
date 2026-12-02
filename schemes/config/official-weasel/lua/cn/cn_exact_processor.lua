@@ -20,7 +20,7 @@ function M.func(key, env)
   local pending = ctx.input:sub(confirmed + 1)
   -- Caps Lock can capitalize ordinary Pinyin. Fold it when applying a
   -- Chinese spelling marker, after excluding English and tool segments.
-  local spelling = (code == 0x2f or code == 0x3b) and key:caps() and pending:lower() or pending
+  local spelling = code ~= 0xffff and key:caps() and pending:lower() or pending
   if not spelling:match('^[a-z\'/; ]+$') then return 2 end
   if code == 0xffff then
     if caret < confirmed or caret >= #ctx.input
@@ -32,16 +32,16 @@ function M.func(key, env)
     ctx:delete_input(1)
     return 1
   end
-  if caret <= confirmed then return 2 end
+  if caret <= confirmed then return 1 end
   local offset = caret - confirmed
   local left = spelling:sub(1, offset)
   -- An unknown spelling may still be closed and edited. Only the ordinary
   -- Chinese draft shape and a nonempty block immediately to the left matter.
-  if code == 0x27 then
-    -- Retain a separator after the confirmed prefix inside the draft.
-    if left:sub(-1) ~= ';' then return 2 end
-  elseif not left:match('[a-z]$') then return 2 end
   local marker = string.char(code)
+  local before = left:match("['/;]*$")
+  local after = spelling:sub(offset+1):match("^['/;]*")
+  if (before .. after):find(marker, 1, true) then return 1 end
+  if not left:sub(1, #left - #before):match('[a-z]$') then return 1 end
   if require('shared.draft_limit').allow_context(ctx, env.engine.schema, marker) then
     if spelling == pending then
       ctx:push_input(marker)
@@ -66,7 +66,7 @@ function M.segmentor.func(segmentation, env)
   -- caret. Unmarked spelling and other input tools retain their segmentors.
   local word = input:match('^[a-z\'/; ]+')
   local marker = word and word:find('[/;]')
-  if not marker or not word:sub(1, marker - 1):match('[a-z]$') then return true end
+  if not marker or not word:sub(1, marker - 1):match("[a-z]'*$") then return true end
   local segment = Segment(start, start + #word)
   segment.tags = Set({'abc'})
   segmentation:add_segment(segment)

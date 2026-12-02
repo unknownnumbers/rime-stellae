@@ -6,21 +6,20 @@ function M.parse(input)
   if not input:find('[/;]') then return nil end
   local plan = {input=input, locks={}, closing={}, prefix_markers={}, whole=false, invalid=false}
   local first = 1
-  for position = 1, #input do
-    local character = input:sub(position, position)
-    if character == ';' then
-      if not input:sub(position-1, position-1):match('[a-z]') then plan.invalid = true end
-      plan.prefix_markers[position] = true
-      plan.exact_end = position
-      first = position+1
-    elseif character == '/' then
-      local lock = {first=first, last=position-1, closing=position}
+  for position, group, after in input:gmatch("()([' /;]+)()") do
+    local slash, semicolon = group:find('/', 1, true), group:find(';', 1, true)
+    if (slash or semicolon) and position == first then plan.invalid = true end
+    if slash then
+      local closing = position + slash - 1
+      local lock = {first=first, last=position-1, closing=closing}
       plan.locks[#plan.locks+1] = lock
-      plan.closing[position] = lock
-      first = position+1
-    elseif character == "'" or character == ' ' then
-      first = position+1
+      plan.closing[closing] = lock
     end
+    if semicolon then
+      plan.prefix_markers[position + semicolon - 1] = true
+      plan.exact_end = after - 1
+    end
+    first = after
   end
   plan.whole = plan.exact_end == #input
   return plan
@@ -52,7 +51,10 @@ function M.encode(input, free, confirmed, plan)
   confirmed = confirmed or free
   plan = plan or M.parse(input)
   -- Preserve byte offsets when representing prefix markers in the native query.
-  input = (input:gsub(';', "'"))
+  input = (input:gsub("[' /;]+", function(group)
+    if group:find('/', 1, true) then return '/' .. ("'"):rep(#group-1) end
+    return (group:gsub(';', "'"))
+  end))
   local ending = math.min(plan and plan.exact_end or 0, #input)
   return encode_atoms(input:sub(1, ending), confirmed)
       .. encode_atoms(input:sub(ending+1), free)

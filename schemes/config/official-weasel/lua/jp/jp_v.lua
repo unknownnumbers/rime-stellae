@@ -474,6 +474,7 @@ local function kana_tail(query, start, ending, env)
 end
 
 function M.translator.func(_, seg, env)
+  if seg:has_tag('stellae_bracket') then return end
   local ctx = env.engine.context
   if ctx:get_option('ascii_mode') then return end
   local state = M.parse(ctx, seg.start)

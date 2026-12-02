@@ -19,6 +19,7 @@ patch:
   engine/processors:
     - lua_processor@probe_global_mode
     - lua_processor@draft_limit
+    - lua_processor@bracket_processor
     - lua_processor@cn_exact_processor
     - lua_processor@en_processor
     - lua_processor@query_info_submit
@@ -41,6 +42,7 @@ patch:
     - simplifier
     - uniquifier
     - lua_filter@candidate_comment_filter
+    - lua_filter@bracket_filter
   ascii_composer/switch_key:
     Shift_L: noop
     Shift_R: noop
@@ -69,6 +71,7 @@ patch:
 
   schema/dependencies: [stroke, project_radical, project_radical_parts, english_full]
   engine/segmentors:
+    - lua_segmentor@bracket_segmentor
     - lua_segmentor@en_segmentor
     - lua_segmentor@tool_segmentor
     - lua_segmentor@cn_exact_segmentor

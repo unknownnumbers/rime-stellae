@@ -1,6 +1,6 @@
 {
   "schema": "stellae-native-sources/1",
-  "date": "2026-11-26",
+  "date": "2026-12-02",
   "status": "source-inputs-pinned; validation is recorded in docs/BUILD.md",
   "productComposition": {
     "frontend": "0.17.4.61052; x64 Server/Deployer with x64/x86 TSF and legacy IME application clients",
@@ -53,7 +53,7 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "718820f1cefb82e58db0dca9eecf19fe680553b2cbfef1733b5040240476804a",
+      "sha256": "848706ee99512b3ad2ce7e11e1ff9841a9f10f5d887969513e10c6cb15516b08",
       "source": "weasel"
     },
     {

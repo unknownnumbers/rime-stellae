@@ -1656,6 +1656,17 @@
       "previous_path": "config/pc/lua/draft_limit.lua"
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE",
+        "docs/sources/official-weasel-sources.md"
+      ],
+      "path": "config/official-weasel/lua/shared/literal_rows.lua"
+    },
+    {
       "path": "config/official-weasel/lua/shared/on_demand_translator.lua",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -1826,6 +1837,17 @@
         "docs/sources/official-weasel-sources.md"
       ],
       "previous_path": "config/pc/lua/candidate_keys.lua"
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE",
+        "docs/sources/official-weasel-sources.md"
+      ],
+      "path": "config/official-weasel/lua/ui/draft_spelling.lua"
     },
     {
       "path": "config/official-weasel/lua/ui/research_mode_filter.lua",
@@ -3970,6 +3992,16 @@
       "previous_path": "config/pc/lua/draft_limit.lua"
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "config/pc/lua/shared/literal_rows.lua"
+    },
+    {
       "path": "config/pc/lua/shared/on_demand_translator.lua",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -4107,6 +4139,16 @@
       "previous_path": "config/pc/lua/u_translator.lua"
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "config/pc/lua/ui/bracket_draft.lua"
+    },
+    {
       "path": "config/pc/lua/ui/candidate_comment_filter.lua",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -4127,6 +4169,16 @@
         "LICENSE"
       ],
       "previous_path": "config/pc/lua/candidate_keys.lua"
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "config/pc/lua/ui/draft_spelling.lua"
     },
     {
       "path": "config/pc/lua/ui/research_mode_filter.lua",

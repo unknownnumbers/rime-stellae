@@ -109,6 +109,9 @@ def official_record(path: str, old: dict[str, dict]) -> dict:
 
 
 def classify(path: str, old: dict[str, dict], layout: dict[str, dict]) -> dict:
+    if path in {'config/pc/lua/ui/bracket_draft.lua', 'config/pc/lua/ui/draft_spelling.lua',
+                'config/pc/lua/shared/literal_rows.lua'}:
+        return copy.deepcopy(ORIGINAL_PROGRAM)
     if path in layout:
         return copy.deepcopy(layout[path])
     if path in {

@@ -52,6 +52,7 @@ weasel:
     hilited_back_color: 0x00000000
     hilited_shadow_color: 0x00000000
     candidate_text_color: 0xfffed898 # RGB #98D8FE
+    bracket_inactive_text_color: 0xffb3b3b3
     candidate_back_color: 0x00000000
     candidate_border_color: 0x00000000
     candidate_shadow_color: 0x00000000

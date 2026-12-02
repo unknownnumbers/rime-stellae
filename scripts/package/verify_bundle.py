@@ -129,6 +129,18 @@ for row in native_rows:
 staged_images = {path.relative_to(a.stage).as_posix() for path in a.stage.rglob('*')
                  if path.is_file() and path.suffix.lower() in suffixes
                  and not path.relative_to(a.stage).as_posix().startswith('archives/')}
+if (shared / 'lua/ui/bracket_draft.lua').is_file():
+    reader = 'data/lua/ui/stellae_bracket_lookup.dll'
+    staged_reader = 'shared-payload/' + reader
+    reader_file = a.stage / staged_reader
+    origin = current.pop(reader, {})
+    if (origin.get('source') != 'bracketLookup' or origin.get('source_ref') != source_ref
+            or origin.get('corresponding_source') != 'native/brackets/BracketLookup.cpp'
+            or staged_reader not in staged_images or image_machine(reader_file) != MACHINES['x64']
+            or digest(reader_file) != origin.get('sha256') or installed.get(reader, {}).get('sha256') != origin['sha256']
+            or origin['sha256'] not in hashes):
+        raise SystemExit('The x64 Stellae bracket reader is missing or differs.')
+    staged_images.remove(staged_reader)
 if len(base_images) != 14 - len(excluded) or set(current) != set(base_images) or staged_images != set(base_images):
     raise SystemExit('The complete native image set differs')
 expected = ({name: arch for arch, products in frontend_products(inputs['nativeFrontend']).items() for name in products}

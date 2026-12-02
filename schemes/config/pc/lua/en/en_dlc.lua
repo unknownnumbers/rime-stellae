@@ -59,6 +59,47 @@ local function suggest(indexes, query, budget)
   return matches
 end
 
+-- The installed catalog may have tens of thousands of aliases. Its records
+-- stay immutable, so keep one byte buffer and decode just the requested group.
+local function packed_aliases(groups, words)
+  local blocks, offsets, position = {}, {}, 1
+  local format = '<s4s4s4i8Bs4B'
+  for i,alias in ipairs(words) do
+    local group = groups[alias]
+    local rows = {string.pack('<I4',#group)}
+    for _,r in ipairs(group) do
+      rows[#rows+1] = string.pack(format,r.code,r.word,r.shown or '',r.frequency,
+                                  r.expansion,r.parent or '',r.optional and 1 or 0)
+    end
+    local block = table.concat(rows)
+    blocks[i], offsets[alias] = block, position
+    position = position + #block
+  end
+  local bytes = table.concat(blocks)
+  local function group_at(alias)
+    local start = offsets[alias]
+    if not start then return nil end
+    local count, cursor = string.unpack('<I4',bytes,start)
+    local group = {}
+    for i=1,count do
+      local code,word,shown,frequency,expansion,parent,optional
+      code,word,shown,frequency,expansion,parent,optional,cursor = string.unpack(format,bytes,cursor)
+      group[i] = {code=code,word=word,shown=shown~='' and shown or nil,frequency=frequency,
+                  expansion=expansion,parent=parent~='' and parent or nil,optional=optional==1 or nil}
+    end
+    return group
+  end
+  return setmetatable({}, {
+    __index=function(_,alias) return group_at(alias) end,
+    __pairs=function()
+      return function(_,previous)
+        local alias = next(offsets,previous)
+        if alias then return alias,group_at(alias) end
+      end,nil,nil
+    end,
+  })
+end
+
 function M.load(vocab, extensions)
   local root = rime_api.get_user_data_dir() .. '/stellae_dlc/'
   if cached and cached.root == root and cached.vocab == vocab and cached.extensions == extensions then
@@ -115,7 +156,7 @@ function M.load(vocab, extensions)
   end
   table.sort(words)
   local correction = {suggest=function(_, query, budget) return suggest(indexes, query, budget) end}
-  local result = {aliases=aliases, words=words, ordinary=ordinary, index=correction}
+  local result = {aliases=packed_aliases(aliases,words), words=words, ordinary=ordinary, index=correction}
   cached = {root=root, vocab=vocab, extensions=extensions, value=result}
   return result
 end

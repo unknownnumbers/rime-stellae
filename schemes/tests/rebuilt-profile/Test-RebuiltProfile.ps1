@@ -53,6 +53,47 @@ Write-Utf8 (Join-Path $out 'sources.json') ($sourceRows|ConvertTo-Json -Depth 4)
 $probe=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'RimeProbe.cs'))
 $extra=@'
 public static class RebuildProbe {
+  [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+  delegate void Notice(IntPtr context, UIntPtr id, IntPtr type, IntPtr value);
+  [DllImport(@"__RIME_ENGINE_DLL__", CallingConvention=CallingConvention.Cdecl)]
+  static extern void RimeSetNotificationHandler(Notice handler, IntPtr context);
+  [DllImport(@"__RIME_ENGINE_DLL__", CallingConvention=CallingConvention.Cdecl)]
+  public static extern void RimeCleanupAllSessions();
+  public static int ReadersOnNewClientThreads() {
+    int readers=0;
+    Notice observer=delegate(IntPtr ctx, UIntPtr id, IntPtr type, IntPtr value) {
+      if (Marshal.PtrToStringAnsi(type)=="option" &&
+          Marshal.PtrToStringAnsi(value)=="_stellae_bracket_reader") readers++;
+    };
+    RimeSetNotificationHandler(observer,IntPtr.Zero);
+    try {
+      // The Windows service gives every pipe connection its own worker.
+      for(int i=0;i<6;i++) {
+        Exception error=null;
+        var thread=new System.Threading.Thread(delegate() {
+          var session=RimeProbe.RimeCreateSession();
+          try {
+            if(RimeProbe.RimeSelectSchema(session,"cn_stellae")==0) throw new Exception("No Chinese schema");
+            RimeProbe.RimeSetOption(session,"ascii_mode",0);
+            RimeProbe.RimeSetOption(session,"research_english",0);
+            foreach(char key in "haode[ba") {
+              RimeProbe.RimeProcessKey(session,key,0);
+              RimeProbe.RimeProcessKey(session,key,0x40000000);
+            }
+            if(RimeProbe.Input(session)!="haode[ba" || PageSize(session)<1)
+              throw new Exception("No bracket continuation");
+          } catch(Exception e){ error=e; }
+          finally { RimeProbe.RimeDestroySession(session); }
+        });
+        thread.Start(); thread.Join();
+        if(error!=null) throw error;
+      }
+    } finally {
+      RimeSetNotificationHandler(null,IntPtr.Zero);
+      GC.KeepAlive(observer);
+    }
+    return readers;
+  }
   public static int PageSize(UIntPtr session) {
     var c = new RimeProbe.Context { data_size = Marshal.SizeOf(typeof(RimeProbe.Context))-4 };
     if (RimeProbe.RimeGetContext(session, ref c)==0) return -1;
@@ -62,7 +103,7 @@ public static class RebuildProbe {
   }
 }
 '@
-Add-Type -TypeDefinition ($probe.Replace('__RIME_ENGINE_DLL__',$dll)+"`n"+$extra)
+Add-Type -TypeDefinition (($probe+"`n"+$extra).Replace('__RIME_ENGINE_DLL__',$dll))
 $traits=[RimeProbe+Traits]::new()
 $traits.data_size=[Runtime.InteropServices.Marshal]::SizeOf($traits)-4
 $traits.min_log_level=1
@@ -118,6 +159,7 @@ function Read-SyntheticLearning([string]$label){
   [void][RimeProbe]::RimeDestroySession($session)
   $script:session=[UIntPtr]::Zero
   $file=Join-Path $out ('delete-'+$label+'.tsv')
+  [RebuildProbe]::RimeCleanupAllSessions()
   if([RimeProbe]::ExportUserDict('cn_stellae',$file) -lt 0){throw 'Could not export synthetic deletion records.'}
   Open-PC
   $counts=@{}
@@ -234,6 +276,9 @@ function Export-Poem([string]$label){
   [void][RimeProbe]::RimeDestroySession($session)
   $script:session=[UIntPtr]::Zero
   $file=Join-Path $out ($label+'.tsv')
+  # The deployer enters maintenance before opening its offline dictionary reader.
+  # This test owns its engine, including the shared candidate lookup sessions.
+  [RebuildProbe]::RimeCleanupAllSessions()
   if([RimeProbe]::ExportUserDict('cn_stellae',$file) -lt 0){throw 'Synthetic native learning export failed.'}
   $rows=@(foreach($line in [IO.File]::ReadLines($file)){
     if($line -and -not $line.StartsWith('#')){
@@ -379,8 +424,25 @@ try{
     @('wifimima',@('Wi-Fi 密码','Wi-Fi 密碼'))
   )){Candidate-Case $case[0] @() $case[1]}
   foreach($bracket in @(@(0x5b,'你'),@(0x5d,'好'))){
-    Compose 'nihao';[void](Press $bracket[0]);$picked=[RimeProbe]::ReadCommit($session)
+    Compose 'nihao';[void](Press $bracket[0])
+    if($Kind -eq 'pc'){
+      Record ('bracket stays in draft '+[char]$bracket[0]) (([RimeProbe]::Input($session) -ceq ('nihao'+[char]$bracket[0])) -and ![RimeProbe]::ReadCommit($session)) ([RimeProbe]::Input($session))
+      [void](Press 0x20)
+    }
+    $picked=[RimeProbe]::ReadCommit($session)
     Record ('ordinary Chinese bracket pick '+[char]$bracket[0]) ($picked -ceq $bracket[1]) $picked
+  }
+  if($Kind -eq 'pc'){
+    $newReaders=[RebuildProbe]::ReadersOnNewClientThreads()
+    Record 'connection workers reuse the Chinese lookup session' ($newReaders -le 1) $newReaders
+    Compose 'haode[]ba'
+    $stops=foreach($mask in 0,0,0,1,1,1){
+      [void](Press 0xff09 $mask)
+      [RimeProbe]::Caret($session)
+    }
+    Record 'Tab skips bracket runs and retains native syllables' (($stops -join ',') -eq '3,7,9,7,3,0' -and [RimeProbe]::Input($session) -ceq 'haode[]ba' -and ![RimeProbe]::ReadCommit($session)) $stops
+    [void](Press 0x5b)
+    Record 'bracket at the beginning does not submit the active word' ([RimeProbe]::Input($session) -ceq 'haode[]ba' -and ![RimeProbe]::ReadCommit($session)) ([RimeProbe]::Input($session))
   }
   Compose 'nihao';$chinesePage=[RebuildProbe]::PageSize($session)
   [RimeProbe]::RimeSetOption($session,'research_english',1)
@@ -418,6 +480,7 @@ try{
   [RimeProbe]::RimeClearComposition($session)
   [void][RimeProbe]::RimeDestroySession($session);$session=[UIntPtr]::Zero
   $jpLearning=Join-Path $out 'jp-family-learning.tsv'
+  [RebuildProbe]::RimeCleanupAllSessions()
   $exported=[RimeProbe]::ExportUserDict('jp_kanji',$jpLearning)
   $ownRows=@(if($exported -ge 0){[IO.File]::ReadLines($jpLearning)|Where-Object {$_ -and -not $_.StartsWith('#')} })
   $ownHan=@($ownRows|Where-Object {($_ -split "`t")[0] -ceq '我' -and [int](($_ -split "`t")[2]) -gt 0})

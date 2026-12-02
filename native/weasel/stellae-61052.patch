@@ -1,5 +1,5 @@
 diff --git a/RimeWithWeasel/RimeWithWeasel.cpp b/RimeWithWeasel/RimeWithWeasel.cpp
-index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8b56c01d6 100644
+index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d167d0e64c3 100644
 --- a/RimeWithWeasel/RimeWithWeasel.cpp
 +++ b/RimeWithWeasel/RimeWithWeasel.cpp
 @@ -1,4 +1,4 @@
@@ -8,15 +8,17 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  #include <logging.h>
  #include <RimeWithWeasel.h>
  #include <StringAlgorithm.hpp>
-@@ -7,6 +7,7 @@
+@@ -7,6 +7,9 @@
  #include <boost/algorithm/string.hpp>
  #include <vector>
  
 +#include <cstring>
++#include <charconv>
++#include <string_view>
  #include <filesystem>
  #include <map>
  #include <regex>
-@@ -31,6 +32,105 @@ typedef enum { COLOR_ABGR = 0, COLOR_ARGB, COLOR_RGBA } ColorFormat;
+@@ -31,6 +34,105 @@ typedef enum { COLOR_ABGR = 0, COLOR_ARGB, COLOR_RGBA } ColorFormat;
  using namespace weasel;
  
  static RimeApi* rime_api;
@@ -122,7 +124,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  WeaselSessionId _GenerateNewWeaselSessionId(SessionStatusMap sm, DWORD pid) {
    if (sm.empty())
      return (WeaselSessionId)(pid + 1);
-@@ -46,7 +146,7 @@ static void CleanOldLogs() {
+@@ -46,7 +148,7 @@ static void CleanOldLogs() {
    time_t now = time(NULL);
    strftime(ymd, sizeof(ymd), ".%Y%m%d", localtime(&now));
    std::string today(ymd);
@@ -131,7 +133,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    std::string dir = WeaselLogPath().string();
    if (!fs::exists(fs::path(dir)))
      return;
-@@ -110,22 +210,6 @@ bool _UpdateUIStyleColor(RimeConfig* config,
+@@ -110,22 +212,6 @@ bool _UpdateUIStyleColor(RimeConfig* config,
                           std::string color = "");
  void _LoadAppOptions(RimeConfig* config, AppOptionsByAppName& app_options);
  
@@ -154,7 +156,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  void RimeWithWeaselHandler::_Setup() {
    RIME_STRUCT(RimeTraits, weasel_traits);
    std::string shared_dir = wtou8(WeaselSharedDataPath().wstring());
-@@ -137,7 +221,7 @@ void RimeWithWeaselHandler::_Setup() {
+@@ -137,7 +223,7 @@ void RimeWithWeaselHandler::_Setup() {
    weasel_traits.distribution_name = distribution_name.c_str();
    weasel_traits.distribution_code_name = WEASEL_CODE_NAME;
    weasel_traits.distribution_version = WEASEL_VERSION;
@@ -163,7 +165,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    std::string log_dir = WeaselLogPath().u8string();
    weasel_traits.log_dir = log_dir.c_str();
    rime_api->setup(&weasel_traits);
-@@ -160,7 +244,7 @@ void RimeWithWeaselHandler::Initialize() {
+@@ -160,7 +246,7 @@ void RimeWithWeaselHandler::Initialize() {
    CleanOldLogs();
  
    RimeConfig config = {NULL};
@@ -172,7 +174,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
      if (m_ui) {
        _UpdateUIStyle(&config, m_ui, true);
        _UpdateShowNotifications(&config, true);
-@@ -189,6 +273,8 @@ void RimeWithWeaselHandler::Initialize() {
+@@ -189,6 +275,8 @@ void RimeWithWeaselHandler::Initialize() {
  }
  
  void RimeWithWeaselHandler::Finalize() {
@@ -181,7 +183,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    m_active_session = 0;
    m_disabled = true;
    m_session_status_map.clear();
-@@ -235,59 +321,62 @@ DWORD RimeWithWeaselHandler::AddSession(LPWSTR buffer, EatLine eat) {
+@@ -235,59 +323,62 @@ DWORD RimeWithWeaselHandler::AddSession(LPWSTR buffer, EatLine eat) {
    RIME_STRUCT(RimeStatus, status);
    if (rime_api->get_status(session_id, &status)) {
      std::string schema_id = status.schema_id;
@@ -269,7 +271,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  
    for (auto& pair : m_session_status_map) {
      RIME_STRUCT(RimeStatus, status);
-@@ -300,7 +389,12 @@ void RimeWithWeaselHandler::UpdateColorTheme(BOOL darkMode) {
+@@ -300,7 +391,12 @@ void RimeWithWeaselHandler::UpdateColorTheme(BOOL darkMode) {
        rime_api->free_status(&status);
      }
    }
@@ -283,7 +285,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  }
  
  BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
-@@ -310,11 +404,50 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
+@@ -310,11 +406,50 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
               << ", mask = " << keyEvent.mask << ", ipc_id = " << ipc_id;
    if (m_disabled)
      return FALSE;
@@ -337,7 +339,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
      bool isVimBackInCommandMode =
          (keyEvent.keycode == ibus::Keycode::Escape) ||
          ((keyEvent.mask & (1 << 2)) &&
-@@ -328,8 +461,17 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
+@@ -328,8 +463,17 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
      }
    }
    _Respond(ipc_id, eat);
@@ -356,7 +358,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    return (BOOL)handled;
  }
  
-@@ -337,18 +479,18 @@ void RimeWithWeaselHandler::CommitComposition(WeaselSessionId ipc_id) {
+@@ -337,18 +481,18 @@ void RimeWithWeaselHandler::CommitComposition(WeaselSessionId ipc_id) {
    DLOG(INFO) << "Commit composition: ipc_id = " << ipc_id;
    if (m_disabled)
      return;
@@ -377,7 +379,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  }
  
  void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
-@@ -358,6 +500,7 @@ void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
+@@ -358,6 +502,7 @@ void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
               << ", index = " << index;
    if (m_disabled)
      return;
@@ -385,7 +387,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    rime_api->select_candidate_on_current_page(to_session_id(ipc_id), index);
  }
  
-@@ -367,6 +510,7 @@ bool RimeWithWeaselHandler::HighlightCandidateOnCurrentPage(
+@@ -367,6 +512,7 @@ bool RimeWithWeaselHandler::HighlightCandidateOnCurrentPage(
      EatLine eat) {
    DLOG(INFO) << "highlight candidate on current page, ipc_id = " << ipc_id
               << ", index = " << index;
@@ -393,7 +395,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    bool res = rime_api->highlight_candidate_on_current_page(
        to_session_id(ipc_id), index);
    _Respond(ipc_id, eat);
-@@ -379,23 +523,67 @@ bool RimeWithWeaselHandler::ChangePage(bool backward,
+@@ -379,23 +525,67 @@ bool RimeWithWeaselHandler::ChangePage(bool backward,
                                         EatLine eat) {
    DLOG(INFO) << "change page, ipc_id = " << ipc_id
               << (backward ? "backward" : "foreward");
@@ -463,7 +465,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    if (m_ui)
      m_ui->Hide();
    m_active_session = 0;
-@@ -406,20 +594,61 @@ void RimeWithWeaselHandler::UpdateInputPosition(RECT const& rc,
+@@ -406,20 +596,61 @@ void RimeWithWeaselHandler::UpdateInputPosition(RECT const& rc,
    DLOG(INFO) << "Update input position: (" << rc.left << ", " << rc.top
               << "), ipc_id = " << ipc_id
               << ", m_active_session = " << m_active_session;
@@ -533,7 +535,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  
  void RimeWithWeaselHandler::OnNotify(void* context_object,
                                       uintptr_t session_id,
-@@ -430,19 +659,35 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
+@@ -430,19 +661,35 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
        reinterpret_cast<RimeWithWeaselHandler*>(context_object);
    if (!self || !message_type || !message_value)
      return;
@@ -573,7 +575,70 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  }
  
  void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
-@@ -537,16 +782,16 @@ void RimeWithWeaselHandler::EndMaintenance() {
+@@ -495,16 +742,57 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
+   rime_api->set_option(session_id, "soft_cursor", Bool(!inline_preedit));
+ }
+ 
++// [stellae-pick:prefix:start:end:size] followed by the UTF-8 display word and
++// its ordinary comment. Rime keeps the projected text for native selection.
++static bool ReadBracketDisplay(std::string_view data, int muted,
++                               Text& text, Text& comment) {
++  constexpr std::string_view marker = "[stellae-pick:";
++  if (data.substr(0, marker.size()) != marker) return false;
++  data.remove_prefix(marker.size());
++  size_t offsets[4]{};
++  for (size_t i = 0; i < 4; ++i) {
++    const auto stop = data.find(i == 3 ? ']' : ':');
++    if (stop == std::string_view::npos) return false;
++    const auto last = data.data() + stop;
++    const auto parsed = std::from_chars(data.data(), last, offsets[i]);
++    if (parsed.ec != std::errc{} || parsed.ptr != last) return false;
++    data.remove_prefix(stop + 1);
++  }
++  const auto [prefix, start, end, size] = offsets;
++  if (prefix > start || start >= end || end > size || size > data.size()) return false;
++  auto display = [&](size_t bytes) {
++    return escape_string(u8tow(std::string(data.substr(0, bytes))));
++  };
++  text.str = display(size);
++  text.attributes.clear();
++  auto dim = [&](size_t first, size_t last) {
++    if (first == last) return;
++    TextAttribute range(static_cast<int>(display(first).size()),
++                        static_cast<int>(display(last).size()), BRACKET_MUTED);
++    // For candidate color runs the optional third range value is ABGR.
++    range.range.cursor = muted;
++    text.attributes.push_back(range);
++  };
++  dim(prefix, start);
++  dim(end, size);
++  comment.str = escape_string(u8tow(std::string(data.substr(size))));
++  return true;
++}
++
+ void RimeWithWeaselHandler::_GetCandidateInfo(CandidateInfo& cinfo,
+-                                              RimeContext& ctx) {
++                                              RimeContext& ctx, int muted) {
+   cinfo.candies.resize(ctx.menu.num_candidates);
+   cinfo.comments.resize(ctx.menu.num_candidates);
+   cinfo.labels.resize(ctx.menu.num_candidates);
+   for (int i = 0; i < ctx.menu.num_candidates; ++i) {
+-    cinfo.candies[i].str = escape_string(u8tow(ctx.menu.candidates[i].text));
+-    if (ctx.menu.candidates[i].comment) {
+-      cinfo.comments[i].str =
+-          escape_string(u8tow(ctx.menu.candidates[i].comment));
++    const auto& candidate = ctx.menu.candidates[i];
++    cinfo.candies[i].clear();
++    cinfo.comments[i].clear();
++    if (!candidate.comment || !ReadBracketDisplay(candidate.comment, muted,
++            cinfo.candies[i], cinfo.comments[i])) {
++      cinfo.candies[i].str = escape_string(u8tow(candidate.text));
++      if (candidate.comment)
++        cinfo.comments[i].str = escape_string(u8tow(candidate.comment));
+     }
+     if (RIME_STRUCT_HAS_MEMBER(ctx, ctx.select_labels) && ctx.select_labels) {
+       cinfo.labels[i].str = escape_string(u8tow(ctx.select_labels[i]));
+@@ -537,16 +825,16 @@ void RimeWithWeaselHandler::EndMaintenance() {
  void RimeWithWeaselHandler::SetOption(WeaselSessionId ipc_id,
                                        const std::string& opt,
                                        bool val) {
@@ -598,7 +663,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    }
  }
  
-@@ -555,7 +800,7 @@ void RimeWithWeaselHandler::OnUpdateUI(std::function<void()> const& cb) {
+@@ -555,7 +843,7 @@ void RimeWithWeaselHandler::OnUpdateUI(std::function<void()> const& cb) {
  }
  
  bool RimeWithWeaselHandler::_IsDeployerRunning() {
@@ -607,7 +672,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    bool deployer_detected = hMutex && GetLastError() == ERROR_ALREADY_EXISTS;
    if (hMutex) {
      CloseHandle(hMutex);
-@@ -563,14 +808,30 @@ bool RimeWithWeaselHandler::_IsDeployerRunning() {
+@@ -563,14 +851,30 @@ bool RimeWithWeaselHandler::_IsDeployerRunning() {
    return deployer_detected;
  }
  
@@ -641,14 +706,15 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    RimeSessionId session_id = to_session_id(ipc_id);
    bool is_tsf = _IsSessionTSF(session_id);
  
-@@ -578,12 +839,16 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
+@@ -578,12 +882,16 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
      weasel_status.disabled = m_disabled;
  
    _GetStatus(weasel_status, ipc_id, weasel_context);
 +  _RefreshModeStyle(ipc_id);
  
    if (!is_tsf) {
-     _GetContext(weasel_context, session_id);
+-    _GetContext(weasel_context, session_id);
++    _GetContext(weasel_context, session_id, get_session_status(ipc_id).style.bracket_inactive_text_color);
    }
  
    SessionStatus& session_status = get_session_status(ipc_id);
@@ -658,7 +724,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    if (rime_api->get_option(session_id, "inline_preedit"))
      session_status.style.client_caps |= INLINE_PREEDIT_CAPABLE;
    else
-@@ -592,17 +857,23 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
+@@ -592,17 +900,23 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
    if (weasel_status.composing && !is_tsf) {
      m_ui->Update(weasel_context, weasel_status);
      m_ui->Show();
@@ -688,7 +754,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  }
  
  void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
-@@ -613,11 +884,16 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -613,11 +927,16 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
    RimeConfig config;
    if (!rime_api->schema_open(schema_id.c_str(), &config))
      return;
@@ -709,7 +775,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    UIStyle& style = session_status.style;
    // load schema color style config
    const int BUF_SIZE = 255;
-@@ -631,7 +907,7 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -631,7 +950,7 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
        rime_api->config_end(&preset);
      } else {
        RimeConfig weaselconfig;
@@ -718,7 +784,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
          _UpdateUIStyleColor(&weaselconfig, style, color_name);
          rime_api->config_close(&weaselconfig);
        }
-@@ -643,31 +919,79 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -643,31 +962,79 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
      update_color_scheme();
    // load schema icon start
    {
@@ -819,7 +885,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  }
  
  void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
-@@ -678,9 +1002,9 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
+@@ -678,9 +1045,9 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
    rime_api->get_property(session_id, "client_app", _app_name,
                           sizeof(_app_name) - 1);
    std::string app_name(_app_name);
@@ -831,7 +897,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    bool inline_preedit = session_status.style.inline_preedit;
    bool found = false;
    if (!app_name.empty()) {
-@@ -720,54 +1044,55 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
+@@ -720,54 +1087,55 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
      _UpdateInlinePreeditStatus(ipc_id);
  }
  
@@ -903,7 +969,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
      m_ui->Update(ctx, status);
      if (m_show_notifications_time)
        m_ui->ShowWithTimeout(m_show_notifications_time);
-@@ -785,6 +1110,7 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
+@@ -785,6 +1153,7 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
  }
  
  bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
@@ -911,7 +977,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
    std::set<std::string> actions;
    std::list<std::string> messages;
  
-@@ -803,23 +1129,14 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -803,23 +1172,14 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
    RIME_STRUCT(RimeStatus, status);
    if (rime_api->get_status(session_id, &status)) {
      is_composing = !!status.is_composing;
@@ -940,7 +1006,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
        }
      }
      session_status.status = status;
-@@ -830,6 +1147,8 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -830,6 +1190,8 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
    if (rime_api->get_context(session_id, &ctx)) {
      if (is_composing) {
        actions.insert("ctx");
@@ -949,7 +1015,34 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
        switch (session_status.style.preedit_type) {
          case UIStyle::PREVIEW:
            if (ctx.commit_text_preview != NULL) {
-@@ -919,40 +1238,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -866,7 +1228,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+           break;
+         case UIStyle::PREVIEW_ALL:
+           CandidateInfo cinfo;
+-          _GetCandidateInfo(cinfo, ctx);
++          _GetCandidateInfo(cinfo, ctx, session_status.style.bracket_inactive_text_color);
+           std::string topush = std::string("ctx.preedit=") +
+                                escape_string<char>(ctx.composition.preedit) +
+                                "  [";
+@@ -886,7 +1248,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+             std::string prefix =
+                 (i != ctx.menu.highlighted_candidate_index) ? "" : mark_text;
+             topush += " " + prefix + escape_string(label) +
+-                      escape_string<char>(ctx.menu.candidates[i].text) + " " +
++                      wtou8(cinfo.candies.at(i).str) + " " +
+                       escape_string(comment);
+           }
+           messages.push_back(topush + " ]\n");
+@@ -910,7 +1272,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+       CandidateInfo cinfo;
+       std::wstringstream ss;
+       boost::archive::text_woarchive oa(ss);
+-      _GetCandidateInfo(cinfo, ctx);
++      _GetCandidateInfo(cinfo, ctx, session_status.style.bracket_inactive_text_color);
+ 
+       oa << cinfo;
+ 
+@@ -919,40 +1281,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
      rime_api->free_context(&ctx);
    }
  
@@ -994,7 +1087,15 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
  }
  
  static inline COLORREF blend_colors(COLORREF fcolor, COLORREF bcolor) {
-@@ -1427,9 +1716,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1385,6 +1717,7 @@ static bool _UpdateUIStyleColor(RimeConfig* config,
+     COLOR("hilited_comment_text_color", style.hilited_comment_text_color,
+           style.hilited_label_text_color);
+     COLOR("hilited_mark_color", style.hilited_mark_color, 0);
++    COLOR("bracket_inactive_text_color", style.bracket_inactive_text_color, style.comment_text_color);
+ #undef COLOR
+     return true;
+   }
+@@ -1427,9 +1760,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
      stat.composing = !!status.is_composing;
      stat.disabled = !!status.is_disabled;
      stat.full_shape = !!status.is_full_shape;
@@ -1007,7 +1108,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
        if (schema_id != ".default") {  // don't load for schema select menu
          bool inline_preedit = session_status.style.inline_preedit;
          _LoadSchemaSpecificSettings(ipc_id, schema_id);
-@@ -1437,15 +1727,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1437,15 +1771,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
          if (session_status.style.inline_preedit != inline_preedit)
            // in case of inline_preedit set in schema
            _UpdateInlinePreeditStatus(ipc_id);
@@ -1027,10 +1128,12 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
        }
      }
      rime_api->free_status(&status);
-@@ -1454,10 +1739,12 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1453,11 +1782,13 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+ }
  
  void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
-                                         RimeSessionId session_id) {
+-                                        RimeSessionId session_id) {
++                                        RimeSessionId session_id, int muted) {
 +  weasel_context.aux.str.clear();
    RIME_STRUCT(RimeContext, ctx);
    if (rime_api->get_context(session_id, &ctx)) {
@@ -1040,6 +1143,15 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..a85e2dfe415d5941e8fa495d266ad3c8
        if (ctx.composition.sel_start < ctx.composition.sel_end) {
          TextAttribute attr;
          attr.type = HIGHLIGHTED;
+@@ -1471,7 +1802,7 @@ void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
+     }
+     if (ctx.menu.num_candidates) {
+       CandidateInfo& cinfo(weasel_context.cinfo);
+-      _GetCandidateInfo(cinfo, ctx);
++      _GetCandidateInfo(cinfo, ctx, muted);
+     }
+     rime_api->free_context(&ctx);
+   }
 diff --git a/RimeWithWeasel/WeaselUtility.cpp b/RimeWithWeasel/WeaselUtility.cpp
 index 9a07343..76c3f16 100644
 --- a/RimeWithWeasel/WeaselUtility.cpp
@@ -18910,7 +19022,7 @@ index fee38f6..1128727 100644
                                     height + size.cy);
      _candidateTextRects[i].OffsetRect(offsetX, offsetY);
 diff --git a/WeaselUI/WeaselPanel.cpp b/WeaselUI/WeaselPanel.cpp
-index 18964a0..cf3a309 100644
+index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..a43a363d0a2fd657977978cbc11bdfcb4a09386b 100644
 --- a/WeaselUI/WeaselPanel.cpp
 +++ b/WeaselUI/WeaselPanel.cpp
 @@ -64,6 +64,7 @@ WeaselPanel::WeaselPanel(weasel::UI& ui)
@@ -19149,7 +19261,7 @@ index 18964a0..cf3a309 100644
            rect.OffsetRect(0, m_offsetys[i]);
          _TextOut(rect, text.c_str(), text.length(), candidate_text_color,
 -                 txtFormat.Get());
-+                 txtFormat.Get(), &comments.at(i).str);
++                 txtFormat.Get(), &comments.at(i).str, &candidates.at(i).attributes);
        }
        // Draw comment
        std::wstring comment = comments.at(i).str;
@@ -19242,17 +19354,18 @@ index 18964a0..cf3a309 100644
    // if ascii_tip_follow_cursor set, move tip icon to mouse cursor
    if (m_style.ascii_tip_follow_cursor && m_ctx.empty() &&
        (!m_status.composing) && m_layout->ShouldDisplayStatusIcon()) {
-@@ -1226,7 +1281,8 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1226,7 +1281,9 @@ void WeaselPanel::_TextOut(const CRect& rc,
                             const std::wstring& psz,
                             const size_t& cch,
                             const int& inColor,
 -                           IDWriteTextFormat1* const pTextFormat) {
 +                           IDWriteTextFormat1* const pTextFormat,
-+                           const std::wstring* candidate_comment) {
++                           const std::wstring* candidate_comment,
++                           const std::vector<weasel::TextAttribute>* attributes) {
    if (pTextFormat == NULL)
      return;
    float r = (float)(GetRValue(inColor)) / 255.0f;
-@@ -1239,8 +1295,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1239,8 +1296,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
    } else
      pDWR->SetBrushColor(D2D1::ColorF(r, g, b, alpha));
  
@@ -19272,8 +19385,31 @@ index 18964a0..cf3a309 100644
    if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT) {
      DWRITE_FLOW_DIRECTION flow = m_style.vertical_text_left_to_right
                                       ? DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT
+@@ -1261,6 +1327,22 @@ void WeaselPanel::_TextOut(const CRect& rc,
+     offsety += omt.top;
+ 
+   if (pDWR->pTextLayout != NULL) {
++    if (attributes) {
++      for (const auto& attr : *attributes) {
++        const auto& run = attr.range;
++        if (attr.type != weasel::BRACKET_MUTED || run.start < 0 ||
++            run.end <= run.start || static_cast<size_t>(run.end) > cch) continue;
++        const unsigned int color = static_cast<unsigned int>(run.cursor);
++        Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> brush;
++        const D2D1_COLOR_F ink = D2D1::ColorF(GetRValue(color) / 255.f,
++            GetGValue(color) / 255.f, GetBValue(color) / 255.f, (color >> 24) / 255.f);
++        if (SUCCEEDED(pDWR->pRenderTarget->CreateSolidColorBrush(ink, brush.GetAddressOf()))) {
++          DWRITE_TEXT_RANGE range{static_cast<UINT32>(run.start),
++                                  static_cast<UINT32>(run.end - run.start)};
++          pDWR->pTextLayout->SetDrawingEffect(brush.Get(), range);
++        }
++      }
++    }
+     pDWR->DrawTextLayoutAt({offsetx, offsety});
+ #if 0
+     D2D1_RECT_F rectf =  D2D1::RectF(offsetx, offsety, offsetx + rc.Width(), offsety + rc.Height());
 diff --git a/WeaselUI/WeaselPanel.h b/WeaselUI/WeaselPanel.h
-index 478e798..92cd0b4 100644
+index 478e79863ae4f1752a53b54715841b106f0ecf61..fd6be4159ef2b6a28ea37a496e903dce1b10ebcf 100644
 --- a/WeaselUI/WeaselPanel.h
 +++ b/WeaselUI/WeaselPanel.h
 @@ -35,6 +35,7 @@ class WeaselPanel
@@ -19308,17 +19444,18 @@ index 478e798..92cd0b4 100644
  
   private:
    template <typename T>
-@@ -99,7 +99,8 @@ class WeaselPanel
+@@ -99,7 +99,9 @@ class WeaselPanel
                  const std::wstring& psz,
                  const size_t& cch,
                  const int& inColor,
 -                IDWriteTextFormat1* const pTextFormat = NULL);
 +                IDWriteTextFormat1* const pTextFormat = NULL,
-+                const std::wstring* candidate_comment = nullptr);
++                const std::wstring* candidate_comment = nullptr,
++                const std::vector<weasel::TextAttribute>* attributes = nullptr);
  
    void _LayerUpdate(const CRect& rc, CDCHandle dc);
  
-@@ -107,6 +108,8 @@ class WeaselPanel
+@@ -107,6 +109,8 @@ class WeaselPanel
    weasel::Context& m_ctx;
    weasel::Context& m_octx;
    weasel::Status& m_status;
@@ -19327,7 +19464,7 @@ index 478e798..92cd0b4 100644
    weasel::UIStyle& m_style;
    weasel::UIStyle& m_ostyle;
  
-@@ -134,6 +137,7 @@ class WeaselPanel
+@@ -134,6 +138,7 @@ class WeaselPanel
  
    CRect rcw;
    BYTE m_candidateCount;
@@ -19335,7 +19472,7 @@ index 478e798..92cd0b4 100644
  
    bool hide_candidates;
    bool m_sticky;
-@@ -141,6 +145,7 @@ class WeaselPanel
+@@ -141,6 +146,7 @@ class WeaselPanel
    PDWR pDWR;
    std::function<void(size_t* const, size_t* const, bool* const, bool* const)>&
        _UICallback;
@@ -21025,7 +21162,7 @@ index bebc73a087ac2bf917b20751ed8a48a1e2fa6c45..dac6062e968309c6ff7cad4cbcec27ba
 +};
 +};  // namespace weasel
 diff --git a/include/RimeWithWeasel.h b/include/RimeWithWeasel.h
-index 6fb0a4cab82cba3943a0c2ea6c2bc54caa1938a9..7c2da8dcfb86ecab99f41f2af845fa0cab8ba3c2 100644
+index 6fb0a4cab82cba3943a0c2ea6c2bc54caa1938a9..9dc401ae61a11d66253ced7bdc5c0b8dcd6cd395 100644
 --- a/include/RimeWithWeasel.h
 +++ b/include/RimeWithWeasel.h
 @@ -3,6 +3,9 @@
@@ -21065,7 +21202,7 @@ index 6fb0a4cab82cba3943a0c2ea6c2bc54caa1938a9..7c2da8dcfb86ecab99f41f2af845fa0c
    virtual void FocusIn(DWORD param, WeaselSessionId ipc_id);
    virtual void FocusOut(DWORD param, WeaselSessionId ipc_id);
    virtual void UpdateInputPosition(RECT const& rc, WeaselSessionId ipc_id);
-@@ -61,18 +75,32 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
+@@ -61,25 +75,39 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
                           const std::string& opt,
                           bool val);
    virtual void UpdateColorTheme(BOOL darkMode);
@@ -21099,7 +21236,16 @@ index 6fb0a4cab82cba3943a0c2ea6c2bc54caa1938a9..7c2da8dcfb86ecab99f41f2af845fa0c
 +  void _ConsumeNotification(std::uint64_t serial);
    bool _Respond(WeaselSessionId ipc_id, EatLine eat);
    void _ReadClientInfo(WeaselSessionId ipc_id, LPWSTR buffer);
-   void _GetCandidateInfo(weasel::CandidateInfo& cinfo, RimeContext& ctx);
+-  void _GetCandidateInfo(weasel::CandidateInfo& cinfo, RimeContext& ctx);
++  void _GetCandidateInfo(weasel::CandidateInfo& cinfo, RimeContext& ctx, int muted);
+   void _GetStatus(weasel::Status& stat,
+                   WeaselSessionId ipc_id,
+                   weasel::Context& ctx);
+-  void _GetContext(weasel::Context& ctx, RimeSessionId session_id);
++  void _GetContext(weasel::Context& ctx, RimeSessionId session_id, int muted);
+   void _UpdateShowNotifications(RimeConfig* config, bool initialize = false);
+ 
+   bool _IsSessionTSF(RimeSessionId session_id);
 @@ -110,10 +138,10 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
                         uintptr_t session_id,
                         const char* message_type,
@@ -21419,6 +21565,29 @@ index 3065cb57d49095eefbc04eddbe5ec2801216f8b4..d7d56e3dea09dec22c70963cc9b5a20c
   private:
    ServerImpl* m_pImpl;
  };
+diff --git a/include/WeaselIPCData.h b/include/WeaselIPCData.h
+index 09f22f91cc066f24a0a9a7648d1dc2e999f28e17..f9aed5a823e1e0dc446161654c02f8faf7827c50 100644
+--- a/include/WeaselIPCData.h
++++ b/include/WeaselIPCData.h
+@@ -7,7 +7,7 @@
+ 
+ namespace weasel {
+ 
+-enum TextAttributeType { NONE = 0, HIGHLIGHTED, LAST_TYPE };
++enum TextAttributeType { NONE = 0, HIGHLIGHTED, BRACKET_MUTED, LAST_TYPE };
+ 
+ struct TextRange {
+   TextRange() : start(0), end(0), cursor(-1) {}
+@@ -267,6 +267,9 @@ struct UIStyle {
+   // color scheme
+   int text_color;
+   int candidate_text_color;
++  // The server resolves this theme setting into candidate text attributes.
++  // The serialized UIStyle stays compatible with already-running clients.
++  int bracket_inactive_text_color = 0xffaaaaaa;
+   int candidate_back_color;
+   int candidate_shadow_color;
+   int candidate_border_color;
 diff --git a/include/WeaselUI.h b/include/WeaselUI.h
 index da17956..652bdf1 100644
 --- a/include/WeaselUI.h

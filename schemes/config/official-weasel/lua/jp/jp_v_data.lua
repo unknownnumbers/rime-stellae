@@ -1,7 +1,7 @@
 -- Sparse word metadata prototype. Content/API are identical to jp_v_data.
 -- Licensing and source attribution: licenses/jp-v-sources.md.
 local M = {}
-local characters = require('data.jp_v_chars')
+local characters = require('shared.literal_rows').open('data.jp_v_chars')
 local index
 local file
 local cache = {}

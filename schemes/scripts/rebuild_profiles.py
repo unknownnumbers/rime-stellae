@@ -154,6 +154,24 @@ def official_pc_settings(text):
                         '  translator/use_stock_word_completion: true\n')
 
 
+def official_bracket_keys(text):
+    for component in ('processor', 'segmentor', 'filter'):
+        text = replace_once(text, f'    - lua_{component}@bracket_{component}\n', '')
+    return text
+
+
+def official_entrypoint(text):
+    # Stock Weasel uses its own bracket key handler and candidate renderer.
+    for line in ("local brackets = require('ui.bracket_draft')",
+                 'bracket_processor = brackets.processor', 'bracket_segmentor = brackets.segmentor',
+                 'bracket_filter = brackets.filter', 'jp_v_filter.tags_match = brackets.ordinary_segment',
+                 'jp_query_filter.tags_match = brackets.ordinary_segment'):
+        text = replace_once(text, line + '\n', '')
+    for translator in ('jp_query.translator', "require('shared.on_demand_translator')"):
+        text = replace_once(text, 'brackets.with_translator(' + translator + ')', translator)
+    return text
+
+
 def official_appearance(text):
     start = text.index('  menu/page_size: 5\n')
     end = text.index('\njapanese:\n', start)
@@ -208,6 +226,11 @@ def adapt_profile(inputs, name, specification):
         if 'weasel.custom.yaml' in result:
             raise ValueError('The common profile must have one appearance override entrypoint.')
         result['weasel.custom.yaml'] = result.pop('stellae.custom.yaml')
+        del result['lua/ui/bracket_draft.lua']
+        result['rime.lua'] = edit_text(result['rime.lua'], official_entrypoint)
+        for language in ('chinese', 'japanese'):
+            path = f'stellae/{language}.yaml'
+            result[path] = edit_text(result[path], official_bracket_keys)
         result['stellae/chinese.yaml'] = edit_text(result['stellae/chinese.yaml'], official_pc_settings)
         result['stellae/appearance.yaml'] = edit_text(result['stellae/appearance.yaml'], official_appearance)
         result['stellae/defaults.yaml'] = edit_text(result['stellae/defaults.yaml'],

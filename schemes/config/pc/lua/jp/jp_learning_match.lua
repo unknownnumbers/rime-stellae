@@ -9,7 +9,7 @@ local function better(a, b)
   return not b or a.kind < b.kind or (a.kind == b.kind and a.edits < b.edits)
 end
 
-function M.pinyin(text, raw, extras)
+function M.pinyin(text, raw, extras, exact_plan)
   if utf8.len(text) > #raw then return {} end
   local positions = {[0]={kind=0, edits=0, vertices={0}}}
   local _, letters = raw:gsub('[a-z]', '')
@@ -26,10 +26,16 @@ function M.pinyin(text, raw, extras)
             if kind == 2 then edits = 1 end
             if kind == nil and extra and extra[part] then kind, edits = 2, extra[part] end
             if kind and (kind < 2 or letters >= 3) then
-              local ending = offset + length
-              while raw:sub(ending + 1, ending + 1):match("[' ]") do ending = ending + 1 end
+              local ending
+              if exact_plan then
+                local next_pos = require('cn.cn_exact_spelling').advance(exact_plan, offset+1, length, kind)
+                ending = next_pos and next_pos-1
+              else
+                ending = offset + length
+                while raw:sub(ending + 1, ending + 1):match("[' ]") do ending = ending + 1 end
+              end
               local match = {kind=math.max(previous.kind, kind), edits=previous.edits + edits}
-              if better(match, following[ending]) then
+              if ending and better(match, following[ending]) then
                 match.vertices = {table.unpack(previous.vertices)}
                 match.vertices[#match.vertices + 1] = ending
                 following[ending] = match

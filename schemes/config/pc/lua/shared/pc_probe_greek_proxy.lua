@@ -115,7 +115,7 @@ function M.func(input, seg, env)
     local name, symbol = entry[1], entry[2]
     if name:sub(1,#input) == input then
       collect(name, 0, 0, symbol)
-    elseif #input >= 4 and #name >= 4
+    elseif #input >= 4 and #name >= 4 and math.abs(#input-#name) <= 2
         and capitalized == (name:sub(1,1):match('[A-Z]') ~= nil) then
       -- LaTeX names are case-sensitive: Vert and vert name different symbols.
       local edits = distance(input, name)
@@ -126,7 +126,7 @@ function M.func(input, seg, env)
     local capitalized = input:sub(1,1):match('[A-Z]') ~= nil
     for _, name in ipairs(names) do
       local canonical = capitalized and (name:sub(1,1):upper() .. name:sub(2)) or name
-      if #canonical >= 4 and canonical:sub(1,#input) ~= input then
+      if #canonical >= 4 and math.abs(#input-#canonical) <= 2 and canonical:sub(1,#input) ~= input then
         local edits = distance(input, canonical)
         if edits > 0 and edits <= 2 then collect(canonical, edits, 1) end
       end

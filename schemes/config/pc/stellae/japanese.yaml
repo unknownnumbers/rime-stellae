@@ -51,6 +51,7 @@ patch:
   engine/processors:
     - ascii_composer
     - lua_processor@draft_limit
+    - lua_processor@bracket_processor
     - lua_processor@query_info_submit
     - lua_processor@jp_query_processor
     - lua_processor@jp_v_processor
@@ -62,6 +63,7 @@ patch:
     - navigator
     - express_editor
   engine/segmentors:
+    - lua_segmentor@bracket_segmentor
     - lua_segmentor@jp_query_segmentor
     - lua_segmentor@jp_v_segmentor
     - ascii_segmentor
@@ -79,6 +81,7 @@ patch:
     - lua_filter@jp_v_filter
     - lua_filter@jp_query_filter
     - uniquifier
+    - lua_filter@bracket_filter
   jp_v_lookup:
     dictionary: jp_v
     prism: jp_v_lookup
