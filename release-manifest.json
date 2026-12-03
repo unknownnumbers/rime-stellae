@@ -1,6 +1,6 @@
 {
   "format": "stellae-source-release-v1",
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
   "bundleVersion": "2026.12.02.1",
@@ -52,18 +52,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 3291,
-      "sha256": "1b6ab48ef35e62266467338c94afc95195a586074c379fd48181952e5cb5453d"
+      "bytes": 3276,
+      "sha256": "604af81d0ff49d5067e6f11dad4e1eed437517e5e026643d5b5a9a1adf5cb1d8"
     },
     {
       "path": "README.md",
-      "bytes": 2828,
-      "sha256": "d30fb9066ed528deed442dcae186bd8c41b5d585af57977726a63353f2b07e47"
+      "bytes": 2824,
+      "sha256": "e2d4132accba8a48f950a55e5fa994b6376253edd9f3f334093caff8452ab6d6"
     },
     {
       "path": "README.zh-SC.md",
-      "bytes": 2840,
-      "sha256": "ca0f5c466a20b589202ee2051280baed09c1cb0d254c4af38f515ecdfff588aa"
+      "bytes": 2836,
+      "sha256": "61c660093893dec94a013ad9606b8e6865325fd9248887d53e1264fe61d9f37b"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -124,6 +124,21 @@
       "path": "docs/SOURCES.md",
       "bytes": 1765,
       "sha256": "ebbae772894d737805d9614cea2c3dcf08c5f85f63f23e15982ed673243c3b90"
+    },
+    {
+      "path": "docs/manual/Manual.en.md",
+      "bytes": 23062,
+      "sha256": "b9f157095cf615eac8ab28c8edf8850aed216fde4409112300f43304b4958851"
+    },
+    {
+      "path": "docs/manual/Manual.zh-SC.md",
+      "bytes": 20842,
+      "sha256": "9673c74d8b4a4d419addc9280c5ac73d984b10c15a952868964e7a9e11f17546"
+    },
+    {
+      "path": "docs/manual/Manual.zh-TC.md",
+      "bytes": 20724,
+      "sha256": "2c7aa8d1bd74ca0075820d7bcd2569c5958a5710a091e1a46628dfb3042f9aba"
     },
     {
       "path": "installer/AppearanceConfig.ps1",
@@ -222,8 +237,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 333242,
-      "sha256": "37d715e22fa8b93f6ba61e1b228de4e62991e4a9b0b9a4830186b218b0bb2d00"
+      "bytes": 333773,
+      "sha256": "5f1ed9caf66b8bbb2e1dc854772cf6bcf63dc2388db03915cfaf6776e0903b56"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",

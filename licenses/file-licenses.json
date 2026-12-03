@@ -888,6 +888,33 @@
       ]
     },
     {
+      "path": "docs/manual/Manual.en.md",
+      "source_ids": [
+        "project-docs"
+      ],
+      "references": [
+        "licenses/CC-BY-SA-4.0.txt"
+      ]
+    },
+    {
+      "path": "docs/manual/Manual.zh-SC.md",
+      "source_ids": [
+        "project-docs"
+      ],
+      "references": [
+        "licenses/CC-BY-SA-4.0.txt"
+      ]
+    },
+    {
+      "path": "docs/manual/Manual.zh-TC.md",
+      "source_ids": [
+        "project-docs"
+      ],
+      "references": [
+        "licenses/CC-BY-SA-4.0.txt"
+      ]
+    },
+    {
       "path": "docs/PC.md",
       "source_ids": [
         "project-docs"

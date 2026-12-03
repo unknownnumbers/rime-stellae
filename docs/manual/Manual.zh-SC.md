@@ -1,0 +1,268 @@
+# 墨芯使用手册
+
+[EN](Manual.en.md) | [TC](Manual.zh-TC.md) | [SC](Manual.zh-SC.md)
+
+Windows 版 `2026.12.02.1`
+
+[打出第一个词](#start) | [中文和英文](#typing) | [拼音改音](#spelling) | [括号取字](#brackets) | [日语](#japanese) | [查字和计算](#tools)
+
+[DLC 词库](#dlc) | [候选字体](#fonts) | [皮肤](#themes) | [升级和词典管理](#setup) | [常见问题](#help)
+
+<a name="start"></a>
+
+## 打出第一个词
+
+1. 打开文本编辑器, 按 `Win+Space` 选 **Rime stellae**. 如果你用官方小狼毫加载墨芯方案, 请选择 **Weasel**.
+2. 在中文模式输入 `nihao`. 拼音先留在草稿里, 候选框会列出 **你好**.
+3. 如果 **你好** 已高亮, 按 `Space`. 也可以按词旁的数字. **你好** 这时才会写入编辑器. 输入法会记住选词习惯, 候选顺序可能有所不同.
+
+墨芯整合安装包适用于 64 位 Windows, 也支持 32 位应用程序. 首次安装可以按下表选择安装包. [下载此版本](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.02.1)
+
+| 项目 | 墨芯前端 | 官方小狼毫搭配墨芯方案 |
+| --- | --- | --- |
+| 安装 | 运行 `stellae-2026.12.02.1-installer.exe`, 一次安装前端和方案. | 先安装小狼毫, 再使用 `stellae-2026.12.02.1-official-weasel-schemes.zip`. [设置步骤](#setup) |
+| 默认候选框 | 中文横排 5 项, 英文竖排 6 项, 日语竖排. | 各模式均为竖排 6 项. |
+| 对完整中文词按括号 | 可以先看取字范围, 再加宽、移动或续拼. | `[` 立即送出高亮词的首个汉字, `]` 立即送出末个汉字. |
+
+<a name="typing"></a>
+
+## 中文和英文
+
+| 想做什么 | 按法 |
+| --- | --- |
+| 切换中文和英文候选 | 在中文方案内, 单独轻按任意一侧的 `Shift`. 墨芯用蓝色 **En** 表示英文候选模式. |
+| 直接输入 `/` 等符号 | 在墨芯按 `Ctrl+Space` 会清除草稿并切到红色 **A**. 再按一次会回到原来的中文或英文模式. 官方小狼毫自行处理这组快捷键. |
+| 切换 SC / TC 输出 | 按 `Ctrl+Shift+F`. 全新安装默认输出 SC. |
+| 移动和选词 | `Up` 或 `Down` 移动高亮位置. `Page Up` 或 `Page Down` 翻页. 数字选择当前页对应的候选. 在普通词语候选中, `,` 和 `.` 分别移到上一项和下一项. |
+| 修改中文草稿 | `Tab` 跳到下一个音节边界, `Shift+Tab` 往回跳. 已选好一部分时, `Backspace` 先删除还没选的拼音. `Esc` 清除草稿. |
+
+输入编码时, `Ctrl+A` 和 `Ctrl+D` 相当于 `Left` 和 `Right`, `Ctrl+G` 相当于 `Backspace`. 有候选时, 用 `Ctrl+W` 翻到上一页, 用 `Ctrl+S` 翻到下一页. 在一般的中英文词语列表里, `=` 同样可以翻到下一页. `-` 则先输入连字符, 等当前草稿翻到过后面的页面, 才改为翻回上一页. 不妨输入 `shi`, 先按 `=` 再按 `-` 试试.
+
+**拼音.** 可以输入全拼或简拼. 一串字母有多种读法时, 可以在需要的位置加上标记.
+
+| 标记 | 试一试 | 作用 |
+| --- | --- | --- |
+| `'` | `xi'an` 可选 **西安**. | 指明两个音节从哪里分开. |
+| `/` | `xian/ren` 可选 **先人**. | 锁定前一个完整音节 `xian` 及其边界. |
+| `;` | `wenti;s` 根据输出字形可选 **问题是** 或 **問題是**. | 要求左边的 `wenti` 全拼匹配. 后面的 `s` 仍可用简拼. |
+
+同一个边界可以加上不同标记. 输入 `hao;;` 时, 草稿停在 `hao;`. 按一次 `Backspace` 就撤回一个标记. 打开 `Caps Lock` 时, 在待选的大写拼音后按 `/` 或 `;`, 会转为小写并加上标记. 如果要在词后打出斜线, 先选词上屏, 再切到墨芯的红色 **A** 输入斜线.
+
+在中文草稿 `xiao/` 按 `Enter`, 可以把含标记的原码 `xiao/` 直接送出. 打开 `Caps Lock` 后仍可以用 `Tab` 移动和用 `Backspace` 修改草稿.
+
+**简拼、纠错和分段选词.** `ken` 可以选到 **可能**. 想打 **不好** 时, 即使多打了一个 `u` 变成 `buuhao`, 仍可以在候选中找到这个词.
+
+试打 `womenzaikaolv`, 先选 **我们在**. 这时文字还没上屏, `kaolv` 仍留在草稿里. 再选 **考虑**, 整句 **我们在考虑** 才会出现在编辑器里. 需要时可以翻页找词.
+
+**英文.** 在英文候选模式, `hepl` 可选 **help**, `WH` 可选 **WHERE**, `btw` 可展开为 **by the way**. 在词尾按 `Space` 会送出高亮词并加上一个空格. 用候选数字可以只送出该词. 按 `Enter` 则照原样送出字母, 例如保留 `wheer` 的拼写.
+
+英文单词可以带撇号或连字符, 所以 `don't` 和 `well-being` 会作为完整的词输入. 输入中文时按普通的 `"`, 会打出标点符号.
+
+<a name="spelling"></a>
+
+## 拼音改音
+
+输入中文拼音时, 墨芯一律把 `ing` 切成 `in` + `g`, 把 `eng` 切成 `en` + `g`. 平时拼作 -ing 或 -eng 的音节, 请打 -in 或 -en. 这两种拼写里的 `g` 会归到下一段, 可以当下一段的声母. 这只影响打法, 词典读音仍是标准普通话.
+
+| 词 | 输入 | 切分 |
+|---|---|---|
+| 平 | `pin;` | `pin` |
+| 风 | `fen;` | `fen` |
+| 苹果 | `pinguo` | `pin` + `guo` |
+| 风格 | `fenge` | `fen` + `ge` |
+| 东 | `dong;` | `dong` |
+
+- `ang`、`ong` 照旧保留 `g`, 例如 `dong;`.
+- 想自己标出分界, 可以输入 `pin/guo` 或 `fen/ge`.
+- 表中的拼写请连续输入. 加号表示两个音节在哪里分开.
+- 末尾的 `;` 要求左边是完整拼写, 可以包含好几个音节. `pin;`、`fen;` 只是特意测试单个音节.
+
+试打 `pinguo` 再按 `Tab`. 在墨芯或官方小狼毫, 光标都会停在 `pin` 后面.
+
+日语模式用拼音查汉字时, `vmin` 可选 **明**, `vfen` 可选 **風**. 普通日语罗马字和英文仍按原来的拼法.
+
+**快速检查.** `pin;` 可选 **平**, `fen;` 可选 **风**. 在 `ping;` 或 `feng;` 多打一个 `g`, 就无法用这个全拼选到该字. 单打 `ping` 时, 候选还可能包含英文单词和补全词.
+
+<a name="brackets"></a>
+
+## 在墨芯取字后接着拼
+
+输入 `haode[`. 括号仍在草稿里, 候选框也保留 **好的** 等完整词. 每一行的首字是当前取出的部分, 内置主题会把其余字显示为灰色, 比如这里的 **的**. 其他主题可以自定义这个颜色. 按 `Space` 送出高亮行所取的字, 按候选数字则送出该行所取的字.
+
+如果想接着拼, 直接输入 `ba`. 在 `haode[ba` 这个草稿里, **好吧**、**高吧**、**搞吧** 都可能出现. 到这一步才选你要的结果.
+
+输入 `jintianxiayu`, 看 **今天下雨** 这一行的变化.
+
+| 拼音后的括号 | 取出的部分 | 按键的作用 |
+| --- | --- | --- |
+| `[` | 今 | 从首字起取. |
+| `[[` | 今天 | 再按起始方向的括号, 范围加宽一字. |
+| `[[]` | 天下 | 按另一个括号, 整段平移一字. |
+| `[[]]` 或 `[[]]]` | 下雨 | 各行到自己的词尾即停. |
+| `]]` | 下雨 | 从词尾起取两字. |
+| `]]]` | 天下雨 | 再按一次右括号, 从词尾起取三个字. |
+
+拼写标记可以和括号放在同一个边界. 例如输入 `haode[;]`, `;` 核对全拼, `[]` 移到第二个字. 选 **好的** 这一行会送出 **的**.
+
+`Backspace` 撤回最后一个括号. 在 `haode[]ba` 按 `Tab`, 依次停在 `hao|de[]ba`、`haode[]|ba`、`haode[]ba|`. 这里的 `|` 表示光标. 每份中文或日语草稿最多容纳 20 个括号, 和默认的 48 个待选拼写字母分开计数.
+
+<a name="japanese"></a>
+
+## 日语
+
+按 `Ctrl+E` 进入日语, 按 `Ctrl+R` 回到中文方案.
+
+| 输入 | 候选或结果 |
+| --- | --- |
+| `kana` 或 `KANA` | **かな** 或 **カナ**. 小写输入平假名, 大写输入片假名. |
+| `xa` 或 `xXaA` | **ぁ** 或 **ぁァ**. 用 `xX` 可以连续输入一串小假名. |
+| `qnihon` 或 `qQTaBeRu` | **日本** 或 **食べる**. `q` 用日语读音查词, `qQ` 让后续拼写都留在查词模式. |
+| `vshan` | 用中文拼音找到 **山**. 高亮后, `Shift+Enter` 送出音读 `山 (さん)`, `Ctrl+Enter` 送出训读 `山 (やま)`. |
+| `kuten` 或 `touten` | 按名称选日语句号 (U+3002) 或顿号 `、`. |
+
+另起日语草稿, 输入 `kagikakko` 可以选直角引号的前引号 (U+300C) 或后引号 (U+300D). 输入 `dasshu` 可以选一条或两条横线 (U+2015).
+
+较长的拼音查询可以用 `vV` 开头. 结尾加小写 `v` 查逐字读音, 加大写 `V` 查整词读音. 在单字 `v` 查询中, `Ctrl+Shift+Enter` 可以连同候选注释送出. 在墨芯按 `Shift+1`, 会对第 1 行执行 `Shift+Enter`. 按 `Ctrl+1` 则对同一行执行 `Ctrl+Enter`. 换成当前页其他行的数字即可指定该行.
+
+**在墨芯逐段打出 食べ物.** 打开一个空白编辑器, 就能看清楚哪一步才上屏.
+
+| 操作 | 候选框的变化 | 写入编辑器的文字 |
+| --- | --- | --- |
+| 输入 `vshi'be'vwu`. | 共三段. `vshi` 和 `vwu` 用中文拼音查汉字, `be` 用日语罗马字. | 尚未写入. |
+| 按 `Tab`, 找到 **食** 后按它的候选数字, 需要时可以翻页. | 已选 **食**, 剩余 `be'vwu`. | 尚未写入. |
+| 按 `Tab`, 再按 `Space` 选 **べ**. | 已选 **食べ**, 剩余 `vwu`. | 尚未写入. |
+| 按 `Tab`, 用候选数字选 **物**. | 草稿结束. | **食べ物** |
+
+新的一段要用拼音, 需要再加 `v`. 在 `vxi'an` 选 **西** 可得到 **西あん**. 在 `vxi'van` 选 **西** 和 **安** 可得到 **西安**. 在墨芯的日语方案取字时, 另起草稿输入 `qtabemono`, 看 **食べ物** 这一行. 在原拼写后加 `[]` 会取 **物**, 加 `[[` 则取 **食べ物**, 两个汉字之间的假名也会保留.
+
+两种前端都可以输入整词查询 `vVyinhuaV`, 高亮 **映画** 后按 `Shift+Enter` 或 `Ctrl+Enter`, 插入 `映画 (えいが)`. 原生 Stellae 还可以用方括号只查词的一部分. 输入 `qtabemono[]`, 高亮 **食べ物** 后按 `Ctrl+Enter` 得到 `物 (もの)`, 按 `Shift+Enter` 则查询取字范围的音读.
+
+<a name="tools"></a>
+
+## 查字、输入符号和计算
+
+在中文模式另起草稿. 工具前缀区分大小写.
+
+| 输入 | 如何使用 |
+| --- | --- |
+| `uUmuwei` | 按部件查字. `mu` 和 `wei` 可以找到 **梶**, 需要时可以翻页. 在 `uU` 后也可以用笔画码, `h` 为横、`s` 为竖、`p` 为撇、`n` 为捺、`z` 为折. 末尾加 `U` 可以看已收录的读音. |
+| `U68B6` | 用十六进制 Unicode 码位直接找 **梶**. 按 `Space` 送出高亮字符, 按 `Ctrl+Enter` 可以附上码位. |
+| `cC8/2` | 候选有 `8/2=4` 和 `4`. 用方向键选择, 再按 `Space` 送出. |
+| `alpha`、`pi`、`partial` 或 `juhao` | 按名称找 **α**、**π**、**∂** 或中文句号 (U+3002). 名称也是拼音时, 符号可能在后面的候选页. |
+
+**反查.** 输入 `uUmumu` 并高亮 **林**, 按 `Ctrl+Enter` 会插入带笔顺的 `林 (hspnhspn)`. 另起草稿输入 `uUmumuU`, 再高亮 **林**, 同一个键会插入 `林 (lin2)`, 按 `Space` 则只插入 **林**. 这里的声调标法与常见写法不同, 一声为 `1`, 二声为 `2`, 三声写作 `3/4`, 四声写作 `5/6`, `v` 代表 ü, 如 `nv3/4`. 有些字会列出多个读音.
+
+**Unicode.** 输入大写 `U`, 后接 2 到 6 位十六进制数字, `A`-`F` 大小写均可. 继续输入数字会延长编码. 像 `U68B` 这样较短的编码, 也可能列出多一位数字的字符, 其中包括 `梶 (U+68B6)`. 输入 `U68B6` 并高亮 **梶** 后, 按 `Space` 插入 **梶**, 按 `Ctrl+Enter` 插入 `梶 (U+68B6)`, 按 `Enter` 则原样插入 `U68B6`.
+
+**计算器.** 以 `cC` 开头就能使用内置计算器, 无需安装数学词汇 DLC. 它支持四则运算、`^`、括号、阶乘 (`!`)、平方根 `sqrt`、弧度制三角函数 (可用 `pi`)、`gcd`、组合数, 以及常用对数 `log(x)`、自然对数 `ln(x)` 和指定底数的 `log(base,x)`. 例如 `cC5!` 得到 120, `cCsin(pi/2)` 得到 1, `cCcomb(5,2)` 得到 10.
+
+输入的数字会接在算式后面. 用方向键选择算式或结果, 再按 `Space` 或 `Enter` 上屏. 算式不完整时, 比如 `cC8+`, 按 `Space` 可以继续输入, 按 `Enter` 则会把算式连同错误提示一起上屏.
+
+<a name="dlc"></a>
+
+## 词库扩展包 (DLC)
+
+以下四个词库都兼容本版, 可以按需选择. [词库下载页](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.11.27.3)
+
+| 扩展包 | 内容 | 试打 | 结果 |
+|---|---|---|---|
+| [`math`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-math-2026.11.26.1.zip) | 数学词汇, 附英文拼写纠错索引 | `tezhenzhi` | 特征值 (eigenvalue) |
+| [`physics`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-physics-2026.11.26.1.zip) | 物理词汇, 附英文拼写纠错索引 | `guangsu` | 光速 (speed of light) |
+| [`computer`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-computer-2026.11.26.1.zip) | 计算机词汇, 附英文拼写纠错索引 | `luyouqi` | 路由器 (router) |
+| [`poetry`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-poetry-2026.11.26.1.zip) | 唐诗、宋诗、宋词及配套选集 | `chuangqianminyueguang` | 床前明月光 |
+
+`tezhenzhi` 和 `chuangqianminyueguang` 都按 -in/-en 打法, **征** 打 `zhen`, **明** 打 `min`. 有些词也可能来自基础词库或你学过的词, 所以打得出来不代表扩展包已经生效, 请核对文件位置, 并在该前端完成重新部署.
+
+**安装**
+
+1. 打开当前所用前端的用户文件夹. 使用墨芯时, 可在开始菜单的墨芯组里选 **用户文件夹**. 把每个 ZIP 解压到这里, 保留模块中的文件结构.
+2. 确认词典路径正好是 `stellae_dlc/<pack>/words.dict.yaml`, 例如 `stellae_dlc/math/words.dict.yaml` 或 `stellae_dlc/poetry/words.dict.yaml`.
+3. 在同一个前端重新部署. 使用墨芯时, 在开始菜单的墨芯组里选 **重新部署**. 使用官方小狼毫时, 运行小狼毫自己的重新部署命令.
+
+原生 Stellae 和官方小狼毫都在用的话, 要在每个需要扩展包的配置里分别安装, 再重新部署.
+
+**更新或卸载**
+
+- 更新时, 只替换该模块的整个文件夹, 例如 `stellae_dlc/poetry`, 再重新部署.
+- 卸载时, 只删除该文件夹, 再重新部署. 你学过的词仍可能出现.
+
+<a name="fonts"></a>
+
+## 候选字体
+
+1. 从开始菜单打开墨芯组里的 **输入法设定**, 进入 **外观**.
+2. 在字体选择器里挑一个已安装的字体 **Noto Sans CJK HK**、**Noto Sans CJK TC** 或 **Noto Sans CJK SC**, 或选 **Default (Microsoft YaHei)**.
+3. 对照预览样字 `骨直令返望花`, 选好喜欢的字形后点 **确定**.
+
+![同一组样字在默认、SC、TC 和 HK 候选字体下的对照](../../schemes/config/pc/preview/candidate_font.png)
+
+- 字体决定候选字的样子. 要切换 SC / TC 输出, 请按 `Ctrl+Shift+F`.
+- 只换字体时, 候选框会刷新, 打到一半的内容会保留. 升级后也会保留你选的字体.
+- 在 Windows 10 1607 及以上版本, 集成的原生安装程序已内置 Noto Sans CJK Regular, 不用另外下载.
+- 如果生僻字显示为方框, 可以在 Windows 另外安装后备字体 `Jigmo2.ttf` 和 `Jigmo3.ttf`. [下载 Jigmo 字体](https://kamichikoichi.github.io/jigmo/)
+
+原生安装程序会根据首次选择的 SC 或 TC 设置候选字体. 在官方小狼毫中, 如果只想更换候选文字的字体, 请在 `weasel.custom.yaml` 现有的 `patch:` 下添加 `"style/font_face": "Noto Sans CJK HK"`, 保留其他条目并重新部署. 该字体需要事先安装.
+
+<a name="themes"></a>
+
+## 候选框皮肤
+
+从开始菜单打开墨芯组里的 **输入法设定**, 进入 **外观**, 挑一款皮肤, 看过预览后点 **确定**. 夜航以深蓝色为底, 墨白则用黑色标出浅色背景上的当前候选.
+
+| 墨芯 / Rime Stellae (`reference_gray`) | 櫻粉 / Sakura (`stellae_sakura`) |
+| --- | --- |
+| ![灰底, 暖色标示当前候选](../../schemes/config/pc/preview/color_scheme_reference_gray.png) | ![淡粉色背景](../../schemes/config/pc/preview/color_scheme_stellae_sakura.png) |
+
+| 霧紫 / Lavender (`stellae_lavender`) | 夜航 / Night (`stellae_night`) |
+| --- | --- |
+| ![淡紫色背景](../../schemes/config/pc/preview/color_scheme_stellae_lavender.png) | ![深蓝色背景](../../schemes/config/pc/preview/color_scheme_stellae_night.png) |
+
+| 絳星 / Crimson (`stellae_crimson`) | 墨白 / Mono (`stellae_mono`) |
+| --- | --- |
+| ![深色背景, 绛红色选中区](../../schemes/config/pc/preview/color_scheme_stellae_crimson.png) | ![浅色背景, 黑色选中区](../../schemes/config/pc/preview/color_scheme_stellae_mono.png) |
+
+在默认皮肤 (`reference_gray`) 下输入 `haode[`. 在 **好的** 这一行, **好** 保留原来的字色, **的** 变成灰色, 因为它在选中范围之外.
+
+想让这个灰色深一点, 把下面缩进的那一行加进 `stellae.custom.yaml` 现有的 `patch:` 块, 保留原有条目, 再重新部署.
+
+```yaml
+patch:
+  "preset_color_schemes/reference_gray/bracket_inactive_text_color": 0xff808080
+```
+
+这样会把范围外的文字从 `0xffb3b3b3` 调深为 `0xff808080`. 色码使用 `0xAABBGGRR` 格式. 如果想在浅色模式用 Sakura、深色模式用 Night, 把下面两行加入已有的 `patch:` 块, 再重新部署.
+
+```yaml
+  "style/color_scheme": stellae_sakura
+  "style/color_scheme_dark": stellae_night
+```
+
+官方小狼毫的 Stellae 配置同样带有这六套命名主题. 若想浅色模式用 Sakura, 深色模式用 Night, 请在 `weasel.custom.yaml` 的 `patch:` 下加入与示例相同的 `style/color_scheme` 和 `style/color_scheme_dark` 条目, 然后重新部署. 逐字方括号颜色仅原生 Stellae 支持.
+
+<a name="setup"></a>
+
+## 升级和词典管理
+
+升级原生 Stellae 时, 运行与所用版本对应的集成安装程序. 已学习的词语、原来的候选字体和自定义设置都会保留. 建议先备份用户文件夹, 并合并安装程序提示冲突的自定义文件. 仅含方案的 ZIP 也可以刷新现有的原生安装. 方括号预览需要对应的前端, 两个前端请分别使用各自的用户文件夹. 本版墨芯的方案压缩包是 `stellae-2026.12.02.1-schemes.zip`.
+
+**首次在小狼毫使用墨芯.** 装好官方小狼毫后, 打开 `stellae-2026.12.02.1-official-weasel-schemes.zip`, 把 `FreshUserProfile/` 中的内容复制到小狼毫全新的用户文件夹. 运行小狼毫的重新部署, 然后按 `Ctrl+Grave` (键盘上通常在 `Tab` 上方的重音符键), 选择 **墨芯基底** (`cn_stellae`). 输入 `nihao`, 看看是否出现 **你好**.
+
+**更新已有的小狼毫.** 先备份用户文件夹, 保留已学习的词典, 然后用 `payload/` 中的文件更新. 从 `samples/` 里的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合并需要的条目, 再重新部署. 如果配置非常旧, 请参照 `tools/upgrade/` 中的离线迁移说明. [小狼毫安装与迁移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.02.1/schemes/docs/official-weasel.md)
+
+**用户词典管理.** 在原生 Stellae 中, 从开始菜单打开用户词典管理, 选择要处理的词典, 中文选 `cn_stellae`, 英文选 `en_intelligence`, 日文汉字选 `jp_kanji`. 可以用备份功能保存词典快照, 也可以导出或导入词语列表.
+
+要移除一条学过的中文词条, 高亮该词后按 `Ctrl+Delete` 或 `Shift+Delete`. 开始菜单的墨芯组里还有 **用户资料同步**.
+
+<a name="help"></a>
+
+## 常见问题
+
+**只能打出英文字母.** 在文本编辑器按 `Win+Space` 选对输入法. 墨芯显示红色 **A** 时, 按 `Ctrl+Space` 返回. 如果显示蓝色 **En**, 轻按一次 `Shift`. 再输入 `nihao` 检查候选是否有 **你好**. 小狼毫请选择中文方案, 并确认已切到中文模式.
+
+**重启后找不到方案.** 从出问题的前端打开用户文件夹, 检查该方案和词典文件是否在这里. 如果有缺漏, 合并或重新安装对应的方案包, 重新部署, 再选 `cn_stellae` 测试 `nihao`. 如果两个前端都在用, 请分别检查各自的用户文件夹.
+
+**一按括号就送出一个字.** 在官方小狼毫, 对完整词按括号就会取出首字或末字. 如果想先看整词并接着拼, 请在 `Win+Space` 选 **Rime stellae**. 如果旧版墨芯也有这个现象, 请用此版本的整合安装器更新.
+
+**长草稿输不进更多字符.** 默认上限按尚未选定的部分计算. 中文和日语各为 48 个拼写字母, 英文和 `uU` 查字各为 64 个字符, `cC` 算式为 256 个字符, `U` 后可以输入 6 位十六进制数. 达到上限仍可以修改草稿或选词. 墨芯的中日文括号单独计数, 每份草稿最多 20 个.
+
+> 本项目由人类与 AI 协作产生. 部分 AI 提出的内容可能尚未经人工审核. 若有错误或疏漏, 敬请见谅.

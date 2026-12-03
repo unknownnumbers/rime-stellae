@@ -2,7 +2,9 @@
 
 > This project is created through human-AI collaboration. Some AI-proposed content may not yet have been reviewed by a human. Please excuse any errors or omissions.
 
-[English (en)](README.en.md) | [Traditional Chinese (zh-TC)](README.md) | [Simplified Chinese (zh-SC)](README.zh-SC.md)
+[EN](README.en.md) | [TC](README.md) | [SC](README.zh-SC.md)
+
+**[User guide](docs/manual/Manual.en.md)**
 
 Stellae provides a Windows Rime frontend and input schemes. The frontend handles TSF input, the candidate interface, scheme deployment and configuration; the schemes support Chinese, English, Japanese and character lookup. Install the frontend with the complete scheme, or use the standalone scheme ZIP with official Weasel. Optional DLC modules add math, physics, computing and poetry vocabulary.
 

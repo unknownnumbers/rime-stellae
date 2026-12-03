@@ -1,0 +1,268 @@
+# Rime Stellae user guide
+
+[EN](Manual.en.md) | [TC](Manual.zh-TC.md) | [SC](Manual.zh-SC.md)
+
+Windows edition `2026.12.02.1`
+
+[First word](#start) | [Chinese and English](#typing) | [Typing -ing and -eng](#spelling) | [Bracket selection](#brackets) | [Japanese](#japanese) | [Lookup and calculator](#tools)
+
+[Vocabulary DLC](#dlc) | [Candidate fonts](#fonts) | [Themes](#themes) | [Upgrades and learned words](#setup) | [Troubleshooting](#help)
+
+<a name="start"></a>
+
+## Type your first word
+
+1. Open a text editor. Press `Win+Space` and choose **Rime stellae**. If you installed the Stellae profile for official Weasel, choose **Weasel**.
+2. In Chinese mode, type `nihao`. The letters form a draft. Find **你好** in the candidate window.
+3. Press `Space` if **你好** is highlighted, or press the number beside it. **你好** now appears in the editor. Other words may move up the list as the input method learns.
+
+The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.02.1)
+
+| Feature | Native Stellae | Official Weasel with the Stellae profile |
+| --- | --- | --- |
+| Install | Run `stellae-2026.12.02.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.02.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
+| Default candidate window | Chinese has 5 horizontal entries. English has 6 vertical entries. Japanese uses a vertical list. | 6 vertical entries across modes. |
+| Brackets on a complete Chinese word | Preview a span, change its width, or keep typing before committing. | `[` immediately commits the first Han character of the highlighted word. `]` commits the last. |
+
+<a name="typing"></a>
+
+## Chinese and English
+
+| What you want to do | Keys |
+| --- | --- |
+| Switch between Chinese and English word suggestions | Tap either `Shift` key on its own in the Chinese scheme. Native Stellae shows a blue **En** for English suggestions. |
+| Type literal keys such as `/` | On native Stellae, `Ctrl+Space` clears the draft and switches to the red **A**. Press it again to return to the previous Chinese or English mode. Official Weasel handles this shortcut itself. |
+| Switch between SC and TC output | Press `Ctrl+Shift+F`. A fresh profile starts with SC output. |
+| Move through a candidate list | `Up` or `Down` highlights an entry. `Page Up` or `Page Down` changes pages. A number selects its entry on the current page. In an ordinary word list, `,` and `.` highlight the previous and next entry. |
+| Edit a Chinese draft | `Tab` moves to the next syllable boundary and `Shift+Tab` moves back. After a partial selection, `Backspace` edits the pending spelling first. `Esc` clears the draft. |
+
+While composing, `Ctrl+A` and `Ctrl+D` work like `Left` and `Right`, and `Ctrl+G` works like `Backspace`. When candidates are showing, `Ctrl+W` pages back and `Ctrl+S` pages forward. In ordinary Chinese and English word lists, `=` also pages forward. `-` types a hyphen until the current draft has visited a later page, and after that it pages back. Type `shi`, press `=` and then `-` to see it work.
+
+**Pinyin.** Type a full word or use initials. If a draft has too many possible readings, add a mark where the spelling matters.
+
+| Mark | Try it | What it does |
+| --- | --- | --- |
+| `'` | `xi'an` gives **西安**. | Separates two syllables explicitly. |
+| `/` | `xian/ren` offers **先人**. | Fixes the preceding complete syllable as `xian`. |
+| `;` | `wenti;s` offers **问题是** or **問題是**, according to output script. | Requires full spelling across `wenti`. The final `s` can still be an initial. |
+
+A boundary can carry several different marks. Typing `hao;;` leaves `hao;` in the draft. `Backspace` removes one mark at a time. With `Caps Lock` on, adding `/` or `;` to pending uppercase pinyin converts it to lowercase and applies the mark. To enter a literal slash after a word, commit the word first, then use the red **A** on native Stellae.
+
+On the Chinese draft `xiao/`, `Enter` sends the literal spelling `xiao/`. `Tab` and `Backspace` still work with `Caps Lock` on.
+
+**Abbreviations and typos.** `ken` can offer **可能**, and the slip `buuhao` can still offer **不好**. Abbreviated or corrected matches aren't always first, so page through the list if needed.
+
+**Choose a phrase in parts.** Type `womenzaikaolv` and select **我们在** (**我們在** with TC output). Nothing is sent to the editor yet. `kaolv` stays pending, and the list now offers **考虑** / **考慮**. Selecting it completes the draft. Until then, `Backspace` edits the pending `kaolv` first. In native Stellae, `Tab` can also bring the caret back to the boundary after the selected **我们在**.
+
+**English.** In English suggestion mode, `hepl` offers **help**, `WH` offers **WHERE**, and `btw` can expand to **by the way**. At the end of a word, `Space` commits the highlighted candidate and adds one space. Its number commits it without a trailing space. `Enter` sends the letters as typed, including a spelling such as `wheer`.
+
+An English word can keep an apostrophe or hyphen, so `don't` and `well-being` go in as single words. When you type a plain `"` while writing Chinese, it enters punctuation.
+
+<a name="spelling"></a>
+
+## Typing -ing and -eng
+
+In Chinese pinyin, Stellae always reads `ing` as `in` + `g` and `eng` as `en` + `g`. For a syllable usually spelled -ing or -eng, type -in or -en. In either sequence, typing the `g` starts the next segment and can be its initial. This affects only typing, and dictionary readings stay standard Mandarin.
+
+| Word | Type | Segments |
+|---|---|---|
+| 平 | `pin;` | `pin` |
+| 风 / 風 | `fen;` | `fen` |
+| 苹果 / 蘋果 | `pinguo` | `pin` + `guo` |
+| 风格 / 風格 | `fenge` | `fen` + `ge` |
+| 东 / 東 | `dong;` | `dong` |
+
+- `ang` and `ong` stay the same and keep their `g`, as `dong;` shows.
+- To mark a boundary yourself, type `pin/guo` or `fen/ge`.
+- Type the examples continuously. The plus signs in the table show where the syllables meet.
+- A trailing `;` needs the full spelling to its left, and that spelling can be several syllables long. `pin;` and `fen;` deliberately test just one.
+
+Try `pinguo`, then press `Tab`. The caret stops after `pin` in both native Stellae and official Weasel.
+
+In Japanese mode, when you look up kanji by pinyin, `vmin` offers 明 and `vfen` offers 風. Ordinary Japanese romaji and English keep their own spelling.
+
+**Quick check.** `pin;` offers **平** and `fen;` offers **风** or **風**, depending on the output script. Leaving the extra `g` in `ping;` or `feng;` prevents this exact match. With plain `ping`, the list can also show the English word or completions.
+
+<a name="brackets"></a>
+
+## Take part of a word and keep typing in native Stellae
+
+Type `haode[`. The draft still contains the bracket, and the list still shows whole words such as **好的**. The first character is active in each row. The bundled theme shows the remaining characters in grey, including **的** in this example. Other themes can choose their own colour. `Space` commits the highlighted row's active part. A candidate number commits that row's part.
+
+To continue without choosing a row yet, type `ba` directly. With `haode[ba`, choices can include **好吧**, **高吧**, and **搞吧**. Select the complete result you want.
+
+Try `jintianxiayu` and follow the candidate **今天下雨**.
+
+| Brackets after the spelling | Part selected | What changed |
+| --- | --- | --- |
+| `[` | 今 | Start at the first character. |
+| `[[` | 今天 | Press the starting bracket again to widen the selection. |
+| `[[]` | 天下 | Press the other bracket to move one character. |
+| `[[]]` or `[[]]]` | 下雨 | Each row stops at its own edge. |
+| `]]` | 下雨 | Starting from the end selects the last two characters. |
+| `]]]` | 天下雨 | One more closing bracket widens the selection from the end. |
+
+Spelling marks and brackets can share a boundary. In `haode[;]`, `;` checks the spelling and `[]` reaches the second character. Choosing the **好的** row sends **的**.
+
+`Backspace` undoes the last bracket. On `haode[]ba`, successive `Tab` stops are `hao|de[]ba`, `haode[]|ba`, and `haode[]ba|`. Here `|` marks the caret. Each Chinese or Japanese draft accepts up to 20 brackets in total. They are counted separately from the default 48 pending spelling letters.
+
+<a name="japanese"></a>
+
+## Japanese
+
+Press `Ctrl+E` to enter Japanese and `Ctrl+R` to return to the Chinese scheme.
+
+| What to type | Candidate or result |
+| --- | --- |
+| `kana` or `KANA` | **かな** or **カナ**. Letter case selects hiragana or katakana. |
+| `xa` or `xXaA` | **ぁ** or **ぁァ**. Use `xX` to keep a sequence of small kana together. |
+| `qnihon` or `qQTaBeRu` | **日本** or **食べる**. Use `q` to look up a word by its Japanese reading. `qQ` keeps the rest of the draft in word lookup. |
+| `vshan` | Find **山** by Chinese pinyin. With it highlighted, `Shift+Enter` gives `山 (さん)` and `Ctrl+Enter` gives `山 (やま)`. These are the on and kun readings. |
+| `kuten` or `touten` | Choose the Japanese full stop (U+3002) or the comma `、` by name. |
+
+In a fresh Japanese draft, type `kagikakko` and choose the opening or closing corner quote (U+300C or U+300D). Type `dasshu` for one or two horizontal bars (U+2015).
+
+For longer pinyin lookups, start with `vV`. A final lowercase `v` requests character readings. A final uppercase `V` requests the reading of the whole word. In a single-character `v` query, `Ctrl+Shift+Enter` includes the candidate annotation. On native Stellae, `Shift+1` applies `Shift+Enter` to row 1, and `Ctrl+1` applies `Ctrl+Enter` to that row. Use another visible row number to target that row.
+
+**Compose 食べ物 one segment at a time in native Stellae.** Start with an empty editor so you can see when the word is committed.
+
+| Action | What the candidate window shows | Text added to the editor |
+| --- | --- | --- |
+| Type `vshi'be'vwu`. | Three segments. `vshi` and `vwu` use pinyin, and `be` uses Japanese romaji. | None yet. |
+| Press `Tab`. Find **食**, paging if needed, and press its number. | **食** is selected and `be'vwu` is pending. | None yet. |
+| Press `Tab` and select **べ** with `Space`. | **食べ** is selected and `vwu` is pending. | None yet. |
+| Press `Tab` and select **物** by its number. | The draft closes. | **食べ物** |
+
+A new segment needs its own `v` for pinyin. Selecting **西** in `vxi'an` can give **西あん**. Selecting **西** and **安** in `vxi'van` gives **西安**. For bracket selection in native Stellae, start a fresh `qtabemono` draft and follow **食べ物**. Appending `[]` selects **物**. Appending `[[` to the original spelling selects **食べ物**, including the kana between the two kanji.
+
+In either frontend, type the whole-word query `vVyinhuaV`, highlight **映画** and press `Shift+Enter` or `Ctrl+Enter` to insert `映画 (えいが)`. Native Stellae can also use brackets to look up part of a word. Type `qtabemono[]`, highlight **食べ物** and press `Ctrl+Enter` for `物 (もの)`, or press `Shift+Enter` for the on reading of the active span.
+
+<a name="tools"></a>
+
+## Find a character, type a symbol, or calculate
+
+Start a fresh draft in Chinese mode. The prefixes are case-sensitive.
+
+| Type | How to use the result |
+| --- | --- |
+| `uUmuwei` | Search by components. `mu` and `wei` bring up **梶**. Page through the list if needed. You can also enter strokes after `uU` using `h` for horizontal, `s` for vertical, `p` for left-falling, `n` for right-falling, and `z` for turning. A final `U` shows available readings. |
+| `U68B6` | Enter a hexadecimal Unicode code point to find **梶** directly. `Space` inserts the highlighted character. `Ctrl+Enter` includes its code point. |
+| `cC8/2` | Choose between `8/2=4` and `4`. Move with the arrow keys and press `Space` to commit. |
+| `alpha`, `pi`, `partial` or `juhao` | Find **α**, **π**, **∂** or the Chinese full stop (U+3002) by name. If the name also matches pinyin, the symbol can appear on a later page. |
+
+**Lookup.** Type `uUmumu`, highlight **林** and press `Ctrl+Enter` to insert `林 (hspnhspn)` with its stroke sequence. Repeat the lookup with a trailing `U`, typing `uUmumuU`, and the same key inserts `林 (lin2)`, while `Space` inserts only **林**. These readings mark tone one as `1`, tone two as `2`, tone three as `3/4` and tone four as `5/6`, with `v` standing for ü, as in `nv3/4`. Some characters list several readings.
+
+**Unicode.** Type an uppercase `U` followed by 2 to 6 hex digits, using `A`-`F` or `a`-`f`. Each digit you add extends the code, and a shorter code such as `U68B` can also list characters with one more hex digit, including `梶 (U+68B6)`. With `U68B6` typed and **梶** highlighted, `Space` inserts **梶**, `Ctrl+Enter` inserts `梶 (U+68B6)` and `Enter` inserts the literal `U68B6`.
+
+**Calculator.** Start with `cC` to use the built-in calculator, which works without the math vocabulary DLC. It handles arithmetic, `^`, parentheses, factorials with `!`, square roots with `sqrt`, trigonometry in radians with `pi`, `gcd`, combinations and logarithms, using `log(x)` for base 10, `ln(x)` for natural logs and `log(base,x)` for a specified base. For example, `cC5!` gives 120, `cCsin(pi/2)` gives 1 and `cCcomb(5,2)` gives 10.
+
+Digits you type extend the expression. Use the arrows to choose the equation or the result, then press `Space` or `Enter` to insert it. If the expression is unfinished, as in `cC8+`, `Space` lets you keep typing and `Enter` sends the expression along with its error text.
+
+<a name="dlc"></a>
+
+## Optional vocabulary packs (DLC)
+
+Choose the vocabulary you want. All four packs work with this edition. [Vocabulary downloads](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.11.27.3)
+
+| Pack | Covers | Try | Gives |
+|---|---|---|---|
+| [`math`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-math-2026.11.26.1.zip) | Math terms, plus an English spelling-correction index | `tezhenzhi` | 特徵值 / 特征值 (eigenvalue) |
+| [`physics`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-physics-2026.11.26.1.zip) | Physics terms, plus an English spelling-correction index | `guangsu` | 光速 (speed of light) |
+| [`computer`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-computer-2026.11.26.1.zip) | Computing terms, plus an English spelling-correction index | `luyouqi` | 路由器 (router) |
+| [`poetry`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-poetry-2026.11.26.1.zip) | Tang and Song verse, Song ci and companion anthologies | `chuangqianminyueguang` | 床前明月光 |
+
+`tezhenzhi` and `chuangqianminyueguang` follow the -in/-en rule, with `zhen` for 徵 and `min` for 明. Some entries may also come from the base dictionary or your learned words. A word showing up doesn't prove a pack is installed, so check the folder and complete redeployment in that frontend.
+
+**Install**
+
+1. Open the User Folder for the frontend you use. On native Stellae, choose **Rime stellae User Folder** from Start. Extract each ZIP there and keep the module's files together.
+2. Make sure each dictionary is at exactly `stellae_dlc/<pack>/words.dict.yaml`, for example `stellae_dlc/math/words.dict.yaml` or `stellae_dlc/poetry/words.dict.yaml`.
+3. Redeploy in the same frontend. For native Stellae, run **Rime stellae Deploy** from Start. For official Weasel, use Weasel's redeploy command.
+
+If you use both native Stellae and official Weasel, install the pack and redeploy in each profile where you want it.
+
+**Update or uninstall**
+
+- To update, replace only that module's whole folder, such as `stellae_dlc/poetry`, then redeploy.
+- To uninstall, remove only that folder, then redeploy. Words you've learned can still come up.
+
+<a name="fonts"></a>
+
+## Candidate fonts
+
+1. Open **Rime stellae Settings** from Start and go to **Appearance**.
+2. In the font selector, pick an installed font family (**Noto Sans CJK HK**, **Noto Sans CJK TC** or **Noto Sans CJK SC**) or choose **Default (Microsoft YaHei)**.
+3. Compare the glyphs in the preview `骨直令返望花`, then select **OK** to use the font you prefer.
+
+![The same six characters in the default, SC, TC and HK candidate fonts](../../schemes/config/pc/preview/candidate_font.png)
+
+- The font controls how candidates look. Press `Ctrl+Shift+F` to change the output between SC and TC.
+- Changing only the font refreshes the candidate window and keeps your draft. Upgrades keep the font you chose.
+- On Windows 10 version 1607 and later, the integrated native installer includes Noto Sans CJK Regular, so no download is needed.
+- If a rare character appears as a box, install the optional `Jigmo2.ttf` and `Jigmo3.ttf` fallback fonts in Windows. [Jigmo fonts](https://kamichikoichi.github.io/jigmo/)
+
+The native installer uses your initial SC or TC selection for the candidate font. To change only the candidate text font in official Weasel, add `"style/font_face": "Noto Sans CJK HK"` under the existing `patch:` in `weasel.custom.yaml`, keep the other entries and redeploy. The font must already be installed.
+
+<a name="themes"></a>
+
+## Candidate-window themes
+
+Open **Rime stellae Settings** from Start, go to **Appearance**, pick a theme, check the preview, then select **OK**. Night has a dark blue background. Mono puts a black selection on a light background.
+
+| 墨芯 / Rime Stellae (`reference_gray`) | 櫻粉 / Sakura (`stellae_sakura`) |
+| --- | --- |
+| ![Grey background, warm highlighted text](../../schemes/config/pc/preview/color_scheme_reference_gray.png) | ![Pale pink background](../../schemes/config/pc/preview/color_scheme_stellae_sakura.png) |
+
+| 霧紫 / Lavender (`stellae_lavender`) | 夜航 / Night (`stellae_night`) |
+| --- | --- |
+| ![Pale lavender background](../../schemes/config/pc/preview/color_scheme_stellae_lavender.png) | ![Dark blue background](../../schemes/config/pc/preview/color_scheme_stellae_night.png) |
+
+| 絳星 / Crimson (`stellae_crimson`) | 墨白 / Mono (`stellae_mono`) |
+| --- | --- |
+| ![Dark background with a crimson selection](../../schemes/config/pc/preview/color_scheme_stellae_crimson.png) | ![Light background with a black selection](../../schemes/config/pc/preview/color_scheme_stellae_mono.png) |
+
+In the default theme (`reference_gray`), type `haode[`. On the **好的** row, **好** keeps its active colour and **的** turns grey because it falls outside the selected span.
+
+To make that grey darker, add the indented line below to the existing `patch:` block in `stellae.custom.yaml`. Keep your other entries, then redeploy.
+
+```yaml
+patch:
+  "preset_color_schemes/reference_gray/bracket_inactive_text_color": 0xff808080
+```
+
+This darkens the inactive text from `0xffb3b3b3` to `0xff808080`. Colours use the `0xAABBGGRR` format. To use Sakura in light mode and Night in dark mode, add the following two lines to your existing `patch:` block, then redeploy.
+
+```yaml
+  "style/color_scheme": stellae_sakura
+  "style/color_scheme_dark": stellae_night
+```
+
+Official Weasel's Stellae profile includes the same six named presets. To use Sakura in light mode and Night in dark mode, add the same `style/color_scheme` and `style/color_scheme_dark` entries shown in the example under `patch:` in `weasel.custom.yaml`, then redeploy. Per-character bracket colours are only available in native Stellae.
+
+<a name="setup"></a>
+
+## Upgrades and learned words
+
+To upgrade native Stellae, run the integrated installer that matches your edition. It keeps your learned words, your previous candidate font and your customizations. Back up your user folder first, and merge any conflicting custom files the installer reports. A scheme-only ZIP can also refresh an existing native installation. Bracket preview needs the matching frontend, so give each frontend its own user folder. The native scheme archive for this edition is `stellae-2026.12.02.1-schemes.zip`.
+
+**New Weasel setup.** After installing stock Weasel, open `stellae-2026.12.02.1-official-weasel-schemes.zip` and copy the contents of `FreshUserProfile/` into Weasel's fresh user folder. Run Weasel's redeploy, press `Ctrl+Grave` (the grave-accent key, usually above `Tab`) and choose **墨芯基底** (`cn_stellae`). Type `nihao` and check that **你好** appears.
+
+**Existing Weasel setup.** Back up your user folder, keep your learned dictionaries and update the files from `payload/`. Merge the entries you need from `weasel.custom.yaml`, `default.custom.yaml` and `rime.lua` in `samples/`, then redeploy. For a much older profile, follow the offline migration instructions in `tools/upgrade/`. [Weasel setup and migration](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.02.1/schemes/docs/official-weasel.md)
+
+**Dictionary Manager.** In native Stellae, open Dictionary Manager from the Start menu and select the dictionary you want, `cn_stellae` for Chinese, `en_intelligence` for English or `jp_kanji` for Japanese kanji. Use its backup to save a snapshot of that dictionary, or export and import a word list.
+
+To remove one learned Chinese entry, highlight it and press `Ctrl+Delete` or `Shift+Delete`. **Sync User Profile** is also available from the native Start menu.
+
+<a name="help"></a>
+
+## Troubleshooting
+
+**I only get Latin letters.** In a text editor, use `Win+Space` to select the named input method. On native Stellae, leave the red **A** with `Ctrl+Space`. If you see blue **En**, tap `Shift` once. Type `nihao` and look for **你好**. In Weasel, select the Chinese scheme and check that its Chinese mode is active.
+
+**The schemes disappeared after a restart.** Open the user folder from the affected frontend. Check that its scheme and dictionary files are present in that folder. Merge or reinstall the matching scheme package if they are missing. Redeploy, select `cn_stellae`, and repeat the `nihao` test. If you use both frontends, repeat the check in each one's user folder.
+
+**The bracket immediately sends one character.** This is the documented Weasel action on a complete word. To preview the whole word and continue typing, select **Rime stellae** in `Win+Space`. If an older native installation behaves this way, update it with the integrated installer for this edition.
+
+**A long draft stops accepting more keys.** The default limit for pending input is 48 spelling letters in Chinese or Japanese, 64 characters in English or `uU` lookup, 256 characters in a `cC` expression, and 6 hex digits after `U`. You can still edit the draft or choose a candidate. In native Chinese and Japanese, brackets have their own limit of 20 per draft.
+
+> This project is created through human-AI collaboration. Some AI-proposed content may not yet have been reviewed by a human. Please excuse any errors or omissions.

@@ -2,7 +2,9 @@
 
 > 本项目由人类与 AI 协作产生. 部分 AI 提出的内容可能尚未经人工审核. 若有错误或疏漏, 敬请见谅.
 
-[English (en)](README.en.md) | [Traditional Chinese (zh-TC)](README.md) | [Simplified Chinese (zh-SC)](README.zh-SC.md)
+[EN](README.en.md) | [TC](README.md) | [SC](README.zh-SC.md)
+
+**[墨芯使用手册](docs/manual/Manual.zh-SC.md)**
 
 墨芯提供 Windows 的 Rime 前端与配套输入方案. 前端提供 TSF 输入、候选界面、方案部署与配置管理; 方案支持中文、英文、日语及查字工具. 可选择前端与完整方案整合包, 或供官方 Weasel 使用的独立方案 ZIP. 数学、物理、电脑及诗词词汇可通过 DLC 添加.
 
