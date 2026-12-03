@@ -1,0 +1,89 @@
+{
+  "File": "mini-selection.txt",
+  "QuotationSource": {
+    "ArticlesExamined": 4495,
+    "Attribution": "Wikimedia contributors",
+    "Contributors": "https://zh.wikiquote.org/wiki/Special:ListUsers",
+    "License": "CC-BY-SA-4.0",
+    "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "Project": "Chinese Wikiquote",
+    "Sha256": "e15ec551794af2ecb9d5b2e4d9e3dab2e60b0940ea1699b41f84ddae3a86a5d5",
+    "Url": "https://dumps.wikimedia.org/zhwikiquote/20261201/zhwikiquote-20261201-pages-articles.xml.bz2"
+  },
+  "SelectedTexts": 29566,
+  "Selection": "Complete companion anthology works, complete works matched by adjacent quoted clauses, and individual clauses quoted on at least two distinct pages. A quoted pair may have one differing character in one clause of at least five characters if its neighbor matches exactly.",
+  "Sha256": "56df4c3110a0acd0efc495372c33b5d78d5daedc610238df2b6c1802d4ca45e7",
+  "SourceGroups": {
+    "companion": {
+      "AnthologyWorks": 1368
+    },
+    "song-ci": {
+      "QuotedWorks": 122,
+      "RecurringLineMatches": 38
+    },
+    "song-poems": {
+      "QuotedWorks": 220,
+      "RecurringLineMatches": 176
+    },
+    "tang-poems": {
+      "QuotedWorks": 512,
+      "RecurringLineMatches": 19
+    },
+    "元": {
+      "QuotedWorks": 34,
+      "RecurringLineMatches": 43
+    },
+    "元末明初": {
+      "QuotedWorks": 3,
+      "RecurringLineMatches": 9
+    },
+    "先秦": {
+      "QuotedWorks": 63
+    },
+    "南北朝": {
+      "QuotedWorks": 24,
+      "RecurringLineMatches": 1
+    },
+    "唐末宋初": {
+      "QuotedWorks": 2
+    },
+    "宋末元初": {
+      "QuotedWorks": 4,
+      "RecurringLineMatches": 12
+    },
+    "明": {
+      "QuotedWorks": 50,
+      "RecurringLineMatches": 203
+    },
+    "明末清初": {
+      "QuotedWorks": 7,
+      "RecurringLineMatches": 5
+    },
+    "汉": {
+      "QuotedWorks": 18
+    },
+    "清": {
+      "QuotedWorks": 104,
+      "RecurringLineMatches": 66
+    },
+    "金": {
+      "QuotedWorks": 2,
+      "RecurringLineMatches": 6
+    },
+    "金末元初": {
+      "QuotedWorks": 3,
+      "RecurringLineMatches": 11
+    },
+    "隋": {
+      "QuotedWorks": 4
+    },
+    "隋末唐初": {
+      "QuotedWorks": 9
+    },
+    "魏晋": {
+      "QuotedWorks": 58,
+      "RecurringLineMatches": 3
+    }
+  },
+  "UnencodableSourceTexts": 2
+}

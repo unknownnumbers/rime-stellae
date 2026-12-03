@@ -492,6 +492,33 @@
       "retained_terms": [
         "MIT AND (BSD-2-Clause OR LGPL-2.1-or-later)"
       ]
+    },
+    "historical_poetry": {
+      "origin": "Historical verse collections from Werneror/Poetry.",
+      "upstream_commit": "4cfe49c06858e00d15f84d192fe5294295f79689",
+      "retained_terms": [
+        "MIT"
+      ],
+      "notices": [
+        "dlc/sources/poetry/Werneror-Poetry-LICENSE.txt"
+      ],
+      "evidence": [
+        "docs/dlc-sources.md",
+        "dlc/sources/poetry/historical-manifest.json"
+      ]
+    },
+    "poetry_quotation_selection": {
+      "origin": "Historical verse selected using the 2026-12-01 Chinese Wikiquote snapshot and the pinned companion anthologies.",
+      "retained_terms": [
+        "Creative Commons Attribution-ShareAlike 4.0"
+      ],
+      "notices": [
+        "dlc/sources/CC-BY-SA-4.0.txt"
+      ],
+      "evidence": [
+        "docs/dlc-sources.md",
+        "dlc/sources/poetry/mini-selection.json"
+      ]
     }
   },
   "files": [
@@ -5166,11 +5193,61 @@
       "license_scope": "Original source data retains the declared source terms; original structured metadata uses GPL-3.0-only."
     },
     {
+      "path": "dlc/sources/poetry/historical-manifest.json",
+      "kind": "fixed-public-source-snapshot-or-metadata",
+      "source_ids": [
+        "historical_poetry"
+      ],
+      "references": [
+        "docs/dlc-sources.md"
+      ],
+      "license_scope": "Original source data retains the declared source terms; original structured metadata uses GPL-3.0-only."
+    },
+    {
+      "path": "dlc/sources/poetry/historical-verse.zip",
+      "kind": "fixed-public-source-snapshot-or-metadata",
+      "source_ids": [
+        "historical_poetry"
+      ],
+      "references": [
+        "docs/dlc-sources.md"
+      ],
+      "license_scope": "Original source data retains the declared source terms; original structured metadata uses GPL-3.0-only."
+    },
+    {
       "path": "dlc/sources/poetry/LICENSE",
       "kind": "retained-upstream-notice",
       "notice_record": "dlc/sources/poetry/LICENSE",
       "references": [
         "dlc/sources/poetry/LICENSE"
+      ]
+    },
+    {
+      "path": "dlc/sources/poetry/mini-selection.json",
+      "kind": "fixed-public-source-snapshot-or-metadata",
+      "source_ids": [
+        "dlc_poetry",
+        "historical_poetry",
+        "poetry_quotation_selection"
+      ],
+      "license_scope": "Verse selection under CC BY-SA 4.0. Historical texts and source materials retain their own terms.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/CC-BY-SA-4.0.txt"
+      ]
+    },
+    {
+      "path": "dlc/sources/poetry/mini-selection.txt",
+      "kind": "generated-selection-data",
+      "source_ids": [
+        "dlc_poetry",
+        "historical_poetry",
+        "poetry_quotation_selection"
+      ],
+      "license_scope": "Verse selection under CC BY-SA 4.0. Historical texts and source materials retain their own terms.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/CC-BY-SA-4.0.txt"
       ]
     },
     {
@@ -5227,6 +5304,17 @@
         "docs/dlc-sources.md"
       ],
       "license_scope": "Original source data retains the declared source terms; original structured metadata uses GPL-3.0-only."
+    },
+    {
+      "path": "dlc/sources/poetry/Werneror-Poetry-LICENSE.txt",
+      "kind": "retained-upstream-notice",
+      "notice_record": "dlc/sources/poetry/Werneror-Poetry-LICENSE.txt",
+      "source_ids": [
+        "historical_poetry"
+      ],
+      "references": [
+        "dlc/sources/poetry/Werneror-Poetry-LICENSE.txt"
+      ]
     },
     {
       "path": "dlc/sources/readings/opencc/AUTHORS",
@@ -6820,12 +6908,32 @@
       ]
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "scripts/data/dlc_historical_verse.py"
+    },
+    {
       "path": "scripts/data/dlc_poetry.py",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
       "references": [
         "LICENSE"
       ]
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "scripts/data/dlc_poetry_mini.py"
     },
     {
       "path": "scripts/data/dlc_readings.py",
@@ -6881,6 +6989,16 @@
         "config/pc/lua/data/jp_v_chars.lua",
         "scripts/data/build_japanese_q.py"
       ]
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "scripts/data/rebuild_poetry_selection.py"
     },
     {
       "path": "scripts/native/Apply-Patches.ps1",
@@ -7203,6 +7321,16 @@
       "references": [
         "LICENSE"
       ]
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "tests/data/test_poetry_mini.py"
     },
     {
       "path": "tests/Probe-Configuration.ps1",

@@ -162,14 +162,17 @@ Digits you type extend the expression. Use the arrows to choose the equation or 
 
 ## Optional vocabulary packs (DLC)
 
-Choose the vocabulary you want. All four packs work with this edition. [Vocabulary downloads](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.11.27.3)
+Choose the vocabulary you use. Poetry comes in two editions, and all four vocabulary modules work with this frontend.
 
 | Pack | Covers | Try | Gives |
 |---|---|---|---|
 | [`math`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-math-2026.11.26.1.zip) | Math terms, plus an English spelling-correction index | `tezhenzhi` | 特徵值 / 特征值 (eigenvalue) |
 | [`physics`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-physics-2026.11.26.1.zip) | Physics terms, plus an English spelling-correction index | `guangsu` | 光速 (speed of light) |
 | [`computer`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-computer-2026.11.26.1.zip) | Computing terms, plus an English spelling-correction index | `luyouqi` | 路由器 (router) |
-| [`poetry`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-poetry-2026.11.26.1.zip) | Tang and Song verse, Song ci and companion anthologies | `chuangqianminyueguang` | 床前明月光 |
+| [`poetry_mini`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_mini-2026.12.03.1.zip) | Selected and frequently quoted verse | `chuangqianminyueguang` | 床前明月光 |
+| [`poetry_standard`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_standard-2026.12.03.1.zip) | Full historical verse catalog | `chuangqianminyueguang` | 床前明月光 |
+
+Choose one poetry edition. Both install into `stellae_dlc/poetry`. To switch, replace that folder with the one from the chosen ZIP and redeploy.
 
 `tezhenzhi` and `chuangqianminyueguang` follow the -in/-en rule, with `zhen` for 徵 and `min` for 明. Some entries may also come from the base dictionary or your learned words. A word showing up doesn't prove a pack is installed, so check the folder and complete redeployment in that frontend.
 

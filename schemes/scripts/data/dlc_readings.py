@@ -2,6 +2,7 @@
 
 SPDX-License-Identifier: GPL-3.0-only
 """
+from functools import lru_cache
 from pathlib import Path
 import re
 import sys
@@ -95,6 +96,7 @@ class Readings:
                         break
 
     @staticmethod
+    @lru_cache(maxsize=4096)
     def normalize(value):
         value = unicodedata.normalize('NFD', value.lower()).replace('u\u0308', 'v').replace('u:', 'v')
         value = ''.join(char for char in unicodedata.normalize('NFD', value)

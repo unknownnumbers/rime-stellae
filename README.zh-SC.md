@@ -13,6 +13,7 @@
 - [墨芯前端与完整方案安装器](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.02.1/stellae-2026.12.02.1-installer.exe).
 - [墨芯完整方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.02.1/stellae-2026.12.02.1-schemes.zip), 用于已有的墨芯安装.
 - [官方 Weasel 方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.02.1/stellae-2026.12.02.1-official-weasel-schemes.zip), 依[安装与合并说明](schemes/docs/official-weasel.md)使用.
+- 诗词 DLC 下载. [poetry_mini (经典选本与常见引句)](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_mini-2026.12.03.1.zip) | [poetry_standard (历代诗词完整词库)](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_standard-2026.12.03.1.zip)
 - 支持 64-bit Windows, 并附 32-bit 应用兼容组件.
 - 前端版本为 `0.17.4.61052`. 整合包版本为 `2026.12.02.1`, 内含 `2026.12.02.1` 版方案基底.
 - 整合方案新装默认 SC 输出, 中文横排 5 项、英文直排 6 项, 保留 TC/SC 切换.

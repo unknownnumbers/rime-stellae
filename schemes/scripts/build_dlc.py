@@ -18,12 +18,15 @@ import tempfile
 import platform
 from data.build_dlc_english_index import add_module_index
 from data.dlc_poetry import build_catalog, write_module, archive_module, file_digest
+from data.dlc_poetry_mini import build_mini
 from data.dlc_readings import Readings
+from data.dlc_historical_verse import extend_catalog
 from data.dlc_science import augment_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "dlc" / "sources"
 REVISION = "2026.11.14.2"
+POETRY_REVISION = "2026.12.03.1"
 INDEXED_PACKAGE_VERSION = "2026.11.19"
 WEIGHT = 100
 POETRY_COMMIT = "b8594f81a89752241442f2ce267d6f66f96704ee"
@@ -332,12 +335,18 @@ def main() -> None:
             connection, report = build_catalog(SOURCES, args.output.parent / 'work' / 'poetry', syllables, progress=True)
             if report['ChineseRows'] < 2800000 or report['Readings'].get('UnsupportedReading', 0) > report['Readings']['InputClauses'] * 0.005:
                 raise ValueError('Full poetry coverage and reading checks failed')
+            extend_catalog(connection, report, SOURCES, args.output.parent / 'work' / 'poetry', syllables, progress=True)
             directory = args.output / 'stellae_dlc' / domain
-            write_module(connection, report, SOURCES, directory, REVISION, WEIGHT)
-            archive_version = args.version or REVISION
-            artifact = archive_module(directory, args.archives / f'stellae-dlc-{domain}-{archive_version}.zip')
+            write_module(connection, report, SOURCES, directory, POETRY_REVISION, WEIGHT)
+            archive_version = args.version or POETRY_REVISION
+            standard = args.archives / f'stellae-dlc-poetry_standard-{archive_version}.zip'
+            artifact = archive_module(directory, standard)
             builds[domain] = {'ChineseRows': report['ChineseRows'], 'EnglishRows': 0, **artifact,
                               'ArchiveVersion': archive_version, 'Build': report}
+            mini = args.archives / f'stellae-dlc-poetry_mini-{archive_version}.zip'
+            mini_directory = args.output / 'editions' / 'mini' / 'stellae_dlc' / 'poetry'
+            builds['poetry_mini'] = {'ArchiveVersion': archive_version,
+                                     **build_mini(standard, SOURCES, mini_directory, mini, POETRY_REVISION, WEIGHT)}
             continue
         else:
             cn, en, report = domain_catalog(entries, domain)

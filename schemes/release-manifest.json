@@ -39,8 +39,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 2811,
-      "sha256": "5892125606905bc190b28096cc49b4e19ba8736261e5d65b8010fb91253c9dc7"
+      "bytes": 3346,
+      "sha256": "888ed06541e3802f6633411f51dbbbfb1025c2051b6269b04088e6effb5b9167"
     },
     {
       "path": "TODO.md",
@@ -2059,8 +2059,8 @@
     },
     {
       "path": "dlc/sources/catalog-source-lock.json",
-      "bytes": 4775,
-      "sha256": "43b7eb82e039601f13cde5d65cfae6e4931e0ebc99cdce8f6f72a81e4adb60f9"
+      "bytes": 5624,
+      "sha256": "e18f7dcd41b11a95ce66d940bc9b6433a6fb9925641ea11670a8a0f17f3258e2"
     },
     {
       "path": "dlc/sources/cedict_1_0_ts_utf-8_mdbg.txt.gz",
@@ -2078,9 +2078,34 @@
       "sha256": "c195319aeaa3ffcbe16aa5d26eec19eae5a42f84337dd2b3dc3c9d5ccbbd6507"
     },
     {
+      "path": "dlc/sources/poetry/Werneror-Poetry-LICENSE.txt",
+      "bytes": 1063,
+      "sha256": "3c2630eb84efab60868d5195aa656b954f77d3cc1127dc886601e21cfd9fb63b"
+    },
+    {
       "path": "dlc/sources/poetry/companion-anthologies.zip",
       "bytes": 236204,
       "sha256": "32a425d50d9856a259a580a424f044a1b512b8d415ba48fdee9b14bc78db7330"
+    },
+    {
+      "path": "dlc/sources/poetry/historical-manifest.json",
+      "bytes": 6346,
+      "sha256": "7afb6fd6cb51adca645cd7be38027c8147aa27b2b2b289eb2b4074105ccce215"
+    },
+    {
+      "path": "dlc/sources/poetry/historical-verse.zip",
+      "bytes": 63231157,
+      "sha256": "e363acce54e954efe685d53c21fef71de88a10b1fae687ed39fbbfc7223aaf44"
+    },
+    {
+      "path": "dlc/sources/poetry/mini-selection.json",
+      "bytes": 2349,
+      "sha256": "9c5e84401953abf5d19da1cc44deeb427418e2ea9cb19fcf1fdb44653d52c342"
+    },
+    {
+      "path": "dlc/sources/poetry/mini-selection.txt",
+      "bytes": 527512,
+      "sha256": "56df4c3110a0acd0efc495372c33b5d78d5daedc610238df2b6c1802d4ca45e7"
     },
     {
       "path": "dlc/sources/poetry/song-ci.zip",
@@ -2224,8 +2249,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 6002,
-      "sha256": "b94bf773f5db5a3ed9e9be1727f0abab0c534562053c0990b1147b5c8421d830"
+      "bytes": 6506,
+      "sha256": "5af8d3c53426c8f4ad46a7177b7b84926d5a33bd8d80ec2eee247da24c83cee5"
     },
     {
       "path": "docs/PC.md",
@@ -2239,8 +2264,8 @@
     },
     {
       "path": "docs/dlc-sources.md",
-      "bytes": 8030,
-      "sha256": "c8a6b014ef09a4a7e905df4593f9d6e7663755f6321e024f1501879fbd0a77a9"
+      "bytes": 9529,
+      "sha256": "e04136c72213002b014d46e406ae66492b292167126fc97852d3e2859f6e198b"
     },
     {
       "path": "docs/official-weasel.md",
@@ -2429,8 +2454,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 253845,
-      "sha256": "316478c8cdc980fcde7ee4e0e0bfa75f47b54c2faac469505a6cac2f88301f72"
+      "bytes": 258163,
+      "sha256": "764a50892c350b76d26f246eb00f1fe59dd1e3ed35d34df48c4dbd9752cb3bd9"
     },
     {
       "path": "licenses/layout-records.json",
@@ -2714,8 +2739,8 @@
     },
     {
       "path": "licenses/third-party-source-manifest.json",
-      "bytes": 56222,
-      "sha256": "178ccd2b69f7dcfff19805438e36ff7a3e786f0a37f63991828f4137a06c9f87"
+      "bytes": 56717,
+      "sha256": "3359596143a6cedb150f6b5d11af2ba3c95d1f837c68061f8c9518bd206edff1"
     },
     {
       "path": "licenses/tools-Ice-GPL-3.0.txt",
@@ -2844,8 +2869,8 @@
     },
     {
       "path": "scripts/build_dlc.py",
-      "bytes": 21912,
-      "sha256": "22643e11cf93914c9f5ce47111702c9621537fda261d96cb25e10f6edc11bf3f"
+      "bytes": 22580,
+      "sha256": "3bd56ddfafae4927f5cdf5ac59ed3192515d1353d48ea3e61d53955037906883"
     },
     {
       "path": "scripts/build_scheme_packages.py",
@@ -2868,14 +2893,24 @@
       "sha256": "30b6e23fabc4a7a5c86f49ba206ce6cf89d1f1328672366cba54c1d982c0b497"
     },
     {
+      "path": "scripts/data/dlc_historical_verse.py",
+      "bytes": 6544,
+      "sha256": "be48908dbbf5cc3d9495f021947cf90d981405ae5ba4d4391d69111b07a2f1d6"
+    },
+    {
       "path": "scripts/data/dlc_poetry.py",
-      "bytes": 12813,
-      "sha256": "9d782d6cf7b622d7c02e022eb81c62fd4876e62293271660c9eab056ee1bc1e5"
+      "bytes": 14068,
+      "sha256": "2872469ec91217c8770ab10e95f5b6a0f46ba4a03c9239f8ffe7811f11449723"
+    },
+    {
+      "path": "scripts/data/dlc_poetry_mini.py",
+      "bytes": 4045,
+      "sha256": "60f2ff0a3a591a5c96f6c2ded20a6b9d8ab40cf2fe97812f5501a66dabd1d29b"
     },
     {
       "path": "scripts/data/dlc_readings.py",
-      "bytes": 7010,
-      "sha256": "41f2c71da74e08098d1dccf53a27e1296dc08a25480f0da0afddabee8b91e931"
+      "bytes": 7071,
+      "sha256": "caf99727496525ab346d95afd53ab0582d03412462941fcd154050a69ee28d05"
     },
     {
       "path": "scripts/data/dlc_science.py",
@@ -2901,6 +2936,11 @@
       "path": "scripts/data/rebuild_japanese_family_q.py",
       "bytes": 6915,
       "sha256": "9a372b708c65b0eeea6a4afe5518f2a24185fd6699de10cb28ca29cbd82980d2"
+    },
+    {
+      "path": "scripts/data/rebuild_poetry_selection.py",
+      "bytes": 7638,
+      "sha256": "4509899a91fa76e270a8eed3a2e748a2537a5887c865d8d87b87dcc217422bc8"
     },
     {
       "path": "scripts/native/Apply-Patches.ps1",
@@ -2989,8 +3029,8 @@
     },
     {
       "path": "scripts/verify_release.py",
-      "bytes": 14075,
-      "sha256": "df869300d7e8df8fce065add1a1619d4f283f2927f205cc37ccd5b21db925f98"
+      "bytes": 14198,
+      "sha256": "551ba1aa1b1825d9e64e0fe8c3692122fc014d66f3caa6ae2839ba4609b91138"
     },
     {
       "path": "sources/base-build.json",
@@ -3061,6 +3101,11 @@
       "path": "tests/data/test_poetry_cleaner.py",
       "bytes": 3083,
       "sha256": "187394fe03fe7de21499c37936054e59a1e79938e3459f2e4eb7e3c1e86806e1"
+    },
+    {
+      "path": "tests/data/test_poetry_mini.py",
+      "bytes": 2952,
+      "sha256": "6f8172c3f6013d1d550f045e59ef31d3dd1d4a6f777af25bfe4a3de3a6683755"
     },
     {
       "path": "tests/rebuilt-profile/RimeProbe.cs",

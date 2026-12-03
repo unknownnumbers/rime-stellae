@@ -7,9 +7,29 @@
       "Sha256": "32a425d50d9856a259a580a424f044a1b512b8d415ba48fdee9b14bc78db7330"
     },
     {
+      "Path": "poetry/historical-manifest.json",
+      "Bytes": 6346,
+      "Sha256": "7afb6fd6cb51adca645cd7be38027c8147aa27b2b2b289eb2b4074105ccce215"
+    },
+    {
+      "Path": "poetry/historical-verse.zip",
+      "Bytes": 63231157,
+      "Sha256": "e363acce54e954efe685d53c21fef71de88a10b1fae687ed39fbbfc7223aaf44"
+    },
+    {
       "Path": "poetry/LICENSE",
       "Bytes": 1076,
       "Sha256": "c195319aeaa3ffcbe16aa5d26eec19eae5a42f84337dd2b3dc3c9d5ccbbd6507"
+    },
+    {
+      "Path": "poetry/mini-selection.json",
+      "Bytes": 2349,
+      "Sha256": "9c5e84401953abf5d19da1cc44deeb427418e2ea9cb19fcf1fdb44653d52c342"
+    },
+    {
+      "Path": "poetry/mini-selection.txt",
+      "Bytes": 527512,
+      "Sha256": "56df4c3110a0acd0efc495372c33b5d78d5daedc610238df2b6c1802d4ca45e7"
     },
     {
       "Path": "poetry/song-ci.zip",
@@ -35,6 +55,11 @@
       "Path": "poetry/variant-source-manifest.json",
       "Bytes": 3740,
       "Sha256": "91669634c2fa21bba03b411ce9080f4eae30642a6a970347bedde85ab201050d"
+    },
+    {
+      "Path": "poetry/Werneror-Poetry-LICENSE.txt",
+      "Bytes": 1063,
+      "Sha256": "3c2630eb84efab60868d5195aa656b954f77d3cc1127dc886601e21cfd9fb63b"
     },
     {
       "Path": "readings/opencc/AUTHORS",

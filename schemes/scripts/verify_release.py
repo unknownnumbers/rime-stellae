@@ -65,7 +65,9 @@ def source_archive_members(path, relative):
                 raise SystemExit(f'Invalid source archive member in {relative}: {name}')
             seen.add(name)
             suffix = PurePosixPath(name).suffix.lower()
-            if relative.startswith('poetry/'):
+            if relative == 'poetry/historical-verse.zip':
+                allowed = len(parts) == 1 and suffix == '.csv'
+            elif relative.startswith('poetry/'):
                 allowed = name == 'LICENSE' or suffix == '.json'
                 if relative == 'poetry/companion-anthologies.zip':
                     allowed = allowed or suffix == '.md'

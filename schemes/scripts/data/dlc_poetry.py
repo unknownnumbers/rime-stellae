@@ -15,6 +15,7 @@ import zlib
 
 from .poetry_cleaner import anthology_works, clean_poem
 from .dlc_readings import Readings
+from .dlc_historical_verse import historical_manifest
 
 
 def file_digest(path):
@@ -47,6 +48,10 @@ def source_records(folder):
                     'Sha256': file_digest(folder / 'readings/Unihan-17.0.0.zip'),
                     'Version': '17.0.0', 'License': 'Unicode-3.0',
                     'Purpose': 'Original-character fallback readings'})
+    historical = historical_manifest(folder)
+    sources.append({'File': 'poetry/' + historical['archive'], 'Sha256': historical['archive_sha256'],
+                    'Commit': historical['commit'], 'Url': historical['repository'] + '/tree/' + historical['commit'],
+                    'Works': sum(record['works'] for record in historical['files']), 'License': 'MIT'})
     return sources
 
 
@@ -154,21 +159,27 @@ def header(name, version, activation):
             + 'use_preset_vocabulary: false\n' + activation + '...\n')
 
 
-def write_module(connection, report, sources, directory, version, weight):
+def write_module(connection, report, sources, directory, version, weight, partition_sizes=None):
     directory.mkdir(parents=True, exist_ok=True)
     if any(directory.iterdir()):
         raise ValueError('Use a fresh generated poetry module directory')
+    count = report['ChineseRows']
+    mini = report.get('Edition') == 'mini'
+    if partition_sizes is None:
+        partition_sizes = [count * (i + 1) // 32 - count * i // 32 for i in range(32)]
+    if len(partition_sizes) != 32 or min(partition_sizes) < 1 or sum(partition_sizes) != count:
+        raise ValueError('Invalid poetry partitions')
     packs = [f'stellae_dlc_poetry_{index:02d}' for index in range(32)]
     master = header('words', version, 'patch:\n  __include: stellae_dlc/poetry/words_00.dict:/activation\n')
     (directory / 'words.dict.yaml').write_text(master, encoding='utf-8', newline='\n')
     cursor = iter(connection.execute('SELECT code,text FROM words ORDER BY code,text'))
-    count = report['ChineseRows']
-    for index in range(32):
+    for index, size in enumerate(partition_sizes):
+        name = f'words_{index:02d}'
         activation = (f'activation:\n  __include: stellae_dlc/poetry/words_{index+1:02d}.dict:/activation\n' if index < 31 else
                       'activation:\n  translator/packs/+:\n' + ''.join('    - ' + pack + '\n' for pack in packs))
-        with (directory / f'words_{index:02d}.dict.yaml').open('w', encoding='utf-8', newline='\n') as stream:
-            stream.write(header(f'words_{index:02d}', version, activation))
-            for _ in range(count * (index + 1) // 32 - count * index // 32):
+        with (directory / (name + '.dict.yaml')).open('w', encoding='utf-8', newline='\n') as stream:
+            stream.write(header(name, version, activation))
+            for _ in range(size):
                 code, text = next(cursor)
                 stream.write(f'{text}\t{code}\t{weight}\n')
     notices = [('CC-BY-SA-4.0.txt', 'LICENSE-CC-BY-SA-4.0.txt'),
@@ -177,19 +188,27 @@ def write_module(connection, report, sources, directory, version, weight):
                ('readings/opencc/LICENSE', 'LICENSE-OpenCC-Apache-2.0.txt'),
                ('readings/opencc/AUTHORS', 'AUTHORS-OpenCC.txt')]
     notices.append(('readings/UNICODE-LICENSE-V3.txt', 'LICENSE-Unicode-3.0.txt'))
+    notices.append(('poetry/Werneror-Poetry-LICENSE.txt', 'LICENSE-Werneror-Poetry-MIT.txt'))
     for relative, name in notices:
         shutil.copyfile(sources / relative, directory / name)
     notice = ('Poetry: chinese-poetry/chinese-poetry, fixed public corpus and complete companion anthologies.\n'
-              'Original MIT notice and exact source records accompany the source snapshot.\n'
+              'Historical verse: Werneror/Poetry. Both original MIT notices are included.\n'
               'Reading software/data: pypinyin 0.55.0 (MIT); fixed OpenCC dictionaries (Apache-2.0).\n'
               'Additional original-character readings: Unicode Unihan 17.0.0 (Unicode-3.0).\n'
               'Generated catalog and reading annotations: CC BY-SA 4.0.\n'
               'Automatic readings use phrase and bounded context rules, without tone marks.\n'
               'Editorial notes and unresolved characters are excluded with recorded counts.\n')
+    records = source_records(sources)
+    if mini:
+        metadata = json.loads((sources / 'poetry/mini-selection.json').read_text('utf-8'))
+        records.append(metadata['QuotationSource'])
+        notice += ('Quotation selection evidence: Chinese Wikiquote contributors (CC BY-SA 4.0).\n'
+                   + metadata['QuotationSource']['Url'] + '\n'
+                   + metadata['QuotationSource']['LicenseUrl'] + '\n')
     (directory / 'NOTICE.txt').write_text(notice, encoding='ascii', newline='\n')
     write_json(directory / 'SOURCE.json', {'Format': 2, 'Id': 'poetry', 'Revision': version,
                                           'DataLicense': 'CC-BY-SA-4.0', 'UniformWeight': weight,
-                                          'Sources': source_records(sources), 'Build': report})
+                                          'Sources': records, 'Build': report})
     manifest = ['format\t2', 'id\tpoetry', 'revision\t' + version, 'languages\tcn',
                 'cn-layout\tshards', 'cn-rows\t' + str(count)]
     for path in sorted(directory.iterdir(), key=lambda value: value.name):

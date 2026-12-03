@@ -19,6 +19,10 @@ Generator licensing does not replace the licensing of source data or generated d
 
 The complete Tang poem, Song poem and Song ci snapshots and companion anthologies retain the original chinese-poetry MIT notice. Generated catalogs and reading annotations use CC BY-SA 4.0.
 
+The additional historical verse records come from Werneror/Poetry. Its original MIT copyright and license are included in the [source snapshot](dlc/sources/poetry/Werneror-Poetry-LICENSE.txt) and the poetry module.
+
+The compact edition uses quotations selected by Chinese Wikiquote contributors as an inclusion signal for historical verse. The [selection metadata](dlc/sources/poetry/mini-selection.json) identifies the snapshot and attribution. Selection data and generated catalogs use [CC BY-SA 4.0](dlc/sources/CC-BY-SA-4.0.txt).
+
 The build-time reading inputs are pypinyin 0.55.0 under MIT, fixed OpenCC dictionaries under Apache-2.0, and Unicode Unihan 17.0.0 under Unicode-3.0. Original notices and checksums accompany the source snapshots.
 
 The mathematics and physics modules combine CC-CEDICT with broad public subject classifications from Wikipedia contributors under CC BY-SA 4.0 and labels and aliases from Wikidata contributors under CC0. Exact source revisions and original API responses are retained. Article bodies are not included.

@@ -162,14 +162,17 @@ Windows 版 `2026.12.02.1`
 
 ## 詞庫擴充包 (DLC)
 
-以下四個詞庫都相容於本版, 可按需要選擇. [詞庫下載頁](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.11.27.3)
+四個詞庫均支援本版, 可按需安裝. 詩詞提供兩種容量.
 
 | 擴充包 | 內容 | 試打 | 結果 |
 |---|---|---|---|
 | [`math`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-math-2026.11.26.1.zip) | 數學詞彙, 附英文拼字校正索引 | `tezhenzhi` | 特徵值 (eigenvalue) |
 | [`physics`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-physics-2026.11.26.1.zip) | 物理詞彙, 附英文拼字校正索引 | `guangsu` | 光速 (speed of light) |
 | [`computer`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-computer-2026.11.26.1.zip) | 電腦詞彙, 附英文拼字校正索引 | `luyouqi` | 路由器 (router) |
-| [`poetry`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-poetry-2026.11.26.1.zip) | 唐詩、宋詩、宋詞及配套選集 | `chuangqianminyueguang` | 床前明月光 |
+| [`poetry_mini`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_mini-2026.12.03.1.zip) | 經典選本與常見引句 | `chuangqianminyueguang` | 床前明月光 |
+| [`poetry_standard`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_standard-2026.12.03.1.zip) | 歷代詩詞完整詞庫 | `chuangqianminyueguang` | 床前明月光 |
+
+詩詞兩版擇一, 都安裝於 `stellae_dlc/poetry`. 切換時以所選 ZIP 內的同名目錄替換原目錄, 再重新部署.
 
 `tezhenzhi` 和 `chuangqianminyueguang` 都按 -in/-en 打法, **徵** 打 `zhen`, **明** 打 `min`. 有些詞也可能來自基礎詞庫或你學過的詞, 所以打得出來不代表擴充包已經生效, 請核對檔案位置, 並在該前端完成重新部署.
 

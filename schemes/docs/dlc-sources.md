@@ -10,9 +10,10 @@
 | `math` | 17179 | 23388 | CC-CEDICT 領域詞及廣泛數學主題的公開標籤 |
 | `physics` | 18174 | 24557 | CC-CEDICT 領域詞及廣泛物理主題的公開標籤 |
 | `computer` | 680 | 345 | CC-CEDICT 的電腦、程式設計及網路領域詞 |
-| `poetry` | 2885455 | 0 | 固定來源的全量唐詩、宋詩、宋詞及完整配套選集 |
+| [`poetry_mini`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_mini-2026.12.03.1.zip) | 29566 | 0 | 完整經典選本、公開引錄作品及常見引句 |
+| [`poetry_standard`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_standard-2026.12.03.1.zip) | 6538729 | 0 | 先秦至清的歷代詩句、唐宋詩詞及配套選集 |
 
-上表為 2026.11.14.2 的去重結果. English 身份可有大小寫及帶變音符號的顯示別名, 對應資料列數在數學包為 24575、物理包為 24966. 各包的精確詞條數、略過計數、ZIP 大小及 SHA-256 記錄在構建產物 `out/dlc/modules/build-report.json` 及包內 `SOURCE.json`. 生成詞表及讀音標注採 CC BY-SA 4.0, 第三方來源保留各自授權及通知.
+詩詞兩版擇一, 共用 `stellae_dlc/poetry`. 更換版本時替換整個詩詞目錄並重新部署. 表中數字按詞文與讀音組合去重, 兩版共通詞條的讀音和權重相同. 其餘三包的統計採用模組版本 2026.11.14.2. English 身份可有大小寫及帶變音符號的顯示別名, 對應資料列數在數學包為 24575、物理包為 24966. 各包的詞條數與抽取統計見包內 `SOURCE.json`, ZIP 大小及 SHA-256 見構建產物 `out/dlc/modules/build-report.json`. 生成詞表及讀音標注採 CC BY-SA 4.0, 第三方來源保留各自授權及通知.
 
 ## 固定來源
 
@@ -31,6 +32,10 @@
 `poetry/companion-anthologies.zip` 另保留完整《唐詩三百首》、《宋詞三百首》、水墨唐詩、蒙學唐詩及《千家詩》資料, 展開分組後共 1368 筆詩作記錄. 配套選集會與主資料重合, 也能提供不同流傳文本. 所有集合採相同抽取規則, 生成候選按詞文及編碼去重.
 
 [主資料清單](../dlc/sources/poetry/source-manifest.json) 與 [配套選集清單](../dlc/sources/poetry/variant-source-manifest.json) 記錄來源路徑、固定 URL、大小、SHA-256 及 Git blob SHA-1. 壓縮檔內原始 bytes 及 [MIT 通知](../dlc/sources/poetry/LICENSE) 保持原樣.
+
+歷代詩文另取自 Werneror/Poetry 的 23 份 CSV, 共 427233 筆作品記錄, 包含先秦、漢、魏晉、南北朝、隋、遼、金、元、明、清及相鄰時期. 分句取自正文, 同一句及同一讀音只保留一次. 原文以 ASCII 問號代替的缺字會令該句略過. [各時期篇數與來源檔案](../dlc/sources/poetry/historical-manifest.json) 及 [MIT 授權](../dlc/sources/poetry/Werneror-Poetry-LICENSE.txt).
+
+常用版收錄配套選集的全篇. 其他作品若有相鄰兩句見於同一條公開引文, 也收錄全篇. 兩句各至少四字, 其中一句完全吻合時, 另一句若至少五字可容一字異文. 單句若至少五字且獲兩個不同頁面引錄, 則單獨收錄該句. 選定詞文回到完整版提取, 保留已有的字形、讀音及權重. [選錄統計](../dlc/sources/poetry/mini-selection.json) | [維基語錄資料來源](https://dumps.wikimedia.org/zhwikiquote/20261201/)
 
 ### 數學、物理及電腦
 
@@ -76,7 +81,7 @@ ZIP 採固定檔案次序、時間戳及 Deflate 壓縮. 固定來源及工具�
 
 ## 分片與載入
 
-詩詞的 `words.dict.yaml` 只含啟用表頭, 內容分別儲存在 `words_00.dict.yaml` 至 `words_31.dict.yaml` 共 32 個分片, 不再重複附帶一份完整大表. 分片按 canonical code、詞文全域嚴格排序後連續等分. format 2 清單以 `cn-layout` 及 `cn-rows` 記錄布局及總列數.
+詩詞兩版的主檔 `words.dict.yaml` 只含啟用表頭. 詞條按編碼、詞文排序, 分別存於 `words_00.dict.yaml` 至 `words_31.dict.yaml` 共 32 個分片. 常用版按拼音前綴及句長分配分片, 完整版按詞條數等分. format 2 清單以 `cn-layout` 及 `cn-rows` 記錄布局及總列數.
 
 中文模組在部署時交給 Rime 編譯, 日常輸入讀取已編譯詞表. 數學、物理及電腦模組的 `english_index/` 存放預生成的英文拼寫糾錯索引. 舊模組的英文精確匹配仍可用, 更新模組可補齊拼寫糾錯索引.
 

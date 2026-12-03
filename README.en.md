@@ -13,6 +13,7 @@ Stellae provides a Windows Rime frontend and input schemes. The frontend handles
 - [Stellae frontend and complete scheme installer](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.02.1/stellae-2026.12.02.1-installer.exe).
 - [Complete Stellae scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.02.1/stellae-2026.12.02.1-schemes.zip), for an existing Stellae installation.
 - [Official Weasel scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.02.1/stellae-2026.12.02.1-official-weasel-schemes.zip), with [installation and merge instructions](schemes/docs/official-weasel.md).
+- Poetry DLC downloads. [poetry_mini (Selected and frequently quoted verse)](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_mini-2026.12.03.1.zip) | [poetry_standard (Full historical verse catalog)](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_standard-2026.12.03.1.zip)
 - Supports 64-bit Windows, with compatibility clients for 32-bit applications.
 - The frontend is version `0.17.4.61052`. The installer is version `2026.12.02.1` and includes the `2026.12.02.1` base scheme.
 - A fresh profile defaults to SC output, five horizontal Chinese candidates and six vertical English candidates, with TC/SC switching.

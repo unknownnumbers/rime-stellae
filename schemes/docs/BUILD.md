@@ -32,6 +32,8 @@ Run `python scripts/data/rebuild_chinese_spelling.py --check` to verify the Chin
 
 Run `python scripts/build_dlc.py` to generate optional catalogs offline from the locked public snapshots and pinned reading dependencies. Expanded modules are written to `out/dlc/modules/stellae_dlc/` and ZIPs to `out/dlc/`. These are generated outputs. Fixed input archives under `dlc/sources/` are source materials. See [DLC sources](dlc-sources.md).
 
+The poetry build produces `poetry_standard` and `poetry_mini` archives. The compact catalog filters exact entries from the standard output using the pinned selection in `dlc/sources/poetry/mini-selection.txt`. To reproduce that selection from its source snapshot, run `python -m data.rebuild_poetry_selection --dump <quote-snapshot> --standard <standard-zip>` from `schemes/scripts`. The source digest and attribution are recorded in [the selection manifest](../dlc/sources/poetry/mini-selection.json).
+
 ## Validate
 
 ```sh

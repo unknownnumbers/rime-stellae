@@ -1,0 +1,193 @@
+{
+  "repository": "https://github.com/Werneror/Poetry",
+  "commit": "4cfe49c06858e00d15f84d192fe5294295f79689",
+  "license": "MIT",
+  "archive": "historical-verse.zip",
+  "files": [
+    {
+      "path": "元.csv",
+      "period": "元",
+      "works": 37375,
+      "bytes": 10451847,
+      "sha256": "83a9b19069eb9d0a23ec0c2824878cf918a857896ec1ca33cebdf7438cc165a8",
+      "git_blob_sha1": "87faa8936241a2db2705d0af50ee91b37c531095"
+    },
+    {
+      "path": "元末明初.csv",
+      "period": "元末明初",
+      "works": 15736,
+      "bytes": 4799507,
+      "sha256": "e2e411b7b708d994056dbe022a77862f13e3bfddbb441220249443ddf0319215",
+      "git_blob_sha1": "ac066cd900b8e52a2ae847fa3cc19832508a1222"
+    },
+    {
+      "path": "先秦.csv",
+      "period": "先秦",
+      "works": 570,
+      "bytes": 236522,
+      "sha256": "68782389cbcd151aa39e7aa6515abecd6134b9eaf8c691de72cd6c05836f40b4",
+      "git_blob_sha1": "07ffd4df01c09de634071ebb1f9fcda59d3fe594"
+    },
+    {
+      "path": "南北朝.csv",
+      "period": "南北朝",
+      "works": 4586,
+      "bytes": 1254175,
+      "sha256": "37613cc6957a48f2e0ce4d6f8a44923f08a7b7f0f8d6b923e2415edddd59b839",
+      "git_blob_sha1": "a7be0b72baed2f5750ee085ef95165d04372a86d"
+    },
+    {
+      "path": "唐末宋初.csv",
+      "period": "唐末宋初",
+      "works": 1118,
+      "bytes": 270257,
+      "sha256": "a790f1aaa61969f94c79d42c914be1fa58cb8ff2928358da1d71ff749c72ccf0",
+      "git_blob_sha1": "52332b220dd0d76a96fcf30b5493e74253dab2e4"
+    },
+    {
+      "path": "宋末元初.csv",
+      "period": "宋末元初",
+      "works": 12058,
+      "bytes": 3557972,
+      "sha256": "472d136ba142938f73d71ca3d2fd7a0fa6b2908290001e25e5a7e4a562b239b8",
+      "git_blob_sha1": "b98835ff05490502e7e67a105fcc904fddc213ef"
+    },
+    {
+      "path": "宋末金初.csv",
+      "period": "宋末金初",
+      "works": 234,
+      "bytes": 50546,
+      "sha256": "c6109460760a25bbc25e0740544eca5f0ea8ac1cab3ffbb4005014f8a8ff649d",
+      "git_blob_sha1": "502188d9e9dab5bad7ef054df81176b2ad8c0b99"
+    },
+    {
+      "path": "明_1.csv",
+      "period": "明",
+      "works": 59478,
+      "bytes": 15189072,
+      "sha256": "0e5ded52c96c8e34ab2eff2ca89a15a7de75b039194ad001baa98286d2e2e10d",
+      "git_blob_sha1": "d41919fc857bdd4265f7cdce66dc156ee08b30a6"
+    },
+    {
+      "path": "明_2.csv",
+      "period": "明",
+      "works": 59000,
+      "bytes": 14494521,
+      "sha256": "ed4816f919f168ab037d2a481a87ac236867458ea2f19effc11ac858978991a3",
+      "git_blob_sha1": "4e0efddbab82faf4736d3a78f9cc973c8b61aa04"
+    },
+    {
+      "path": "明_3.csv",
+      "period": "明",
+      "works": 59479,
+      "bytes": 14468379,
+      "sha256": "dc0f9be95fde68d0587a89f7f11526c1b01ac96ad263e94221e979e35a2b94cc",
+      "git_blob_sha1": "c39d19ceef8d6039c779a9cae7d253d99762225b"
+    },
+    {
+      "path": "明_4.csv",
+      "period": "明",
+      "works": 59000,
+      "bytes": 21654794,
+      "sha256": "d4c6bdc86d2bd9fcbfe4f5f3e747aedf1814e37aaa1f3848834d8e9316029b79",
+      "git_blob_sha1": "abc1e09608d217d85ee5606f7f1bd6055a2c94b7"
+    },
+    {
+      "path": "明末清初.csv",
+      "period": "明末清初",
+      "works": 17700,
+      "bytes": 5402894,
+      "sha256": "e0987d82e81e86c470b3cfc377b42f602a847f07513d066f74ace71d94e5d613",
+      "git_blob_sha1": "5bc95b862728e3f1402544563f78d2a86e81abef"
+    },
+    {
+      "path": "汉.csv",
+      "period": "汉",
+      "works": 363,
+      "bytes": 172254,
+      "sha256": "dd0877617c9343079782d5270a16d1c23d27f80f4c065cbef452621980d52fb6",
+      "git_blob_sha1": "aa5a5a9a3761f832b24444af795c33a58c573ee5"
+    },
+    {
+      "path": "清_1.csv",
+      "period": "清",
+      "works": 45091,
+      "bytes": 13582872,
+      "sha256": "5fb98e6c1f019fdac176e7c42c73bfc5154cf881dab9da8d2e50ad0603fbca1d",
+      "git_blob_sha1": "4dd1a19db14e4641766f049c6b85501b76823a06"
+    },
+    {
+      "path": "清_2.csv",
+      "period": "清",
+      "works": 44998,
+      "bytes": 15130232,
+      "sha256": "a1fbd8db5f1605565e4bb98e0e76a1c272c3eb132126b08b18d8cae883b36fd4",
+      "git_blob_sha1": "f5cc31fa5fc8a46a9dddc0e596b787dd5eeab4e3"
+    },
+    {
+      "path": "秦.csv",
+      "period": "秦",
+      "works": 2,
+      "bytes": 344,
+      "sha256": "d3cdc0f7b4132a3ad7fb1deec4c674288887739c769685e416e73dca2ef3f35b",
+      "git_blob_sha1": "6b6c72a2d0da248bc71d807adc22ccb4b7661ddd"
+    },
+    {
+      "path": "辽.csv",
+      "period": "辽",
+      "works": 22,
+      "bytes": 3522,
+      "sha256": "a659920ef743e504694d9c94a60453d12cec1a8c3b111366b42c9310ec2cbb19",
+      "git_blob_sha1": "cd0279cb29253ceb9bff69a00b46dfeff54cafed"
+    },
+    {
+      "path": "金.csv",
+      "period": "金",
+      "works": 2741,
+      "bytes": 714586,
+      "sha256": "724ca7dd3a8c08bfe97f7192826eb2a445ec85c4fac0eab34147ef577ba45ec0",
+      "git_blob_sha1": "c26d6c1fa0eb0f9994e6b7a9e1215ee9083256f4"
+    },
+    {
+      "path": "金末元初.csv",
+      "period": "金末元初",
+      "works": 3019,
+      "bytes": 832741,
+      "sha256": "060690a7e31859907dbbb768048b96288d6bd9ea30711f108a14b8f9a874576e",
+      "git_blob_sha1": "dc88dbe51ec9ed9b5299fe03a745c75f92274ed6"
+    },
+    {
+      "path": "隋.csv",
+      "period": "隋",
+      "works": 1170,
+      "bytes": 285717,
+      "sha256": "a19e4ce64d0cefae1dcc721221eaa79f86c11e11ded7d343347a23cf7fbf4c7b",
+      "git_blob_sha1": "22415d8644368ffd05959bfa15a433e9a02cd639"
+    },
+    {
+      "path": "隋末唐初.csv",
+      "period": "隋末唐初",
+      "works": 472,
+      "bytes": 119277,
+      "sha256": "50bbaacc963bbc291e27d7b8cf273fc67fa75bdf779a59925737eb763a88cfad",
+      "git_blob_sha1": "bbb5f26d8377d3efc068a79cddde2d1ac200f334"
+    },
+    {
+      "path": "魏晋.csv",
+      "period": "魏晋",
+      "works": 3020,
+      "bytes": 904904,
+      "sha256": "4b33ca95b222fe7f5039b286f2cec9318a73fd4cc48538d25724009e8d58547e",
+      "git_blob_sha1": "c9b9aae9bd4d85ecd8c238c26059e4a209c2c01c"
+    },
+    {
+      "path": "魏晋末南北朝初.csv",
+      "period": "魏晋末南北朝初",
+      "works": 1,
+      "bytes": 2698,
+      "sha256": "7e40939de88fcd4862f04e6d72047ca0bd11643fa1ad35ba308ba663844da8af",
+      "git_blob_sha1": "90f653df94aec07e90745d692ed4d2a8f5811ba9"
+    }
+  ],
+  "archive_sha256": "e363acce54e954efe685d53c21fef71de88a10b1fae687ed39fbbfc7223aaf44"
+}
