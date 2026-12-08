@@ -36,6 +36,25 @@ After a reviewed source change, update the file license index with `python licen
 
 [Source inputs](SOURCES.md) | [User guide](PC.md)
 
+## Rebuild a historical release
+
+Download the corresponding source ZIP and `SHA256SUMS.txt` from the same [release](https://github.com/unknownnumbers/rime-stellae/releases). The original filenames still identify each version. The current checksum file covers the downloadable ZIP. Build provenance records the inputs used when the installer was first compiled.
+
+In `v2026.11.16`, each server source ZIP also contains a `SOURCE-SHA256SUMS.txt` for its current contents. The bundled `validation.json` records the original CI run. To rebuild that release, its workflow runs `Build-ServerNotification.ps1` for each architecture and passes the newly compiled server, assembled source and matching validation record to the installer build together.
+
+For 61052 and the dated installer releases through `v2026.12.08.2`, start with the original release tag and apply its [rebuild patch](rebuild). The following PowerShell example creates a separate checkout. Run it from a current clone of this repository and set `$tag` to the release to rebuild.
+
+```powershell
+$tag = 'v2026.11.16'
+$patch = (Resolve-Path "docs/rebuild/$tag.patch").Path
+$checkout = "../stellae-$tag"
+git worktree add -b "rebuild/$tag" $checkout $tag
+git -C $checkout apply --index $patch
+git -C $checkout commit -m "Use the published frontend sources for $tag"
+```
+
+Push the rebuild branch to your fork and run the workflow on that branch. Use `native.yml` for `v0.17.4.61052` and `bundle.yml` for the dated releases. The workflow takes the committed tree as its source revision. The 61052 frontend source ZIP has SHA-256 `d633935a7ed2e6f02b9383662c6ba638c51ceae13790c694b15fd78facb240e9`.
+
 
 
 Stellae uses the frontend configuration ID `stellae`. Its base appearance file is `stellae.yaml`, and native levers reads and saves user overrides in `stellae.custom.yaml`. The official Weasel scheme adapter retains its native `weasel` ID and `weasel.custom.yaml`. Installer preflight checks the previous Stellae appearance file before replacing the frontend; migration preserves its contents and requires a manual merge when old and new files differ.

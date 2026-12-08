@@ -167,6 +167,7 @@ function Export-NativeAssemblySource([string]$SourcePath, [string]$Variant, [str
             $path = [IO.Path]::GetFullPath((Join-Path $root $relative))
             if (-not $path.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)) { throw 'A source path escapes its assembly.' }
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+            if ($relative -match '\.(suo|vcxproj\.user)$') { continue }
             # Preserve source files, icons and test data. Prebuilt tools/libraries
             # remain fixed external build inputs with their own source notices.
             if ([IO.Path]::GetExtension($path).ToLowerInvariant() -in @('.pdb','.exe','.dll','.ime','.obj','.lib','.exp','.o','.a','.so')) {

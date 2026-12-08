@@ -1,6 +1,6 @@
 {
   "format": "stellae-source-release-v1",
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
   "bundleVersion": "2026.12.08.2",
@@ -112,8 +112,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 7378,
-      "sha256": "45ebd035fcc4ac967966135879990201c00633ae9fc4e7db5a88b4d56370a04f"
+      "bytes": 9029,
+      "sha256": "72d213f666cdc28aa3350bfa8bce1bf85d236113d26ed270b5a73b72a2c481a3"
     },
     {
       "path": "docs/PC.md",
@@ -141,6 +141,76 @@
       "sha256": "1a395099c3ff6905259e99b17747d3a15c459cce37d024c41090b11849c1a8b3"
     },
     {
+      "path": "docs/rebuild/v0.17.4.61052.patch",
+      "bytes": 1171,
+      "sha256": "1d7a1398f3d3179cd27e9630cdc7854a3eb46f0ca3745611b582cf7662bd22a9"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.14.1.patch",
+      "bytes": 2037,
+      "sha256": "7a6b081f920ed38950c8992eec36ee5a880201fb511aa7709589fc6cba446689"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.14.2.patch",
+      "bytes": 2037,
+      "sha256": "f4fce8fdf46b97fdc20f296a9bfcdba82d631b81be029ec048b97b75307f5fce"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.14.patch",
+      "bytes": 2045,
+      "sha256": "265674d0da12bceb107c3004b4b22d0169819ea0e82800096fed2618b3cb8114"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.16.patch",
+      "bytes": 2037,
+      "sha256": "51b76b8b34a2e4a76a82ee84dc6e7c2eec8627b1a33c7ba73c46744dbf62380b"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.19.patch",
+      "bytes": 2037,
+      "sha256": "ab382f2d64ef635351ad42c584d73d873c8e5e9e16bfb6fb8e9f96ffdd0ec2b1"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.20.1.patch",
+      "bytes": 2037,
+      "sha256": "6ff98f130fa669158fdce8ecfda164a7d3879032a90f314abb2889e43c976506"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.20.patch",
+      "bytes": 2037,
+      "sha256": "f5e6c55e27e6c846771a0240046134c70419a3ac0feae81c7baac20aeb3367cd"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.24.1.patch",
+      "bytes": 2039,
+      "sha256": "53abd9493ff7e0f34d18e7a6fa288e787060f398fa9cc69c6cf66323a5294e18"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.24.patch",
+      "bytes": 2039,
+      "sha256": "07dc98617e08deb7e9648ed94965382eac8701c190773f606500fd1f5dbce8c2"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.26.1.patch",
+      "bytes": 2039,
+      "sha256": "fbba32224479483ee350d381fa2e08f7fdab2443e73aae1533ca5e6904f14855"
+    },
+    {
+      "path": "docs/rebuild/v2026.11.27.3.patch",
+      "bytes": 2039,
+      "sha256": "57b786b20f1f6d968cec5ef8cc32f5f606bd1deaa0ce044acb4ce39108873ec4"
+    },
+    {
+      "path": "docs/rebuild/v2026.12.02.1.patch",
+      "bytes": 2039,
+      "sha256": "6696961dce88321926a2938ff63d4766d7bbc704526bf243b69797ea4c712824"
+    },
+    {
+      "path": "docs/rebuild/v2026.12.08.2.patch",
+      "bytes": 2039,
+      "sha256": "1ca65341bb6b8ef367b36fc908b9baa08b705fc7a839120a9944e3c478c3a48d"
+    },
+    {
       "path": "installer/AppearanceConfig.ps1",
       "bytes": 14145,
       "sha256": "b700997d1c868ae6a3d9486cc5d8258307e77476a1f837a48a60dd4bb7934c51"
@@ -163,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 5948,
-      "sha256": "91b5b222154fa618d0c7733da5212134e074996a54aaa3bb471eb16c482c0f89"
+      "sha256": "dc07360a95337850d7bc92854b254ba000b33317afebf376bf598f3e1cd3998a"
     },
     {
       "path": "installer/bundle.nsi",
@@ -237,8 +307,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 346886,
-      "sha256": "45d609d11eec1438decb0ab8f2fda5df88307905970585a625e8ef4d01ca66de"
+      "bytes": 349186,
+      "sha256": "3e889b521f4999dfc15d85172156adc67deda23523457b589d20e1cbf90a3c4f"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -4217,8 +4287,8 @@
     },
     {
       "path": "scripts/native/Common.ps1",
-      "bytes": 11226,
-      "sha256": "5174f8c8135c37db06f4d6b597e411e84a0695fbf36ce82741229abfae9ceda7"
+      "bytes": 11298,
+      "sha256": "f40822f18360262267701db0b0a4f1f3c4c711e8ef375233795555ff36a8f989"
     },
     {
       "path": "scripts/native/Prepare-Sources.ps1",

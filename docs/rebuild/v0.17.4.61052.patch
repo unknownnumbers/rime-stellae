@@ -1,0 +1,23 @@
+--- a/scripts/native/Common.ps1
++++ b/scripts/native/Common.ps1
+@@ -167,6 +167,7 @@
+             $path = [IO.Path]::GetFullPath((Join-Path $root $relative))
+             if (-not $path.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)) { throw 'A source path escapes its assembly.' }
+             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
++            if ($relative -match '\.(suo|vcxproj\.user)$') { continue }
+             # Preserve source files, icons and test data. Prebuilt tools/libraries
+             # remain fixed external build inputs with their own source notices.
+             if ([IO.Path]::GetExtension($path).ToLowerInvariant() -in @('.pdb','.exe','.dll','.ime','.obj','.lib','.exp','.o','.a','.so')) {
+--- a/release-manifest.json
++++ b/release-manifest.json
+@@ -560,8 +560,8 @@
+     },
+     {
+       "path": "scripts/native/Common.ps1",
+-      "bytes": 11226,
+-      "sha256": "5174f8c8135c37db06f4d6b597e411e84a0695fbf36ce82741229abfae9ceda7"
++      "bytes": 11298,
++      "sha256": "f40822f18360262267701db0b0a4f1f3c4c711e8ef375233795555ff36a8f989"
+     },
+     {
+       "path": "scripts/native/Prepare-Sources.ps1",
