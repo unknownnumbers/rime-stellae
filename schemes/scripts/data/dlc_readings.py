@@ -55,6 +55,13 @@ PHRASE_READINGS = {
     '塞下': 'sai xia', '塞外': 'sai wai', '似的': 'shi de',
 }
 
+# Each key is the entire verse clause after conversion for pronunciation lookup.
+VERSE_READINGS = {
+    '一行白鹭上青天': 'yi hang bai lu shang qing tian',
+    '一重山': 'yi chong shan',
+    '两重山': 'liang chong shan',
+}
+
 
 class Readings:
     def __init__(self, vendor_root, opencc_root, syllables):
@@ -108,9 +115,13 @@ class Readings:
         if source_sc:
             text = self.to_tc.convert(text)
         reading_text = self.to_sc.convert(text)
-        code = self.pypinyin.lazy_pinyin(reading_text, errors=lambda chars: list(chars),
-                                         style=self.pypinyin.Style.NORMAL,
-                                         strict=False, v_to_u=False)
+        verse_code = VERSE_READINGS.get(reading_text) if poetry else None
+        if verse_code:
+            code = verse_code.split()
+        else:
+            code = self.pypinyin.lazy_pinyin(reading_text, errors=lambda chars: list(chars),
+                                             style=self.pypinyin.Style.NORMAL,
+                                             strict=False, v_to_u=False)
         # Clause-final literary 還 is the return verb. Existing dictionary
         # phrases such as 往還 and 生還 already have this same reading.
         final_return = poetry and reading_text.endswith('还') and len(code) == len(text) and code[-1] == 'hai'

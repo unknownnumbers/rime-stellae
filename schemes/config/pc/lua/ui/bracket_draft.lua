@@ -78,20 +78,6 @@ local function source_for(owner, raw, rows)
   return source
 end
 
-local function remember_menu(ctx, owner, seg)
-  local raw = ctx.input:sub(seg.start + 1, ctx.caret_pos)
-  local menu, rows = seg.menu, {}
-  local count = math.max(menu:candidate_count(),
-      (seg.selected_index // owner.page_size + 1) * owner.page_size + 1)
-  for i=0,count-1 do
-    local row = menu:get_candidate_at(i)
-    if not row then rows.done=true; break end
-    rows[#rows+1] = record(row, seg.start, ctx, owner.japanese)
-  end
-  owner.sources = {}
-  owner.sources[raw] = source_for(owner, raw, rows)
-end
-
 local function stream(next_row)
   local values, done = {}, false
   return function(index)
@@ -101,6 +87,42 @@ local function stream(next_row)
     end
     return values[index]
   end
+end
+
+local function remember_menu(ctx, owner, seg, preferred, moves)
+  local raw = ctx.input:sub(seg.start + 1, ctx.caret_pos)
+  local menu, rows = seg.menu, {}
+  local count = math.max(menu:candidate_count(),
+      (seg.selected_index // owner.page_size + 1) * owner.page_size + 1)
+  local selected = 0
+  for i=0,count-1 do
+    local row = menu:get_candidate_at(i)
+    if not row then rows.done=true; break end
+    local saved = record(row, seg.start, ctx, owner.japanese)
+    rows[#rows+1] = saved
+    if moves and i < seg.selected_index and saved.finish == #raw then
+      for _, cp in utf8.codes(saved.text) do
+        if han(cp) then selected = selected+1; break end
+      end
+    end
+  end
+  owner.sources = {}
+  local source = source_for(owner, raw, rows)
+  owner.sources[raw] = source
+  if preferred then
+    -- Moving the caret can reorder the shorter menu. Keep the word the user highlighted.
+    local index = -1
+    owner.sources[raw] = stream(function()
+      if index < 0 then index = 0; return preferred end
+      while true do
+        index = index + 1
+        local row = source(index)
+        if not row or row.text ~= preferred.text or row.code ~= preferred.code then return row end
+      end
+    end)
+    return 0
+  end
+  return selected
 end
 
 local function position(text, moves)
@@ -150,8 +172,7 @@ local function choices(source, part, continuing, nav)
       local row = source(index)
       if not row then return end
       local item = option(row, part.moves)
-      local permits_partial = part.moves ~= '' and not part.require_full
-      if item and (permits_partial or not row.finish or row.finish == #part.query)
+      if item and (not row.finish or row.finish == #part.query)
           and spelling.accept(part, row) then
         local key = item.text .. '\t' .. item.code
         if not continuing or not seen[key] then
@@ -458,7 +479,10 @@ function M.processor.func(key, env)
     if navigate(ctx, owner, key:shift() or code == 0xfe20) then return 1 end
   end
   if (bracket or marker) and not key:ctrl() and not key:shift() then
-    if raw == '' then return owner.japanese and 1 or 2 end
+    if raw == '' then
+      if code == 0x2f then return 2 end  -- The Japanese punctuator handles a standalone slash.
+      return owner.japanese and 1 or 2
+    end
     if not owner.japanese and (raw:match('^cC') or raw:match('^uU') or raw:match('^U')) then return 2 end
     local boundary = ctx.composition:toSegmentation():get_confirmed_position()
     if not raw:match("^[A-Za-z][A-Za-z'/;%[%] ]*$") then return 2 end
@@ -533,7 +557,13 @@ function M.processor.func(key, env)
       local raw = ctx.input:sub(seg.start + 1, ctx.caret_pos)
       if not marked(raw .. '[', owner.japanese) or seg:has_tag('tool_unicode')
           or seg:has_tag('tool_calculator') or seg:has_tag('u_lookup') then return 2 end
-      remember_menu(ctx, owner, seg)
+      local preferred
+      if candidate._end < ctx.caret_pos then
+        preferred = record(candidate, seg.start, ctx, owner.japanese)
+        ctx.caret_pos = candidate._end
+        seg = ctx.composition:back()
+      end
+      index = remember_menu(ctx, owner, seg, preferred, true)
     end
     ctx:clear_non_confirmed_composition()
     ctx:push_input(string.char(code))

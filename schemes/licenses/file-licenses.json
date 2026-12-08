@@ -5251,6 +5251,18 @@
       ]
     },
     {
+      "kind": "fixed-public-source-snapshot-or-metadata",
+      "source_ids": [
+        "dlc_poetry"
+      ],
+      "license_scope": "Unmodified Nan Tang Er Zhu Ci source from chinese-poetry, MIT.",
+      "references": [
+        "dlc/sources/poetry/LICENSE",
+        "dlc/sources/poetry/mini-selection.json"
+      ],
+      "path": "dlc/sources/poetry/nantang.json"
+    },
+    {
       "path": "dlc/sources/poetry/song-ci.zip",
       "kind": "fixed-public-source-snapshot-or-metadata",
       "source_ids": [
@@ -5549,6 +5561,176 @@
         "docs/dlc-sources.md"
       ],
       "license_scope": "Module inputs and derived data retain the declared source licenses; original metadata and generation code use the project licenses."
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Original NAER dataset, Open Government Data License version 1.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/15290.csv"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Original NAER dataset, Open Government Data License version 1.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/15318.csv"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Original NAER dataset, Open Government Data License version 1.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/15406.csv"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Original NAER dataset, Open Government Data License version 1.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/15407.csv"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Original NAER dataset, Open Government Data License version 1.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/15443.csv"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Original NAER dataset, Open Government Data License version 1.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/15444.csv"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Factual concept names and bibliographic references, selected compilation CC BY-SA 4.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/cited-concepts.tsv"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Derived Chinese frequency bands from wordfreq 3.1.1, CC BY-SA 4.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/frequency-bands.tsv"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Original wordfreq Apache 2.0 software notice.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/LICENSE-wordfreq.txt"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Attribution of Wikibooks and bibliographic citation of mathematical facts.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/MATH-SOURCES.txt"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Attribution statement for the NAER data under OGDL-Taiwan-1.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/NAER-ATTRIBUTION.txt"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Attribution statement for the NAER data under OGDL-Taiwan-1.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/NAER-COMPUTER-NOTICE.txt"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Upstream wordfreq licensing information and corpus bibliography.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/NOTICE-wordfreq.txt"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Original Open Government Data License, version 1.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/OGDL-Taiwan-1.0.txt"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Project pronunciation annotations, CC BY-SA 4.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/readings.tsv"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Source metadata and citations; referenced materials retain their original terms.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/sources.json"
+    },
+    {
+      "kind": "data-or-generated-data",
+      "license_scope": "Original Chinese Wikibooks chapter by its contributors, CC BY-SA 4.0.",
+      "references": [
+        "docs/dlc-sources.md",
+        "dlc/sources/terminology/sources.json",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "path": "dlc/sources/terminology/wikibooks-173758.wiki"
     },
     {
       "path": "docs/BUILD.md",
@@ -6952,6 +7134,16 @@
       ]
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "scripts/data/dlc_terminology.py"
+    },
+    {
       "path": "scripts/data/poetry_cleaner.py",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -6999,6 +7191,16 @@
         "LICENSE"
       ],
       "path": "scripts/data/rebuild_poetry_selection.py"
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "scripts/data/rebuild_terminology_bands.py"
     },
     {
       "path": "scripts/native/Apply-Patches.ps1",
@@ -7331,6 +7533,16 @@
         "LICENSE"
       ],
       "path": "tests/data/test_poetry_mini.py"
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "tests/data/test_terminology.py"
     },
     {
       "path": "tests/Probe-Configuration.ps1",

@@ -1,0 +1,15 @@
+National Academy for Educational Research, 2026. CSV snapshots retrieved on 2026-11-27.
+
+國家教育研究院-數學名詞-兩岸中小學教科書學術名詞
+https://data.gov.tw/dataset/15444
+國家教育研究院-物理學名詞-兩岸中小學教科書學術名詞
+https://data.gov.tw/dataset/15318
+國家教育研究院-數學學術名詞
+https://data.gov.tw/dataset/15443
+國家教育研究院-數學名詞-兩岸數學學術名詞
+https://data.gov.tw/dataset/15290
+
+The Open Data is made available to the public under the Open Government Data License, User can make use of it when complying to the condition and obligation of its terms.
+Open Government Data License, version 1.0: https://data.gov.tw/license
+
+This adaptation extracts Chinese terminology from the listed materials, separates explicit alternative names, retains optional characters in their full form, and merges matching entries.

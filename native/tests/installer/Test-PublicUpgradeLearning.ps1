@@ -3,7 +3,8 @@ param(
   [Parameter(Mandatory)][ValidateSet('Before','After')][string]$Phase,
   [Parameter(Mandatory)][string]$SchemeSource,
   [Parameter(Mandatory)][string]$OutputDirectory,
-  [string]$Baseline
+  [string]$Baseline,
+  [switch]$CurrentStores
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -27,10 +28,11 @@ $traits.min_log_level=2
 foreach($row in @{shared_data_dir=(Join-Path $program 'data');user_data_dir=$user;prebuilt_data_dir=(Join-Path $user 'build');staging_dir=(Join-Path $user 'build');log_dir=$out;app_name='rime.public_upgrade_learning'}.GetEnumerator()){
   $traits.($row.Key)=[Runtime.InteropServices.Marshal]::StringToHGlobalAnsi($row.Value)
 }
+$legacy = $Phase -eq 'Before' -and -not $CurrentStores
 $routes=@(
-  @{kind='cn';schema=$(if($Phase -eq 'Before'){'pc_research'}else{'cn_stellae'});store=$(if($Phase -eq 'Before'){'luna_pinyin'}else{'cn_stellae'});raw='nihao';text=([string][char]0x4f60+[char]0x597d);english=0},
-  @{kind='en';schema=$(if($Phase -eq 'Before'){'pc_research'}else{'cn_stellae'});store=$(if($Phase -eq 'Before'){'pc_english'}else{'en_intelligence'});raw='hello';text='hello';english=1},
-  @{kind='jp';schema=$(if($Phase -eq 'Before'){'jp_sela'}else{'jp_stellae'});store=$(if($Phase -eq 'Before'){'jp_family'}else{'jp_kanji'});raw='vwo';text=([string][char]0x6211);english=0}
+  @{kind='cn';schema=$(if($legacy){'pc_research'}else{'cn_stellae'});store=$(if($legacy){'luna_pinyin'}else{'cn_stellae'});raw='nihao';text=([string][char]0x4f60+[char]0x597d);english=0},
+  @{kind='en';schema=$(if($legacy){'pc_research'}else{'cn_stellae'});store=$(if($legacy){'pc_english'}else{'en_intelligence'});raw='hello';text='hello';english=1},
+  @{kind='jp';schema=$(if($legacy){'jp_sela'}else{'jp_stellae'});store=$(if($legacy){'jp_family'}else{'jp_kanji'});raw='vwo';text=([string][char]0x6211);english=0}
 )
 function Check([string]$Name,[bool]$Passed){$report.checks+=@([ordered]@{name=$Name;passed=$Passed});if(-not $Passed){throw $Name}}
 function Export-Stores([string]$Label){

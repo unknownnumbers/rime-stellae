@@ -1,8 +1,8 @@
 # 墨芯使用手册
 
-[EN](Manual.en.md) | [TC](Manual.zh-TC.md) | [SC](Manual.zh-SC.md)
+[English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows 版 `2026.12.02.1`
+Windows 版 `2026.12.08.2`
 
 [打出第一个词](#start) | [中文和英文](#typing) | [拼音改音](#spelling) | [括号取字](#brackets) | [日语](#japanese) | [查字和计算](#tools)
 
@@ -16,11 +16,11 @@ Windows 版 `2026.12.02.1`
 2. 在中文模式输入 `nihao`. 拼音先留在草稿里, 候选框会列出 **你好**.
 3. 如果 **你好** 已高亮, 按 `Space`. 也可以按词旁的数字. **你好** 这时才会写入编辑器. 输入法会记住选词习惯, 候选顺序可能有所不同.
 
-墨芯整合安装包适用于 64 位 Windows, 也支持 32 位应用程序. 首次安装可以按下表选择安装包. [下载此版本](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.02.1)
+墨芯整合安装包适用于 64 位 Windows, 也支持 32 位应用程序. 首次安装可以按下表选择安装包. [下载此版本](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.08.2)
 
 | 项目 | 墨芯前端 | 官方小狼毫搭配墨芯方案 |
 | --- | --- | --- |
-| 安装 | 运行 `stellae-2026.12.02.1-installer.exe`, 一次安装前端和方案. | 先安装小狼毫, 再使用 `stellae-2026.12.02.1-official-weasel-schemes.zip`. [设置步骤](#setup) |
+| 安装 | 运行 `stellae-2026.12.08.2-installer.exe`, 一次安装前端和方案. | 先安装小狼毫, 再使用 `stellae-2026.12.08.2-official-weasel-schemes.zip`. [设置步骤](#setup) |
 | 默认候选框 | 中文横排 5 项, 英文竖排 6 项, 日语竖排. | 各模式均为竖排 6 项. |
 | 对完整中文词按括号 | 可以先看取字范围, 再加宽、移动或续拼. | `[` 立即送出高亮词的首个汉字, `]` 立即送出末个汉字. |
 
@@ -58,11 +58,13 @@ Windows 版 `2026.12.02.1`
 
 英文单词可以带撇号或连字符, 所以 `don't` 和 `well-being` 会作为完整的词输入. 输入中文时按普通的 `"`, 会打出标点符号.
 
+SC 输出下, 输入 `kunjiao` 可以选 **困觉** 或 **睏觉**. 两种写法分别学习. 在同一段草稿里先选 **睏** 再选 **觉**, 也会记到 **睏觉**.
+
 <a name="spelling"></a>
 
 ## 拼音改音
 
-输入中文拼音时, 墨芯一律把 `ing` 切成 `in` + `g`, 把 `eng` 切成 `en` + `g`. 平时拼作 -ing 或 -eng 的音节, 请打 -in 或 -en. 这两种拼写里的 `g` 会归到下一段, 可以当下一段的声母. 这只影响打法, 词典读音仍是标准普通话.
+输入中文拼音时, 墨芯一律把 `ing` 切成 `in` + `g`, 把 `eng` 切成 `en` + `g`. 平时拼作 -ing 或 -eng 的音节, 请打 -in 或 -en. 这两种拼写里的 `g` 会归到下一段, 可以当下一段的声母. 这只影响打法, 词典读音仍是国语.
 
 | 词 | 输入 | 切分 |
 |---|---|---|
@@ -90,6 +92,8 @@ Windows 版 `2026.12.02.1`
 输入 `haode[`. 括号仍在草稿里, 候选框也保留 **好的** 等完整词. 每一行的首字是当前取出的部分, 内置主题会把其余字显示为灰色, 比如这里的 **的**. 其他主题可以自定义这个颜色. 按 `Space` 送出高亮行所取的字, 按候选数字则送出该行所取的字.
 
 如果想接着拼, 直接输入 `ba`. 在 `haode[ba` 这个草稿里, **好吧**、**高吧**、**搞吧** 都可能出现. 到这一步才选你要的结果.
+
+如果高亮的词只对应草稿前段的拼音, 按 `[` 可预览它的首字. 按 `Space` 确认后, 剩余拼音仍在草稿里, 可以接着选词.
 
 输入 `jintianxiayu`, 看 **今天下雨** 这一行的变化.
 
@@ -166,13 +170,15 @@ Windows 版 `2026.12.02.1`
 
 | 扩展包 | 内容 | 试打 | 结果 |
 |---|---|---|---|
-| [`math`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-math-2026.11.26.1.zip) | 数学词汇, 附英文拼写纠错索引 | `tezhenzhi` | 特征值 (eigenvalue) |
-| [`physics`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-physics-2026.11.26.1.zip) | 物理词汇, 附英文拼写纠错索引 | `guangsu` | 光速 (speed of light) |
-| [`computer`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-computer-2026.11.26.1.zip) | 计算机词汇, 附英文拼写纠错索引 | `luyouqi` | 路由器 (router) |
-| [`poetry_mini`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_mini-2026.12.03.1.zip) | 经典选本与常见引句 | `chuangqianminyueguang` | 床前明月光 |
-| [`poetry_standard`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_standard-2026.12.03.1.zip) | 历代诗词完整词库 | `chuangqianminyueguang` | 床前明月光 |
+| [`math`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-math-2026.12.08.2.zip) | 数学词汇, 附英文拼写纠错索引 | `tezhenzhi` | 特征值 (eigenvalue) |
+| [`physics`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-physics-2026.12.08.2.zip) | 物理词汇, 附英文拼写纠错索引 | `guangsu` | 光速 (speed of light) |
+| [`computer`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-computer-2026.12.08.2.zip) | 计算机词汇, 附英文拼写纠错索引 | `luyouqi` | 路由器 (router) |
+| [`poetry_mini`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | 经典选本与常见引句 | `chuangqianminyueguang` | 床前明月光 |
+| [`poetry_standard`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip) | 历代诗词完整词库 | `chuangqianminyueguang` | 床前明月光 |
 
 诗词两版选其一, 都安装在 `stellae_dlc/poetry`. 切换时用所选 ZIP 里的同名目录替换原目录, 再重新部署.
+
+要确认装了哪一版, 打开该目录下的 `manifest.tsv`. Mini 的 `revision` 以 `-mini` 结尾, 标准版只写版号. `cn-rows` 是词条数.
 
 `tezhenzhi` 和 `chuangqianminyueguang` 都按 -in/-en 打法, **征** 打 `zhen`, **明** 打 `min`. 有些词也可能来自基础词库或你学过的词, 所以打得出来不代表扩展包已经生效, 请核对文件位置, 并在该前端完成重新部署.
 
@@ -246,11 +252,11 @@ patch:
 
 ## 升级和词典管理
 
-升级原生 Stellae 时, 运行与所用版本对应的集成安装程序. 已学习的词语、原来的候选字体和自定义设置都会保留. 建议先备份用户文件夹, 并合并安装程序提示冲突的自定义文件. 仅含方案的 ZIP 也可以刷新现有的原生安装. 方括号预览需要对应的前端, 两个前端请分别使用各自的用户文件夹. 本版墨芯的方案压缩包是 `stellae-2026.12.02.1-schemes.zip`.
+升级原生 Stellae 时, 运行与所用版本对应的集成安装程序. 已学习的词语、原来的候选字体和自定义设置都会保留. 建议先备份用户文件夹, 并合并安装程序提示冲突的自定义文件. 仅含方案的 ZIP 也可以刷新现有的原生安装. 方括号预览需要对应的前端, 两个前端请分别使用各自的用户文件夹. 本版墨芯的方案压缩包是 `stellae-2026.12.08.2-schemes.zip`.
 
-**首次在小狼毫使用墨芯.** 装好官方小狼毫后, 打开 `stellae-2026.12.02.1-official-weasel-schemes.zip`, 把 `FreshUserProfile/` 中的内容复制到小狼毫全新的用户文件夹. 运行小狼毫的重新部署, 然后按 `Ctrl+Grave` (键盘上通常在 `Tab` 上方的重音符键), 选择 **墨芯基底** (`cn_stellae`). 输入 `nihao`, 看看是否出现 **你好**.
+**首次在小狼毫使用墨芯.** 装好官方小狼毫后, 打开 `stellae-2026.12.08.2-official-weasel-schemes.zip`, 把 `FreshUserProfile/` 中的内容复制到小狼毫全新的用户文件夹. 运行小狼毫的重新部署, 然后按 `Ctrl+Grave` (键盘上通常在 `Tab` 上方的重音符键), 选择 **墨芯基底** (`cn_stellae`). 输入 `nihao`, 看看是否出现 **你好**.
 
-**更新已有的小狼毫.** 先备份用户文件夹, 保留已学习的词典, 然后用 `payload/` 中的文件更新. 从 `samples/` 里的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合并需要的条目, 再重新部署. 如果配置非常旧, 请参照 `tools/upgrade/` 中的离线迁移说明. [小狼毫安装与迁移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.02.1/schemes/docs/official-weasel.md)
+**更新已有的小狼毫.** 先备份用户文件夹, 保留已学习的词典, 然后用 `payload/` 中的文件更新. 从 `samples/` 里的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合并需要的条目, 再重新部署. 如果配置非常旧, 请参照 `tools/upgrade/` 中的离线迁移说明. [小狼毫安装与迁移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.08.2/schemes/docs/official-weasel.md)
 
 **用户词典管理.** 在原生 Stellae 中, 从开始菜单打开用户词典管理, 选择要处理的词典, 中文选 `cn_stellae`, 英文选 `en_intelligence`, 日文汉字选 `jp_kanji`. 可以用备份功能保存词典快照, 也可以导出或导入词语列表.
 

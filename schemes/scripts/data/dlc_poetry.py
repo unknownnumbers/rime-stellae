@@ -202,9 +202,12 @@ def write_module(connection, report, sources, directory, version, weight, partit
     if mini:
         metadata = json.loads((sources / 'poetry/mini-selection.json').read_text('utf-8'))
         records.append(metadata['QuotationSource'])
+        records.append(metadata['AnthologySource'])
         notice += ('Quotation selection evidence: Chinese Wikiquote contributors (CC BY-SA 4.0).\n'
                    + metadata['QuotationSource']['Url'] + '\n'
                    + metadata['QuotationSource']['LicenseUrl'] + '\n')
+        notice += ('Selection anthology: Nan Tang Er Zhu Ci, chinese-poetry/chinese-poetry (MIT).\n'
+                   + metadata['AnthologySource']['Url'] + '\n')
     (directory / 'NOTICE.txt').write_text(notice, encoding='ascii', newline='\n')
     write_json(directory / 'SOURCE.json', {'Format': 2, 'Id': 'poetry', 'Revision': version,
                                           'DataLicense': 'CC-BY-SA-4.0', 'UniformWeight': weight,

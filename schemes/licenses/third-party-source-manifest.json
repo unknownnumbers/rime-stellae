@@ -98,6 +98,33 @@
       "saved_representation": "Original bytes retained without edits."
     },
     {
+      "path": "dlc/sources/terminology/LICENSE-wordfreq.txt",
+      "bytes": 552,
+      "sha256": "262b51ebd3e7e29d3e5b82cb1fceefcf0a0db5627f119d4ad85157adfb6e16fe",
+      "git_blob_sha1": "f40c5b55298df2a1ddec037b559a905ac8936168",
+      "url": "https://files.pythonhosted.org/packages/24/61/62835c475d69872d30689f284497853fe33fe1d6dd18f57346d13305861d/wordfreq-3.1.1-py3-none-any.whl",
+      "scope_note": "wordfreq software copyright and license notice.",
+      "saved_representation": "Original LICENSE.txt member from the pinned wheel."
+    },
+    {
+      "path": "dlc/sources/terminology/NOTICE-wordfreq.txt",
+      "bytes": 6055,
+      "sha256": "1de60f78c5f7af00370ee190bbf776f90759a5da422e2ab453c97e45b6da92f4",
+      "git_blob_sha1": "e9bbd6eb1592f44f9980aea4ad6d4a9f98f7c198",
+      "url": "https://files.pythonhosted.org/packages/24/61/62835c475d69872d30689f284497853fe33fe1d6dd18f57346d13305861d/wordfreq-3.1.1-py3-none-any.whl",
+      "scope_note": "wordfreq corpus licenses, credits and references.",
+      "saved_representation": "License and bibliography section from wheel METADATA in UTF-8."
+    },
+    {
+      "path": "dlc/sources/terminology/OGDL-Taiwan-1.0.txt",
+      "bytes": 11606,
+      "sha256": "6fb1f786e1d278b6240b4816ba791d48fc84223e35da8a9263e42836bc154e94",
+      "git_blob_sha1": "7f9e64b5c02c8e738d2f41c4a9e2c72df568a132",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/OGDL-Taiwan-1.0.txt",
+      "scope_note": "Original license for NAER terminology.",
+      "saved_representation": "Original license bytes."
+    },
+    {
       "path": "licenses/CC-BY-SA-4.0.txt",
       "bytes": 20138,
       "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",

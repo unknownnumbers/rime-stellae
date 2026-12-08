@@ -318,7 +318,7 @@
     },
     {
       "path": "tests/rebuilt-profile/Test-RebuiltProfile.ps1",
-      "sha256": "dbf6cf1ef62fdfcff3d7efe17e226de76dd21f2013ec02ad67dd6b8bcfe53ca4",
+      "sha256": "fa5caafc5db22758b0153ac925df648e0bf9baa4267e9d45b653e83a5886ca89",
       "scope": "Fresh generated-profile deployment and fixed native behavior/learning cases; no desktop operation."
     },
     {

@@ -22,12 +22,14 @@ from data.dlc_poetry_mini import build_mini
 from data.dlc_readings import Readings
 from data.dlc_historical_verse import extend_catalog
 from data.dlc_science import augment_catalog
+from data import dlc_terminology
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "dlc" / "sources"
 REVISION = "2026.11.14.2"
-POETRY_REVISION = "2026.12.03.1"
-INDEXED_PACKAGE_VERSION = "2026.11.19"
+POETRY_REVISION = "2026.12.08.1"
+POETRY_MINI_REVISION = "2026.12.08.2"
+SCIENCE_REVISIONS = {"math": "2026.12.08.2", "physics": "2026.12.08.1", "computer": "2026.12.08.1"}
 WEIGHT = 100
 POETRY_COMMIT = "b8594f81a89752241442f2ce267d6f66f96704ee"
 LUNA_SHA256 = "0397c7741c3347631412f5bd20a6787087ca6c27093a46f216cfc8bb754f285f"
@@ -214,15 +216,17 @@ def source_records(domain: str) -> list[dict]:
 
 
 def module_files(domain: str, cn: set[tuple[str, str]], en: set[str], report: dict,
-                 sources: dict[str, bytes], english_records=None) -> dict[str, bytes]:
+                 sources: dict[str, bytes], english_records=None, weights=None) -> dict[str, bytes]:
+    revision = SCIENCE_REVISIONS[domain] if weights is not None else REVISION
     packs = ([f"stellae_dlc_poetry_{i:02d}" for i in range(32)] if domain == "poetry"
              else ["stellae_dlc_" + domain])
     activation = ("patch:\n  __include: stellae_dlc/poetry/words_00.dict:/activation\n"
                   if domain == "poetry" else "patch:\n  translator/packs/+:\n"
                   + "".join("    - " + pack + "\n" for pack in packs))
-    header = ("---\nname: stellae_dlc/" + domain + "/words\nversion: '" + REVISION
+    header = ("---\nname: stellae_dlc/" + domain + "/words\nversion: '" + revision
               + "'\nsort: by_weight\nuse_preset_vocabulary: false\n" + activation + "...\n")
-    dictionary = header + "".join(f"{text}\t{code}\t{WEIGHT}\n" for text, code in sorted(cn))
+    dictionary = header + "".join(f"{text}\t{code}\t{weights[text, code] if weights is not None else WEIGHT}\n"
+                                  for text, code in sorted(cn))
     files = {"words.dict.yaml": dictionary.encode("utf-8"),
              "LICENSE-CC-BY-SA-4.0.txt": sources["CC-BY-SA-4.0.txt"]}
     if domain == "poetry":
@@ -253,43 +257,44 @@ def module_files(domain: str, cn: set[tuple[str, str]], en: set[str], report: di
               "Source: https://www.mdbg.net/chinese/dictionary?page=cedict\n"
               "Derived catalog and reading annotations: CC BY-SA 4.0.\n"
               "Changes: systematic domain extraction or anthology annotation, tone removal,\n"
-              "native-syllable filtering, deduplication, and a uniform weight of 100.\n")
+              "native-syllable filtering and deduplication.\n")
     if domain == "poetry":
         notice += ("Poetry text: chinese-poetry/chinese-poetry, fixed commit " + POETRY_COMMIT + ".\n"
                    "The upstream MIT notice is included unchanged.\n"
                    "The automatic reading annotations have not been reviewed line by line.\n")
-    files["NOTICE.txt"] = notice.encode("utf-8")
-    files["SOURCE.json"] = encode_json({"Format": 1, "Id": domain, "Revision": REVISION,
-                                       "DataLicense": "CC-BY-SA-4.0", "UniformWeight": WEIGHT,
-                                       "Sources": source_records(domain), "Build": report})
+    source = {"Format": 1, "Id": domain, "Revision": revision, "DataLicense": "CC-BY-SA-4.0",
+              "Sources": source_records(domain), "Build": report}
     if domain in ('math', 'physics'):
-        source = json.loads(files['SOURCE.json'])
         science = json.loads((SOURCES / 'science/science-source-manifest.json').read_text('utf-8'))
         source['Sources'].append({'File': 'science/science-source-manifest.json',
                                   'Sha256': file_digest(SOURCES / 'science/science-source-manifest.json'),
                                   'Snapshot': science['snapshot'], 'Providers': science['sources']})
-        source['Sources'].append({'File': 'readings/pypinyin-source.json',
-                                  'Sha256': file_digest(SOURCES / 'readings/pypinyin-source.json'),
-                                  'License': 'MIT'})
-        source['Sources'].append({'File': 'readings/opencc/source.json',
-                                  'Sha256': file_digest(SOURCES / 'readings/opencc/source.json'),
-                                  'License': 'Apache-2.0',
-                                  'Purpose': 'Fixed dictionary-based text conversion'})
-        source['Sources'].append({'File': 'readings/Unihan-17.0.0.zip',
-                                  'Sha256': file_digest(SOURCES / 'readings/Unihan-17.0.0.zip'),
-                                  'Version': '17.0.0', 'License': 'Unicode-3.0',
-                                  'Purpose': 'Original-character fallback readings'})
-        files['SOURCE.json'] = encode_json(source)
-        for relative, name in (
-            ('science/CC0-1.0-legalcode.txt', 'LICENSE-Wikidata-CC0.txt'),
-            ('science/SCIENCE-NOTICE.txt', 'NOTICE-science-sources.txt'),
-            ('readings/pypinyin-LICENSE.txt', 'LICENSE-pypinyin-MIT.txt'),
-            ('readings/opencc/LICENSE', 'LICENSE-OpenCC-Apache-2.0.txt'),
-            ('readings/opencc/AUTHORS', 'AUTHORS-OpenCC.txt'),
-            ('readings/UNICODE-LICENSE-V3.txt', 'LICENSE-Unicode-3.0.txt'),
-        ):
-            files[name] = (SOURCES / relative).read_bytes()
-    manifest = ["format\t1", "id\t" + domain, "revision\t" + REVISION,
+        files['LICENSE-Wikidata-CC0.txt'] = (SOURCES / 'science/CC0-1.0-legalcode.txt').read_bytes()
+        files['NOTICE-science-sources.txt'] = (SOURCES / 'science/SCIENCE-NOTICE.txt').read_bytes()
+    if weights is not None:
+        source['ChineseWeightRule'] = dlc_terminology.weight_rule(domain)
+        extra_sources, extra_notices = dlc_terminology.credits(SOURCES, domain)
+        source['Sources'].extend(extra_sources)
+        files.update(extra_notices)
+        notice += ('Additional terminology: National Academy for Educational Research, OGDL-Taiwan-1.0.\n'
+                   'Frequency bands: wordfreq 3.1.1, Robyn Speer and contributors, CC BY-SA 4.0.\n'
+                   'See SOURCE.json and the accompanying vocabulary and corpus notices.\n')
+    else:
+        source['UniformWeight'] = WEIGHT
+    if domain in ('math', 'physics') or weights is not None:
+        for relative, version, license_id in [('pypinyin-source.json', '0.55.0', 'MIT'),
+                                               ('opencc/source.json', '1.1.9', 'Apache-2.0'),
+                                               ('Unihan-17.0.0.zip', '17.0.0', 'Unicode-3.0')]:
+            source['Sources'].append({'File': 'readings/' + relative, 'Version': version, 'License': license_id,
+                                      'Sha256': file_digest(SOURCES / 'readings' / relative)})
+        for relative, name in [('pypinyin-LICENSE.txt', 'LICENSE-pypinyin-MIT.txt'),
+                               ('opencc/LICENSE', 'LICENSE-OpenCC-Apache-2.0.txt'),
+                               ('opencc/AUTHORS', 'AUTHORS-OpenCC.txt'),
+                               ('UNICODE-LICENSE-V3.txt', 'LICENSE-Unicode-3.0.txt')]:
+            files[name] = (SOURCES / 'readings' / relative).read_bytes()
+    files['NOTICE.txt'] = notice.encode('utf-8')
+    files['SOURCE.json'] = encode_json(source)
+    manifest = ["format\t1", "id\t" + domain, "revision\t" + revision,
                 "languages\t" + ("cn,en" if en else "cn")]
     for name, data in sorted(files.items()):
         manifest.append(f"file\t{name}\t{len(data)}\t{zlib.adler32(data) & 0xffffffff:08x}")
@@ -343,30 +348,33 @@ def main() -> None:
             artifact = archive_module(directory, standard)
             builds[domain] = {'ChineseRows': report['ChineseRows'], 'EnglishRows': 0, **artifact,
                               'ArchiveVersion': archive_version, 'Build': report}
-            mini = args.archives / f'stellae-dlc-poetry_mini-{archive_version}.zip'
+            mini_version = args.version or POETRY_MINI_REVISION
+            mini = args.archives / f'stellae-dlc-poetry_mini-{mini_version}.zip'
             mini_directory = args.output / 'editions' / 'mini' / 'stellae_dlc' / 'poetry'
-            builds['poetry_mini'] = {'ArchiveVersion': archive_version,
-                                     **build_mini(standard, SOURCES, mini_directory, mini, POETRY_REVISION, WEIGHT)}
+            builds['poetry_mini'] = {'ArchiveVersion': mini_version,
+                                     **build_mini(standard, SOURCES, mini_directory, mini, POETRY_MINI_REVISION, WEIGHT)}
             continue
-        else:
-            cn, en, report = domain_catalog(entries, domain)
+        cn, en, report = domain_catalog(entries, domain)
+        work = args.output.parent / 'work'
+        work.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='science-pinyin-', dir=work) as temporary:
+            with zipfile.ZipFile(SOURCES / 'readings/pypinyin-0.55.0-py2.py3-none-any.whl') as wheel:
+                target = Path(temporary).resolve()
+                if not all((target / name).resolve().is_relative_to(target) for name in wheel.namelist()):
+                    raise ValueError('Invalid pinned dependency member')
+                wheel.extractall(temporary)
+            reader = Readings(temporary, SOURCES / 'readings/opencc', syllables)
             if domain in ('math', 'physics'):
-                work = args.output.parent / 'work'
-                work.mkdir(parents=True, exist_ok=True)
-                with tempfile.TemporaryDirectory(prefix='science-pinyin-', dir=work) as temporary:
-                    with zipfile.ZipFile(SOURCES / 'readings/pypinyin-0.55.0-py2.py3-none-any.whl') as dependency_archive:
-                        target = Path(temporary).resolve()
-                        if not all((target / name).resolve().is_relative_to(target) for name in dependency_archive.namelist()):
-                            raise ValueError('Invalid pinned dependency member')
-                        dependency_archive.extractall(target)
-                    reader = Readings(Path(temporary), SOURCES / 'readings/opencc', syllables)
-                    cn, english_records, broader = augment_catalog(SOURCES, domain, reader, cn, en)
+                cn, english_records, broader = augment_catalog(SOURCES, domain, reader, cn, en)
                 en = {record[2] for record in english_records}
-                report = {'CC-CEDICT': report, 'BroaderPublicSources': broader,
-                          'ChineseRows': len(cn), 'EnglishRows': len(english_records), 'EnglishWords': len(en)}
+                report = {'CC-CEDICT': report, 'BroaderPublicSources': broader, 'EnglishRows': len(english_records),
+                          'EnglishWords': len(en)}
+            weights, glossary = dlc_terminology.weighted_catalog(SOURCES, domain, cn, entries, reader)
+            cn = set(weights)
+            report.update(ChineseRows=len(cn), TeachingTerminology=glossary)
         if not cn:
             raise ValueError("Empty Chinese catalog: " + domain)
-        files = module_files(domain, cn, en, report, sources, english_records)
+        files = module_files(domain, cn, en, report, sources, english_records, weights)
         files, english_index = add_module_index(files)
         directory = args.output / "stellae_dlc" / domain
         existing = {str(p.relative_to(directory)).replace("\\", "/") for p in directory.rglob("*") if p.is_file()}
@@ -376,7 +384,7 @@ def main() -> None:
             target = directory / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-        archive_version = args.version or INDEXED_PACKAGE_VERSION
+        archive_version = args.version or SCIENCE_REVISIONS[domain]
         filename = f"stellae-dlc-{domain}-{archive_version}.zip"
         data = archive(files, domain, args.archives / filename)
         builds[domain] = {"ChineseRows": len(cn), "EnglishRows": len(english_records) if english_records is not None else len(en),

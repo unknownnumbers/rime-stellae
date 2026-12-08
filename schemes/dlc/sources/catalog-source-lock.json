@@ -23,13 +23,18 @@
     },
     {
       "Path": "poetry/mini-selection.json",
-      "Bytes": 2349,
-      "Sha256": "9c5e84401953abf5d19da1cc44deeb427418e2ea9cb19fcf1fdb44653d52c342"
+      "Bytes": 3094,
+      "Sha256": "64fe308e311185a1b4cf15c780591b0cc80223039261f73cb3a3d28ee4835a4e"
     },
     {
       "Path": "poetry/mini-selection.txt",
-      "Bytes": 527512,
-      "Sha256": "56df4c3110a0acd0efc495372c33b5d78d5daedc610238df2b6c1802d4ca45e7"
+      "Bytes": 535361,
+      "Sha256": "570649060b9c3a74a6a417f6cc743a7768ba43ae5604b7cde6291f8fec68edbd"
+    },
+    {
+      "Path": "poetry/nantang.json",
+      "Bytes": 71500,
+      "Sha256": "278cb8b6f768cff315a00a8cb71d16400cc00bb442ad8e5c9eb3b832515eb079"
     },
     {
       "Path": "poetry/song-ci.zip",
@@ -165,6 +170,91 @@
       "Path": "science/science-source-manifest.json",
       "Bytes": 2042,
       "Sha256": "e1e48e4eeded5c0c7e36b9aecaf08ce83f6baefd8aff30889bcc91b59a2e75bc"
+    },
+    {
+      "Path": "terminology/15290.csv",
+      "Bytes": 505262,
+      "Sha256": "3618ae747f4e2fd071a9ca0ee825298d29eada1c347cdb8ffa5110ede3c99352"
+    },
+    {
+      "Path": "terminology/15318.csv",
+      "Bytes": 52388,
+      "Sha256": "267d083919ddb8a005e2eaef2de3dbdfb6007c43f9d56557574999cb9c6430d1"
+    },
+    {
+      "Path": "terminology/15406.csv",
+      "Bytes": 72766,
+      "Sha256": "25f0919ddbb645befb4146ba26bbe9ed663a0d4edbfd6a923876d88099ab02d3"
+    },
+    {
+      "Path": "terminology/15407.csv",
+      "Bytes": 61035,
+      "Sha256": "9931846343405436c5487a1c491a75c7522d93436d75722816cf2e23a6dc10fc"
+    },
+    {
+      "Path": "terminology/15443.csv",
+      "Bytes": 1146300,
+      "Sha256": "7d87046b66433e4e9331065473b7b1d3f03cddfab4540e3b2315239ad47e802c"
+    },
+    {
+      "Path": "terminology/15444.csv",
+      "Bytes": 60821,
+      "Sha256": "eb064e1273ae37896b092bc6555aef1c9ee8d1ca5aa108ead27f6ecec3144dc4"
+    },
+    {
+      "Path": "terminology/LICENSE-wordfreq.txt",
+      "Bytes": 552,
+      "Sha256": "262b51ebd3e7e29d3e5b82cb1fceefcf0a0db5627f119d4ad85157adfb6e16fe"
+    },
+    {
+      "Path": "terminology/MATH-SOURCES.txt",
+      "Bytes": 837,
+      "Sha256": "b586a4039e6c3bb5d3b112fd985ff7da26661115dee77c231d75d67feba95180"
+    },
+    {
+      "Path": "terminology/NAER-ATTRIBUTION.txt",
+      "Bytes": 904,
+      "Sha256": "d7181856da9fec3f2da9393ab221eaf1f905ebeb0f13d07b9c371fb2fe9a6912"
+    },
+    {
+      "Path": "terminology/NAER-COMPUTER-NOTICE.txt",
+      "Bytes": 762,
+      "Sha256": "451a39410c72a54a31a3cbefc199f56a793fdc69cdf2bdf9a9e8a891aa4c4db2"
+    },
+    {
+      "Path": "terminology/NOTICE-wordfreq.txt",
+      "Bytes": 6055,
+      "Sha256": "1de60f78c5f7af00370ee190bbf776f90759a5da422e2ab453c97e45b6da92f4"
+    },
+    {
+      "Path": "terminology/OGDL-Taiwan-1.0.txt",
+      "Bytes": 11606,
+      "Sha256": "6fb1f786e1d278b6240b4816ba791d48fc84223e35da8a9263e42836bc154e94"
+    },
+    {
+      "Path": "terminology/cited-concepts.tsv",
+      "Bytes": 192,
+      "Sha256": "a67a471e20369f0a40d565ea5d244242c823ebb92d7faae47735bb4273b507e3"
+    },
+    {
+      "Path": "terminology/frequency-bands.tsv",
+      "Bytes": 19382,
+      "Sha256": "71b8b665dba51167f0b192c9c733d92d93dcdef1749ce01a28ccecc9cff4dc94"
+    },
+    {
+      "Path": "terminology/readings.tsv",
+      "Bytes": 2666,
+      "Sha256": "90fd0068f9f23ba770ed9d229e9ae2d4ab204a479c8b9f803b1bb95c0a74f4a6"
+    },
+    {
+      "Path": "terminology/sources.json",
+      "Bytes": 6845,
+      "Sha256": "7bdd0159d6e5b5f21d92bce6871763973078012043f53c4c85cfb7a2d795f78b"
+    },
+    {
+      "Path": "terminology/wikibooks-173758.wiki",
+      "Bytes": 15238,
+      "Sha256": "22fa54550f6a6c20f4b251cd65bf38a411837cacfaf73644fd58f97425d5a079"
     }
   ]
 }

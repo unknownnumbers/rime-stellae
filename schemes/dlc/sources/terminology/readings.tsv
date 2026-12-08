@@ -1,0 +1,23 @@
+domain	term	code	reason
+math	切線的長	qie xian de chang	NAER 15444 row 404: length of tangent. The final character denotes length.
+math	單位長	dan wei chang	NAER 15444 row 765: unit length. The final character denotes length.
+math	差事件	cha shi jian	NAER 15444 row 212: difference of events. The operation is set difference.
+math	相對頻數多邊形	xiang dui pin shu duo bian xing	The statistical frequency is a count. Read the noun shu in frequency polygon.
+math	累積相對頻數多邊形	lei ji xiang dui pin shu duo bian xing	The statistical frequency is a count. Read the noun shu in cumulative relative frequency polygon.
+math	行矩陣	hang ju zhen	The matrix term uses hang for a line of entries. NAER 15444 row 110.
+math	行運算	hang yun suan	The matrix operation uses hang for a line of entries. Compare the fixed CC-CEDICT entry for 行列式.
+math	重根	chong gen	A root of multiplicity greater than one. Ministry of Education dictionary entry 126815, https://dict.revised.moe.edu.tw/dictView.jsp?ID=126815
+physics	富勒烯	fu le xi	Named after Buckminster Fuller. Xiandai Hanyu Cidian, 7th edition, headword 富勒烯. NAER 15318 row 257.
+physics	富勒體	fu le ti	The same Fuller eponym as 富勒烯 in NAER 15318 row 257.
+computer	主動伺服器網頁	zhu dong si fu qi wang ye	Server sense. The fixed CC-CEDICT snapshot gives si fu qi for 伺服器.
+computer	代理伺服器	dai li si fu qi	Server sense. The fixed CC-CEDICT snapshot gives si fu qi for 伺服器.
+computer	每分鐘可列印行數	mei fen zhong ke lie yin hang shu	The printer metric counts printed lines. The line is hang.
+computer	網域名稱伺服器	wang yu ming cheng si fu qi	Server sense. The fixed CC-CEDICT snapshot gives si fu qi for 伺服器.
+computer	網路卡	wang lu ka	Ministry of Education Concise Dictionary entry 44047, https://dict.concised.moe.edu.tw/dictView.jsp?ID=44047
+computer	網際網路資訊伺服器	wang ji wang lu zi xun si fu qi	Server sense. The fixed CC-CEDICT snapshot gives si fu qi for 伺服器.
+computer	脈波碼調變	mai bo ma tiao bian	Signal modulation. The fixed CC-CEDICT snapshot gives tiao bian for 調變.
+computer	脈碼調變	mai ma tiao bian	Signal modulation. The fixed CC-CEDICT snapshot gives tiao bian for 調變.
+computer	薄膜晶體管	bo mo jing ti guan	Thin film. The fixed CC-CEDICT snapshot gives bo mo for 薄膜.
+computer	薄膜電晶體	bo mo dian jing ti	Thin film. The fixed CC-CEDICT snapshot gives bo mo for 薄膜.
+computer	長整型	chang zheng xing	Long integer type. The character describes length.
+computer	長整數	chang zheng shu	Long integer type. The character describes length.

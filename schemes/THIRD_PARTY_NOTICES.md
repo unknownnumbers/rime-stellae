@@ -17,6 +17,8 @@ Generator licensing does not replace the licensing of source data or generated d
 
 ## Optional vocabulary sources
 
+The three science vocabularies include National Academy for Educational Research terminology under the Open Government Data License version 1.0. The mathematics catalog also uses terminology from Chinese Wikibooks under CC BY-SA 4.0. Their Chinese frequency bands use wordfreq 3.1.1 by Robyn Speer and contributors under CC BY-SA 4.0. Each module includes the applicable notices and the wordfreq corpus bibliography. [Sources and revisions](dlc/sources/terminology/sources.json)
+
 The complete Tang poem, Song poem and Song ci snapshots and companion anthologies retain the original chinese-poetry MIT notice. Generated catalogs and reading annotations use CC BY-SA 4.0.
 
 The additional historical verse records come from Werneror/Poetry. Its original MIT copyright and license are included in the [source snapshot](dlc/sources/poetry/Werneror-Poetry-LICENSE.txt) and the poetry module.

@@ -93,7 +93,8 @@ foreach($scenario in @('BracketLearning','RemovedMixed')){
  $testUser=Join-Path $work ($scenario.ToLowerInvariant()+'-user')
  Copy-Item -LiteralPath $user -Destination $testUser -Recurse
  $out=Join-Path $work ($scenario.ToLowerInvariant()+'-results')
- & $hostExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo ('tests/schemes/Test-'+$scenario+'.ps1')) -EngineDll $dll -SharedData $shared -UserData $testUser -OutputDirectory $out
+ $options=@(if($scenario -eq 'BracketLearning'){'-DraftBrackets'})
+ & $hostExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo ('tests/schemes/Test-'+$scenario+'.ps1')) -EngineDll $dll -SharedData $shared -UserData $testUser -OutputDirectory $out @options
  if($LASTEXITCODE -ne 0){throw ($scenario+' learning failed with installed shared resources.')}
  $items=Get-Content -LiteralPath (Join-Path $out 'results.json') -Raw | ConvertFrom-Json
  $learning += [pscustomobject]@{Scenario=$scenario;Checks=$items.Count;Passed=$true}

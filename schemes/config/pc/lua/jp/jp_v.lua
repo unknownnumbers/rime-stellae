@@ -478,11 +478,12 @@ function M.translator.func(_, seg, env)
   local ctx = env.engine.context
   if ctx:get_option('ascii_mode') then return end
   local state = M.parse(ctx, seg.start)
-  if not state or not state.body:match("^[a-z' ]+$") then return end
-  memory.begin_query(env.jp_owner)
+  if not state then return end
   local start = math.max(seg.start, state.body_start)
   if start >= state.body_end then return end
   local query = state.raw:sub(start + 1, state.body_end)
+  if not query:match("^[a-z' ]+$") then return end
+  memory.begin_query(env.jp_owner)
   local query_seg = Segment(start, state.body_end)
   query_seg.tags = Set({'abc'})
   local native = Translation(env.japanese_module.query_chinese,

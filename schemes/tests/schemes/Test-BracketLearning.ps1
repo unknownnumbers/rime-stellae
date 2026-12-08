@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory=$true)][string]$SharedData,
     [Parameter(Mandatory=$true)][string]$UserData,
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
-    [switch]$SkipJapanese
+    [switch]$SkipJapanese,
+    [switch]$DraftBrackets
 )
 $ErrorActionPreference = 'Stop'
 $dir = [IO.Path]::GetFullPath($OutputDirectory)
@@ -50,6 +51,14 @@ function Highlight([string]$text) {
     }
 }
 function Pick([string]$text) { Highlight $text; Stroke 0x20 }
+function Take-Bracket([int]$key,[int]$mask=0) {
+    Stroke $key $mask
+    if ($DraftBrackets -and -not $mask) {
+        $preview=State
+        Check ('preview ' + $preview.Raw) ($preview.Raw.Contains([char]$key) -and -not $preview.Commit -and $preview.Candidates.Count) $preview
+        Stroke 0x20
+    }
+}
 function Query([string]$raw, [bool]$sc=$false) {
     [RimeProbe]::RimeClearComposition($s)
     [RimeProbe]::ReadCommit($s) | Out-Null
@@ -58,12 +67,14 @@ function Query([string]$raw, [bool]$sc=$false) {
         Stroke ([int]$ch) $(if ([char]::IsUpper($ch)) { 1 } else { 0 })
     }
 }
-function Learning {
-    [RimeProbe]::ExportUserDict('cn_stellae', $export) | Out-Null
-    return @(Get-Content -LiteralPath $export -Encoding UTF8 | Where-Object { $_ -and -not $_.StartsWith('#') })
+function Read-Learning([string]$dictionary,[string]$file) {
+    [RimeProbe]::RimeFinalize()
+    [RimeProbe]::RimeDeployerInitialize([ref]$traits)
+    if ([RimeProbe]::ExportUserDict($dictionary,$file) -lt 0) { throw "Could not export $dictionary." }
+    return @(Get-Content -LiteralPath $file -Encoding UTF8 | Where-Object { $_ -and -not $_.StartsWith('#') })
 }
 function Count([string]$code, [string]$word) {
-    foreach ($line in (Learning)) {
+    foreach ($line in $learned) {
         $parts = $line -split "\t"
         if ($parts[0] -ceq $word -and $parts[1] -ceq $code) { return [int]$parts[2] }
     }
@@ -87,7 +98,7 @@ try {
         Query 'xiake' $sc
         Highlight $word
         Write-Output "Checking $label standalone bracket"
-        Stroke 0x5b
+        Take-Bracket 0x5b
         $state = State
         Check "$label-single-output" ($state.Commit -ceq $character -and -not $state.Raw) $state
     }
@@ -99,16 +110,17 @@ try {
         Query 'huangxiake' $sc
         Pick $first
         Highlight $word
-        Stroke 0x5b
+        Take-Bracket 0x5b
         $state = State
         Check "$label-prefix-output" ($state.Commit -ceq $output -and -not $state.Raw) $state
     }
     Query 'huangxiakehaoda'
     Pick '黃'
     Highlight '俠客'
-    Stroke 0x5b
+    Take-Bracket 0x5b
     $state = State
-    Check 'tail-stays-pending' (-not $state.Commit -and $state.Preedit.StartsWith('黃俠') -and $state.Raw -ceq 'huangxiakehaoda') $state
+    $withTail = if ($DraftBrackets) { 'huangxiake[haoda' } else { 'huangxiakehaoda' }
+    Check 'tail-stays-pending' (-not $state.Commit -and $state.Preedit.StartsWith('黃俠') -and $state.Raw -ceq $withTail) $state
     Pick '好大'
     $state = State
     Check 'tail-final-output' ($state.Commit -ceq '黃俠好大' -and -not $state.Raw) $state
@@ -122,17 +134,17 @@ try {
 
     Query 'xiake'
     Highlight '俠客'
-    Stroke 0x5d
+    Take-Bracket 0x5d
     $state = State
     Check 'last-character-output' ($state.Commit -ceq '客') $state
 
     Query 'huangxiakehaoda'
     Pick '黃'
     Highlight '俠客'
-    Stroke 0x5b
+    Take-Bracket 0x5b
     Stroke 0xff08
     $state = State
-    Check 'pending-backspace-preserves-selected-prefix' ($state.Raw -ceq 'huangxiakehaod' -and $state.Preedit.StartsWith('黃俠') -and -not $state.Commit) $state
+    Check 'pending-backspace-preserves-selected-prefix' ($state.Raw -ceq $withTail.Substring(0,$withTail.Length-1) -and $state.Preedit.StartsWith('黃俠') -and -not $state.Commit) $state
     [RimeProbe]::RimeClearComposition($s)
     Check 'pending-backspace-cancel-no-commit' (-not [RimeProbe]::ReadCommit($s))
 
@@ -153,18 +165,20 @@ try {
     [RimeProbe]::RimeClearComposition($s)
     [RimeProbe]::RimeDestroySession($s) | Out-Null
     $s = [UIntPtr]::Zero
+    $learned = @(Read-Learning 'cn_stellae' $export)
     Check 'single-learns-once-per-commit' ((Count 'xia' '俠') -eq 2) (Count 'xia' '俠')
     Check 'prefix-learns-once-per-commit' ((Count 'huang xia' '黃俠') -eq 2) (Count 'huang xia' '黃俠')
     Check 'tail-final-learns-once' ((Count 'huang xia hao da' '黃俠好大') -eq 1) (Count 'huang xia hao da' '黃俠好大')
     Check 'last-character-learns-once' ((Count 'ke' '客') -eq 1) (Count 'ke' '客')
     Check 'normal-whole-word-learns-once' ((Count 'huang xia ke hao da' '黃俠客好大') -eq 1) (Count 'huang xia ke hao da' '黃俠客好大')
-    $wrong = @((Learning) | Where-Object {
+    $wrong = @($learned | Where-Object {
         $parts = $_ -split "\t"
         ($parts[0] -ceq '俠' -and $parts[1] -ceq 'xia ke') -or
         ($parts[0] -ceq '黃俠' -and $parts[1] -ceq 'huang xia ke')
     })
     Check 'no-discarded-syllable-learning' ($wrong.Count -eq 0) $wrong
     if (-not $SkipJapanese) {
+        [RimeProbe]::RimeInitialize([ref]$traits)
         $s = [RimeProbe]::RimeCreateSession()
         if (-not [RimeProbe]::RimeSelectSchema($s, 'jp_stellae')) { throw 'Cannot load jp_stellae' }
         foreach ($case in @(
@@ -176,7 +190,7 @@ try {
             Query $case.Raw
             Pick $case.First
             Highlight $case.Word
-            Stroke $case.Key ([int]$case.Mask)
+            Take-Bracket $case.Key ([int]$case.Mask)
             $state = State
             Check ('JP-pending-' + $case.Raw) (-not $state.Commit -and $state.Preedit.StartsWith($case.Text)) $state
             Pick $case.Last
@@ -186,8 +200,7 @@ try {
         [RimeProbe]::RimeDestroySession($s) | Out-Null
         $s = [UIntPtr]::Zero
         $jpExport = Join-Path $dir 'jp-learning.tsv'
-        [RimeProbe]::ExportUserDict('jp_kanji', $jpExport) | Out-Null
-        $jpRows = Get-Content -LiteralPath $jpExport -Encoding UTF8
+        $jpRows = @(Read-Learning 'jp_kanji' $jpExport)
         Check 'JP-picked-word-learning' ($jpRows -contains ('鍋','鍋','1' -join [char]9) -and $jpRows -contains ('路','路','1' -join [char]9)) $jpRows
         Check 'JP-reading-pick-learning' ($jpRows -contains ('花','花','4' -join [char]9)) $jpRows
     }

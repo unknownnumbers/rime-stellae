@@ -37,9 +37,17 @@ int ReadRows(lua_State* L) {
     reader = api->create_session();
     if (!reader)
       return luaL_error(L, "could not open the ordinary candidate dictionary");
-    if (!api->select_schema(reader, schema)) {
+    if (!api->get_current_schema(reader, active_schema, sizeof(active_schema))) {
       api->destroy_session(reader);
-      return luaL_error(L, "could not select the ordinary candidate dictionary");
+      return luaL_error(L, "could not read the ordinary candidate schema");
+    }
+    if (std::strcmp(schema, active_schema) != 0) {
+      // This internal reader must not change the user's last selected schema.
+      api->set_option(reader, "_transient_schema", True);
+      if (!api->select_schema(reader, schema)) {
+        api->destroy_session(reader);
+        return luaL_error(L, "could not select the ordinary candidate dictionary");
+      }
     }
     api->set_option(reader, reader_option, True);
     api->set_option(reader, "ascii_mode", False);

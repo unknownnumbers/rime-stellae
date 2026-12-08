@@ -33,6 +33,12 @@ foreach($entry in Get-ChildItem -LiteralPath $profile -Force){
 [IO.Directory]::CreateDirectory((Join-Path $user 'build'))|Out-Null
 if(Test-Path -LiteralPath (Join-Path $user 'samples')){foreach($entry in Get-ChildItem -LiteralPath (Join-Path $user 'samples') -File){Copy-Item -LiteralPath $entry.FullName -Destination (Join-Path $user $entry.Name)}}
 $standard=[IO.Path]::GetFullPath($SharedDirectory)
+$draftBrackets=Test-Path -LiteralPath (Join-Path $profile 'lua/ui/bracket_draft.lua')
+if($draftBrackets -and -not (Test-Path -LiteralPath (Join-Path $user 'lua/ui/stellae_bracket_lookup.dll'))){
+ $reader=Join-Path $standard 'lua/ui/stellae_bracket_lookup.dll'
+ if(-not (Test-Path -LiteralPath $reader)){throw 'The Stellae bracket test requires its matching shared reader DLL.'}
+ Copy-Item -LiteralPath $reader -Destination (Join-Path $user 'lua/ui/stellae_bracket_lookup.dll')
+}
 foreach($name in @('default.yaml','pinyin.yaml','grammar.yaml','key_bindings.yaml','punctuation.yaml','symbols.yaml','stroke.dict.yaml','stroke.schema.yaml')){$path=Join-Path $standard $name;if(Test-Path -LiteralPath $path){Copy-Item -LiteralPath $path -Destination (Join-Path $shared $name)}}
 if(Test-Path -LiteralPath (Join-Path $standard 'opencc')){Copy-Item -LiteralPath (Join-Path $standard 'opencc') -Destination (Join-Path $shared 'opencc') -Recurse}
 [IO.File]::WriteAllText((Join-Path $user '.synthetic-profile.json'),'{"kind":"fixed-synthetic-exact-profile","format":1}',$utf8)
@@ -90,7 +96,7 @@ $report = [ordered]@{
     Format='cn-exact-syllable-integration-v1'; Passed=$false; Completed=$false
     SyntheticOnly=$true; PersonalLearningCopied=$false; DailyServiceChanged=$false
     PhysicalKeyDownUp=$true; ProcessBits=([IntPtr]::Size*8)
-    ProcessorUnitChecks=62; MatcherUnitChecks=17; ForeignSchemaCase=$foreignSchema
+    ProcessorUnitChecks=64; MatcherUnitChecks=17; ForeignSchemaCase=$foreignSchema
     SyntheticWordNavigation=$false; DefaultTabWordNavigation=$tabWordNavigation; SkippedChecks=@()
     SourceHashes=$sourceHashes; Error=$null; Checks=@(); Observations=@()
 }
@@ -224,7 +230,7 @@ try {
     New-Session
 
     $unitSummary = [RimeProbe]::Property($script:s, 'cn_exact_unit_checks')
-    Check 'pure-lua-unit-suites' ($unitSummary -ceq 'PASS processor=62 matcher=17') $unitSummary
+    Check 'pure-lua-unit-suites' ($unitSummary -ceq 'PASS processor=64 matcher=17') $unitSummary
 
     if (Test-Path -LiteralPath (Join-Path $user 'lua/shared/on_demand_translator.lua')) {
         $beforeThreshold = Query ('s' * 7)
@@ -359,6 +365,17 @@ try {
         [RimeProbe]::Input($script:s) -ceq 'xiao;ma' -and
         [RimeProbe]::Caret($script:s) -eq 5 -and $script:commits.Count -eq 0)
 
+    [void](Query 'nihao')
+    Pick '你'
+    [RimeProbe]::SetCaret($script:s,2)
+    Stroke 0x3b
+    Check 'semicolon-at-confirmed-boundary-preserves-draft' (
+        [RimeProbe]::Input($script:s) -ceq 'nihao' -and [RimeProbe]::Caret($script:s) -eq 2 -and
+        [RimeProbe]::Snapshot($script:s,6).Preedit -ceq '你hao' -and $script:commits.Count -eq 0)
+    [RimeProbe]::SetCaret($script:s,5)
+    Pick '好'
+    Commit-Is 'confirmed-boundary-tail-commits-once' '你好'
+
     New-Session
     Event 0xffe5
     Event 0xffe5 0x40000002
@@ -460,8 +477,16 @@ try {
     [void](Query 'xiao/ren/hao')
     Highlight '小人'
     Stroke 0x5b
-    Check 'marked-bracket-preserves-pending-raw-tail' ([RimeProbe]::Input($script:s) -ceq 'xiao/ren/hao' -and $script:commits.Count -eq 0 -and [RimeProbe]::Snapshot($script:s,6).Preedit.StartsWith('小'))
-    [void](Selected 'marked-bracket-remainder-offset' '好' 9 12 'hao')
+    $raw='xiao/ren/hao'
+    $tailStart=9
+    if($draftBrackets){
+        $raw='xiao/ren/[hao'
+        $tailStart=10
+        Check 'marked-bracket-previews-before-confirmation' ([RimeProbe]::Input($script:s) -ceq $raw -and $script:commits.Count -eq 0 -and [RimeProbe]::Snapshot($script:s,6).Candidates -ccontains '小')
+        Pick '小'
+    }
+    Check 'marked-bracket-preserves-pending-raw-tail' ([RimeProbe]::Input($script:s) -ceq $raw -and $script:commits.Count -eq 0 -and [RimeProbe]::Snapshot($script:s,6).Preedit.StartsWith('小'))
+    [void](Selected 'marked-bracket-remainder-offset' '好' $tailStart $raw.Length 'hao')
     Stroke 0x20
     Commit-Is 'marked-bracket-remainder-single-commit' '小好'
 

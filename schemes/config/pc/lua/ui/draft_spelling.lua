@@ -76,7 +76,6 @@ function M.prepare(part, japanese)
   local spelling = part.spelling
   part.query = spelling
   if not japanese then return true end
-  part.require_full = spelling:find(';', 1, true) ~= nil
   if not spelling:find('[/;]') then
     part.query = spelling:gsub("'+$", '')
     part.offsets[#part.query] = part.last

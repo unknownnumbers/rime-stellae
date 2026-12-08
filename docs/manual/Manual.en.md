@@ -1,8 +1,8 @@
 # Rime Stellae user guide
 
-[EN](Manual.en.md) | [TC](Manual.zh-TC.md) | [SC](Manual.zh-SC.md)
+[English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows edition `2026.12.02.1`
+Windows edition `2026.12.08.2`
 
 [First word](#start) | [Chinese and English](#typing) | [Typing -ing and -eng](#spelling) | [Bracket selection](#brackets) | [Japanese](#japanese) | [Lookup and calculator](#tools)
 
@@ -16,11 +16,11 @@ Windows edition `2026.12.02.1`
 2. In Chinese mode, type `nihao`. The letters form a draft. Find **你好** in the candidate window.
 3. Press `Space` if **你好** is highlighted, or press the number beside it. **你好** now appears in the editor. Other words may move up the list as the input method learns.
 
-The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.02.1)
+The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.08.2)
 
 | Feature | Native Stellae | Official Weasel with the Stellae profile |
 | --- | --- | --- |
-| Install | Run `stellae-2026.12.02.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.02.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
+| Install | Run `stellae-2026.12.08.2-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.08.2-official-weasel-schemes.zip`. See [profile setup](#setup). |
 | Default candidate window | Chinese has 5 horizontal entries. English has 6 vertical entries. Japanese uses a vertical list. | 6 vertical entries across modes. |
 | Brackets on a complete Chinese word | Preview a span, change its width, or keep typing before committing. | `[` immediately commits the first Han character of the highlighted word. `]` commits the last. |
 
@@ -58,6 +58,8 @@ On the Chinese draft `xiao/`, `Enter` sends the literal spelling `xiao/`. `Tab` 
 
 An English word can keep an apostrophe or hyphen, so `don't` and `well-being` go in as single words. When you type a plain `"` while writing Chinese, it enters punctuation.
 
+With SC output, type `kunjiao` and choose **困觉** or **睏觉**. The two spellings learn separately. You can also choose **睏** and then **觉** within the same composition.
+
 <a name="spelling"></a>
 
 ## Typing -ing and -eng
@@ -90,6 +92,8 @@ In Japanese mode, when you look up kanji by pinyin, `vmin` offers 明 and `vfen`
 Type `haode[`. The draft still contains the bracket, and the list still shows whole words such as **好的**. The first character is active in each row. The bundled theme shows the remaining characters in grey, including **的** in this example. Other themes can choose their own colour. `Space` commits the highlighted row's active part. A candidate number commits that row's part.
 
 To continue without choosing a row yet, type `ba` directly. With `haode[ba`, choices can include **好吧**, **高吧**, and **搞吧**. Select the complete result you want.
+
+If the highlighted word covers only the beginning of your spelling, press `[` to preview its first character. Press `Space` to confirm it. The remaining spelling stays in the composition for your next selection.
 
 Try `jintianxiayu` and follow the candidate **今天下雨**.
 
@@ -166,13 +170,15 @@ Choose the vocabulary you use. Poetry comes in two editions, and all four vocabu
 
 | Pack | Covers | Try | Gives |
 |---|---|---|---|
-| [`math`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-math-2026.11.26.1.zip) | Math terms, plus an English spelling-correction index | `tezhenzhi` | 特徵值 / 特征值 (eigenvalue) |
-| [`physics`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-physics-2026.11.26.1.zip) | Physics terms, plus an English spelling-correction index | `guangsu` | 光速 (speed of light) |
-| [`computer`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.27.3/stellae-dlc-computer-2026.11.26.1.zip) | Computing terms, plus an English spelling-correction index | `luyouqi` | 路由器 (router) |
-| [`poetry_mini`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_mini-2026.12.03.1.zip) | Selected and frequently quoted verse | `chuangqianminyueguang` | 床前明月光 |
-| [`poetry_standard`](https://github.com/unknownnumbers/rime-stellae/releases/download/dlc-poetry-2026.12.03.1/stellae-dlc-poetry_standard-2026.12.03.1.zip) | Full historical verse catalog | `chuangqianminyueguang` | 床前明月光 |
+| [`math`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-math-2026.12.08.2.zip) | Math terms, plus an English spelling-correction index | `tezhenzhi` | 特徵值 / 特征值 (eigenvalue) |
+| [`physics`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-physics-2026.12.08.2.zip) | Physics terms, plus an English spelling-correction index | `guangsu` | 光速 (speed of light) |
+| [`computer`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-computer-2026.12.08.2.zip) | Computing terms, plus an English spelling-correction index | `luyouqi` | 路由器 (router) |
+| [`poetry_mini`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | Selected and frequently quoted verse | `chuangqianminyueguang` | 床前明月光 |
+| [`poetry_standard`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip) | Full historical verse catalog | `chuangqianminyueguang` | 床前明月光 |
 
 Choose one poetry edition. Both install into `stellae_dlc/poetry`. To switch, replace that folder with the one from the chosen ZIP and redeploy.
+
+To check which edition is installed, open `manifest.tsv` in that folder. The Mini edition has a `revision` ending in `-mini`. The Standard edition uses the revision number alone. The `cn-rows` field gives the number of entries.
 
 `tezhenzhi` and `chuangqianminyueguang` follow the -in/-en rule, with `zhen` for 徵 and `min` for 明. Some entries may also come from the base dictionary or your learned words. A word showing up doesn't prove a pack is installed, so check the folder and complete redeployment in that frontend.
 
@@ -246,11 +252,11 @@ Official Weasel's Stellae profile includes the same six named presets. To use Sa
 
 ## Upgrades and learned words
 
-To upgrade native Stellae, run the integrated installer that matches your edition. It keeps your learned words, your previous candidate font and your customizations. Back up your user folder first, and merge any conflicting custom files the installer reports. A scheme-only ZIP can also refresh an existing native installation. Bracket preview needs the matching frontend, so give each frontend its own user folder. The native scheme archive for this edition is `stellae-2026.12.02.1-schemes.zip`.
+To upgrade native Stellae, run the integrated installer that matches your edition. It keeps your learned words, your previous candidate font and your customizations. Back up your user folder first, and merge any conflicting custom files the installer reports. A scheme-only ZIP can also refresh an existing native installation. Bracket preview needs the matching frontend, so give each frontend its own user folder. The native scheme archive for this edition is `stellae-2026.12.08.2-schemes.zip`.
 
-**New Weasel setup.** After installing stock Weasel, open `stellae-2026.12.02.1-official-weasel-schemes.zip` and copy the contents of `FreshUserProfile/` into Weasel's fresh user folder. Run Weasel's redeploy, press `Ctrl+Grave` (the grave-accent key, usually above `Tab`) and choose **墨芯基底** (`cn_stellae`). Type `nihao` and check that **你好** appears.
+**New Weasel setup.** After installing stock Weasel, open `stellae-2026.12.08.2-official-weasel-schemes.zip` and copy the contents of `FreshUserProfile/` into Weasel's fresh user folder. Run Weasel's redeploy, press `Ctrl+Grave` (the grave-accent key, usually above `Tab`) and choose **墨芯基底** (`cn_stellae`). Type `nihao` and check that **你好** appears.
 
-**Existing Weasel setup.** Back up your user folder, keep your learned dictionaries and update the files from `payload/`. Merge the entries you need from `weasel.custom.yaml`, `default.custom.yaml` and `rime.lua` in `samples/`, then redeploy. For a much older profile, follow the offline migration instructions in `tools/upgrade/`. [Weasel setup and migration](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.02.1/schemes/docs/official-weasel.md)
+**Existing Weasel setup.** Back up your user folder, keep your learned dictionaries and update the files from `payload/`. Merge the entries you need from `weasel.custom.yaml`, `default.custom.yaml` and `rime.lua` in `samples/`, then redeploy. For a much older profile, follow the offline migration instructions in `tools/upgrade/`. [Weasel setup and migration](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.08.2/schemes/docs/official-weasel.md)
 
 **Dictionary Manager.** In native Stellae, open Dictionary Manager from the Start menu and select the dictionary you want, `cn_stellae` for Chinese, `en_intelligence` for English or `jp_kanji` for Japanese kanji. Use its backup to save a snapshot of that dictionary, or export and import a word list.
 

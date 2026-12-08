@@ -29,7 +29,8 @@ foreach ($scenario in @('BracketLearning','RemovedMixed')) {
     '{"kind":"fixed-synthetic-profile","format":1}' | Set-Content -LiteralPath (Join-Path $user '.synthetic-profile.json') -Encoding UTF8
     $out = Join-Path $work ($scenario.ToLowerInvariant() + '-results')
     $scriptName = 'Test-' + $scenario + '.ps1'
-    & $hostExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo ('tests/schemes/' + $scriptName)) -EngineDll $engine -SharedData $SharedDir -UserData $user -OutputDirectory $out
+    $options=@(if($scenario -eq 'BracketLearning'){'-DraftBrackets'})
+    & $hostExe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo ('tests/schemes/' + $scriptName)) -EngineDll $engine -SharedData $SharedDir -UserData $user -OutputDirectory $out @options
     if ($LASTEXITCODE -ne 0) { throw ($scenario + ' learning checks failed.') }
     $rows = Get-Content -LiteralPath (Join-Path $out 'results.json') -Raw | ConvertFrom-Json
     if (-not $rows.Count -or @($rows | Where-Object { -not $_.Passed }).Count) { throw 'Missing or failed learning assertions.' }

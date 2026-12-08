@@ -1,4 +1,12 @@
 {
+  "AnthologySource": {
+    "File": "poetry/nantang.json",
+    "License": "MIT",
+    "Sha256": "278cb8b6f768cff315a00a8cb71d16400cc00bb442ad8e5c9eb3b832515eb079",
+    "Title": "南唐二主詞",
+    "Url": "https://raw.githubusercontent.com/chinese-poetry/chinese-poetry/b8594f81a89752241442f2ce267d6f66f96704ee/%E4%BA%94%E4%BB%A3%E8%AF%97%E8%AF%8D/nantang/poetrys.json",
+    "WorksExamined": 45
+  },
   "File": "mini-selection.txt",
   "QuotationSource": {
     "ArticlesExamined": 4495,
@@ -10,27 +18,29 @@
     "Sha256": "e15ec551794af2ecb9d5b2e4d9e3dab2e60b0940ea1699b41f84ddae3a86a5d5",
     "Url": "https://dumps.wikimedia.org/zhwikiquote/20261201/zhwikiquote-20261201-pages-articles.xml.bz2"
   },
-  "SelectedTexts": 29566,
-  "Selection": "Complete companion anthology works, complete works matched by adjacent quoted clauses, and individual clauses quoted on at least two distinct pages. A quoted pair may have one differing character in one clause of at least five characters if its neighbor matches exactly.",
-  "Sha256": "56df4c3110a0acd0efc495372c33b5d78d5daedc610238df2b6c1802d4ca45e7",
+  "SelectedTexts": 30023,
+  "Selection": "Complete companion anthology works and standard source versions of Nan Tang Er Zhu Ci. Anthology matching requires an exact adjacent pair of at least eight characters combined and at least half of the distinct clauses in both versions. Other complete works match adjacent quoted clauses of three or more characters each and at least eight combined. One clause of five or more characters may differ by one character if its exact neighbor has at least four. A standalone quotation needs at least five characters and two distinct citing pages.",
+  "Sha256": "570649060b9c3a74a6a417f6cc743a7768ba43ae5604b7cde6291f8fec68edbd",
   "SourceGroups": {
     "companion": {
       "AnthologyWorks": 1368
     },
     "song-ci": {
-      "QuotedWorks": 122,
-      "RecurringLineMatches": 38
+      "MatchedAnthologyVersions": 4,
+      "QuotedWorks": 128,
+      "RecurringLineMatches": 37
     },
     "song-poems": {
-      "QuotedWorks": 220,
-      "RecurringLineMatches": 176
+      "QuotedWorks": 221,
+      "RecurringLineMatches": 175
     },
     "tang-poems": {
-      "QuotedWorks": 512,
+      "MatchedAnthologyVersions": 36,
+      "QuotedWorks": 520,
       "RecurringLineMatches": 19
     },
     "元": {
-      "QuotedWorks": 34,
+      "QuotedWorks": 36,
       "RecurringLineMatches": 43
     },
     "元末明初": {
@@ -52,8 +62,8 @@
       "RecurringLineMatches": 12
     },
     "明": {
-      "QuotedWorks": 50,
-      "RecurringLineMatches": 203
+      "QuotedWorks": 52,
+      "RecurringLineMatches": 202
     },
     "明末清初": {
       "QuotedWorks": 7,
@@ -63,7 +73,7 @@
       "QuotedWorks": 18
     },
     "清": {
-      "QuotedWorks": 104,
+      "QuotedWorks": 106,
       "RecurringLineMatches": 66
     },
     "金": {

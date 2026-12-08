@@ -21,7 +21,10 @@ local sc_lexemes = {
   ['甯戚扣角']={code='ning qi kou jiao', text='甯戚扣角'},
 }
 function M.key(text, code, sc, whole)
-  if not sc then return text, false end
+  if not sc then
+    if text:find('睏觉', 1, true) then return (text:gsub('睏觉', '睏覺')), true end
+    return text, false
+  end
   local word = sc_lexemes[text]
   if word and word.code == code then return word.text, true end
   -- Let a direct lookup select 睏 while ordinary SC phrases use OpenCC.
@@ -38,6 +41,21 @@ function M.key(text, code, sc, whole)
     -- Keep existing 噁/蘋 multivalue candidates and their native learning.
     return text, false
   end
+end
+
+-- After an explicit 睏 selection, let the native 觉 entry supply jiao.
+-- The script translator can then learn 睏觉 from segmented and whole picks alike.
+function M.use_native_form(text, code, sc, segment, env)
+  -- TC has its own 睏覺 entry. Picking it must not increase the SC preference.
+  if not sc then return text ~= '睏觉' end
+  if text ~= '覺' or code ~= 'jiao' or segment.start == 0 then return true end
+  for _, prior in ipairs(env.engine.context.composition:toSegmentation():get_segments()) do
+    if prior._end == segment.start then
+      local previous = prior:get_selected_candidate()
+      return not previous or previous.text:sub(-#'睏') ~= '睏'
+    end
+  end
+  return true
 end
 function M.apply(candidate, code, sc, whole)
   local text, handled = M.key(candidate.text, code, sc, whole)

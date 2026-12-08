@@ -34,6 +34,8 @@ Run `python scripts/build_dlc.py` to generate optional catalogs offline from the
 
 The poetry build produces `poetry_standard` and `poetry_mini` archives. The compact catalog filters exact entries from the standard output using the pinned selection in `dlc/sources/poetry/mini-selection.txt`. To reproduce that selection from its source snapshot, run `python -m data.rebuild_poetry_selection --dump <quote-snapshot> --standard <standard-zip>` from `schemes/scripts`. The source digest and attribution are recorded in [the selection manifest](../dlc/sources/poetry/mini-selection.json).
 
+The science catalogs build offline from the fixed NAER, Wikibooks, reading and frequency sources. To regenerate the small frequency-band table itself, use Python 3.11 or later with `msgpack`, obtain the wordfreq wheel pinned in [the source manifest](../dlc/sources/terminology/sources.json), and run `python -m data.rebuild_terminology_bands <wordfreq-wheel>` from `schemes/scripts`.
+
 ## Validate
 
 ```sh

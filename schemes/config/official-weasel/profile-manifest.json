@@ -1,7 +1,7 @@
 {
   "format": "rymcp-official-profile-v2",
-  "version": "2026.12.02.1",
-  "maintenance_source_manifest_sha256": "545adadf1d607ae8ca863fe42a3386495c9df36914deefd910ed38515b725f2f",
+  "version": "2026.12.08.2",
+  "maintenance_source_manifest_sha256": "f217ee81aec2cd25af4a21a67d2507d58c528a6855e79ced9c13cc769ccc2f10",
   "files": [
     {
       "path": "JAPANESE.md",
@@ -30,8 +30,8 @@
     },
     {
       "path": "cn_stellae.dict.yaml",
-      "bytes": 167,
-      "sha256": "534a918c6496d769cfd83803eeff7e862e0d77ef8cd8094ac22fa9377881fac6"
+      "bytes": 185,
+      "sha256": "f0449d8c6a8e128fa8f0cbbb29a12a91eb82eb8db4a5973d2fbb48c1912f9151"
     },
     {
       "path": "cn_stellae.schema.yaml",
@@ -340,8 +340,8 @@
     },
     {
       "path": "lua/cn/cn_orthography.lua",
-      "bytes": 2436,
-      "sha256": "0547348bf2042b07d802a7ef0961d16ecb3a3e430af2c9e48ea5008099792a9c"
+      "bytes": 3239,
+      "sha256": "fa0d1c2c7e0c1e86ff0370d7459535731815981831b781f8e7751fa139cc8ad7"
     },
     {
       "path": "lua/cn/cn_preedit_spacing.lua",
@@ -355,8 +355,8 @@
     },
     {
       "path": "lua/cn/cn_translator.lua",
-      "bytes": 36693,
-      "sha256": "3566f763e09f415692bd4e8c9c3b2e18fd69251958ee9383e024edeca6361b0f"
+      "bytes": 36788,
+      "sha256": "ea2deeb982ddc598fcc51cc2a1c397db9ee9e18b2aa3044c250ca382200b134b"
     },
     {
       "path": "lua/data/cn_extra_forms.lua",
@@ -455,8 +455,8 @@
     },
     {
       "path": "lua/jp/jp_v.lua",
-      "bytes": 31773,
-      "sha256": "e10760e121745c2c38d79ed93ed09f44af2f4861c934f58e1f37406dca9ac0c2"
+      "bytes": 31787,
+      "sha256": "29f2edad8688d9c7d52f9222e12df6c226a00b04c498378e0e0c2e792b0a9044"
     },
     {
       "path": "lua/jp/jp_v_data.lua",
@@ -540,8 +540,8 @@
     },
     {
       "path": "lua/ui/draft_spelling.lua",
-      "bytes": 4783,
-      "sha256": "1f8a2e58c3f168d238a18062b9b8a2360502b42cacc3b72cc48d17fbda4daa7e"
+      "bytes": 4726,
+      "sha256": "1dfdbcd1e06f6fb0c0c039aedc593cf53163a267ebbb1ccdf6ce466c9871d550"
     },
     {
       "path": "lua/ui/research_mode_filter.lua",
@@ -595,8 +595,8 @@
     },
     {
       "path": "opencc/mdx_words.txt",
-      "bytes": 74,
-      "sha256": "e8a7da2487f1c15053f2251ae06441be7d9bf5a8982bf87f4f74b5e025c26ae4"
+      "bytes": 89,
+      "sha256": "fb1f4ddf1b1923ac5dc73dc49f487e875d91a38b4c289295e6ffd53de7adb033"
     },
     {
       "path": "opencc/s2t.json",

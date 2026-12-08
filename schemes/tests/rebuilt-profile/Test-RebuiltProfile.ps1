@@ -57,8 +57,6 @@ public static class RebuildProbe {
   delegate void Notice(IntPtr context, UIntPtr id, IntPtr type, IntPtr value);
   [DllImport(@"__RIME_ENGINE_DLL__", CallingConvention=CallingConvention.Cdecl)]
   static extern void RimeSetNotificationHandler(Notice handler, IntPtr context);
-  [DllImport(@"__RIME_ENGINE_DLL__", CallingConvention=CallingConvention.Cdecl)]
-  public static extern void RimeCleanupAllSessions();
   public static int ReadersOnNewClientThreads() {
     int readers=0;
     Notice observer=delegate(IntPtr ctx, UIntPtr id, IntPtr type, IntPtr value) {
@@ -142,9 +140,9 @@ function Select-Text([string]$text){
   $index=[Array]::IndexOf($choices,$text)
   if($index -lt 0 -or -not [RimeProbe]::SelectCandidate($session,$index)){throw "Missing synthetic selection: $text"}
 }
-function Current-Schema {
+function Current-Schema([UIntPtr]$id=$script:session) {
   $bytes=[byte[]]::new(512)
-  [void][RimeProbe]::RimeGetCurrentSchema($session,$bytes,[UIntPtr]::new([uint32]512))
+  [void][RimeProbe]::RimeGetCurrentSchema($id,$bytes,[UIntPtr]::new([uint32]512))
   [Text.Encoding]::UTF8.GetString($bytes).Trim([char]0)
 }
 function Open-PC {
@@ -155,12 +153,22 @@ function Open-PC {
   [RimeProbe]::RimeSetOption($session,'research_english',0)
   [RimeProbe]::RimeSetOption($session,'simplification',1)
 }
-function Read-SyntheticLearning([string]$label){
-  [void][RimeProbe]::RimeDestroySession($session)
+function Export-OfflineLearning([string]$dictionary,[string]$file){
+  # Weasel stops its typing engine before the deployer opens a user dictionary.
+  [RimeProbe]::RimeFinalize()
   $script:session=[UIntPtr]::Zero
+  $script:initialized=$false
+  [RimeProbe]::RimeDeployerInitialize([ref]$traits)
+  try {
+    $rows=[RimeProbe]::ExportUserDict($dictionary,$file)
+    if($rows -lt 0){throw "Could not export the synthetic dictionary $dictionary."}
+  }finally{[RimeProbe]::RimeFinalize()}
+  [RimeProbe]::RimeInitialize([ref]$traits)
+  $script:initialized=$true
+}
+function Read-SyntheticLearning([string]$label){
   $file=Join-Path $out ('delete-'+$label+'.tsv')
-  [RebuildProbe]::RimeCleanupAllSessions()
-  if([RimeProbe]::ExportUserDict('cn_stellae',$file) -lt 0){throw 'Could not export synthetic deletion records.'}
+  Export-OfflineLearning 'cn_stellae' $file
   Open-PC
   $counts=@{}
   foreach($line in [IO.File]::ReadLines($file)){
@@ -272,14 +280,8 @@ function Symbol-Rank([string]$label,[string]$first,[string]$second){
   Record $label ($a -ge 0 -and $b -ge 0 -and $a -lt $b) ([pscustomobject]@{Order=@($state.Candidates|Where-Object {$_ -cin @('∈','∞','∫')});FirstIndex=$a;SecondIndex=$b})
 }
 function Export-Poem([string]$label){
-  [RimeProbe]::RimeClearComposition($session)
-  [void][RimeProbe]::RimeDestroySession($session)
-  $script:session=[UIntPtr]::Zero
   $file=Join-Path $out ($label+'.tsv')
-  # The deployer enters maintenance before opening its offline dictionary reader.
-  # This test owns its engine, including the shared candidate lookup sessions.
-  [RebuildProbe]::RimeCleanupAllSessions()
-  if([RimeProbe]::ExportUserDict('cn_stellae',$file) -lt 0){throw 'Synthetic native learning export failed.'}
+  Export-OfflineLearning 'cn_stellae' $file
   $rows=@(foreach($line in [IO.File]::ReadLines($file)){
     if($line -and -not $line.StartsWith('#')){
       $pieces=$line.Split("`t")
@@ -324,6 +326,22 @@ try{
   Record 'removed mixed schema dependency and configuration' (-not $compiled.Contains('mixed_full') -and -not $compiled.Contains('mixed_native:')) $null
   [RimeProbe]::RimeInitialize([ref]$traits);$initialized=$true
   Open-PC
+  if($Kind -eq 'pc'){
+    $japanese=[RimeProbe]::RimeCreateSession()
+    try{
+      if(-not [RimeProbe]::RimeSelectSchema($japanese,'jp_stellae')){throw 'The second window could not select Japanese.'}
+      Compose 'haode[ba'
+      $choices=@([RimeProbe]::Snapshot($session,10).Candidates)
+      $newWindow=[RimeProbe]::RimeCreateSession()
+      try{$selected=Current-Schema $newWindow}finally{[void][RimeProbe]::RimeDestroySession($newWindow)}
+      Record 'Chinese bracket continuation preserves the Japanese selection for new windows' ($choices -contains '好吧' -and $selected -ceq 'jp_stellae') @($choices,$selected)
+      [RimeProbe]::RimeSetOption($japanese,'ascii_mode',0)
+      [void][RimeProbe]::RimeProcessKey($japanese,0x2f,0)
+      $dot=[RimeProbe]::ReadCommit($japanese)
+      Record 'Japanese standalone slash produces its configured middle dot' ($dot -ceq '・') $dot
+    }finally{[void][RimeProbe]::RimeDestroySession($japanese)}
+    [void][RimeProbe]::RimeSelectSchema($session,'cn_stellae')
+  }
   [RimeProbe]::RimeClearComposition($session)
   $reply=Press 0x20 4
   $ascii=[RimeProbe]::RimeGetOption($session,'ascii_mode')
@@ -477,12 +495,9 @@ try{
   Compose 'wa';$afterKana=@((Snapshot).Candidates)
   Record 'romaji alternatives retain fixed order after picks' (($beforeKana -join '|') -ceq ($afterKana -join '|') -and $afterKana[0] -ceq 'わ') $afterKana
   for($i=0;$i -lt 3;$i++){Compose 'vwo';Select-Text '我';[void][RimeProbe]::ReadCommit($session)}
-  [RimeProbe]::RimeClearComposition($session)
-  [void][RimeProbe]::RimeDestroySession($session);$session=[UIntPtr]::Zero
   $jpLearning=Join-Path $out 'jp-family-learning.tsv'
-  [RebuildProbe]::RimeCleanupAllSessions()
-  $exported=[RimeProbe]::ExportUserDict('jp_kanji',$jpLearning)
-  $ownRows=@(if($exported -ge 0){[IO.File]::ReadLines($jpLearning)|Where-Object {$_ -and -not $_.StartsWith('#')} })
+  Export-OfflineLearning 'jp_kanji' $jpLearning
+  $ownRows=@([IO.File]::ReadLines($jpLearning)|Where-Object {$_ -and -not $_.StartsWith('#')})
   $ownHan=@($ownRows|Where-Object {($_ -split "`t")[0] -ceq '我' -and [int](($_ -split "`t")[2]) -gt 0})
   Record 'Kanji learning remains active' ($ownHan.Count -gt 0) $ownHan
   Record 'removed mixed learning store is not created' (-not (Test-Path -LiteralPath (Join-Path $user 'pc_mixed.userdb'))) $null
@@ -497,6 +512,29 @@ try{
     Record ('canonical learning '+$code) ($commit -ceq '今朝有酒今朝醉' -and $entries.Count -eq 1 -and $entries[0].Code -ceq 'jin zhao you jiu jin zhao zui' -and $count -eq $old+1) $entries
     $old=$count
   }
+  Compose 'kunjiao'
+  $forms=@((Snapshot).Candidates)
+  Record 'SC exposes both spellings of kun jiao with the ordinary default' ($forms[0] -ceq '困觉' -and $forms -ccontains '睏觉') ($forms | Select-Object -First 8)
+  Select-Text '困觉'
+  $ordinary=[RimeProbe]::ReadCommit($session)
+  Compose 'kunjiao';Select-Text '睏觉'
+  $wholePick=[RimeProbe]::ReadCommit($session)
+  Compose 'kunjiao';[void](Press 0xff09);Select-Text '睏';Select-Text '觉'
+  $segmentedPick=[RimeProbe]::ReadCommit($session)
+  $dump=Join-Path $out 'orthography-learning.tsv'
+  Export-OfflineLearning 'cn_stellae' $dump
+  $nativeWords=@([IO.File]::ReadLines($dump) | Where-Object {$_ -match '^(睏覺|睏觉)\tkun jiao\t'})
+  Record 'SC whole and segmented choices learn their native spellings' ($ordinary -ceq '困觉' -and $wholePick -ceq '睏觉' -and $segmentedPick -ceq '睏觉' -and $nativeWords -ccontains "睏覺`tkun jiao`t1" -and $nativeWords -ccontains "睏觉`tkun jiao`t2") $nativeWords
+  Open-PC
+  Compose 'kunjiao';$sc=@((Snapshot).Candidates)
+  [RimeProbe]::RimeSetOption($session,'simplification',0)
+  Compose 'kunjiao';$tc=@((Snapshot).Candidates)
+  Select-Text '睏覺';$tcPick=[RimeProbe]::ReadCommit($session)
+  $dump=Join-Path $out 'orthography-tc-learning.tsv'
+  Export-OfflineLearning 'cn_stellae' $dump
+  $afterTC=@([IO.File]::ReadLines($dump) | Where-Object {$_ -match '^(睏覺|睏觉)\tkun jiao\t'})
+  Record 'SC recalls its chosen form and TC still learns its original word' ($sc[0] -ceq '睏觉' -and $sc -ccontains '困觉' -and $tc -ccontains '困覺' -and $tc -cnotcontains '睏觉' -and $tcPick -ceq '睏覺' -and $afterTC -ccontains "睏覺`tkun jiao`t2" -and $afterTC -ccontains "睏觉`tkun jiao`t2") @{SC=$sc[0];TC=$tc[0];Words=$afterTC}
+  Open-PC
   Symbol-Rank 'unlearned exact symbol precedes prefix' '∈' '∞'
   Learn-Symbol '∞' 1
   Symbol-Rank 'learned prefix can exceed unlearned exact symbol' '∞' '∈'

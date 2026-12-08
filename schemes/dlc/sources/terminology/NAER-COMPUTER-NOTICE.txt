@@ -1,0 +1,15 @@
+國家教育研究院 (National Academy for Educational Research)
+
+2015. 國家教育研究院-資訊名詞-兩岸中小學教科書學術名詞.
+Dataset 15406, snapshot 2026-11-27. https://data.gov.tw/dataset/15406
+
+2015. 國家教育研究院-資訊名詞-高中含以下資訊學術名詞.
+Dataset 15407, snapshot 2026-11-27. https://data.gov.tw/dataset/15407
+
+The Open Data is made available to the public under the Open Government Data
+License, version 1.0. Users may use it subject to its terms and obligations.
+https://data.gov.tw/license
+
+The vocabulary uses the supplied Chinese headwords and semicolon-delimited
+alternatives. Entries are filtered and deduplicated. Source forms and original
+row identifiers are recorded in the reproducible extraction.

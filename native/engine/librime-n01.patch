@@ -113,6 +113,30 @@ index 43f0b41..acc074d 100644
  }
  
  bool Context::IsComposing() const {
+diff --git a/src/rime/engine.cc b/src/rime/engine.cc
+index 07aa6b7d76b9..8334efda2731 100644
+--- a/src/rime/engine.cc
++++ b/src/rime/engine.cc
+@@ -284,13 +284,17 @@
+ void ConcreteEngine::ApplySchema(Schema* schema) {
+   if (!schema)
+     return;
++  // A lookup session may use a different dictionary from the last user selection.
++  const bool transient = context_->get_option("_transient_schema");
+   schema_.reset(schema);
+   context_->Clear();
+   context_->ClearTransientOptions();
+   InitializeComponents();
+   InitializeOptions();
+-  switcher_->SetActiveSchema(schema_->schema_id());
+-  message_sink_("schema", schema_->schema_id() + "/" + schema_->schema_name());
++  if (!transient) {
++    switcher_->SetActiveSchema(schema_->schema_id());
++    message_sink_("schema", schema_->schema_id() + "/" + schema_->schema_name());
++  }
+ }
+ 
+ void ConcreteEngine::InitializeComponents() {
 diff --git a/src/rime/gear/script_translator.cc b/src/rime/gear/script_translator.cc
 index d128fb0..a54071e 100644
 --- a/src/rime/gear/script_translator.cc

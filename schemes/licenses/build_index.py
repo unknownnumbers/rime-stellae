@@ -109,6 +109,31 @@ def official_record(path: str, old: dict[str, dict]) -> dict:
 
 
 def classify(path: str, old: dict[str, dict], layout: dict[str, dict]) -> dict:
+    if path == 'dlc/sources/poetry/nantang.json':
+        return {'kind': 'fixed-public-source-snapshot-or-metadata', 'source_ids': ['dlc_poetry'],
+                'license_scope': 'Unmodified Nan Tang Er Zhu Ci source from chinese-poetry, MIT.',
+                'references': ['dlc/sources/poetry/LICENSE', 'dlc/sources/poetry/mini-selection.json']}
+    if path.startswith('dlc/sources/terminology/'):
+        name = Path(path).name
+        scopes = {
+            'OGDL-Taiwan-1.0.txt': 'Original Open Government Data License, version 1.0.',
+            'NAER-ATTRIBUTION.txt': 'Attribution statement for the NAER data under OGDL-Taiwan-1.0.',
+            'NAER-COMPUTER-NOTICE.txt': 'Attribution statement for the NAER data under OGDL-Taiwan-1.0.',
+            'wikibooks-173758.wiki': 'Original Chinese Wikibooks chapter by its contributors, CC BY-SA 4.0.',
+            'MATH-SOURCES.txt': 'Attribution of Wikibooks and bibliographic citation of mathematical facts.',
+            'LICENSE-wordfreq.txt': 'Original wordfreq Apache 2.0 software notice.',
+            'NOTICE-wordfreq.txt': 'Upstream wordfreq licensing information and corpus bibliography.',
+            'frequency-bands.tsv': 'Derived Chinese frequency bands from wordfreq 3.1.1, CC BY-SA 4.0.',
+            'cited-concepts.tsv': 'Factual concept names and bibliographic references, selected compilation CC BY-SA 4.0.',
+            'readings.tsv': 'Project pronunciation annotations, CC BY-SA 4.0.',
+            'sources.json': 'Source metadata and citations; referenced materials retain their original terms.',
+        }
+        if name in {'15290.csv', '15318.csv', '15406.csv', '15407.csv', '15443.csv', '15444.csv'}:
+            scope = 'Original NAER dataset, Open Government Data License version 1.0.'
+        else:
+            scope = scopes[name]
+        return {'kind': 'data-or-generated-data', 'license_scope': scope,
+                'references': ['docs/dlc-sources.md', 'dlc/sources/terminology/sources.json', 'THIRD_PARTY_NOTICES.md']}
     if path in {'config/pc/lua/ui/bracket_draft.lua', 'config/pc/lua/ui/draft_spelling.lua',
                 'config/pc/lua/shared/literal_rows.lua'}:
         return copy.deepcopy(ORIGINAL_PROGRAM)

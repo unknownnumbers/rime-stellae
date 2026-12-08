@@ -59,7 +59,7 @@
     {
       "id": "coreN01",
       "path": "native/engine/librime-n01.patch",
-      "sha256": "ce08e8e9f45f94b5d0e92c82263717eacba539343f13919672031ed68ca4b7dd",
+      "sha256": "0a8bc52c20e8a2b0acd4c69f3d9e05909f18640ad612d1a76646de6b5c07795c",
       "source": "librime"
     },
     {

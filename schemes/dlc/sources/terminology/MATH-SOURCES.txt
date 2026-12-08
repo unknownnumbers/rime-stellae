@@ -1,0 +1,9 @@
+Chinese Wikibooks contributors, 综合数学/实数与集合/实数与集合, revision 173758.
+https://zh.wikibooks.org/w/index.php?oldid=173758
+Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+This adaptation extracts chapter headings and emphasized terminology that can also be identified in the two cited NAER mathematics glossaries. The resulting vocabulary compilation is available under CC BY-SA 4.0.
+
+Mathematical terminology was also checked against 毛羽辉, 数学分析选论, 科学出版社, 2003, ISBN 7-03-011663-1, section 1.3, printed pages 8 and 9.
+https://www.ecsponline.com/yz/B3D1BFE828F5D4EBFBD5CE6457AB3839B000.pdf
+Only conventional names of mathematical concepts are recorded. The author's prose, equations, illustrations and book are not redistributed.

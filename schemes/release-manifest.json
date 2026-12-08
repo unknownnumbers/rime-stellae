@@ -1,6 +1,6 @@
 {
   "format": "stellae-schemes-source-v1",
-  "date": "2026-12-02",
+  "date": "2026-12-08",
   "kind": "source-configuration-data-snapshot",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
@@ -39,8 +39,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 3346,
-      "sha256": "888ed06541e3802f6633411f51dbbbfb1025c2051b6269b04088e6effb5b9167"
+      "bytes": 3826,
+      "sha256": "5063c100eed27131544ad464e60272fdb5c0e51259927c7ce47623e922b921de"
     },
     {
       "path": "TODO.md",
@@ -74,8 +74,8 @@
     },
     {
       "path": "config/official-weasel/cn_stellae.dict.yaml",
-      "bytes": 167,
-      "sha256": "534a918c6496d769cfd83803eeff7e862e0d77ef8cd8094ac22fa9377881fac6"
+      "bytes": 185,
+      "sha256": "f0449d8c6a8e128fa8f0cbbb29a12a91eb82eb8db4a5973d2fbb48c1912f9151"
     },
     {
       "path": "config/official-weasel/cn_stellae.schema.yaml",
@@ -384,8 +384,8 @@
     },
     {
       "path": "config/official-weasel/lua/cn/cn_orthography.lua",
-      "bytes": 2436,
-      "sha256": "0547348bf2042b07d802a7ef0961d16ecb3a3e430af2c9e48ea5008099792a9c"
+      "bytes": 3239,
+      "sha256": "fa0d1c2c7e0c1e86ff0370d7459535731815981831b781f8e7751fa139cc8ad7"
     },
     {
       "path": "config/official-weasel/lua/cn/cn_preedit_spacing.lua",
@@ -399,8 +399,8 @@
     },
     {
       "path": "config/official-weasel/lua/cn/cn_translator.lua",
-      "bytes": 36693,
-      "sha256": "3566f763e09f415692bd4e8c9c3b2e18fd69251958ee9383e024edeca6361b0f"
+      "bytes": 36788,
+      "sha256": "ea2deeb982ddc598fcc51cc2a1c397db9ee9e18b2aa3044c250ca382200b134b"
     },
     {
       "path": "config/official-weasel/lua/data/cn_extra_forms.lua",
@@ -499,8 +499,8 @@
     },
     {
       "path": "config/official-weasel/lua/jp/jp_v.lua",
-      "bytes": 31773,
-      "sha256": "e10760e121745c2c38d79ed93ed09f44af2f4861c934f58e1f37406dca9ac0c2"
+      "bytes": 31787,
+      "sha256": "29f2edad8688d9c7d52f9222e12df6c226a00b04c498378e0e0c2e792b0a9044"
     },
     {
       "path": "config/official-weasel/lua/jp/jp_v_data.lua",
@@ -584,8 +584,8 @@
     },
     {
       "path": "config/official-weasel/lua/ui/draft_spelling.lua",
-      "bytes": 4783,
-      "sha256": "1f8a2e58c3f168d238a18062b9b8a2360502b42cacc3b72cc48d17fbda4daa7e"
+      "bytes": 4726,
+      "sha256": "1dfdbcd1e06f6fb0c0c039aedc593cf53163a267ebbb1ccdf6ce466c9871d550"
     },
     {
       "path": "config/official-weasel/lua/ui/research_mode_filter.lua",
@@ -639,8 +639,8 @@
     },
     {
       "path": "config/official-weasel/opencc/mdx_words.txt",
-      "bytes": 74,
-      "sha256": "e8a7da2487f1c15053f2251ae06441be7d9bf5a8982bf87f4f74b5e025c26ae4"
+      "bytes": 89,
+      "sha256": "fb1f4ddf1b1923ac5dc73dc49f487e875d91a38b4c289295e6ffd53de7adb033"
     },
     {
       "path": "config/official-weasel/opencc/s2t.json",
@@ -710,7 +710,7 @@
     {
       "path": "config/official-weasel/profile-manifest.json",
       "bytes": 32301,
-      "sha256": "3e06864118636fdf298ab61abd4e1fb77d8a262d80385333dc4bcce7d8019c91"
+      "sha256": "d840b0235d7859aed0e66c6a1caeb0ad39cc43a7d8396aa411075dd9c0e99b0c"
     },
     {
       "path": "config/official-weasel/project_radical.dict.yaml",
@@ -1074,8 +1074,8 @@
     },
     {
       "path": "config/pc/cn_stellae.dict.yaml",
-      "bytes": 167,
-      "sha256": "534a918c6496d769cfd83803eeff7e862e0d77ef8cd8094ac22fa9377881fac6"
+      "bytes": 185,
+      "sha256": "f0449d8c6a8e128fa8f0cbbb29a12a91eb82eb8db4a5973d2fbb48c1912f9151"
     },
     {
       "path": "config/pc/cn_stellae.schema.yaml",
@@ -1085,7 +1085,7 @@
     {
       "path": "config/pc/config-source-manifest.json",
       "bytes": 32510,
-      "sha256": "545adadf1d607ae8ca863fe42a3386495c9df36914deefd910ed38515b725f2f"
+      "sha256": "f217ee81aec2cd25af4a21a67d2507d58c528a6855e79ced9c13cc769ccc2f10"
     },
     {
       "path": "config/pc/default.custom.yaml",
@@ -1399,8 +1399,8 @@
     },
     {
       "path": "config/pc/lua/cn/cn_orthography.lua",
-      "bytes": 2436,
-      "sha256": "0547348bf2042b07d802a7ef0961d16ecb3a3e430af2c9e48ea5008099792a9c"
+      "bytes": 3239,
+      "sha256": "fa0d1c2c7e0c1e86ff0370d7459535731815981831b781f8e7751fa139cc8ad7"
     },
     {
       "path": "config/pc/lua/cn/cn_preedit_spacing.lua",
@@ -1414,8 +1414,8 @@
     },
     {
       "path": "config/pc/lua/cn/cn_translator.lua",
-      "bytes": 36693,
-      "sha256": "3566f763e09f415692bd4e8c9c3b2e18fd69251958ee9383e024edeca6361b0f"
+      "bytes": 36788,
+      "sha256": "ea2deeb982ddc598fcc51cc2a1c397db9ee9e18b2aa3044c250ca382200b134b"
     },
     {
       "path": "config/pc/lua/data/cn_extra_forms.lua",
@@ -1514,8 +1514,8 @@
     },
     {
       "path": "config/pc/lua/jp/jp_v.lua",
-      "bytes": 31773,
-      "sha256": "e10760e121745c2c38d79ed93ed09f44af2f4861c934f58e1f37406dca9ac0c2"
+      "bytes": 31787,
+      "sha256": "29f2edad8688d9c7d52f9222e12df6c226a00b04c498378e0e0c2e792b0a9044"
     },
     {
       "path": "config/pc/lua/jp/jp_v_data.lua",
@@ -1589,8 +1589,8 @@
     },
     {
       "path": "config/pc/lua/ui/bracket_draft.lua",
-      "bytes": 23258,
-      "sha256": "c69b83d3f948702053336e9f2bf896adb70c93636a3950119c27f3260b646c2c"
+      "bytes": 24262,
+      "sha256": "5bb5c05a44b3fa07aaf3e9806e4ee8c2d323e13d32bcebcdc4ebbc21f64d0378"
     },
     {
       "path": "config/pc/lua/ui/candidate_comment_filter.lua",
@@ -1604,8 +1604,8 @@
     },
     {
       "path": "config/pc/lua/ui/draft_spelling.lua",
-      "bytes": 4783,
-      "sha256": "1f8a2e58c3f168d238a18062b9b8a2360502b42cacc3b72cc48d17fbda4daa7e"
+      "bytes": 4726,
+      "sha256": "1dfdbcd1e06f6fb0c0c039aedc593cf53163a267ebbb1ccdf6ce466c9871d550"
     },
     {
       "path": "config/pc/lua/ui/research_mode_filter.lua",
@@ -1659,8 +1659,8 @@
     },
     {
       "path": "config/pc/opencc/mdx_words.txt",
-      "bytes": 74,
-      "sha256": "e8a7da2487f1c15053f2251ae06441be7d9bf5a8982bf87f4f74b5e025c26ae4"
+      "bytes": 89,
+      "sha256": "fb1f4ddf1b1923ac5dc73dc49f487e875d91a38b4c289295e6ffd53de7adb033"
     },
     {
       "path": "config/pc/opencc/s2t.json",
@@ -2059,8 +2059,8 @@
     },
     {
       "path": "dlc/sources/catalog-source-lock.json",
-      "bytes": 5624,
-      "sha256": "e18f7dcd41b11a95ce66d940bc9b6433a6fb9925641ea11670a8a0f17f3258e2"
+      "bytes": 8629,
+      "sha256": "5e5831d34632bba037fa7642118cd3e8e35dc8e3b160d7a100b8df59889a1797"
     },
     {
       "path": "dlc/sources/cedict_1_0_ts_utf-8_mdbg.txt.gz",
@@ -2099,13 +2099,18 @@
     },
     {
       "path": "dlc/sources/poetry/mini-selection.json",
-      "bytes": 2349,
-      "sha256": "9c5e84401953abf5d19da1cc44deeb427418e2ea9cb19fcf1fdb44653d52c342"
+      "bytes": 3094,
+      "sha256": "64fe308e311185a1b4cf15c780591b0cc80223039261f73cb3a3d28ee4835a4e"
     },
     {
       "path": "dlc/sources/poetry/mini-selection.txt",
-      "bytes": 527512,
-      "sha256": "56df4c3110a0acd0efc495372c33b5d78d5daedc610238df2b6c1802d4ca45e7"
+      "bytes": 535361,
+      "sha256": "570649060b9c3a74a6a417f6cc743a7768ba43ae5604b7cde6291f8fec68edbd"
+    },
+    {
+      "path": "dlc/sources/poetry/nantang.json",
+      "bytes": 71500,
+      "sha256": "278cb8b6f768cff315a00a8cb71d16400cc00bb442ad8e5c9eb3b832515eb079"
     },
     {
       "path": "dlc/sources/poetry/song-ci.zip",
@@ -2248,14 +2253,99 @@
       "sha256": "d77a145f7470da2ed2f79515944563c062ffc43fceda07f195a36ead66b7e5c7"
     },
     {
+      "path": "dlc/sources/terminology/15290.csv",
+      "bytes": 505262,
+      "sha256": "3618ae747f4e2fd071a9ca0ee825298d29eada1c347cdb8ffa5110ede3c99352"
+    },
+    {
+      "path": "dlc/sources/terminology/15318.csv",
+      "bytes": 52388,
+      "sha256": "267d083919ddb8a005e2eaef2de3dbdfb6007c43f9d56557574999cb9c6430d1"
+    },
+    {
+      "path": "dlc/sources/terminology/15406.csv",
+      "bytes": 72766,
+      "sha256": "25f0919ddbb645befb4146ba26bbe9ed663a0d4edbfd6a923876d88099ab02d3"
+    },
+    {
+      "path": "dlc/sources/terminology/15407.csv",
+      "bytes": 61035,
+      "sha256": "9931846343405436c5487a1c491a75c7522d93436d75722816cf2e23a6dc10fc"
+    },
+    {
+      "path": "dlc/sources/terminology/15443.csv",
+      "bytes": 1146300,
+      "sha256": "7d87046b66433e4e9331065473b7b1d3f03cddfab4540e3b2315239ad47e802c"
+    },
+    {
+      "path": "dlc/sources/terminology/15444.csv",
+      "bytes": 60821,
+      "sha256": "eb064e1273ae37896b092bc6555aef1c9ee8d1ca5aa108ead27f6ecec3144dc4"
+    },
+    {
+      "path": "dlc/sources/terminology/LICENSE-wordfreq.txt",
+      "bytes": 552,
+      "sha256": "262b51ebd3e7e29d3e5b82cb1fceefcf0a0db5627f119d4ad85157adfb6e16fe"
+    },
+    {
+      "path": "dlc/sources/terminology/MATH-SOURCES.txt",
+      "bytes": 837,
+      "sha256": "b586a4039e6c3bb5d3b112fd985ff7da26661115dee77c231d75d67feba95180"
+    },
+    {
+      "path": "dlc/sources/terminology/NAER-ATTRIBUTION.txt",
+      "bytes": 904,
+      "sha256": "d7181856da9fec3f2da9393ab221eaf1f905ebeb0f13d07b9c371fb2fe9a6912"
+    },
+    {
+      "path": "dlc/sources/terminology/NAER-COMPUTER-NOTICE.txt",
+      "bytes": 762,
+      "sha256": "451a39410c72a54a31a3cbefc199f56a793fdc69cdf2bdf9a9e8a891aa4c4db2"
+    },
+    {
+      "path": "dlc/sources/terminology/NOTICE-wordfreq.txt",
+      "bytes": 6055,
+      "sha256": "1de60f78c5f7af00370ee190bbf776f90759a5da422e2ab453c97e45b6da92f4"
+    },
+    {
+      "path": "dlc/sources/terminology/OGDL-Taiwan-1.0.txt",
+      "bytes": 11606,
+      "sha256": "6fb1f786e1d278b6240b4816ba791d48fc84223e35da8a9263e42836bc154e94"
+    },
+    {
+      "path": "dlc/sources/terminology/cited-concepts.tsv",
+      "bytes": 192,
+      "sha256": "a67a471e20369f0a40d565ea5d244242c823ebb92d7faae47735bb4273b507e3"
+    },
+    {
+      "path": "dlc/sources/terminology/frequency-bands.tsv",
+      "bytes": 19382,
+      "sha256": "71b8b665dba51167f0b192c9c733d92d93dcdef1749ce01a28ccecc9cff4dc94"
+    },
+    {
+      "path": "dlc/sources/terminology/readings.tsv",
+      "bytes": 2666,
+      "sha256": "90fd0068f9f23ba770ed9d229e9ae2d4ab204a479c8b9f803b1bb95c0a74f4a6"
+    },
+    {
+      "path": "dlc/sources/terminology/sources.json",
+      "bytes": 6845,
+      "sha256": "7bdd0159d6e5b5f21d92bce6871763973078012043f53c4c85cfb7a2d795f78b"
+    },
+    {
+      "path": "dlc/sources/terminology/wikibooks-173758.wiki",
+      "bytes": 15238,
+      "sha256": "22fa54550f6a6c20f4b251cd65bf38a411837cacfaf73644fd58f97425d5a079"
+    },
+    {
       "path": "docs/BUILD.md",
-      "bytes": 6506,
-      "sha256": "5af8d3c53426c8f4ad46a7177b7b84926d5a33bd8d80ec2eee247da24c83cee5"
+      "bytes": 6891,
+      "sha256": "de5b2442d5c074df74c9c37ab63b766172cb80b16eae48b91b4afff9dd790ef3"
     },
     {
       "path": "docs/PC.md",
       "bytes": 3869,
-      "sha256": "738b90173206c7a8302607a60825afe33ab5d7bd9c6e3e4bed3a873843f2f245"
+      "sha256": "d69cab4ea6014011f9114856aeed78f9518b0758aa82e9552c1d692704329d9a"
     },
     {
       "path": "docs/STRUCTURE.md",
@@ -2264,8 +2354,8 @@
     },
     {
       "path": "docs/dlc-sources.md",
-      "bytes": 9529,
-      "sha256": "e04136c72213002b014d46e406ae66492b292167126fc97852d3e2859f6e198b"
+      "bytes": 11322,
+      "sha256": "d591624b571a6cce3659323eb383e834cf815ae828cc1867f77f85a38efedb2b"
     },
     {
       "path": "docs/official-weasel.md",
@@ -2314,8 +2404,8 @@
     },
     {
       "path": "docs/sources/mdx-orthography-sources.md",
-      "bytes": 1221,
-      "sha256": "3cee112a70e39ddd9eba5ffede95a01a21372bfe60ab4c28c3681fab5f8e0f70"
+      "bytes": 1036,
+      "sha256": "b44cb14fa75b6c8266c035ee94b833a59fdef787af6e5125b55f320b6850bab9"
     },
     {
       "path": "docs/sources/mixed-phrases-sources.md",
@@ -2399,8 +2489,8 @@
     },
     {
       "path": "licenses/build_index.py",
-      "bytes": 12457,
-      "sha256": "335de61e2c95fbb6d5fafd11d39f54cc79afbcc212994267fec11c50fdd625aa"
+      "bytes": 14475,
+      "sha256": "7180656e7809f8130dc5601436c8e54f52cf65dd768929ceaa88e1699f01e1ab"
     },
     {
       "path": "licenses/english-core/CC-BY-3.0-legalcode.txt",
@@ -2454,8 +2544,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 258163,
-      "sha256": "764a50892c350b76d26f246eb00f1fe59dd1e3ed35d34df48c4dbd9752cb3bd9"
+      "bytes": 265454,
+      "sha256": "9531630efa39def6808b4c62091adf3eed6178d5c9314bb02e038a0af58e8964"
     },
     {
       "path": "licenses/layout-records.json",
@@ -2739,8 +2829,8 @@
     },
     {
       "path": "licenses/third-party-source-manifest.json",
-      "bytes": 56717,
-      "sha256": "3359596143a6cedb150f6b5d11af2ba3c95d1f837c68061f8c9518bd206edff1"
+      "bytes": 58312,
+      "sha256": "2bee3e41e16422954dece1e4976d25d2478bd7b62bcfd6aac3ae0487b7d99ded"
     },
     {
       "path": "licenses/tools-Ice-GPL-3.0.txt",
@@ -2780,7 +2870,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 13693,
-      "sha256": "ccc889ddbc56441c8f8fe39039abd074dbb04e70f1d75eeee78a536771c8faae"
+      "sha256": "8675d47828a9607fffb240e528264998d51513c1f7dea43102f0c28ee936d6ee"
     },
     {
       "path": "native/tests/key-pairing/ControlledReadGrant.inc",
@@ -2869,8 +2959,8 @@
     },
     {
       "path": "scripts/build_dlc.py",
-      "bytes": 22580,
-      "sha256": "3bd56ddfafae4927f5cdf5ac59ed3192515d1353d48ea3e61d53955037906883"
+      "bytes": 23159,
+      "sha256": "97367eaec4b6015a8c8c789f314f5209ba7c92b38fefb771e48be026f5e2ed14"
     },
     {
       "path": "scripts/build_scheme_packages.py",
@@ -2899,8 +2989,8 @@
     },
     {
       "path": "scripts/data/dlc_poetry.py",
-      "bytes": 14068,
-      "sha256": "2872469ec91217c8770ab10e95f5b6a0f46ba4a03c9239f8ffe7811f11449723"
+      "bytes": 14285,
+      "sha256": "a2a446105f1c14973b989568bc29082da0fd4988efff1f272ca46fe1291b8938"
     },
     {
       "path": "scripts/data/dlc_poetry_mini.py",
@@ -2909,13 +2999,18 @@
     },
     {
       "path": "scripts/data/dlc_readings.py",
-      "bytes": 7071,
-      "sha256": "caf99727496525ab346d95afd53ab0582d03412462941fcd154050a69ee28d05"
+      "bytes": 7469,
+      "sha256": "9ec87e77a4603355683ef2d236f0c112f27c53e520f0bf225b5158bad2b9aebc"
     },
     {
       "path": "scripts/data/dlc_science.py",
       "bytes": 9145,
       "sha256": "2cb657622b06f8b2cc6d79e1378814510e5589e786a0157b31fb13b1eb3ed3f8"
+    },
+    {
+      "path": "scripts/data/dlc_terminology.py",
+      "bytes": 6575,
+      "sha256": "1da9bfaf54acc9d5b3ae64c131acd7c69eccf94fabb6dfb90ec36d95f31134ee"
     },
     {
       "path": "scripts/data/poetry_cleaner.py",
@@ -2939,8 +3034,13 @@
     },
     {
       "path": "scripts/data/rebuild_poetry_selection.py",
-      "bytes": 7638,
-      "sha256": "4509899a91fa76e270a8eed3a2e748a2537a5887c865d8d87b87dcc217422bc8"
+      "bytes": 9973,
+      "sha256": "eef8b1543ff691651c0fe41a38e738a210700dedce35a5b6575a8040671e1538"
+    },
+    {
+      "path": "scripts/data/rebuild_terminology_bands.py",
+      "bytes": 2237,
+      "sha256": "25fb5b84fd104cf3117313af5da6ab67415f6a97b9733aaca61ec00534dc26bb"
     },
     {
       "path": "scripts/native/Apply-Patches.ps1",
@@ -2989,8 +3089,8 @@
     },
     {
       "path": "scripts/schemes/Test-FullProfile.ps1",
-      "bytes": 3240,
-      "sha256": "b7cc4eac29359a6718816a2de0bfdff3c16d9e7bfe3d6c3af8dba9f899930ff7"
+      "bytes": 3319,
+      "sha256": "ff0ba44c4f8b9c6c7620a1a214f084f369bdb47060e5eaf2e602a10b8050d3b8"
     },
     {
       "path": "scripts/schemes/Test-OfficialProfile.ps1",
@@ -2999,8 +3099,8 @@
     },
     {
       "path": "scripts/schemes/Test-SharedProfile.ps1",
-      "bytes": 5876,
-      "sha256": "fe44c1ef6bc3afcdd683f7f797df6145e1521dc4df7debfb2e621b138d28d5af"
+      "bytes": 5952,
+      "sha256": "d863a56d834aee2ed30e43ae77c143d44a067e046cc24a8ce02ac616a68021f5"
     },
     {
       "path": "scripts/upgrade/DlcNamespace.ps1",
@@ -3084,8 +3184,8 @@
     },
     {
       "path": "tests/Probe-Configuration.ps1",
-      "bytes": 22784,
-      "sha256": "31c6e38b3164f444fd98e2d0844ce70b220ad1a10e5b40c5bb22ae276b4341fe"
+      "bytes": 23510,
+      "sha256": "dfdc1db1455505842e174d5baad260767111025ad9f378d77209af0c1627bccd"
     },
     {
       "path": "tests/RimeProbe.cs",
@@ -3094,8 +3194,8 @@
     },
     {
       "path": "tests/data/test_dlc_readings.py",
-      "bytes": 4263,
-      "sha256": "6f7046cf7d58628cd77b2735ee1951809f6d4dad5c37a7d11c987c1b99d30817"
+      "bytes": 4532,
+      "sha256": "b23f8fcea745baa13efbaa441c83e1237551c4a270fae397cf04274a77adce9e"
     },
     {
       "path": "tests/data/test_poetry_cleaner.py",
@@ -3104,8 +3204,13 @@
     },
     {
       "path": "tests/data/test_poetry_mini.py",
-      "bytes": 2952,
-      "sha256": "6f8172c3f6013d1d550f045e59ef31d3dd1d4a6f777af25bfe4a3de3a6683755"
+      "bytes": 4115,
+      "sha256": "47e7f78ee40b14ec535c61566220b4c12753357ea30e517787b992c9e217ef76"
+    },
+    {
+      "path": "tests/data/test_terminology.py",
+      "bytes": 1929,
+      "sha256": "add1ec95b4073ef67f597061e42fea9b9732d772bbf3d9696cd13534f9946b96"
     },
     {
       "path": "tests/rebuilt-profile/RimeProbe.cs",
@@ -3114,8 +3219,8 @@
     },
     {
       "path": "tests/rebuilt-profile/Test-RebuiltProfile.ps1",
-      "bytes": 32888,
-      "sha256": "0f80a1f91786aff69ec4099236fa819c5959b2d44045ed041bc6f0dc3458143f"
+      "bytes": 35316,
+      "sha256": "fa5caafc5db22758b0153ac925df648e0bf9baa4267e9d45b653e83a5886ca89"
     },
     {
       "path": "tests/schemes/Check-ChineseDlcTables.py",
@@ -3124,8 +3229,8 @@
     },
     {
       "path": "tests/schemes/Test-BracketLearning.ps1",
-      "bytes": 9392,
-      "sha256": "5ba3c71d9142e3817d80058b2e236b3d7e53219fbf9efee6d476686dbafedb54"
+      "bytes": 10045,
+      "sha256": "c135f72bb41b23028f931a12f5b3f5bebac571205b122671f80a5e12682e968c"
     },
     {
       "path": "tests/schemes/Test-ChineseDlc.ps1",
@@ -3144,8 +3249,8 @@
     },
     {
       "path": "tests/schemes/Test-ExactSyllable.ps1",
-      "bytes": 28904,
-      "sha256": "6a907c7f727a6b8a84c4207f291f2f08b76c3940b1b6b01e8ec3fcefb93d07a8"
+      "bytes": 30206,
+      "sha256": "4bfa1578fd5028e5336769cb048f01dfba82d046cd5c8bff4cba79f5b18c27c0"
     },
     {
       "path": "tests/schemes/Test-OfficialChinese.ps1",
@@ -3179,8 +3284,8 @@
     },
     {
       "path": "tests/schemes/exact_syllable/processor_unit.lua",
-      "bytes": 9059,
-      "sha256": "ddb790a4dde36122915dea9bfe79ace5fe7702a6117b2357600f15b5b73f71f9"
+      "bytes": 9399,
+      "sha256": "0080168b2307feccf5db087b2a0e478f69e0315b2fa04c8efb9692d523bc3cd0"
     },
     {
       "path": "tests/schemes/exact_syllable/unit_runner.lua",

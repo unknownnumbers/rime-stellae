@@ -5,7 +5,7 @@ local limit_calls = 0
 local allowed = true
 package.loaded['shared.draft_limit'] = {
   allow_context = function(_, _, character)
-    assert(character == '/' or character == ';')
+    assert(character == '/' or character == ';' or character == "'")
     limit_calls = limit_calls + 1
     return allowed
   end,
@@ -55,7 +55,8 @@ local function check(name, specification)
   local expected = spec.result or 1
   assert(result == expected, name .. ': result')
   local deleting = key.keycode == 0xffff and expected == 1
-  local inserts = not deleting and expected == 1 and allowed
+  local checks_limit = not deleting and expected == 1 and not spec.unchanged
+  local inserts = checks_limit and allowed
   local expected_input = deleting and input:sub(1, caret) .. input:sub(caret + 2)
     or (inserts and input:sub(1, caret) .. string.char(key.keycode) .. input:sub(caret + 1) or input)
   assert(ctx.input == expected_input, name .. ': input')
@@ -63,7 +64,7 @@ local function check(name, specification)
   assert(pushes == (inserts and 1 or 0), name .. ': pushes')
   assert(deletes == (deleting and 1 or 0), name .. ': deletes')
   assert(clears == (deleting and 1 or 0), name .. ': menu invalidation')
-  assert(limit_calls-prior_calls == (expected == 1 and not deleting and 1 or 0), name .. ': limit')
+  assert(limit_calls-prior_calls == (checks_limit and 1 or 0), name .. ': limit')
   checked = checked + 1
 end
 
@@ -73,18 +74,20 @@ check('semicolon is appended to confirm the prefix', {keycode=0x3b})
 check('semicolon preserves the suffix', {keycode=0x3b, caret=2})
 check('semicolon respects the draft limit', {keycode=0x3b, allowed=false})
 check('slash release keeps the syllable lock', {input='ni/', release=true, result=2})
-check('semicolon leaves the confirmed prefix alone', {keycode=0x3b, input='nihao', caret=2, confirmed=2, result=2})
+check('semicolon leaves the confirmed prefix and pending tail alone', {keycode=0x3b, input='nihao', caret=2, confirmed=2, unchanged=true})
 check('unknown spelling stays editable', {input='zzzz'})
 check('caret insertion preserves remainder', {caret=2})
 check('existing markers remain raw', {input='ni;hao\'ma'})
 check('confirmed prefix is not reinterpreted', {input='cC12ni', confirmed=4})
 check('slash respects the draft limit', {allowed=false})
 check('empty draft', {input='', result=2})
-check('caret at start', {caret=0, result=2})
+check('marker at the start of a draft is consumed', {caret=0, unchanged=true})
 check('caret at confirmed boundary', {confirmed=5, result=2})
-check('no block after apostrophe', {input="ni'", result=2})
-check('repeated semicolon stays with the punctuator', {keycode=0x3b, input='ni;', result=2})
-check('no block after space', {input='ni ', result=2})
+check('apostrophe and slash may confirm the same boundary', {input="ni'"})
+check('repeated semicolon leaves one marker', {keycode=0x3b, input='ni;', unchanged=true})
+check('no block after space', {input='ni ', unchanged=true})
+check('adjacent slash on the right is retained once', {input="ni'/hao", caret=3, unchanged=true})
+check('distinct markers may share a boundary', {input='ni/hao', caret=3, keycode=0x3b})
 check('uppercase tool input', {input='cC12', result=2})
 check('reverse lookup input', {input='uUabc', result=2})
 check('ASCII mode', {ascii_mode=true, result=2})
@@ -169,7 +172,7 @@ check_segment('offset preserves prior segment', {input='XXxiao;ma', start=2, wor
 check_segment('stops at quote punctuation', {input='xiao;ma"', word='xiao;ma'})
 check_segment('apostrophe leading boundary', {input="'xiao;ma", word="'xiao;ma"})
 check_segment('initial literal quote unchanged', {input='"xiao'})
-check_segment('semicolon after empty block unchanged', {input="ni';"})
+check_segment('apostrophe and semicolon share a boundary', {input="ni';", word="ni';"})
 check_segment('calculator unchanged', {input='cC8/2'})
 check_segment('reverse lookup unchanged', {input='uUabc/'})
 check_segment('Unicode tool unchanged', {input='U4E2D;'})

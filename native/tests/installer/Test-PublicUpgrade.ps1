@@ -4,6 +4,7 @@ param(
   [Parameter(Mandatory)][string]$NewInstaller,
   [Parameter(Mandatory)][string]$SchemeSource,
   [Parameter(Mandatory)][ValidateSet('Personal','ProductCopy')][string]$Configuration,
+  [ValidateSet('2026.11.24.1','2026.11.27.3','2026.12.02.1')][string]$PreviousVersion='2026.11.24.1',
   [Parameter(Mandatory)][string]$OutputDirectory
 )
 Set-StrictMode -Version Latest
@@ -16,7 +17,7 @@ $out=[IO.Path]::GetFullPath($OutputDirectory)
 if(-not $out.StartsWith(([IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')+'\'),[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $out)){throw 'Use a new result directory under RUNNER_TEMP'}
 $null=New-Item -ItemType Directory -Path $out
 $new=(Resolve-Path -LiteralPath $NewInstaller).Path
-$report=[ordered]@{passed=$false;configuration=$Configuration;previousVersion='2026.11.24.1';previousSource='d5230f72ef5c09b14bbdc3247d372e2497811b79';syntheticFixtureOnly=$true;physicalKeyboardTested=$false;checks=@()}
+$report=[ordered]@{passed=$false;configuration=$Configuration;previousVersion=$PreviousVersion;syntheticFixtureOnly=$true;physicalKeyboardTested=$false;checks=@()}
 $processLogDirectory=Join-Path $out 'processes'
 $null=New-Item -ItemType Directory -Path $processLogDirectory
 $script:PublicUpgradeProcessIndex=0
@@ -56,13 +57,22 @@ function Fetch([string]$Name,[string]$Url,[string]$Sha256,[long]$Bytes){
   return $path
 }
 try{
-  $old=Fetch 'previous-installer.exe' 'https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.24.1/stellae-2026.11.24.1-installer.exe' '42667a7853929f24bea3b7d3b0b8d9405ddadea83d068d454a50b89400dfaf45' 122917728
+  $legacy = $PreviousVersion -eq '2026.11.24.1'
+  $previous = @{
+    '2026.11.24.1' = @('42667a7853929f24bea3b7d3b0b8d9405ddadea83d068d454a50b89400dfaf45',122917728,'d5230f72ef5c09b14bbdc3247d372e2497811b79')
+    '2026.11.27.3' = @('75af2ed9aba888a482ab99b628bbc73490f1a6827898c881676391b6c8df6534',121825682,'edaa85ba32c3b05818a47dd927cf7bb5e87c6621')
+    '2026.12.02.1' = @('74d31f3ae22ce3b07d7d420288e3efdc879722893967dff193dad519055e3340',121631011,'897a87df76501b2d25e10aeb10d22a8831d4a551')
+  }[$PreviousVersion]
+  $report.previousSource=$previous[2]
+  $releaseBase='https://github.com/unknownnumbers/rime-stellae/releases/download'
+  $old=Fetch 'previous-installer.exe' "$releaseBase/v$PreviousVersion/stellae-$PreviousVersion-installer.exe" $previous[0] $previous[1]
   Run $old @('/S') 'published predecessor installation'
   Stop-Frontend
   $shared=Join-Path $program 'data'
   $oldPackage=Get-Content -LiteralPath (Join-Path $program 'package-manifest.json') -Raw|ConvertFrom-Json
-  Check 'The actual published bundle is installed' ($oldPackage.bundleVersion -ceq '2026.11.24.1')
-  Check 'The predecessor uses its released Chinese schema' (Test-Path -LiteralPath (Join-Path $user 'build/pc_research.schema.yaml'))
+  Check 'The actual published bundle is installed' ($oldPackage.bundleVersion -ceq $PreviousVersion)
+  $oldSchema=if($legacy){'pc_research'}else{'cn_stellae'}
+  Check 'The predecessor uses its released Chinese schema' (Test-Path -LiteralPath (Join-Path $user "build/$oldSchema.schema.yaml"))
   $copied=@()
   if($Configuration -ceq 'ProductCopy'){
     $profile=Get-Content -LiteralPath (Join-Path $shared 'config-source-manifest.json') -Raw|ConvertFrom-Json
@@ -81,9 +91,10 @@ try{
     [IO.File]::WriteAllText((Join-Path $user 'default.custom.yaml'),"# Synthetic personal switcher setting.`npatch:`n  switcher/abbreviate_options: false`n")
   }
   $defaultBefore=(Get-FileHash -LiteralPath (Join-Path $user 'default.custom.yaml')).Hash
-  [IO.File]::WriteAllText((Join-Path $user 'weasel.custom.yaml'),"# Synthetic personal appearance setting.`npatch:`n  style/font_point: 17`n  style/horizontal: false`n")
-  $appearanceBefore=(Get-FileHash -LiteralPath (Join-Path $user 'weasel.custom.yaml')).Hash
-  $math=Fetch 'previous-math.zip' 'https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.24.1/stellae-dlc-math-2026.11.24.1.zip' 'e6b568f0292a62a667bfcf43ec35f18c53219e4883dffc383c09b242437ba922' 2592627
+  $oldAppearance=if($legacy){'weasel.custom.yaml'}else{'stellae.custom.yaml'}
+  [IO.File]::WriteAllText((Join-Path $user $oldAppearance),"# Synthetic personal appearance setting.`npatch:`n  style/font_point: 17`n  style/horizontal: false`n")
+  $appearanceBefore=(Get-FileHash -LiteralPath (Join-Path $user $oldAppearance)).Hash
+  $math=if($legacy){Fetch 'previous-math.zip' 'https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.24.1/stellae-dlc-math-2026.11.24.1.zip' 'e6b568f0292a62a667bfcf43ec35f18c53219e4883dffc383c09b242437ba922' 2592627}else{Fetch 'previous-math.zip' "$releaseBase/v2026.11.27.3/stellae-dlc-math-2026.11.26.1.zip" '6116444236fb93131f2b4b631e2511a2edb63eb211b3be75cdccf8d9bd22b8ff' 2592686}
   Expand-Archive -LiteralPath $math -DestinationPath $user
   $dlcFixture=@'
 import hashlib,json,sys,zlib
@@ -112,12 +123,15 @@ for domain in ('math','poetry'):
   rows.append({'path':rel,'kind':kind,'sha256':hashlib.sha256(raw).hexdigest()})
 out.write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8')
 '@
+  if(-not $legacy){$dlcFixture=$dlcFixture.Replace('rymcp_dlc','stellae_dlc')}
   & python -c $dlcFixture $user (Join-Path $out 'dlc-before.json')
   if($LASTEXITCODE){throw 'The synthetic predecessor DLC fixture failed'}
   Run (Join-Path $program 'StellaeDeployer.exe') @('/deploy') 'predecessor DLC deployment'
   Stop-Frontend
   $shell=(Get-Process -Id $PID).Path
-  Run $shell @('-NoProfile','-File',(Join-Path $PSScriptRoot 'Test-PublicUpgradeLearning.ps1'),'-Phase','Before','-SchemeSource',$SchemeSource,'-OutputDirectory',(Join-Path $out 'learning-before')) 'predecessor genuine learning'
+  $beforeLearning=@('-NoProfile','-File',(Join-Path $PSScriptRoot 'Test-PublicUpgradeLearning.ps1'),'-Phase','Before','-SchemeSource',$SchemeSource,'-OutputDirectory',(Join-Path $out 'learning-before'))
+  if(-not $legacy){$beforeLearning+='-CurrentStores'}
+  Run $shell $beforeLearning 'predecessor genuine learning'
   Run $new @('/S') 'published bundle coverage upgrade'
   Stop-Frontend
   Check 'Personal appearance bytes migrate exactly' ((Get-FileHash -LiteralPath (Join-Path $user 'stellae.custom.yaml')).Hash -ceq $appearanceBefore)

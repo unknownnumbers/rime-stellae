@@ -1,0 +1,137 @@
+{
+  "sources": [
+    {
+      "id": "15444",
+      "domain": "math",
+      "title": "國家教育研究院-數學名詞-兩岸中小學教科書學術名詞",
+      "agency": "國家教育研究院",
+      "publisher": "National Academy for Educational Research",
+      "url": "https://data.gov.tw/dataset/15444",
+      "download": "https://opendata.naer.edu.tw/%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E/%E5%9C%8B%E5%AE%B6%E6%95%99%E8%82%B2%E7%A0%94%E7%A9%B6%E9%99%A2-%E6%95%B8%E5%AD%B8%E5%90%8D%E8%A9%9E-%E5%85%A9%E5%B2%B8%E4%B8%AD%E5%B0%8F%E5%AD%B8%E6%95%99%E7%A7%91%E6%9B%B8%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E.csv",
+      "license": "OGDL-Taiwan-1.0",
+      "license_url": "https://data.gov.tw/license",
+      "file": "15444.csv",
+      "bytes": 60821,
+      "sha256": "eb064e1273ae37896b092bc6555aef1c9ee8d1ca5aa108ead27f6ecec3144dc4"
+    },
+    {
+      "id": "15318",
+      "domain": "physics",
+      "title": "國家教育研究院-物理學名詞-兩岸中小學教科書學術名詞",
+      "agency": "國家教育研究院",
+      "publisher": "National Academy for Educational Research",
+      "url": "https://data.gov.tw/dataset/15318",
+      "download": "https://opendata.naer.edu.tw/%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E/%E5%9C%8B%E5%AE%B6%E6%95%99%E8%82%B2%E7%A0%94%E7%A9%B6%E9%99%A2-%E7%89%A9%E7%90%86%E5%AD%B8%E5%90%8D%E8%A9%9E-%E5%85%A9%E5%B2%B8%E4%B8%AD%E5%B0%8F%E5%AD%B8%E6%95%99%E7%A7%91%E6%9B%B8%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E.csv",
+      "license": "OGDL-Taiwan-1.0",
+      "license_url": "https://data.gov.tw/license",
+      "file": "15318.csv",
+      "bytes": 52388,
+      "sha256": "267d083919ddb8a005e2eaef2de3dbdfb6007c43f9d56557574999cb9c6430d1"
+    },
+    {
+      "id": "15443",
+      "domain": "math",
+      "title": "國家教育研究院-數學學術名詞",
+      "agency": "國家教育研究院",
+      "publisher": "National Academy for Educational Research",
+      "url": "https://data.gov.tw/dataset/15443",
+      "download": "https://opendata.naer.edu.tw/%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E/%E5%9C%8B%E5%AE%B6%E6%95%99%E8%82%B2%E7%A0%94%E7%A9%B6%E9%99%A2-%E6%95%B8%E5%AD%B8%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E.csv",
+      "license": "OGDL-Taiwan-1.0",
+      "license_url": "https://data.gov.tw/license",
+      "file": "15443.csv",
+      "bytes": 1146300,
+      "sha256": "7d87046b66433e4e9331065473b7b1d3f03cddfab4540e3b2315239ad47e802c"
+    },
+    {
+      "id": "15290",
+      "domain": "math",
+      "title": "國家教育研究院-數學名詞-兩岸數學學術名詞",
+      "agency": "國家教育研究院",
+      "publisher": "National Academy for Educational Research",
+      "url": "https://data.gov.tw/dataset/15290",
+      "download": "https://opendata.naer.edu.tw/%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E/%E5%9C%8B%E5%AE%B6%E6%95%99%E8%82%B2%E7%A0%94%E7%A9%B6%E9%99%A2-%E6%95%B8%E5%AD%B8%E5%90%8D%E8%A9%9E-%E5%85%A9%E5%B2%B8%E6%95%B8%E5%AD%B8%E5%AD%B8%E8%A1%93%E5%90%8D%E8%A9%9E.csv",
+      "license": "OGDL-Taiwan-1.0",
+      "license_url": "https://data.gov.tw/license",
+      "file": "15290.csv",
+      "bytes": 505262,
+      "sha256": "3618ae747f4e2fd071a9ca0ee825298d29eada1c347cdb8ffa5110ede3c99352"
+    },
+    {
+      "id": "wikibooks",
+      "domain": "math",
+      "title": "综合数学/实数与集合/实数与集合",
+      "publisher": "Chinese Wikibooks contributors",
+      "revision": 173758,
+      "url": "https://zh.wikibooks.org/w/index.php?oldid=173758",
+      "download": "https://zh.wikibooks.org/w/api.php?action=query&prop=revisions&revids=173758&rvprop=ids%7Ccontent&rvslots=main&format=json&formatversion=2",
+      "representation": "UTF-8 of query.pages[0].revisions[0].slots.main.content",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "file": "wikibooks-173758.wiki",
+      "bytes": 15238,
+      "sha256": "22fa54550f6a6c20f4b251cd65bf38a411837cacfaf73644fd58f97425d5a079"
+    },
+    {
+      "id": "sciencepress",
+      "domain": "math",
+      "title": "数学分析选论",
+      "author": "毛羽辉",
+      "publisher": "科学出版社",
+      "edition": "2003, ISBN 7-03-011663-1, §1.3, pp. 8-9",
+      "url": "https://www.ecsponline.com/yz/B3D1BFE828F5D4EBFBD5CE6457AB3839B000.pdf",
+      "use": "Independent fact records for conventional concept names in the cited definitions. All textbook text, equations, layout and illustrations remain with their rightsholders. No textbook excerpt is included.",
+      "facts": "cited-concepts.tsv"
+    },
+    {
+      "id": "15406",
+      "title": "國家教育研究院-資訊名詞-兩岸中小學教科書學術名詞",
+      "url": "https://data.gov.tw/dataset/15406",
+      "download_url": "https://opendata.naer.edu.tw/學術名詞/國家教育研究院-資訊名詞-兩岸中小學教科書學術名詞.csv",
+      "published": "2015-07-07",
+      "metadata_updated": "2026-08-12 13:58",
+      "snapshot_date": "2026-11-27",
+      "file": "15406.csv",
+      "bytes": 72766,
+      "sha256": "25f0919ddbb645befb4146ba26bbe9ed663a0d4edbfd6a923876d88099ab02d3",
+      "fields": {
+        "中文名稱": "TC",
+        "中國大陸譯名": "SC"
+      },
+      "domain": "computer",
+      "publisher": "National Academy for Educational Research",
+      "license": "OGDL-Taiwan-1.0",
+      "license_url": "https://data.gov.tw/license"
+    },
+    {
+      "id": "15407",
+      "title": "國家教育研究院-資訊名詞-高中含以下資訊學術名詞",
+      "url": "https://data.gov.tw/dataset/15407",
+      "download_url": "https://opendata.naer.edu.tw/學術名詞/國家教育研究院-資訊名詞-高中含以下資訊學術名詞.csv",
+      "published": "2015-05-22",
+      "metadata_updated": "2026-08-12 13:57",
+      "snapshot_date": "2026-11-27",
+      "file": "15407.csv",
+      "bytes": 61035,
+      "sha256": "9931846343405436c5487a1c491a75c7522d93436d75722816cf2e23a6dc10fc",
+      "fields": {
+        "中文名稱": "TC"
+      },
+      "domain": "computer",
+      "publisher": "National Academy for Educational Research",
+      "license": "OGDL-Taiwan-1.0",
+      "license_url": "https://data.gov.tw/license"
+    }
+  ],
+  "frequency": {
+    "name": "wordfreq",
+    "revision": "3.1.1",
+    "url": "https://pypi.org/project/wordfreq/3.1.1/",
+    "wheel": "wordfreq-3.1.1-py3-none-any.whl",
+    "wheel_url": "https://files.pythonhosted.org/packages/24/61/62835c475d69872d30689f284497853fe33fe1d6dd18f57346d13305861d/wordfreq-3.1.1-py3-none-any.whl",
+    "wheel_sha256": "4b1c6ecffc6198be3396d5cf871c4423ca71c907c231348d352dd54d62b97473",
+    "member": "wordfreq/data/large_zh.msgpack.gz",
+    "member_sha256": "e079d7aaff1cfb92874850cb3ffbc7b611af939d9d671c1cbda932d968467cdd",
+    "data_license": "CC-BY-SA-4.0",
+    "attribution": "Robyn Speer and contributors, with all corpus credits and bibliography in NOTICE-wordfreq.txt."
+  }
+}

@@ -742,7 +742,8 @@ function M.func(input, seg, env)
         correction_waits_for_normal = false
       end
     end
-    if not duplicate_key or not seen[duplicate_key] then
+    if not duplicate_key or (not seen[duplicate_key] and
+        orthography.use_native_form(duplicate_key, canonical_code, current_sc, seg, env)) then
       if duplicate_key then seen[duplicate_key] = true end
       candidate.quality = math.min(score, previous_quality - 0.000001)
       previous_quality = candidate.quality

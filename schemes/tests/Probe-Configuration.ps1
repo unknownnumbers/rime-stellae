@@ -156,9 +156,16 @@ function Navigation([string]$raw){
 function Export-Learning([string]$db,[string]$label){
  Close-Session
  $path=Join-Path $evidence ($Phase.ToLower()+'-'+$label+'-'+$db+'.tsv')
- $count=[RimeProbe]::ExportUserDict($db,$path)
- if($count -lt 0){throw ('Synthetic learning export failed '+$db)}
- $lines=[IO.File]::ReadAllLines($path,$utf8)
+ [RimeProbe]::RimeFinalize()
+ [RimeProbe]::RimeDeployerInitialize([ref]$traits)
+ try{
+  $count=[RimeProbe]::ExportUserDict($db,$path)
+  if($count -lt 0){throw ('Synthetic learning export failed '+$db)}
+  $lines=@([IO.File]::ReadAllLines($path,$utf8)|Where-Object {$_ -and -not $_.StartsWith('#')})
+ }finally{
+  [RimeProbe]::RimeFinalize()
+  [RimeProbe]::RimeInitialize([ref]$traits)
+ }
  $value=[pscustomobject]@{Db=$db;Label=$label;Count=$count;Lines=$lines;Path=$path}
  $rows.Add([pscustomobject]@{Kind='synthetic-export';Value=$value})
  return $value
@@ -208,6 +215,9 @@ try{
   foreach($pair in @(@('qQtaberu',0x5b,'食'),@('qQomoshiroi',0x5d,'白'))){
    $before=Query $pair[0];[void](Highlight $(if($pair[0] -ceq 'qQtaberu'){'食べる'}else{'面白い'}))
    Press 'bracket skips kana' $pair[1]
+   $preview=Snap
+   Check ('bracket-preview-'+$pair[0]) ($preview.Input -ceq ($pair[0]+[char]$pair[1]) -and (Commits).Count -eq 0 -and $preview.Snapshot.Candidates -ccontains $pair[2]) $preview
+   [void](Highlight $pair[2]); Press 'confirm bracket' 0x20
    Check ('bracket-Han-only-'+$pair[0]) (((Commits)-join '') -ceq $pair[2]) (Commits)
    Add-Row 'bracket' $pair[0] $before
   }
@@ -290,7 +300,10 @@ try{
   }
   $before=Query 'qQtaberuhana';[void](Highlight '食べる')
   Press 'bracket keeps held remainder' 0x5d
-  Check 'bracket-partial-tail' (((Commits)-join '') -ceq '食' -and (Snap).Input -ceq 'qQhana') @{Commits=(Commits);State=(Snap)}
+  $preview=Snap
+  Check 'bracket-partial-tail' ((Commits).Count -eq 0 -and $preview.Input -ceq 'qQtaberu]hana' -and $preview.Snapshot.Candidates -ccontains '食花') $preview
+  [void](Highlight '食花'); Press 'confirm character and held remainder' 0x20
+  Check 'bracket-and-remainder-commit-together' (((Commits)-join '') -ceq '食花' -and (Snap).Input -ceq '') (Commits)
   Add-Row 'partial-bracket' 'qQtaberuhana' $before
  }else{
   $familyBefore=Export-Learning 'jp_kanji' 'before'
