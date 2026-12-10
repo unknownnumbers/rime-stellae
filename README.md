@@ -10,12 +10,12 @@
 
 ## 安裝與使用
 
-- [墨芯前端與完整方案安裝器](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-2026.12.08.2-installer.exe).
-- [墨芯完整方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-2026.12.08.2-schemes.zip), 用於已安裝 `2026.12.08.2` 墨芯前端的環境.
-- [官方 Weasel 方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-2026.12.08.2-official-weasel-schemes.zip), 依[安裝與合併說明](schemes/docs/official-weasel.md)使用.
+- [墨芯前端與完整方案安裝器](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.10.1/stellae-2026.12.10.1-installer.exe).
+- [墨芯完整方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.10.1/stellae-2026.12.10.1-schemes.zip), 用於已安裝 `2026.12.10.1` 墨芯前端的環境.
+- [官方 Weasel 方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.10.1/stellae-2026.12.10.1-official-weasel-schemes.zip), 依[安裝與合併說明](schemes/docs/official-weasel.md)使用.
 - 詩詞 DLC 下載. [poetry_mini (經典選本與常見引句)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | [poetry_standard (歷代詩詞完整詞庫)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip)
 - 支援 64-bit Windows, 並附 32-bit 應用相容元件.
-- 前端版本為 `0.17.4.61052`. 整合包版本為 `2026.12.08.2`, 內含 `2026.12.08.2` 版方案基底.
+- 前端版本為 `0.17.4.61052`. 整合包版本為 `2026.12.10.1`, 內含 `2026.12.10.1` 版方案基底.
 - 整合方案新裝預設 SC 輸出, 中文橫排 5 項、英文直排 6 項, 保留 TC/SC 切換.
 - 安裝器附 Noto Sans CJK Regular 字體合集. 首裝選 SC 或 TC 會設定相應的候選窗字體. 可在墨芯外觀設定切換 TC、HK、SC, 升級保留已選字體. [候選窗字體說明](docs/PC.md#候選窗字體)
 - 配套方案的英文模式使用藍色 En 狀態圖標.

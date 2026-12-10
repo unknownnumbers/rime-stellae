@@ -1,6 +1,6 @@
 {
   "format": "stellae-schemes-source-v1",
-  "date": "2026-12-08",
+  "date": "2026-12-10",
   "kind": "source-configuration-data-snapshot",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
@@ -399,8 +399,8 @@
     },
     {
       "path": "config/official-weasel/lua/cn/cn_translator.lua",
-      "bytes": 36788,
-      "sha256": "ea2deeb982ddc598fcc51cc2a1c397db9ee9e18b2aa3044c250ca382200b134b"
+      "bytes": 39382,
+      "sha256": "a4686fa9d1f7103f677be34686450a6971bf8decbd0303ce2757f3f4543c6b83"
     },
     {
       "path": "config/official-weasel/lua/data/cn_extra_forms.lua",
@@ -449,8 +449,8 @@
     },
     {
       "path": "config/official-weasel/lua/en/en_indexed_translator.lua",
-      "bytes": 12476,
-      "sha256": "c39ea06c2496047df861eb5b04701875196bf51903c55a8886dafdff6fb8eb5a"
+      "bytes": 13947,
+      "sha256": "d7d115079d0657160ef8da79afcd81bf33741b0a62c727d7a9a6876207680eee"
     },
     {
       "path": "config/official-weasel/lua/en/en_processor.lua",
@@ -710,7 +710,7 @@
     {
       "path": "config/official-weasel/profile-manifest.json",
       "bytes": 32301,
-      "sha256": "d840b0235d7859aed0e66c6a1caeb0ad39cc43a7d8396aa411075dd9c0e99b0c"
+      "sha256": "136c953d79dc262273957d51b9cd55a101d07e3c9b0520a7dfd138ff904afd67"
     },
     {
       "path": "config/official-weasel/project_radical.dict.yaml",
@@ -1085,7 +1085,7 @@
     {
       "path": "config/pc/config-source-manifest.json",
       "bytes": 32510,
-      "sha256": "f217ee81aec2cd25af4a21a67d2507d58c528a6855e79ced9c13cc769ccc2f10"
+      "sha256": "4458959c6c5277b4595c213f6af165eae6001e9e4e7a61ddff1b4116b6e31f5e"
     },
     {
       "path": "config/pc/default.custom.yaml",
@@ -1414,8 +1414,8 @@
     },
     {
       "path": "config/pc/lua/cn/cn_translator.lua",
-      "bytes": 36788,
-      "sha256": "ea2deeb982ddc598fcc51cc2a1c397db9ee9e18b2aa3044c250ca382200b134b"
+      "bytes": 39382,
+      "sha256": "a4686fa9d1f7103f677be34686450a6971bf8decbd0303ce2757f3f4543c6b83"
     },
     {
       "path": "config/pc/lua/data/cn_extra_forms.lua",
@@ -1464,8 +1464,8 @@
     },
     {
       "path": "config/pc/lua/en/en_indexed_translator.lua",
-      "bytes": 12476,
-      "sha256": "c39ea06c2496047df861eb5b04701875196bf51903c55a8886dafdff6fb8eb5a"
+      "bytes": 13947,
+      "sha256": "d7d115079d0657160ef8da79afcd81bf33741b0a62c727d7a9a6876207680eee"
     },
     {
       "path": "config/pc/lua/en/en_processor.lua",
@@ -3219,8 +3219,8 @@
     },
     {
       "path": "tests/rebuilt-profile/Test-RebuiltProfile.ps1",
-      "bytes": 35316,
-      "sha256": "fa5caafc5db22758b0153ac925df648e0bf9baa4267e9d45b653e83a5886ca89"
+      "bytes": 36238,
+      "sha256": "8adc772bc6bcfe68a726484499217ee91a9cb149bf99f13c2e4c64f99afb4675"
     },
     {
       "path": "tests/schemes/Check-ChineseDlcTables.py",
@@ -3244,8 +3244,8 @@
     },
     {
       "path": "tests/schemes/Test-EnglishDlc.ps1",
-      "bytes": 14372,
-      "sha256": "2d7efcc0ee087cf347a8dd9552a52f6c9d1db7ece88a7f9cf6c2238a04919090"
+      "bytes": 14855,
+      "sha256": "58d783090f0edccc338cac92446d7ef9a3ff09cec3622a9518a06312c3a4a369"
     },
     {
       "path": "tests/schemes/Test-ExactSyllable.ps1",

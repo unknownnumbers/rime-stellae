@@ -53,7 +53,7 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "848706ee99512b3ad2ce7e11e1ff9841a9f10f5d887969513e10c6cb15516b08",
+      "sha256": "143639deb448f5dec1e8a546959a050e21cb6048fe442ece658fad32490c9119",
       "source": "weasel"
     },
     {
@@ -277,22 +277,22 @@
     },
     {
       "path": "native/tests/key-pairing/Invoke-KeyPairingTests.ps1",
-      "sha256": "232574279565fc5686ab024abd3765bb2eee398bcc3b4a47ce45621d277c028a",
+      "sha256": "6d1b95ae5c55e82906b8da960cca71752b3270a381fed6889cbe1c2cb41aebf8",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
       "path": "native/tests/key-pairing/ProductHostFixture.h",
-      "sha256": "8802a3f36edf8c03d0a653fe3db77af00bd676a42c69dc02dccbefa077952188",
+      "sha256": "0bbe561b570e0c9c9c43a496a4fd7763662c9ebe6ae4dc9963a7dc0e59a1de20",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
       "path": "native/tests/key-pairing/ResponseOwnerProductTests.cpp",
-      "sha256": "01c573d719bb6f31370ebda19e36287333e1f806583bcaab51b6a505cac06136",
+      "sha256": "968a9be363d51384b6f4c32ee0584cbe4b72aef0e44a1d6c320947f5a37bc04d",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
       "path": "native/tests/key-pairing/Run-ControlledKeys.ps1",
-      "sha256": "a7766fdd139af67a91a913775e88543f61a61f5e76be8ed04a6ce7ecbb64d165",
+      "sha256": "53084eab1908ee7e374201dd1bc62fa8f854b553bb90ec65d513e9b25fc7a09e",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {

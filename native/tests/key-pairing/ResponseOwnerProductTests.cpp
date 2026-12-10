@@ -1995,7 +1995,134 @@ void SameOwnerFailedRequestProbe() {
                     : "system-three-clients-return-to-native-mode",
           !ascii(a) && !ascii(b) && !ascii(c));
   }
+  void ContextLifetime() {
+    const auto activation = service_->_activation;
+    const auto keys = activation->keyState;
+    service_->_InitActivationCallbacks(activation);
+    if (!service_->_InitThreadMgrEventSink(activation)) throw std::runtime_error("register real TSF document events");
+    auto& records = keys->testedDown['A'];
+    auto remember = [&](ITfContext* context) {
+      com_ptr<IUnknown> identity;
+      Require(context->QueryInterface(IID_IUnknown, reinterpret_cast<void**>(&identity)), "canonical editor identity");
+      WeaselTSF::TestedKeyPublication publication{records, records.Prepare(identity, 'A', 0)};
+      publication.Publish();
+    };
+    auto newContext = [&](ITfDocumentMgr* document) {
+      com_ptr<ITfContext> editor;
+      TfEditCookie cookie = 0;
+      Require(document->CreateContext(clientId_, 0, nullptr, &editor, &cookie), "create editor");
+      return editor;
+    };
+    auto ack = [&](ITfContext* editor, UINT key = 'A') {
+      BOOL eaten=FALSE;
+      Require(service_->_HandleKeyCallback(nullptr, keys, editor, key, 0, false, false, &eaten), "retired sink Actual");
+      return !!eaten;
+    };
+    com_ptr<ITfDocumentMgr> document,secondDocument;
+    Require(manager_->CreateDocumentMgr(&document), "independent document");
+    Require(manager_->CreateDocumentMgr(&secondDocument), "second document");
+    auto one=newContext(document), two=newContext(secondDocument);
+    Require(document->Push(one), "push first editor");
+    Require(secondDocument->Push(two), "push second editor");
+    remember(one); remember(two);
+    Check("separate-editors-have-separate-pending-keys", records.entries.size() == 2);
+    const unsigned engineBefore=rymcpRetainedKeyCalls;
+    Require(document->Pop(TF_POPF_ALL), "pop first real editor");
+    Check("system-pop-releases-only-the-removed-editor", records.entries.size()==1);
+    Check("detached-unhandled-key-is-not-eaten", !ack(one,'B'));
+    Check("late-actual-after-pop-acknowledged-once", ack(one) && !ack(one));
+    Check("other-document-keeps-its-own-credit", ack(two) && records.entries.empty());
+    Check("detached-callbacks-do-not-reenter-engine", rymcpRetainedKeyCalls==engineBefore);
+    Require(secondDocument->Pop(TF_POPF_ALL), "pop second real editor");
+
+    auto first=newContext(document);
+    Require(document->Push(first), "push oldest editor");
+    remember(first);
+    Require(document->Pop(TF_POPF_ALL), "retire oldest editor");
+    unsigned released=0;
+    for (unsigned i=0; i!=100; ++i) {
+      auto editor=newContext(document);
+      Require(document->Push(editor), "push stress editor");
+      remember(editor);
+      Require(document->Pop(TF_POPF_ALL), "pop stress editor");
+      if (!records.entries.empty()) throw std::runtime_error("live table retained removed editor");
+      if (editor.Detach()->Release() == 0) ++released;
+    }
+    Check("100-closed-editors-release-all-100-to-zero", released==100);
+    BOOL eaten=TRUE;
+    Require(service_->_HandleKeyCallback(activation, keys, first, 'A', 0, false, false, &eaten), "evicted Actual");
+    Check("expired-detached-receipt-passes-without-engine-resend", !eaten && rymcpRetainedKeyCalls==engineBefore);
+    auto reused=newContext(document);
+    Require(document->Push(reused), "push address-reuse model");
+    com_ptr<IUnknown> newIdentity;
+    Require(reused->QueryInterface(IID_IUnknown,reinterpret_cast<void**>(&newIdentity)), "new identity");
+    keys->detached[0]={reinterpret_cast<std::uintptr_t>(newIdentity.p),'A',0,false};
+    service_->OnPushContext(reused);
+    Check("push-removes-a-retired-address-before-new-typing", !keys->TakeDetached(newIdentity,'A',0,false));
+    Require(document->Pop(TF_POPF_ALL), "pop address-reuse model");
+    service_->_UninitThreadMgrEventSink(*activation);
+
+    remember(a_);
+    service_->OnPopContext(a_);
+    com_ptr<ITfDocumentMgr> stillCurrent;
+    const bool duringPop = a_->GetDocumentMgr(&stillCurrent) == S_OK && stillCurrent;
+    Check("callback-during-pop-acks-before-windows-detaches-document", duringPop && ack(a_));
+    service_->OnPushContext(a_);
+    const auto originalCalls=rymcpRetainedKeyCalls;
+    bool poppedDuringTest=false;
+    a_->store->beforeRequest=[&] {
+      poppedDuringTest=true;
+      service_->OnPopContext(a_);
+    };
+    const auto entering=CallbackDown(a_, 'A', false);
+    Check("nested-pop-does-not-leave-a-live-credit", poppedDuringTest && entering.tested && records.entries.empty());
+    a_->detachedDocument=true;
+    const auto delayed=ActualDown(a_, 'A');
+    a_->detachedDocument=false;
+    Check("nested-pop-keeps-one-acknowledgement", delayed.eaten && rymcpRetainedKeyCalls==originalCalls+1);
+    CallbackUp(a_,'A');
+    CallbackDown(a_,VK_ESCAPE);
+    CallbackUp(a_,VK_ESCAPE);
+
+    com_ptr<IUnknown> issued;
+    Require(a_->QueryInterface(IID_IUnknown,reinterpret_cast<void**>(&issued)), "nested editor identity");
+    {
+      WeaselTSF::TestedKeyPublication outer{records, records.Prepare(issued, 'A', 0), keys.get(), false};
+      service_->OnPopContext(a_);
+      service_->OnPushContext(a_);
+      {
+        WeaselTSF::TestedKeyPublication inner{records, records.Prepare(issued, 'A', 0), keys.get(), false};
+        inner.Publish();
+      }
+      outer.Publish();
+    }
+    Check("returning-popped-test-cannot-retire-new-push-credit",
+        records.Take(issued, 'A', 0) && !keys->TakeDetached(issued, 'A', 0, false));
+    TimeKeyPairs();
+  }
+  void TimeKeyPairs() {
+    LARGE_INTEGER start,finish,frequency;
+    QueryPerformanceFrequency(&frequency);
+    std::vector<double> samples;
+    for (unsigned n=0; n!=32; ++n) {
+      QueryPerformanceCounter(&start);
+      const auto key=CallbackDown(a_, 'A');
+      QueryPerformanceCounter(&finish);
+      if (!key.tested || !key.eaten) throw std::runtime_error("timed pair was not handled");
+      if(n>=2) samples.push_back(1000000.0*(finish.QuadPart-start.QuadPart)/frequency.QuadPart);
+      CallbackUp(a_,'A');
+      CallbackDown(a_,VK_ESCAPE);
+      CallbackUp(a_,VK_ESCAPE);
+    }
+    std::sort(samples.begin(),samples.end());
+    out_ << "KEY_PAIR samples=" << samples.size() << " median_us=" << samples[samples.size()/2]
+         << " p95_us=" << samples[(samples.size()*95-1)/100] << std::endl;
+  }
   void RunProbe(const char* probe) {
+    if (std::strcmp(probe, "context-lifetime") == 0) {
+      Group("CONTEXT-LIFETIME", [&] { ContextLifetime(); });
+      return;
+    }
     if (std::strcmp(probe, "mode-sync-local") == 0 ||
         std::strcmp(probe, "mode-sync-global") == 0) {
       const bool global = std::strcmp(probe, "mode-sync-global") == 0;

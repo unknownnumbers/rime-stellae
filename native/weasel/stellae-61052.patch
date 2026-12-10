@@ -13148,10 +13148,10 @@ index 8eb062e..98f87dd 100644
 + };
 +*/
 diff --git a/WeaselTSF/KeyEventSink.cpp b/WeaselTSF/KeyEventSink.cpp
-index c885ddd..cc5dc1b 100644
+index c885dddf9479c98c2df29edab086feacc84653df..c316115bc5de599f32e88b6bf483235e17dad133 100644
 --- a/WeaselTSF/KeyEventSink.cpp
 +++ b/WeaselTSF/KeyEventSink.cpp
-@@ -1,201 +1,385 @@
+@@ -1,201 +1,462 @@
 -#include "stdafx.h"
 -#include "WeaselIPC.h"
 -#include "WeaselTSF.h"
@@ -13381,6 +13381,72 @@ index c885ddd..cc5dc1b 100644
 +  if (context)
 +    context->QueryInterface(IID_IUnknown, reinterpret_cast<void**>(&identity));
 +  return identity;
++}
++
++WeaselTSF::TestedKeyPublication::TestedKeyPublication(TestedKeyRecords& records,
++    std::unique_ptr<TestedKeyRecords::Entry> entry, KeyCallbackState* state, bool isRelease)
++    : records(records), pending(std::move(entry)), keys(state),
++      previous(state ? state->activeTest : nullptr), owner(pending ? pending->owner.p : nullptr),
++      release(isRelease) {
++  if (keys) keys->activeTest = this;
++}
++
++WeaselTSF::TestedKeyPublication::~TestedKeyPublication() {
++  if (keys) keys->activeTest = previous;
++  records.Finish(this);
++}
++
++void WeaselTSF::TestedKeyPublication::Publish() {
++  if (!popped) {
++    records.Remember(pending, this);
++  } else if (!published && !repushed && pending) {
++    keys->RememberDetached(owner, pending->virtualKey, pending->physicalKey, release);
++  }
++  published = true;
++}
++
++void WeaselTSF::KeyCallbackState::RememberDetached(IUnknown* owner, WPARAM key, LPARAM scan, bool release) {
++  detached[nextDetached] = {reinterpret_cast<std::uintptr_t>(owner), key, scan, release};
++  nextDetached = (nextDetached + 1) % detached.size();
++}
++
++void WeaselTSF::KeyCallbackState::Pop(IUnknown* owner) {
++  if (!owner) return;
++  for (auto* test = activeTest; test; test = test->previous)
++    if (test->owner == owner) test->popped = true;
++  std::vector<std::unique_ptr<TestedKeyRecords::Entry>> retired;
++  for (bool release : {false, true}) {
++    for (auto& table : release ? testedUp : testedDown) {
++      for (auto it = table.entries.begin(); it != table.entries.end();) {
++        const auto& entry = *it;
++        if (entry->owner.p != owner) { ++it; continue; }
++        RememberDetached(owner, entry->virtualKey, entry->physicalKey, release);
++        retired.push_back(std::move(*it));
++        it = table.entries.erase(it);
++      }
++    }
++  }
++  // Release the editor references only after both live tables are stable.
++}
++
++void WeaselTSF::KeyCallbackState::Push(IUnknown* owner) {
++  for (auto* test = activeTest; test; test = test->previous)
++    if (test->popped && test->owner == owner) test->repushed = true;
++  for (auto& credit : detached)
++    if (credit.identity == reinterpret_cast<std::uintptr_t>(owner)) credit = {};
++}
++
++bool WeaselTSF::KeyCallbackState::TakeDetached(IUnknown* owner, WPARAM key,
++                                               LPARAM info, bool release) {
++  if (!owner) return false;
++  for (auto& credit : detached) {
++    if (credit.identity == reinterpret_cast<std::uintptr_t>(owner) &&
++        credit.key == key && credit.scan == (info & 0x01ff0000) && credit.release == release) {
++      credit = {};
++      return true;
++    }
++  }
++  return false;
 +}
 +
 +// One registered callback object identifies one activation. A late callback
@@ -13652,6 +13718,17 @@ index c885ddd..cc5dc1b 100644
 +        flags | prompt_trace::PendingMatched | prompt_trace::OperationTrue);
 +    return S_OK;
 +  }
++  if (!test && context) {
++    // Windows reports the old document until Pop returns. A matching credit
++    // is already valid during OnPop; a new OnPush invalidates its address.
++    if (keys->TakeDetached(owner, key, info, release)) {
++      *eaten = TRUE;
++      return S_OK;
++    }
++    if (!current()) return S_OK;
++    com_ptr<ITfDocumentMgr> document;
++    if (context->GetDocumentMgr(&document) == S_FALSE && !document) return S_OK;
++  }
 +  if (!current()) return S_OK;
 +  if (test && records.Matches(owner, key, info)) {
 +#if STELLAE_SHIFT_CALLBACK_TRACE && STELLAE_ENABLE_PROMPT_TRACE
@@ -13665,7 +13742,7 @@ index c885ddd..cc5dc1b 100644
 +  opposite.RetireOpposite(owner, key, info);
 +  if (!current()) return S_OK;
 +  if (test) {
-+    TestedKeyPublication publication{records, records.Prepare(owner, key, info)};
++    TestedKeyPublication publication{records, records.Prepare(owner, key, info), keys.get(), release};
 +    if (!current()) return S_OK;
 +    _ProcessKeyEvent(context, candidate, key, info, eaten, snapshot, &publication);
 +    // Caps compatibility can consume without a handled engine response.
@@ -15718,10 +15795,10 @@ index a6bc1f02d6202f2cd8670039f86478f9fa9447fc..038136fd69827f60afb2506c50ebfe3f
 +      request->layoutCookie != TF_INVALID_COOKIE;
  }
 diff --git a/WeaselTSF/ThreadMgrEventSink.cpp b/WeaselTSF/ThreadMgrEventSink.cpp
-index a46ca37..4cc6697 100644
+index a46ca37868c73124f8f7c91ec1bf2604995030d2..cb0b26262df9edf89d68ab99ef788ba06b5bafe8 100644
 --- a/WeaselTSF/ThreadMgrEventSink.cpp
 +++ b/WeaselTSF/ThreadMgrEventSink.cpp
-@@ -1,62 +1,195 @@
+@@ -1,62 +1,205 @@
 -#include "stdafx.h"
 -#include "WeaselTSF.h"
 -
@@ -15859,6 +15936,11 @@ index a46ca37..4cc6697 100644
 +
 +STDAPI WeaselTSF::OnPushContext(ITfContext* context) {
 +  const Activation activation = _activation;
++  if (context && activation) {
++    com_ptr<IUnknown> owner;
++    if (SUCCEEDED(context->QueryInterface(IID_IUnknown, reinterpret_cast<void**>(&owner))))
++      activation->keyState->Push(owner);
++  }
 +  const com_ptr<CCandidateList> candidate = _cand;
 +  const auto target = _responseIntent;
 +  com_ptr<ITfContext> source = target ? target->owner : _pEditSessionContext;
@@ -15890,6 +15972,11 @@ index a46ca37..4cc6697 100644
 +
 +STDAPI WeaselTSF::OnPopContext(ITfContext* context) {
 +  const Activation activation = _activation;
++  if (context && activation) {
++    com_ptr<IUnknown> owner;
++    if (SUCCEEDED(context->QueryInterface(IID_IUnknown, reinterpret_cast<void**>(&owner))))
++      activation->keyState->Pop(owner);
++  }
 +  const com_ptr<CCandidateList> candidate = _cand;
 +  const auto target = _responseIntent;
 +  com_ptr<ITfContext> source = target ? target->owner : _pEditSessionContext;
@@ -16666,7 +16753,7 @@ index 590d3b8..8c283ca 100644
 +  return false;
 +}
 diff --git a/WeaselTSF/WeaselTSF.h b/WeaselTSF/WeaselTSF.h
-index 696d3cce4b9c394d2420ff1cae7cbbdbcb527a49..43d6b13cb7001c6f6cb72e1d4fc9a97850edc732 100644
+index 696d3cce4b9c394d2420ff1cae7cbbdbcb527a49..4e168da7df6981e44eb02a2b43c139be8972a641 100644
 --- a/WeaselTSF/WeaselTSF.h
 +++ b/WeaselTSF/WeaselTSF.h
 @@ -3,10 +3,18 @@
@@ -16820,7 +16907,7 @@ index 696d3cce4b9c394d2420ff1cae7cbbdbcb527a49..43d6b13cb7001c6f6cb72e1d4fc9a978
    void HandleUICallback(size_t* const sel,
                          size_t* const hov,
                          bool* const next,
-@@ -154,66 +219,222 @@ class WeaselTSF : public ITfTextInputProcessorEx,
+@@ -154,66 +219,242 @@ class WeaselTSF : public ITfTextInputProcessorEx,
  
   private:
    /* ui callback functions private */
@@ -17037,16 +17124,36 @@ index 696d3cce4b9c394d2420ff1cae7cbbdbcb527a49..43d6b13cb7001c6f6cb72e1d4fc9a978
 +    TestedKeyRecords& records;
 +    std::unique_ptr<TestedKeyRecords::Entry> pending;
 +    bool published = false;
-+    ~TestedKeyPublication() { records.Finish(this); }
-+    void Publish() {
-+      records.Remember(pending, this);
-+      published = true;
-+    }
++    KeyCallbackState* keys;
++    TestedKeyPublication* previous;
++    IUnknown* owner;
++    bool release, popped = false, repushed = false;
++    TestedKeyPublication(TestedKeyRecords& records, std::unique_ptr<TestedKeyRecords::Entry> pending,
++                         KeyCallbackState* keys = nullptr, bool release = false);
++    ~TestedKeyPublication();
++    void Publish();
 +  };
 +  struct KeyCallbackState {
 +    bool previousWasCaps = false;
 +    BOOL previousEaten = FALSE;
 +    std::array<TestedKeyRecords, 256> testedDown, testedUp;
++
++    TestedKeyPublication* activeTest = nullptr;
++
++    // Keep a finite number of acknowledgements for delayed Actual callbacks.
++    // The detached COM address is compared only; it is never dereferenced.
++    struct DetachedKey {
++      std::uintptr_t identity = 0;
++      WPARAM key = 0;
++      LPARAM scan = 0;
++      bool release = false;
++    };
++    std::array<DetachedKey, 16> detached{};
++    size_t nextDetached = 0;
++    void RememberDetached(IUnknown* owner, WPARAM key, LPARAM scan, bool release);
++    void Pop(IUnknown* owner);
++    void Push(IUnknown* owner);
++    bool TakeDetached(IUnknown* owner, WPARAM key, LPARAM info, bool release);
 +  };
 +  struct ActivationBindings {
 +    ActivationBindings();
@@ -17086,7 +17193,7 @@ index 696d3cce4b9c394d2420ff1cae7cbbdbcb527a49..43d6b13cb7001c6f6cb72e1d4fc9a978
    com_ptr<CCandidateList> _cand;
  
    LONG _cRef;  // COM ref count
-@@ -223,14 +444,20 @@ class WeaselTSF : public ITfTextInputProcessorEx,
+@@ -223,14 +464,20 @@ class WeaselTSF : public ITfTextInputProcessorEx,
  
    /* Weasel Related */
    weasel::Client m_client;

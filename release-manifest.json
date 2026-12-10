@@ -1,9 +1,9 @@
 {
   "format": "stellae-source-release-v1",
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
-  "bundleVersion": "2026.12.08.2",
+  "bundleVersion": "2026.12.10.1",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
   "productionInputSchemesIncluded": true,
@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 35557,
-      "sha256": "f6f304057893650578bd2ad8811a534ff6d490de3ab518e07757c9addbba1ab9"
+      "bytes": 36431,
+      "sha256": "4fbbe208ad180508aa4b1d62328e14bf6ee7fa3584b61e67d4df18eee70e0bec"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -53,17 +53,17 @@
     {
       "path": "README.en.md",
       "bytes": 3724,
-      "sha256": "c80f7392d426a16be1ec7a65eab6b26c61cd8032d113c59350fe4e19c554120e"
+      "sha256": "c787ece972fafc136199bdb712fa5f6f99697be6160fe61b50c136b86e42d4d7"
     },
     {
       "path": "README.md",
       "bytes": 3266,
-      "sha256": "17300cf8a4695d857ced4c5fee77d6644634ab9a568fbade74a92e3efc5f6168"
+      "sha256": "359ae9896cd883cf18170e38242bb5630818c623c2c01abcb957996e6e2322ff"
     },
     {
       "path": "README.zh-SC.md",
       "bytes": 3281,
-      "sha256": "ed072b59899a4ff90766c357f310e9652c17cece4940c988432254b86cf85528"
+      "sha256": "1d2e7b654fa1a6a402afe6dadeba2af8b90f9d211e5b4e851806b6d7778fdf9e"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -127,18 +127,18 @@
     },
     {
       "path": "docs/manual/Manual.en.md",
-      "bytes": 24054,
-      "sha256": "77dde0e8f4bca5e63e70b62c226507252648d40f5084b131ce4e634f1144a1e3"
+      "bytes": 24214,
+      "sha256": "4f8c8558378c9ebd6dd93ffc5d186ec0056cfccb9d347b0f0a33d21a3e3ef86c"
     },
     {
       "path": "docs/manual/Manual.zh-SC.md",
-      "bytes": 21649,
-      "sha256": "0744a9140c4f7f366958e25a8b14c2737f282621da93ee8075acef01ec4045d1"
+      "bytes": 21793,
+      "sha256": "0c443a29062a10fed77797a011119d0531c1210f66572d48d32ad6f99684de02"
     },
     {
       "path": "docs/manual/Manual.zh-TC.md",
-      "bytes": 21528,
-      "sha256": "1a395099c3ff6905259e99b17747d3a15c459cce37d024c41090b11849c1a8b3"
+      "bytes": 21672,
+      "sha256": "92e94e886f58443da8f8b80fb474e0ac74d9da6123fa7340367262cf4f340fa9"
     },
     {
       "path": "docs/rebuild/v0.17.4.61052.patch",
@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 5948,
-      "sha256": "dc07360a95337850d7bc92854b254ba000b33317afebf376bf598f3e1cd3998a"
+      "sha256": "227f1003b2d0af42ca8bb3cba6f5ddc4eac071fd3d98b79815f7265541ffc9d2"
     },
     {
       "path": "installer/bundle.nsi",
@@ -603,7 +603,7 @@
     {
       "path": "native/frontend-source-files.json",
       "bytes": 23226,
-      "sha256": "7ee462d35da39e6d75543eee45cdf398b1bcdc0891443debbfb52643dc5f8b7f"
+      "sha256": "5abc5f5eb214b79245966b51c419c67b7ffe3fda2671bbb6ef208fbcbc63345a"
     },
     {
       "path": "native/notification-inputs.json",
@@ -613,7 +613,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 14730,
-      "sha256": "910da9edddb75fe282d015e2b2b819b0dba64979134a7b78a00615c65b40dc8f"
+      "sha256": "4d5103408e8a4964a9e66f39bdc84cdcb71bd35dcbad1ad554e33c2486742b85"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -737,8 +737,8 @@
     },
     {
       "path": "native/tests/installer/Test-PublicUpgrade.ps1",
-      "bytes": 14055,
-      "sha256": "ed7b9923ee5c4f67bf270450d03f7a9b1b0a0f51c266783537966ef2d2812b17"
+      "bytes": 14214,
+      "sha256": "6619b2c15ed691c937b642cdd240e4a86b39c7a3ae1087261c746febf6c364a3"
     },
     {
       "path": "native/tests/installer/Test-PublicUpgradeLearning.ps1",
@@ -772,23 +772,23 @@
     },
     {
       "path": "native/tests/key-pairing/Invoke-KeyPairingTests.ps1",
-      "bytes": 1009,
-      "sha256": "232574279565fc5686ab024abd3765bb2eee398bcc3b4a47ce45621d277c028a"
+      "bytes": 1029,
+      "sha256": "6d1b95ae5c55e82906b8da960cca71752b3270a381fed6889cbe1c2cb41aebf8"
     },
     {
       "path": "native/tests/key-pairing/ProductHostFixture.h",
-      "bytes": 27991,
-      "sha256": "8802a3f36edf8c03d0a653fe3db77af00bd676a42c69dc02dccbefa077952188"
+      "bytes": 28122,
+      "sha256": "0bbe561b570e0c9c9c43a496a4fd7763662c9ebe6ae4dc9963a7dc0e59a1de20"
     },
     {
       "path": "native/tests/key-pairing/ResponseOwnerProductTests.cpp",
-      "bytes": 144665,
-      "sha256": "01c573d719bb6f31370ebda19e36287333e1f806583bcaab51b6a505cac06136"
+      "bytes": 151029,
+      "sha256": "968a9be363d51384b6f4c32ee0584cbe4b72aef0e44a1d6c320947f5a37bc04d"
     },
     {
       "path": "native/tests/key-pairing/Run-ControlledKeys.ps1",
-      "bytes": 10668,
-      "sha256": "a7766fdd139af67a91a913775e88543f61a61f5e76be8ed04a6ce7ecbb64d165"
+      "bytes": 10721,
+      "sha256": "53084eab1908ee7e374201dd1bc62fa8f854b553bb90ec65d513e9b25fc7a09e"
     },
     {
       "path": "native/tests/key-pairing/SelectionControlledModes.inc",
@@ -922,8 +922,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1007252,
-      "sha256": "848706ee99512b3ad2ce7e11e1ff9841a9f10f5d887969513e10c6cb15516b08"
+      "bytes": 1011900,
+      "sha256": "143639deb448f5dec1e8a546959a050e21cb6048fe442ece658fad32490c9119"
     },
     {
       "path": "schemes/.gitattributes",
@@ -1317,8 +1317,8 @@
     },
     {
       "path": "schemes/config/official-weasel/lua/cn/cn_translator.lua",
-      "bytes": 36788,
-      "sha256": "ea2deeb982ddc598fcc51cc2a1c397db9ee9e18b2aa3044c250ca382200b134b"
+      "bytes": 39382,
+      "sha256": "a4686fa9d1f7103f677be34686450a6971bf8decbd0303ce2757f3f4543c6b83"
     },
     {
       "path": "schemes/config/official-weasel/lua/data/cn_extra_forms.lua",
@@ -1367,8 +1367,8 @@
     },
     {
       "path": "schemes/config/official-weasel/lua/en/en_indexed_translator.lua",
-      "bytes": 12476,
-      "sha256": "c39ea06c2496047df861eb5b04701875196bf51903c55a8886dafdff6fb8eb5a"
+      "bytes": 13947,
+      "sha256": "d7d115079d0657160ef8da79afcd81bf33741b0a62c727d7a9a6876207680eee"
     },
     {
       "path": "schemes/config/official-weasel/lua/en/en_processor.lua",
@@ -1628,7 +1628,7 @@
     {
       "path": "schemes/config/official-weasel/profile-manifest.json",
       "bytes": 32301,
-      "sha256": "d840b0235d7859aed0e66c6a1caeb0ad39cc43a7d8396aa411075dd9c0e99b0c"
+      "sha256": "136c953d79dc262273957d51b9cd55a101d07e3c9b0520a7dfd138ff904afd67"
     },
     {
       "path": "schemes/config/official-weasel/project_radical.dict.yaml",
@@ -2003,7 +2003,7 @@
     {
       "path": "schemes/config/pc/config-source-manifest.json",
       "bytes": 32510,
-      "sha256": "f217ee81aec2cd25af4a21a67d2507d58c528a6855e79ced9c13cc769ccc2f10"
+      "sha256": "4458959c6c5277b4595c213f6af165eae6001e9e4e7a61ddff1b4116b6e31f5e"
     },
     {
       "path": "schemes/config/pc/default.custom.yaml",
@@ -2332,8 +2332,8 @@
     },
     {
       "path": "schemes/config/pc/lua/cn/cn_translator.lua",
-      "bytes": 36788,
-      "sha256": "ea2deeb982ddc598fcc51cc2a1c397db9ee9e18b2aa3044c250ca382200b134b"
+      "bytes": 39382,
+      "sha256": "a4686fa9d1f7103f677be34686450a6971bf8decbd0303ce2757f3f4543c6b83"
     },
     {
       "path": "schemes/config/pc/lua/data/cn_extra_forms.lua",
@@ -2382,8 +2382,8 @@
     },
     {
       "path": "schemes/config/pc/lua/en/en_indexed_translator.lua",
-      "bytes": 12476,
-      "sha256": "c39ea06c2496047df861eb5b04701875196bf51903c55a8886dafdff6fb8eb5a"
+      "bytes": 13947,
+      "sha256": "d7d115079d0657160ef8da79afcd81bf33741b0a62c727d7a9a6876207680eee"
     },
     {
       "path": "schemes/config/pc/lua/en/en_processor.lua",
@@ -3878,7 +3878,7 @@
     {
       "path": "schemes/release-manifest.json",
       "bytes": 116842,
-      "sha256": "7a4126abc26d387633aa969be25a88dd7cf7dd0a5fe828dfe871c906660626ac"
+      "sha256": "710c0f62f7496419cdf08db0a8b4a30991a91aa3a0bd8855cad76ca328c5d280"
     },
     {
       "path": "schemes/scripts/build_dlc.py",
@@ -4142,8 +4142,8 @@
     },
     {
       "path": "schemes/tests/rebuilt-profile/Test-RebuiltProfile.ps1",
-      "bytes": 35316,
-      "sha256": "fa5caafc5db22758b0153ac925df648e0bf9baa4267e9d45b653e83a5886ca89"
+      "bytes": 36238,
+      "sha256": "8adc772bc6bcfe68a726484499217ee91a9cb149bf99f13c2e4c64f99afb4675"
     },
     {
       "path": "schemes/tests/schemes/Check-ChineseDlcTables.py",
@@ -4167,8 +4167,8 @@
     },
     {
       "path": "schemes/tests/schemes/Test-EnglishDlc.ps1",
-      "bytes": 14372,
-      "sha256": "2d7efcc0ee087cf347a8dd9552a52f6c9d1db7ece88a7f9cf6c2238a04919090"
+      "bytes": 14855,
+      "sha256": "58d783090f0edccc338cac92446d7ef9a3ff09cec3622a9518a06312c3a4a369"
     },
     {
       "path": "schemes/tests/schemes/Test-ExactSyllable.ps1",

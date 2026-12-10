@@ -122,6 +122,67 @@ local function order(a, b)
   return a.id < b.id
 end
 
+local function array_items(array)
+  local i = 0
+  return function()
+    i = i + 1
+    return array[i]
+  end
+end
+
+-- Short English prefixes can have thousands of matches. Heap construction
+-- is linear, and each additional result is ranked only when requested.
+local function heap_items(heap)
+  local function sift_down(at)
+    local item = heap[at]
+    while at * 2 <= #heap do
+      local best = at * 2
+      if best < #heap and order(heap[best + 1], heap[best]) then best = best + 1 end
+      if not order(heap[best], item) then break end
+      heap[at] = heap[best]
+      at = best
+    end
+    heap[at] = item
+  end
+  for at = #heap // 2, 1, -1 do sift_down(at) end
+  return function()
+    local first = heap[1]
+    if first then
+      local last = table.remove(heap)
+      if #heap > 0 then
+        heap[1] = last
+        sift_down(1)
+      end
+    end
+    return first
+  end
+end
+
+-- Expansions can depend on a canonical word with a lower frequency. Emit
+-- the parent just before its first expansion, exactly once in either order.
+local function with_parents(items, next_item)
+  local pending
+  return function()
+    if pending then
+      local item = pending
+      pending = nil
+      return item
+    end
+    for item in next_item do
+      if items[item.id] then
+        items[item.id] = nil
+        local parent = item.parent and items[item.parent]
+        if parent and parent.tier <= item.tier then
+          items[parent.id] = nil
+          pending = item
+          return parent
+        end
+        return item
+      end
+    end
+  end
+end
+
 local function native_entry(env, item)
   if item.entry then return item.entry end
   if env.mem:dict_lookup(item.code, false, 0) then
@@ -178,8 +239,10 @@ local function lookup(input, env, chinese)
       parent=definition and definition.parent, optional=definition and definition.optional}
     -- Corpus counts and user probabilities have different units. Keep the
     -- corpus contribution small; native learning supplies the promotion.
-    item.score = (entry and (0.5 + math.exp(entry.weight)) or (-1 + math.log(1 + frequency) / 1000))
-        - tier * 0.1
+    if chinese then
+      item.score = (entry and (0.5 + math.exp(entry.weight)) or (-1 + math.log(1 + frequency) / 1000))
+          - tier * 0.1
+    end
     items[id] = item
   end
   for word,id in prefix_words(env.vocab.words, lower, allow_prefix) do
@@ -209,23 +272,20 @@ local function lookup(input, env, chinese)
   end
   local ordered = {}
   for _, item in pairs(items) do ordered[#ordered + 1] = item end
-  table.sort(ordered, order)
-  local result, emitted = {}, {}
-  local function append(item)
-    if emitted[item.id] then return end
-    local parent = item.parent and items[item.parent]
-    if parent and parent.id ~= item.id and parent.tier <= item.tier and not emitted[parent.id] then
-      result[#result + 1], emitted[parent.id] = parent, true
-    end
-    result[#result + 1], emitted[item.id] = item, true
+  if not chinese and #input <= 2 and style ~= 'mixed' then
+    return with_parents(items, heap_items(ordered)), style
   end
-  for _, item in ipairs(ordered) do append(item) end
+  table.sort(ordered, order)
+  local ordered_items = with_parents(items, array_items(ordered))
+  if not chinese then return ordered_items, style end
+  local result = {}
+  for item in ordered_items do result[#result + 1] = item end
   -- A learned completion can advance without overtaking its exact word.
   -- Raise required predecessors rather than capping the learned candidate.
   for i = #result - 1, 1, -1 do
     result[i].score = math.max(result[i].score, result[i + 1].score + 0.000001)
   end
-  return result, style
+  return array_items(result), style
 end
 
 function M.init(env)
@@ -268,7 +328,7 @@ function M.func(input, seg, env, chinese)
         yield(shadow)
       end
     end
-    for _, item in ipairs(items) do
+    for item in items do
       local canonical = display(item, input, style)
       local ordinary = item.shown and item.code == item.word
           and (env.ext.ordinary[item.word] or env.dlc.ordinary[item.word]) and style ~= 'mixed'

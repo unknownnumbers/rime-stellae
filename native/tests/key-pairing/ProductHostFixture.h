@@ -433,7 +433,15 @@ class Context : public ITfContext, public ITfInsertAtSelection, public ITfContex
   STDMETHODIMP GetAppProperty(REFGUID, ITfReadOnlyProperty**) override { return E_NOTIMPL; }
   STDMETHODIMP TrackProperties(const GUID**, ULONG, const GUID**, ULONG, ITfReadOnlyProperty**) override { return E_NOTIMPL; }
   STDMETHODIMP EnumProperties(IEnumTfProperties**) override { return E_NOTIMPL; }
-  STDMETHODIMP GetDocumentMgr(ITfDocumentMgr** document) override { *document = document_; (*document)->AddRef(); return S_OK; }
+  STDMETHODIMP GetDocumentMgr(ITfDocumentMgr** document) override {
+    if (detachedDocument) {
+      *document = nullptr;
+      return S_FALSE;
+    }
+    *document = document_;
+    (*document)->AddRef();
+    return S_OK;
+  }
   STDMETHODIMP CreateRangeBackup(TfEditCookie, ITfRange*, ITfRangeBackup**) override { return E_NOTIMPL; }
   STDMETHODIMP InsertTextAtSelection(TfEditCookie ec, DWORD flags, const WCHAR* text, LONG length, ITfRange** range) override {
     *range = nullptr;
@@ -520,6 +528,7 @@ class Context : public ITfContext, public ITfInsertAtSelection, public ITfContex
     store->attributeClearBounds.clear(); store->failNextEnd = S_OK;
     failNextRequest = failNextSession = S_OK;
   }
+  bool detachedDocument = false;
   bool selectionProbeRead = false;
   unsigned synchronousReads = 0;
   bool synchronous = true;

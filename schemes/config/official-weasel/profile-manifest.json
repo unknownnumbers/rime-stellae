@@ -1,7 +1,7 @@
 {
   "format": "rymcp-official-profile-v2",
-  "version": "2026.12.08.2",
-  "maintenance_source_manifest_sha256": "f217ee81aec2cd25af4a21a67d2507d58c528a6855e79ced9c13cc769ccc2f10",
+  "version": "2026.12.10.1",
+  "maintenance_source_manifest_sha256": "4458959c6c5277b4595c213f6af165eae6001e9e4e7a61ddff1b4116b6e31f5e",
   "files": [
     {
       "path": "JAPANESE.md",
@@ -355,8 +355,8 @@
     },
     {
       "path": "lua/cn/cn_translator.lua",
-      "bytes": 36788,
-      "sha256": "ea2deeb982ddc598fcc51cc2a1c397db9ee9e18b2aa3044c250ca382200b134b"
+      "bytes": 39382,
+      "sha256": "a4686fa9d1f7103f677be34686450a6971bf8decbd0303ce2757f3f4543c6b83"
     },
     {
       "path": "lua/data/cn_extra_forms.lua",
@@ -405,8 +405,8 @@
     },
     {
       "path": "lua/en/en_indexed_translator.lua",
-      "bytes": 12476,
-      "sha256": "c39ea06c2496047df861eb5b04701875196bf51903c55a8886dafdff6fb8eb5a"
+      "bytes": 13947,
+      "sha256": "d7d115079d0657160ef8da79afcd81bf33741b0a62c727d7a9a6876207680eee"
     },
     {
       "path": "lua/en/en_processor.lua",

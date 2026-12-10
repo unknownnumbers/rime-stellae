@@ -569,6 +569,33 @@ local function long_single_letter_abbreviations(input, seg, env)
   return true
 end
 
+-- Reorder a small prefix of the existing native stream. Keep its Phrase
+-- objects so selection still commits and learns through the same dictionary.
+local function complete_heads(first, rest, input, seg, env, cache, count, seen)
+  local exact, others, texts = {}, {}, {}
+  local value = first
+  for i = 1, 48 do
+    if not value then break end
+    local kind, _, _, completion = classify(value, input, seg, env, cache)
+    if kind == 0 and not completion
+        and value.start == seg.start and value._end == seg._end
+        and not texts[value.text] and not seen[value.text] then
+      exact[#exact + 1] = value
+      texts[value.text] = true
+    else
+      others[#others + 1] = value
+    end
+    if #exact == count or i == 48 or value._end < seg._end then break end
+    value = rest()
+  end
+  local remaining = candidate_iterator(function()
+    for _, item in ipairs(exact) do yield(item) end
+    for _, item in ipairs(others) do yield(item) end
+    if value then for item in rest do yield(item) end end
+  end)
+  return remaining(), remaining, #exact
+end
+
 function M.func(input, seg, env)
   if not env.only_chinese and env.engine.context:get_option('research_english') then
     english.func(input, seg, env.english_env, false)
@@ -676,6 +703,12 @@ function M.func(input, seg, env)
     return a._end > b._end or (a._end == b._end and a_score > b_score)
   end
 
+  local check_complete = f and not env.only_chinese and env.engine.schema.schema_id == 'cn_stellae'
+    and not plan and seg.start == 0 and env.engine.context.input == input
+    and env.engine.context.caret_pos == #input and match_cache.tail_cost
+    and match_cache.tail_cost[1] == 0
+  -- Make room for common readings of one syllable, or the first complete phrase.
+  local remaining, exact_left = env.normal_spellings[input] == 0 and 3 or 1, 0
   while f or n or x or g or e do
     local candidate,source,score
     local normal_score=n and learned_score(n,input,seg,env,learned_scores)
@@ -726,6 +759,27 @@ function M.func(input, seg, env)
     end
     local duplicate_key, canonical_code
     if source == 'full' or source == 'normal' or source == 'extended' then
+      local promoted = false
+      if f and (check_complete or exact_left > 0) and candidate:get_genuine().type ~= 'user_phrase' then
+        local head_kind, _, _, completion = classify(candidate, input, seg, env, match_cache)
+        if head_kind == 0 and not completion and candidate.start == seg.start
+            and candidate._end == complete_end then
+          -- Keep complete alternative segmentations and native exact heads in order.
+          if check_complete and not seen[candidate.text] then
+            remaining = remaining - 1
+            check_complete = remaining > 0
+          end
+        else
+          if check_complete then
+            f, full_results, exact_left = complete_heads(f, full_results, input, seg, env, match_cache, remaining, seen)
+            check_complete = false
+          end
+          if exact_left > 0 then
+            promoted = f ~= candidate
+            candidate, source, score = f, 'full', math.max(score, f.quality)
+          end
+        end
+      end
       local kind, edits, code, completion = classify(candidate, input, seg, env, match_cache)
       if not completion and kind==1 and candidate._end<complete_end and match_cache.whole_boundaries then
         local key=candidate.start..'\t'..code..'\t'..candidate.text
@@ -737,7 +791,7 @@ function M.func(input, seg, env)
       candidate.comment = ''
       -- Only an ordinary whole normal result reaching final output/dedup
       -- releases the gate; an intervening symbol/English result cannot.
-      if normal_whole(candidate) then
+      if not promoted and normal_whole(candidate) then
         completion_waits_for_normal = false
         correction_waits_for_normal = false
       end
@@ -771,7 +825,9 @@ function M.func(input, seg, env)
         end
       end
     end
-    if source == 'full' then f = full_results()
+    if source == 'full' then
+      if exact_left > 0 then exact_left = exact_left - 1 end
+      f = full_results()
     elseif source == 'normal' then n = normal_results()
     elseif source == 'extended' then x = extended_results()
     elseif source == 'symbol' then g = greek_results()

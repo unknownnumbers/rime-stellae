@@ -411,6 +411,21 @@ try{
   [RimeProbe]::RimeSetOption($session,'ascii_mode',0);[RimeProbe]::RimeSetOption($session,'research_english',0);[RimeProbe]::RimeSetOption($session,'simplification',1)
   Compose 'hao';$coldHao=Snapshot
   Record 'whole normal result precedes cold correction' ($coldHao.Candidates[0] -ceq '好') @($coldHao.Candidates|Select-Object -First 6)
+  foreach($case in @(@('she','设','射'),@('shu','书','树'),@('jin','进','近'))){
+    Compose $case[0]
+    $page=@((Snapshot).Candidates|Select-Object -First 5)
+    Record ('complete syllable on the first page '+$case[0]) ($page[0] -ceq $case[1] -and $page -ccontains $case[2]) $page
+  }
+  Compose 'shujia'
+  $phrasePage=@((Snapshot).Candidates|Select-Object -First 5)
+  Record 'complete phrase competes with abbreviation and correction' ($phrasePage[0] -ceq '暑假' -and $phrasePage -ccontains '睡觉') $phrasePage
+  for($i=0;$i -lt 4;$i++){
+    Compose 'shihe';Select-Text '适合'
+    if([RimeProbe]::ReadCommit($session) -cne '适合'){throw 'Cannot seed abbreviation learning.'}
+  }
+  Compose 'she'
+  $learnedPage=@((Snapshot).Candidates|Select-Object -First 5)
+  Record 'learned abbreviation can precede cold complete syllables' ($learnedPage[0] -ceq '适合' -and $learnedPage -ccontains '射') $learnedPage
   for($i=0;$i -lt 3;$i++){
     Compose 'yao';Select-Text '要'
     $commit=[RimeProbe]::ReadCommit($session)
