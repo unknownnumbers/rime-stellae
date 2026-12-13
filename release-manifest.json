@@ -3888,7 +3888,7 @@
     {
       "path": "schemes/release-manifest.json",
       "bytes": 117191,
-      "sha256": "4d6f1c474bbb97feeeac50a71aceab22d0c4d1f9c6036b7847175c918dd10125"
+      "sha256": "aa046e90f3235aed8e2de61b39606906eab0503bd4428ddcdf28f8f1667c5053"
     },
     {
       "path": "schemes/scripts/build_dlc.py",
@@ -4177,8 +4177,8 @@
     },
     {
       "path": "schemes/tests/schemes/Test-EnglishDlc.ps1",
-      "bytes": 14855,
-      "sha256": "58d783090f0edccc338cac92446d7ef9a3ff09cec3622a9518a06312c3a4a369"
+      "bytes": 14876,
+      "sha256": "35aaeab1534dbd3c88caaa857fb5e298e262b8bb98248f66c8249be07c097cdb"
     },
     {
       "path": "schemes/tests/schemes/Test-ExactSyllable.ps1",

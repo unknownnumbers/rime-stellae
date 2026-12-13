@@ -14,7 +14,7 @@ $utf8=[Text.UTF8Encoding]::new($false)
 foreach($directory in @($user,$shared,$logs,(Join-Path $user 'build'),(Join-Path $user 'lua'))){[IO.Directory]::CreateDirectory($directory)|Out-Null}
 function Write-Text([string]$path,[string]$text){[IO.Directory]::CreateDirectory((Split-Path $path))|Out-Null;[IO.File]::WriteAllText($path,$text,$utf8)}
 Write-Text (Join-Path $user '.synthetic-profile.json') '{"Synthetic":true,"Fixture":"english-dlc"}'
-foreach($name in @('en/en_dlc.lua','en/en_dlc_format.lua','en/en_index.lua','en/en_indexed_translator.lua','shared/scheme_data.lua','shared/pc_probe_greek_proxy.lua')){
+foreach($name in @('en/en_dlc.lua','en/en_dlc_format.lua','en/en_index.lua','en/en_indexed_translator.lua','shared/scheme_data.lua','shared/privacy.lua','shared/pc_probe_greek_proxy.lua')){
  $source=Join-Path $repo ('config/'+$Profile+'/lua/'+$name)
  Write-Text (Join-Path $user ('lua/'+$name)) ([IO.File]::ReadAllText($source,$utf8))
 }

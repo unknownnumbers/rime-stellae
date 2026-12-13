@@ -3254,8 +3254,8 @@
     },
     {
       "path": "tests/schemes/Test-EnglishDlc.ps1",
-      "bytes": 14855,
-      "sha256": "58d783090f0edccc338cac92446d7ef9a3ff09cec3622a9518a06312c3a4a369"
+      "bytes": 14876,
+      "sha256": "35aaeab1534dbd3c88caaa857fb5e298e262b8bb98248f66c8249be07c097cdb"
     },
     {
       "path": "tests/schemes/Test-ExactSyllable.ps1",
