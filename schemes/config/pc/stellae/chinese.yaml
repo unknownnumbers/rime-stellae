@@ -8,6 +8,8 @@ patch:
     - { name: simplification, reset: 1, states: [漢字, 汉字] }
     - { name: ascii_punct, reset: 1 }
     - { name: research_english, reset: 0, states: [中文, 英文] }
+    - { name: calculator_mode, states: &calc [算 off, 算 on], abbrev: *calc }
+    - { name: privacy_mode, privacy_cycle: [留痕, 匿名, 忘却] }
     # Last reset is a private initialization-complete notification.
     - { name: probe_options_ready, reset: 1 }
   speller/alphabet: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -18,12 +20,13 @@ patch:
   translator/dictionary: cn_stellae
   engine/processors:
     - lua_processor@probe_global_mode
+    - lua_processor@privacy_processor
     - lua_processor@draft_limit
+    - lua_processor@tool_processor
     - lua_processor@bracket_processor
     - lua_processor@cn_exact_processor
     - lua_processor@en_processor
     - lua_processor@query_info_submit
-    - lua_processor@tool_processor
     - lua_processor@candidate_keys
     - lua_processor@select_hanzi
     - ascii_composer
@@ -35,6 +38,7 @@ patch:
     - navigator
     - express_editor
   engine/translators:
+    - lua_translator@privacy_marker
     - punct_translator
     - lua_translator@official_translator
   engine/filters:
@@ -71,9 +75,10 @@ patch:
 
   schema/dependencies: [stroke, project_radical, project_radical_parts, english_full]
   engine/segmentors:
+    - lua_segmentor@privacy_segmentor
+    - lua_segmentor@tool_segmentor
     - lua_segmentor@bracket_segmentor
     - lua_segmentor@en_segmentor
-    - lua_segmentor@tool_segmentor
     - lua_segmentor@cn_exact_segmentor
     - ascii_segmentor
     - matcher

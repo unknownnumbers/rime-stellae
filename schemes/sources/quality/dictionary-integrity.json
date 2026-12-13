@@ -53,5 +53,8 @@
   "english_invalid_spellings": [
     "you'v"
   ],
-  "scope": "Existing source code and spelling integrity corrections. Corpus counts are otherwise unchanged."
+  "english_project_words": [
+    "stellae"
+  ],
+  "scope": "Source code and spelling corrections and supplemental project vocabulary. Corpus counts are unchanged."
 }

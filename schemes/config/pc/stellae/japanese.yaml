@@ -1,5 +1,6 @@
 # Stellae Japanese defaults.
 patch:
+  menu/page_size: 6
   switches:
     - name: ascii_mode
       reset: 0
@@ -8,6 +9,7 @@ patch:
       reset: 0 #开启默认霓虹標點而非英语標點
       #states: ["句號", "．，"]
       #states: ["。，", "．，"]
+    - { name: privacy_mode, privacy_cycle: [留痕, 匿名, 忘却] }
   punctuator:
     import_preset: default
     digit_separators: ""
@@ -49,6 +51,7 @@ patch:
   # Lookups and exact Ctrl+Return information export.
   schema/dependencies: [jp_v_lookup, jp_v_pc_lookup, jp_q_lookup, jp_small_lookup]
   engine/processors:
+    - lua_processor@privacy_processor
     - ascii_composer
     - lua_processor@draft_limit
     - lua_processor@bracket_processor
@@ -63,6 +66,7 @@ patch:
     - navigator
     - express_editor
   engine/segmentors:
+    - lua_segmentor@privacy_segmentor
     - lua_segmentor@bracket_segmentor
     - lua_segmentor@jp_query_segmentor
     - lua_segmentor@jp_v_segmentor
@@ -72,6 +76,7 @@ patch:
     - punct_segmentor
     - fallback_segmentor
   engine/translators:
+    - lua_translator@privacy_marker
     - lua_translator@jp_query_translator
     - lua_translator@jp_named_symbols
     - lua_translator@jp_v_translator

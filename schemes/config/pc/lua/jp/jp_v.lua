@@ -2,6 +2,7 @@
 -- The native dictionary owns the spelling graph; one JP word-family Memory
 -- owns Hanzi learning. Presentation annotations are never learned as text.
 local M = {}
+local privacy = require('shared.privacy')
 local select_hanzi = require('ui.select_hanzi')
 local bracket_kind = 'jp_bracket_character'
 local kana_tail_kind = 'jp_v_kana_tail'
@@ -251,8 +252,7 @@ function M.submit(ctx, candidate, text, engine, learned_text)
   for _, prior in ipairs(prior_words) do memory.learn(owner, prior) end
   if learned_text ~= false then memory.learn(owner, learned_text or candidate.text) end
   memory.release(owner)
-  ctx:clear()
-  if tail ~= '' then ctx:push_input(tail) end
+  privacy.replace(ctx, tail)
   return true
 end
 
@@ -276,13 +276,14 @@ function M.translator.init(env)
   -- Japanese data, with the same matching/order/boundary implementation as PC.
   env.japanese_module = require('cn.cn_translator')
   env.japanese = {engine=env.engine}
+  env.chinese = {}
   env.japanese_module.init_chinese(env.japanese, Schema('jp_v_lookup'))
 end
 function M.translator.fini(env)
   if env.japanese then env.japanese_module.fini_chinese(env.japanese) end
-  if env.chinese then env.chinese_module.fini_chinese(env.chinese) end
+  for _, lookup in pairs(env.chinese) do env.japanese_module.fini_chinese(lookup) end
   env.kana = nil
-  env.japanese, env.japanese_module, env.chinese, env.chinese_module = nil, nil, nil, nil
+  env.japanese, env.japanese_module, env.chinese = nil, nil, nil
   shared_fini(env)
 end
 
@@ -296,16 +297,17 @@ local function admitted_chinese_text(text)
   return text ~= ''
 end
 
-local function chinese_translation(query, query_seg, env)
-  if not env.chinese then
-    env.chinese_module = require('cn.cn_translator')
-    env.chinese = {engine=env.engine}
-    env.chinese_module.init_chinese(env.chinese, Schema('jp_v_pc_lookup'))
+local function chinese_lookup(env)
+  local namespace = privacy.forget(env.engine.context) and 'translator_private' or 'translator'
+  if not env.chinese[namespace] then
+    local lookup = {engine=env.engine}
+    env.japanese_module.init_chinese(lookup, Schema('jp_v_pc_lookup'), namespace)
+    env.chinese[namespace] = lookup
   end
-  return Translation(env.chinese_module.query_chinese, query, query_seg, env.chinese)
+  return env.chinese[namespace]
 end
 
-local function lookup_stream(translation, source, state, start, env)
+local function lookup_stream(translation, source, state, start, env, decoder_env)
   local stream = {source=source}
   if translation then stream.next, stream.state = translation:iter() end
   function stream:advance()
@@ -327,7 +329,6 @@ local function lookup_stream(translation, source, state, start, env)
         local phrase = candidate:get_genuine():to_phrase()
         if candidate.type == 'cn_full' then self.match_kind = 0
         elseif phrase then
-          local decoder_env = source == 'chinese' and env.chinese or env.japanese
           self.match_kind = require('cn.cn_match').classify(
             state.raw:sub(candidate.start + 1, candidate._end),
             decoder_env.decoder:decode(phrase.code), require('data.cn_forms'),
@@ -488,8 +489,13 @@ function M.translator.func(_, seg, env)
   query_seg.tags = Set({'abc'})
   local native = Translation(env.japanese_module.query_chinese,
       query, query_seg, env.japanese)
-  local jp = lookup_stream(native, 'japanese', state, start, env)
-  local chinese = state.held and lookup_stream(chinese_translation(query, query_seg, env), 'chinese', state, start, env)
+  local jp = lookup_stream(native, 'japanese', state, start, env, env.japanese)
+  local chinese
+  if state.held then
+    local lookup = chinese_lookup(env)
+    local translation = Translation(env.japanese_module.query_chinese, query, query_seg, lookup)
+    chinese = lookup_stream(translation, 'chinese', state, start, env, lookup)
+  end
   local learned = learned_stream(query, start, state, env, false)
   local seen, ordinal = {}, 0
   local pending_kana = not state.held
@@ -614,9 +620,7 @@ local mode_hints = {
 }
 local function update_mode_hint(ctx)
   local text = not ctx:get_option('ascii_mode') and mode_hints[ctx.input] or ''
-  if ctx:get_property('auxiliary_text') ~= text then
-    ctx:set_property('auxiliary_text', text)
-  end
+  privacy.set_hint(ctx, text)
 end
 
 local nav = {[0x2c]='Up', [0x2e]='Down', [0x2d]='Page_Up', [0x3d]='Page_Down'}
@@ -652,7 +656,6 @@ function M.processor.init(env)
 end
 function M.processor.fini(env)
   env.mode_hint_option:disconnect()
-  env.engine.context:set_property('auxiliary_text', '')
   env.navigation_select:disconnect()
   env.navigation_update:disconnect()
   navigation_owners[env.navigation_id] = nil

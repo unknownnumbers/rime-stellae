@@ -133,7 +133,13 @@ function Compose([string]$raw){
 }
 function Snapshot {
   $s=[RimeProbe]::Snapshot($script:session,1000)
-  [pscustomobject]@{Raw=[RimeProbe]::Input($session);Caret=[RimeProbe]::Caret($session);Preedit=$s.Preedit;Candidates=@($s.Candidates);EarlyCommit=[RimeProbe]::ReadCommit($session)}
+  [pscustomobject]@{Raw=[RimeProbe]::Input($session);Caret=[RimeProbe]::Caret($session);Preedit=$s.Preedit;Auxiliary=[string][RimeProbe]::Property($session,'auxiliary_text');Candidates=@($s.Candidates);EarlyCommit=[RimeProbe]::ReadCommit($session)}
+}
+function Has-ModeHint($state,[string]$label){
+  if($Kind -eq 'pc'){
+    return $state.Preedit -and !$state.Preedit.Contains($label) -and $state.Auxiliary -ceq $label
+  }
+  return $state.Preedit -and $state.Preedit.Contains($label)
 }
 function Select-Text([string]$text){
   $choices=@([RimeProbe]::Snapshot($script:session,1500).Candidates)
@@ -409,16 +415,74 @@ try{
   [RimeProbe]::RimeSetOption($session,'ascii_punct',0)
   [RimeProbe]::RimeSetOption($session,'probe_options_ready',1)
   [RimeProbe]::RimeSetOption($session,'ascii_mode',0);[RimeProbe]::RimeSetOption($session,'research_english',0);[RimeProbe]::RimeSetOption($session,'simplification',1)
+  function Open-ExpandedSwitcher([bool]$japanese=$false) {
+    [void](Press 0x60 4)
+    if(!$japanese -and (Snapshot).Candidates.Count -eq 3){[void](Press 0x32)}
+    (Snapshot).Candidates
+  }
+  foreach($mode in 'Chinese','En','Japanese'){
+    $jp=$mode -eq 'Japanese'
+    $english=[int]($mode -eq 'En')
+    $active=if($jp){'jp_stellae'}else{'cn_stellae'}
+    [void][RimeProbe]::RimeSelectSchema($session,$active)
+    [RimeProbe]::RimeSetOption($session,'research_english',$english)
+    if(!$jp){
+      $entries=@(Open-ExpandedSwitcher)
+      [void](Press 0x34)
+      $onEntries=@(Open-ExpandedSwitcher)
+      [void](Press 0x34)
+      Record ("calculator stays on key 4, "+$mode) (
+        $entries.Count -eq 6 -and ($entries[3..4] -join ',') -ceq '算 off,留痕' -and
+        ($onEntries[3..4] -join ',') -ceq '算 on,留痕' -and ![RimeProbe]::RimeGetOption($session,'calculator_mode')
+      ) @($entries,$onEntries)
+    }
+    $count=if($jp){3}else{6}
+    $number=if($jp){2}else{5}
+    $states=@('留痕','匿名','忘却')
+    foreach($step in 0..2){
+      $entries=@(Open-ExpandedSwitcher $jp)
+      [void](Press (0x30+$number))
+      $next=($step+1)%3
+      $anonymous=[RimeProbe]::RimeGetOption($session,'privacy_mode')
+      $forget=[RimeProbe]::RimeGetOption($session,'forget_mode')
+      Compose $(if($jp){'vwo'}elseif($english){'app'}else{'she'})
+      $draft=Snapshot
+      $hint=if($next){Has-ModeHint $draft ($states[$next]+' input mode')}else{
+        ($draft.Auxiliary+$draft.Preedit) -notmatch '留痕|匿名|忘却'
+      }
+      Record ("learning cycle, {0}, {1}" -f $mode,$step) (
+        $entries.Count -eq $count -and $entries[$number-1] -ceq $states[$step] -and
+        $anonymous -eq [int]($next -eq 1) -and $forget -eq [int]($next -eq 2) -and
+        (Current-Schema) -ceq $active -and $hint -and $draft.Candidates.Count -gt 0 -and
+        [RimeProbe]::RimeGetOption($session,'research_english') -eq $english
+      ) @($entries,$anonymous,$forget,$draft.Preedit,$draft.Auxiliary)
+      [RimeProbe]::RimeClearComposition($session)
+    }
+  }
+  [void][RimeProbe]::RimeSelectSchema($session,'cn_stellae')
+  [RimeProbe]::RimeSetOption($session,'research_english',0)
+  [RimeProbe]::RimeSetOption($session,'simplification',1)
   Compose 'hao';$coldHao=Snapshot
   Record 'whole normal result precedes cold correction' ($coldHao.Candidates[0] -ceq '好') @($coldHao.Candidates|Select-Object -First 6)
   foreach($case in @(@('she','设','射'),@('shu','书','树'),@('jin','进','近'))){
     Compose $case[0]
     $page=@((Snapshot).Candidates|Select-Object -First 5)
+    if($case[0] -ceq 'she'){$coldShe=$page}
     Record ('complete syllable on the first page '+$case[0]) ($page[0] -ceq $case[1] -and $page -ccontains $case[2]) $page
   }
   Compose 'shujia'
   $phrasePage=@((Snapshot).Candidates|Select-Object -First 5)
   Record 'complete phrase competes with abbreviation and correction' ($phrasePage[0] -ceq '暑假' -and $phrasePage -ccontains '睡觉') $phrasePage
+  foreach($pair in @(@('xiyou','西游'),@('shishe','试射'),@('shishe','诗社'),@('shujia','书架'))){
+    Compose $pair[0]
+    $page=@((Snapshot).Candidates|Select-Object -First 5)
+    Record ('full spelling on first page '+$pair[1]) ($page -ccontains $pair[1]) $page
+  }
+  foreach($pair in @(@('zhongguo','种过'),@('zhege','这歌'))){
+    Compose $pair[0]
+    $page=@((Snapshot).Candidates|Select-Object -First 3)
+    Record ('low-weight alternative stays below first three '+$pair[0]) ($page -cnotcontains $pair[1]) $page
+  }
   for($i=0;$i -lt 4;$i++){
     Compose 'shihe';Select-Text '适合'
     if([RimeProbe]::ReadCommit($session) -cne '适合'){throw 'Cannot seed abbreviation learning.'}
@@ -426,6 +490,78 @@ try{
   Compose 'she'
   $learnedPage=@((Snapshot).Candidates|Select-Object -First 5)
   Record 'learned abbreviation can precede cold complete syllables' ($learnedPage[0] -ceq '适合' -and $learnedPage -ccontains '射') $learnedPage
+  foreach($prefix in 'tT','fF'){
+    Compose ($prefix+'she')
+    $state=Snapshot
+    $expected=if($prefix -ceq 'tT'){$learnedPage}else{$coldShe}
+    $label=if($prefix -ceq 'tT'){'匿名 input mode'}else{'忘却 input mode'}
+    $page=@($state.Candidates|Select-Object -First 5)
+    Record ('protected candidate order '+$prefix) ($state.Raw -ceq 'she' -and (Has-ModeHint $state $label) -and ($page -join '|') -ceq ($expected -join '|')) $page
+    [void](Press 0xffff 4)
+    Select-Text '射'
+    $text=[RimeProbe]::ReadCommit($session)
+    Compose ($prefix+'haodeba')
+    Select-Text '好的'
+    $partial=Snapshot
+    [void](Press 0x20)
+    $sentence=[RimeProbe]::ReadCommit($session)
+    Compose 'she'
+    $next=Snapshot
+    Record ('protected partial selection and return '+$prefix) ($text -ceq '射' -and (Has-ModeHint $partial $label) -and $sentence -ceq '好的吧' -and !$next.Preedit.Contains($label) -and !$next.Auxiliary -and $next.Candidates[0] -ceq '适合') @($partial.Preedit,$partial.Auxiliary,$sentence)
+    Compose ($prefix+'cC8/2')
+    $tool=Snapshot
+    Record ('combined calculator and mode hints '+$prefix) ($tool.Raw -ceq '8/2' -and (Has-ModeHint $tool ($label+'  calculator input mode')) -and $tool.Candidates[0] -ceq '8/2=4') @($tool.Preedit,$tool.Auxiliary)
+    Compose ($prefix+'cC1')
+    [void](Press 0xff08)
+    $calculator=Snapshot
+    [void](Press 0xff08)
+    $marker=Snapshot
+    Type-Text 'n'
+    [void](Press 0xff08)
+    $again=Snapshot
+    [void](Press 0xff08)
+    $exitState=Snapshot
+    Record ('Backspace restores typed prefixes '+$prefix) (
+      $calculator.Raw -ceq 'cC' -and (Has-ModeHint $calculator ($label+'  calculator input mode')) -and
+      $marker.Raw -ceq $prefix -and (Has-ModeHint $marker $label) -and
+      $again.Raw -ceq $prefix -and (Has-ModeHint $again $label) -and
+      !$exitState.Raw -and !$exitState.Auxiliary -and !$calculator.EarlyCommit -and
+      !$marker.EarlyCommit -and !$again.EarlyCommit -and !$exitState.EarlyCommit
+    ) @($calculator.Preedit,$marker.Preedit,$again.Preedit,$exitState.Preedit)
+  }
+  [RimeProbe]::RimeClearComposition($session)
+  [RimeProbe]::RimeSetOption($session,'calculator_mode',1)
+  try {
+    Compose '8/2'
+    $tool=Snapshot
+    Record 'automatic calculator starts at a digit' ((Has-ModeHint $tool 'calculator input mode') -and $tool.Candidates[1] -ceq '4') $tool.Candidates
+    Compose '1'
+    [void](Press 0xff08)
+    $autoState=Snapshot
+    Compose 'cC1'
+    [void](Press 0xff08)
+    $manualState=Snapshot
+    [void](Press 0xff08)
+    $exitState=Snapshot
+    Record 'automatic and explicit calculator Backspace' (
+      !$autoState.Raw -and !$autoState.Auxiliary -and !$autoState.EarlyCommit -and
+      $manualState.Raw -ceq 'cC' -and (Has-ModeHint $manualState 'calculator input mode') -and
+      !$manualState.EarlyCommit -and !$exitState.Raw -and !$exitState.EarlyCommit
+    ) @($autoState.Preedit,$manualState.Preedit,$exitState.Preedit)
+    Compose 'nihao'
+    [void](Press 0x31)
+    $word=[RimeProbe]::ReadCommit($session)
+    Record 'digits still select words' ($word -ceq '你好') $word
+  } finally {
+    [RimeProbe]::RimeSetOption($session,'calculator_mode',0)
+  }
+  Compose 'cC1+1'
+  $manualCalc=Snapshot
+  Record 'candidate cC1+1' (
+    $manualCalc.Raw -ceq '1+1' -and !$manualCalc.EarlyCommit -and
+    (Has-ModeHint $manualCalc 'calculator input mode') -and
+    $manualCalc.Candidates[0] -ceq '1+1=2' -and '2' -cin $manualCalc.Candidates
+  ) @($manualCalc.Raw,$manualCalc.Auxiliary,$manualCalc.Candidates)
   for($i=0;$i -lt 3;$i++){
     Compose 'yao';Select-Text '要'
     $commit=[RimeProbe]::ReadCommit($session)
@@ -449,7 +585,7 @@ try{
     @('xiao/sr',@('笑死人'),@()),@('xian/ren',@('先人'),@('西安人')),@('xian;r',@('先人','西安人'),@()),
     @('jin/zhaoyoujiujin',@('今朝有酒今朝醉'),@()),@('jinzhaoyoujiujin;',@(),@('今朝有酒今朝醉')),
     @('in',@('∈','∞','∫'),@()),@('int',@('∫'),@()),@('alpha',@('α'),@()),
-    @('U68B6',@('梶'),@()),@('uUmuwei',@('梶'),@()),@('cC1+1',@('2'),@())
+    @('U68B6',@('梶'),@()),@('uUmuwei',@('梶'),@())
   )){Candidate-Case $case[0] $case[1] $case[2]}
   foreach($case in @(
     @('upan',@('U 盘','U 盤')),@('asizhi',@('A4 纸','A4 紙')),
@@ -482,6 +618,15 @@ try{
   Candidate-Case 'hepl' @('help')
   $englishPage=[RebuildProbe]::PageSize($session)
   Record 'profile page-size capability' ($chinesePage -eq $(if($Kind -eq 'pc'){5}else{6}) -and $englishPage -eq 6) ([pscustomobject]@{Chinese=$chinesePage;English=$englishPage})
+  foreach($prefix in 'tT','fF'){
+    Compose $prefix
+    $picked=[RimeProbe]::SelectCandidate($session,0)
+    $text=[RimeProbe]::ReadCommit($session)
+    Record ('bare English marker never commits letters '+$prefix) ($picked -and !$text -and ![RimeProbe]::Input($session)) $text
+    Compose ($prefix+'Stellae')
+    $english=[RimeProbe]::Snapshot($session,6)
+    Record ('protected English capitalization '+$prefix) ($english.Candidates[0] -ceq 'Stellae') $english.Candidates
+  }
   [RimeProbe]::RimeSetOption($session,'research_english',0)
   Compose 'haodeHello';[RimeProbe]::SetCaret($session,5);Select-Text '好的';[void](Press 0xff08)
   $state=Snapshot

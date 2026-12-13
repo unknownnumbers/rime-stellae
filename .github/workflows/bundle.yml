@@ -209,7 +209,7 @@ jobs:
           & $hostExe -NoProfile -ExecutionPolicy Bypass -File schemes/tests/rebuilt-profile/Test-RebuiltProfile.ps1 -Kind official-weasel -GeneratedProfile $official -EnginePath (Join-Path $runtime 'official-x64/rime.dll') -OutputPath (Join-Path $env:RUNNER_TEMP 'official-profile-tests')
           if($LASTEXITCODE){throw 'Official engine scheme checks failed'}
           $proof=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'official-profile-tests/proof.json') -Raw|ConvertFrom-Json
-          if(-not $proof.Passed -or @($proof.Checks).Count -ne 95){throw 'Official engine evidence is incomplete'}
+          if(-not $proof.Passed -or @($proof.Checks).Count -ne 127){throw 'Official engine evidence is incomplete'}
           & $hostExe -NoProfile -File schemes/tests/schemes/Test-EnglishDlc.ps1 -Profile official-weasel -EngineDll (Join-Path $runtime 'official-x64/rime.dll') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'official-english-dlc')
           if($LASTEXITCODE){throw 'Official English DLC checks failed'}
       - name: Retain the official scheme checks
@@ -288,7 +288,7 @@ jobs:
           & $hostExe -NoProfile -ExecutionPolicy Bypass -File schemes/tests/rebuilt-profile/Test-RebuiltProfile.ps1 -Kind pc -GeneratedProfile $profile -EnginePath $engine -OutputPath $reports
           if($LASTEXITCODE){throw 'Fresh N01 scheme checks failed'}
           $proof=Get-Content -LiteralPath (Join-Path $reports 'proof.json') -Raw|ConvertFrom-Json
-          if(-not $proof.Passed -or @($proof.Checks).Count -ne 102){throw 'Fresh N01 scheme evidence is incomplete'}
+          if(-not $proof.Passed -or @($proof.Checks).Count -ne 134){throw 'Fresh N01 scheme evidence is incomplete'}
           "STELLAE_N01_CHECKS=$(@($proof.Checks).Count)" >> $env:GITHUB_ENV
           & $hostExe -NoProfile -File schemes/tests/schemes/Test-EnglishDlc.ps1 -Profile pc -EngineDll $engine -OutputDirectory (Join-Path $env:RUNNER_TEMP 'stellae-english-dlc')
           if($LASTEXITCODE){throw 'Stellae English DLC checks failed'}
@@ -470,6 +470,7 @@ jobs:
           - {configuration: Personal, previous: '2026.11.27.3'}
           - {configuration: Personal, previous: '2026.12.02.1'}
           - {configuration: Personal, previous: '2026.12.08.2'}
+          - {configuration: Personal, previous: '2026.12.10.1'}
     name: Published bundle upgrade (${{ matrix.previous }}, ${{ matrix.configuration }})
     steps:
       - uses: actions/checkout@v4

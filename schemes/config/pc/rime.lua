@@ -1,5 +1,10 @@
 -- Shared component assembly. Native entrypoint names retain their tested interfaces.
 probe_global_mode = require('shared.pc_probe_global_mode')
+local privacy = require('shared.privacy')
+privacy.auxiliary = true
+privacy_processor = privacy.processor
+privacy_segmentor = privacy.segmentor
+privacy_marker = privacy.marker
 draft_limit = require('shared.draft_limit')
 cn_translator = require('cn.cn_translator')
 cn_exact_processor = require('cn.cn_exact_processor')

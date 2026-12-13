@@ -18,6 +18,7 @@ function M.fini(env)
 end
 
 function M.func(input, seg, env)
+  if seg:has_tag('privacy_marker') then return end
   if env.engine.context:get_option('research_english') then
     return chinese.func(input, seg, env.chinese)
   end

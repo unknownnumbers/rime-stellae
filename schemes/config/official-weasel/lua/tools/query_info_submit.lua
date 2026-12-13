@@ -94,8 +94,7 @@ function M.submit(ctx, candidate, kind, env)
   env.engine:commit_text(state.prefix .. state.text .. ' (' .. information .. ')')
   -- Deliberately do not confirm a synthetic annotated candidate: parentheses
   -- and exported metadata must never become a learned dictionary phrase.
-  ctx:clear()
-  if state.tail ~= '' then ctx:push_input(state.tail) end
+  require('shared.privacy').replace(ctx, state.tail)
 end
 
 function M.func(key, env)

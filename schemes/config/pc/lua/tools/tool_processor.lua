@@ -1,3 +1,4 @@
+local privacy = require('shared.privacy')
 local M = {}
 
 local function selected_prefix(ctx, finish)
@@ -18,6 +19,11 @@ function M.func(key, env)
   local seg = ctx.composition:back()
   if not seg:has_tag('tool_calculator') and not seg:has_tag('tool_unicode') then return 2 end
   local code = key.keycode
+  if seg:has_tag('calculator_prefix') and ctx.input == 'cC' and
+      (code == 0xff08 or code == 0xffff or code == 0x20 or code == 0xff0d or code == 0xff8d) then
+    ctx:clear()
+    return 1
+  end
   if seg:has_tag('tool_unicode') and ctx:has_menu() and not key:shift()
       and (code == 0x2c or code == 0x2e) then
     -- Unicode has no decimal point or argument separator. Let the shared
@@ -29,11 +35,11 @@ function M.func(key, env)
       if candidate and candidate.type == 'tool_calc' then
         ctx:confirm_current_selection()
       else
-        local expression = ctx.input:sub(seg.start + 3)
+        local expression = ctx.input:sub(seg.start + (seg:has_tag('calculator_prefix') and 3 or 1))
         if expression ~= '' then
           -- Translation already evaluated this draft. Reuse its error text;
           -- do not evaluate random functions again when committing.
-          local message = ctx:get_property('auxiliary_text'):gsub('^算式', '')
+          local message = privacy.tool_hint(ctx):gsub('^算式', '')
           env.engine:commit_text(selected_prefix(ctx, seg.start) .. expression .. ' ' .. message)
           ctx:clear()
         end

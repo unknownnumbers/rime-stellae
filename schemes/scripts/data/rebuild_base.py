@@ -141,6 +141,8 @@ def build(repo):
             raise ValueError('Public source checksum mismatch: ' + item['path'])
     integrity = json.loads((repo / 'sources/quality/dictionary-integrity.json').read_text(encoding='utf-8'))
     core, source_rows = load_core(source_dir / 'english-frequency.txt', integrity)
+    for word in integrity['english_project_words']:
+        core.setdefault(word, 1)
     extensions, natives, extension_rows, skipped = load_extensions(source_dir / 'english-extensions.dict.yaml', core)
     forms = case_forms(source_dir / 'scowl-2020.12.07.tar.gz', core, extensions)
     chinese = repaired_chinese(source_dir / 'luna_pinyin.dict.yaml', integrity)

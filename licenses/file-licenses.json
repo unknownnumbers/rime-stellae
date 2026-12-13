@@ -3636,6 +3636,18 @@
         "schemes/LICENSE",
         "schemes/docs/sources/official-weasel-sources.md"
       ],
+      "path": "schemes/config/official-weasel/lua/shared/privacy.lua",
+      "source_ids": []
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "schemes/LICENSE",
+        "schemes/docs/sources/official-weasel-sources.md"
+      ],
       "path": "schemes/config/official-weasel/lua/shared/scheme_data.lua",
       "previous_path": "config/pc/lua/scheme_data.lua",
       "source_ids": []
@@ -6099,6 +6111,17 @@
         "schemes/LICENSE"
       ],
       "previous_path": "config/pc/lua/pc_probe_greek_proxy.lua",
+      "source_ids": []
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "schemes/LICENSE"
+      ],
+      "path": "schemes/config/pc/lua/shared/privacy.lua",
       "source_ids": []
     },
     {

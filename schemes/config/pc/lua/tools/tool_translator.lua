@@ -1,35 +1,34 @@
 local calculator = require('tools.tool_calculator')
 local unicode = require('tools.tool_unicode')
+local privacy = require('shared.privacy')
 local M = {}
 local U_HELP = '拼音拆字/五筆畫-(橫,h) (豎,s) (撇, p) (捺,n) (折,z)'
 
-local function show_hint(ctx, hint)
-  ctx:set_property('auxiliary_text', hint or '')
+local function show_hint(ctx, hint, calculator)
   ctx.composition:back().prompt = ''
+  privacy.set_hint(ctx, hint, calculator)
 end
 
 function M.init(env)
   env.cache, env.draft = {}, ''
-  env.engine.context:set_property('auxiliary_text', '')
   env.update = env.engine.context.update_notifier:connect(function(ctx)
     if ctx.input ~= env.draft then env.cache = {}; env.draft = ctx.input end
     if ctx.composition:empty() or ctx:get_option('research_english')
         or ctx:get_option('ascii_mode') then
-      ctx:set_property('auxiliary_text', '')
+      privacy.set_hint(ctx)
       return
     end
     local seg = ctx.composition:back()
     if seg:has_tag('reverse_lookup') and ctx.input:sub(seg.start + 1, seg.start + 2) == 'uU' then
       show_hint(ctx, ctx.input:sub(seg.start + 1) == 'uU' and U_HELP or nil)
     elseif not seg:has_tag('tool_calculator') and not seg:has_tag('tool_unicode') then
-      ctx:set_property('auxiliary_text', '')
+      privacy.set_hint(ctx)
     end
   end)
 end
 
 function M.fini(env)
   env.update:disconnect()
-  env.engine.context:set_property('auxiliary_text', '')
 end
 
 function M.func(input, seg, env)
@@ -38,14 +37,18 @@ function M.func(input, seg, env)
   local kind, rows, hint
   if seg:has_tag('tool_calculator') then
     if ctx.input ~= env.draft then env.cache = {}; env.draft = ctx.input end
-    local expression = input:sub(3)
+    local expression = seg:has_tag('calculator_prefix') and input:sub(3) or input
+    if expression == '' then
+      show_hint(ctx, nil, true)
+      return
+    end
     local result = env.cache[expression]
     if not result then result = calculator.evaluate(expression); env.cache[expression] = result end
     kind, rows, hint = 'tool_calc', {}, result.hint
     if result.text then
       rows = {{text=expression .. '=' .. result.text, comment=''}, {text=result.text, comment=''}}
     end
-    show_hint(ctx, expression == '' and 'Calculator' or hint)
+    show_hint(ctx, hint, true)
   elseif seg:has_tag('tool_unicode') then
     kind = 'tool_unicode'
     rows, hint = unicode.query(input)

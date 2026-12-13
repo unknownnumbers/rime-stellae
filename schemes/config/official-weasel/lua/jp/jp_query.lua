@@ -234,8 +234,7 @@ local function submit(ctx, candidate, text, env, learned)
   env.engine:commit_text(before .. text)
   for _, word in ipairs(prior) do memory.learn(env.owner, word) end
   if learned then memory.learn(env.owner, learned) end
-  ctx:clear()
-  if tail ~= '' then ctx:push_input(tail) end
+  require('shared.privacy').replace(ctx, tail)
 end
 
 local nav = {[0x2c]='Up', [0x2e]='Down', [0x2d]='Page_Up', [0x3d]='Page_Down'}

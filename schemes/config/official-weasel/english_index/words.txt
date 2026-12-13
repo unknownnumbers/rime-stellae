@@ -70165,6 +70165,7 @@ steinway
 stela
 stelae
 stella
+stellae
 stellar
 stellarator
 stellate

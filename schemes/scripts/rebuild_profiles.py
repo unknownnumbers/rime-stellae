@@ -162,7 +162,7 @@ def official_bracket_keys(text):
 
 def official_entrypoint(text):
     # Stock Weasel uses its own bracket key handler and candidate renderer.
-    for line in ("local brackets = require('ui.bracket_draft')",
+    for line in ('privacy.auxiliary = true', "local brackets = require('ui.bracket_draft')",
                  'bracket_processor = brackets.processor', 'bracket_segmentor = brackets.segmentor',
                  'bracket_filter = brackets.filter', 'jp_v_filter.tags_match = brackets.ordinary_segment',
                  'jp_query_filter.tags_match = brackets.ordinary_segment'):

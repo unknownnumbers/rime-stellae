@@ -71,6 +71,14 @@ translator:
     - xform/([nl])ue/$1üe/
     - xform/([jqxy])v/$1u/
 
+translator_private:
+  __include: translator
+  dictionary: cn_stellae
+  enable_completion: false
+  enable_word_completion: true
+  enable_user_dict: false
+  contextual_suggestions: false
+
 custom_phrase:
   dictionary: ""
   user_dict: custom_phrase

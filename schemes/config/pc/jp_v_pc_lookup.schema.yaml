@@ -15,6 +15,9 @@ translator:
     - 'xform/([nl])v/$1ü/'
     - 'xform/([nl])ue/$1üe/'
     - 'xform/([jqxy])v/$1u/'
+translator_private:
+  __include: translator
+  enable_user_dict: false
 cn_decoder:
   dictionary: cn_stellae
   prism: jp_v_pc_lookup

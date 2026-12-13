@@ -3,8 +3,9 @@ patch:
   schema_list:
     - schema: cn_stellae
     - schema: jp_stellae
-  menu/page_size: 6
+  menu/page_size: 7
   switcher/hotkeys: [Control+grave, Control+Lock+grave]
+  switcher/save_options/+: [privacy_mode, forget_mode, calculator_mode]
   key_binder/bindings:
     - {when: has_menu, accept: minus, send: Page_Up}
     - {when: has_menu, accept: equal, send: Page_Down}

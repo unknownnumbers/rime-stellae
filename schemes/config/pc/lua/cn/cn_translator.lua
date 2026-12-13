@@ -484,12 +484,12 @@ end
 -- Reuse this module's Chinese matching, merging and boundary logic in another
 -- schema. This owns one isolated native translator; it does not initialize
 -- symbol or English candidate streams or their learning owners.
-function M.init_chinese(env, schema)
+function M.init_chinese(env, schema, namespace)
   env.lookup_schema = schema
   env.only_chinese = true
   env.allow_word_completion = false
   initialize_spellings(env, schema)
-  env.native = assert(Component.Translator(env.engine, schema, '', 'script_translator@translator'))
+  env.native = assert(Component.Translator(env.engine, schema, '', 'script_translator@' .. (namespace or 'translator')))
   env.decoder = Memory(env.engine, schema, 'cn_decoder')
   env.preedit_format = Projection()
   env.preedit_format:load(schema.config:get_list('translator/preedit_format'))
@@ -503,6 +503,7 @@ function M.fini_chinese(env)
 end
 
 function M.fini(env)
+  env.private = nil
   spacing.fini(env)
   english.fini(env.english_env)
   env.english_env = nil
@@ -569,17 +570,28 @@ local function long_single_letter_abbreviations(input, seg, env)
   return true
 end
 
+-- Promote a second phrase at 1/4 of the first native weight, and a
+-- third at 1/2. Single syllables keep their existing zero threshold.
+local function next_minimum(minimum, candidate)
+  return minimum and minimum * 2 or candidate.quality / 4
+end
+
 -- Reorder a small prefix of the existing native stream. Keep its Phrase
 -- objects so selection still commits and learns through the same dictionary.
-local function complete_heads(first, rest, input, seg, env, cache, count, seen)
+local function complete_heads(first, rest, input, seg, env, cache, count, seen, minimum)
   local exact, others, texts = {}, {}, {}
   local value = first
   for i = 1, 48 do
     if not value then break end
+    if minimum and value.quality < minimum then
+      others[#others + 1] = value
+      break
+    end
     local kind, _, _, completion = classify(value, input, seg, env, cache)
     if kind == 0 and not completion
         and value.start == seg.start and value._end == seg._end
         and not texts[value.text] and not seen[value.text] then
+      minimum = next_minimum(minimum, value)
       exact[#exact + 1] = value
       texts[value.text] = true
     else
@@ -596,12 +608,41 @@ local function complete_heads(first, rest, input, seg, env, cache, count, seen)
   return remaining(), remaining, #exact
 end
 
+local privacy = require('shared.privacy')
+local public_packs = {
+  stellae_dlc_math=true, stellae_dlc_physics=true,
+  stellae_dlc_computer=true, stellae_dlc_poetry=true,
+}
+for i=0,31 do public_packs[('stellae_dlc_poetry_%02d'):format(i)] = true end
+
+local function dictionary_only(env)
+  if not env.private then
+    -- Optional packs are appended at deployment, after schema includes.
+    -- Reuse the installed public dictionaries without importing custom packs.
+    local config = env.engine.schema.config
+    local packs = config:get_list('translator/packs')
+    if packs and packs.size > 0 then
+      local dlc = ConfigList()
+      for i=0,packs.size-1 do
+        local name = packs:get_value_at(i).value
+        if public_packs[name] then dlc:append(packs:get_at(i)) end
+      end
+      config:set_list('translator_private/packs', dlc)
+    end
+    local native = assert(Component.Translator(env.engine, '', 'script_translator@translator_private'))
+    local symbols = setmetatable({native=native}, {__index=env.symbol_env})
+    env.private = setmetatable({native=native, symbol_env=symbols}, {__index=env})
+  end
+  return env.private
+end
+
 function M.func(input, seg, env)
   if not env.only_chinese and env.engine.context:get_option('research_english') then
     english.func(input, seg, env.english_env, false)
     return
   end
   if not seg:has_tag('abc') then return end
+  if not env.only_chinese and privacy.forget(env.engine.context) then env = dictionary_only(env) end
   local current_sc = not env.only_chinese and env.engine.context:get_option('simplification')
   local match_cache, learned_scores = {}, {}
   if not env.only_chinese and env.engine.schema.schema_id == 'cn_stellae' then
@@ -707,8 +748,8 @@ function M.func(input, seg, env)
     and not plan and seg.start == 0 and env.engine.context.input == input
     and env.engine.context.caret_pos == #input and match_cache.tail_cost
     and match_cache.tail_cost[1] == 0
-  -- Make room for common readings of one syllable, or the first complete phrase.
-  local remaining, exact_left = env.normal_spellings[input] == 0 and 3 or 1, 0
+  local minimum = env.normal_spellings[input] == 0 and 0 or nil
+  local remaining, exact_left = 3, 0
   while f or n or x or g or e do
     local candidate,source,score
     local normal_score=n and learned_score(n,input,seg,env,learned_scores)
@@ -766,12 +807,13 @@ function M.func(input, seg, env)
             and candidate._end == complete_end then
           -- Keep complete alternative segmentations and native exact heads in order.
           if check_complete and not seen[candidate.text] then
+            minimum = next_minimum(minimum, candidate)
             remaining = remaining - 1
             check_complete = remaining > 0
           end
         else
           if check_complete then
-            f, full_results, exact_left = complete_heads(f, full_results, input, seg, env, match_cache, remaining, seen)
+            f, full_results, exact_left = complete_heads(f, full_results, input, seg, env, match_cache, remaining, seen, minimum)
             check_complete = false
           end
           if exact_left > 0 then

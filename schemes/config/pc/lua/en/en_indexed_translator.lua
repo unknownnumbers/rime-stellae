@@ -198,20 +198,23 @@ local function native_entry(env, item)
   return entry
 end
 
+local privacy = require('shared.privacy')
 local function lookup(input, env, chinese)
+  local forget = privacy.forget(env.engine.context)
   local lower, style = input:lower(), case_style(input)
   local _, letters = input:gsub('[A-Za-z]', '')
   local allow_prefix = not chinese or letters >= 3
   local budget = chinese and (letters >= 4 and 1 or 0)
       or (letters < 3 and 0 or (letters < 5 and 1 or 2))
   local learned_prefix = {}
-  if env.mem:user_lookup(lower, true) then
+  if not forget and env.mem:user_lookup(lower, true) then
     for entry in env.mem:iter_user() do
       if env.vocab.frequency[entry.text] then learned_prefix[entry.text] = entry end
     end
   end
   local users, items = {}, {}
   local function learned(code, word, base_frequency)
+    if forget then return end
     if base_frequency and code == word and word:sub(1,#lower) == lower then
       return learned_prefix[word]
     end
@@ -229,7 +232,11 @@ local function lookup(input, env, chinese)
     local id = identity(code, word)
     local old = items[id]
     if old and (old.tier < tier or (old.tier == tier and old.edit <= edit)) then return end
-    local base_frequency = base_id and env.vocab.frequency_at(base_id) or env.vocab.frequency[word]
+    -- The DLC loader already assigned base words to their original owner.
+    local base_frequency
+    if not (definition and definition.optional and code == word) then
+      base_frequency = base_id and env.vocab.frequency_at(base_id) or env.vocab.frequency[word]
+    end
     local entry = learned(code, word, base_frequency)
     local frequency = base_frequency or definition.frequency
     local shown = definition and definition.shown or env.ext.display[word]
@@ -298,6 +305,7 @@ function M.init(env)
   env.dlc = dlc_module.load(env.vocab, env.ext, env.engine)
   env.mem = Memory(env.engine, env.engine.schema, 'english_native')
   env.mem:memorize(function(commit)
+    if privacy.protected(env.engine.context) then return true end
     for _, entry in ipairs(commit:get()) do env.mem:update_userdict(entry, 1, '') end
     return true
   end)

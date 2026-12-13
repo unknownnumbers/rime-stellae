@@ -2,9 +2,9 @@
 
 [English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows edition `2026.12.10.1`
+Windows edition `2026.12.13.1`
 
-[First word](#start) | [Chinese and English](#typing) | [Typing -ing and -eng](#spelling) | [Bracket selection](#brackets) | [Japanese](#japanese) | [Lookup and calculator](#tools)
+[First word](#start) | [Chinese and English](#typing) | [Learning modes](#learning) | [Typing -ing and -eng](#spelling) | [Bracket selection](#brackets) | [Japanese](#japanese) | [Lookup and calculator](#tools)
 
 [Vocabulary DLC](#dlc) | [Candidate fonts](#fonts) | [Themes](#themes) | [Upgrades and learned words](#setup) | [Troubleshooting](#help)
 
@@ -16,11 +16,11 @@ Windows edition `2026.12.10.1`
 2. In Chinese mode, type `nihao`. The letters form a draft. Find **你好** in the candidate window.
 3. Press `Space` if **你好** is highlighted, or press the number beside it. **你好** now appears in the editor. Other words may move up the list as the input method learns.
 
-The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.10.1)
+The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.13.1)
 
 | Feature | Native Stellae | Official Weasel with the Stellae profile |
 | --- | --- | --- |
-| Install | Run `stellae-2026.12.10.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.10.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
+| Install | Run `stellae-2026.12.13.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.13.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
 | Default candidate window | Chinese has 5 horizontal entries. English has 6 vertical entries. Japanese uses a vertical list. | 6 vertical entries across modes. |
 | Brackets on a complete Chinese word | Preview a span, change its width, or keep typing before committing. | `[` immediately commits the first Han character of the highlighted word. `]` commits the last. |
 
@@ -59,6 +59,22 @@ On the Chinese draft `xiao/`, `Enter` sends the literal spelling `xiao/`. `Tab` 
 An English word can keep an apostrophe or hyphen, so `don't` and `well-being` go in as single words. When you type a plain `"` while writing Chinese, it enters punctuation.
 
 With SC output, type `kunjiao` and choose **困觉** or **睏觉**. The two spellings learn separately. You can also choose **睏** and then **觉** within the same composition.
+
+<a name="learning"></a>
+
+## Learning modes
+
+Press `Ctrl+Grave` to open the menu. If the options are grouped, select the group first. In Chinese or English, item 4 toggles the calculator and item 5 cycles through the learning modes. In Japanese, the learning mode is item 2.
+
+| Current mode | Uses previous learning | Saves new learning | Select again for |
+| --- | --- | --- | --- |
+| 留痕 (normal) | Yes | Yes | 匿名 |
+| 匿名 (anonymous) | Yes | No | 忘却 |
+| 忘却 (ignore learning) | No | No | 留痕 |
+
+For one draft, type `tT` for anonymous input or `fF` to ignore learning. For example, `tTnihao` uses your usual ranking and `fFnihao` uses the base dictionaries and enabled vocabulary packs. The prefix expires when the whole draft is committed or cancelled. A partial selection keeps the remaining text under the same protection.
+
+The menu setting applies across windows and languages in the same frontend and is saved separately by each frontend. Stronger protection takes effect immediately. A less restrictive setting applies to the next draft. Normal input has no extra draft label. These modes control the input method's learning. The receiving application still gets the text you enter.
 
 <a name="spelling"></a>
 
@@ -160,6 +176,8 @@ Start a fresh draft in Chinese mode. The prefixes are case-sensitive.
 
 **Calculator.** Start with `cC` to use the built-in calculator, which works without the math vocabulary DLC. It handles arithmetic, `^`, parentheses, factorials with `!`, square roots with `sqrt`, trigonometry in radians with `pi`, `gcd`, combinations and logarithms, using `log(x)` for base 10, `ln(x)` for natural logs and `log(base,x)` for a specified base. For example, `cC5!` gives 120, `cCsin(pi/2)` gives 1 and `cCcomb(5,2)` gives 10.
 
+With `算 on`, starting a Chinese draft with a number or an arithmetic symbol opens the calculator. Letters still start a word. You can always enter `cC` manually. The first expression character replaces the prefix. Pressing `Backspace` in `cC1` brings back `cC`. Press it again to exit. You can combine prefixes, as in `tTcC8/2`.
+
 Digits you type extend the expression. Use the arrows to choose the equation or the result, then press `Space` or `Enter` to insert it. If the expression is unfinished, as in `cC8+`, `Space` lets you keep typing and `Enter` sends the expression along with its error text.
 
 <a name="dlc"></a>
@@ -252,11 +270,11 @@ Official Weasel's Stellae profile includes the same six named presets. To use Sa
 
 ## Upgrades and learned words
 
-To upgrade native Stellae, run the integrated installer that matches your edition. It keeps your learned words, your previous candidate font and your customizations. Back up your user folder first, and merge any conflicting custom files the installer reports. A scheme-only ZIP can also refresh an existing native installation. Bracket preview needs the matching frontend, so give each frontend its own user folder. The native scheme archive for this edition is `stellae-2026.12.10.1-schemes.zip`.
+To upgrade native Stellae, run the integrated installer that matches your edition. It keeps your learned words, your previous candidate font and your customizations. Back up your user folder first, and merge any conflicting custom files the installer reports. A scheme-only ZIP can also refresh an existing native installation. Bracket preview needs the matching frontend, so give each frontend its own user folder. The native scheme archive for this edition is `stellae-2026.12.13.1-schemes.zip`.
 
-**New Weasel setup.** After installing stock Weasel, open `stellae-2026.12.10.1-official-weasel-schemes.zip` and copy the contents of `FreshUserProfile/` into Weasel's fresh user folder. Run Weasel's redeploy, press `Ctrl+Grave` (the grave-accent key, usually above `Tab`) and choose **墨芯基底** (`cn_stellae`). Type `nihao` and check that **你好** appears.
+**New Weasel setup.** After installing stock Weasel, open `stellae-2026.12.13.1-official-weasel-schemes.zip` and copy the contents of `FreshUserProfile/` into Weasel's fresh user folder. Run Weasel's redeploy, press `Ctrl+Grave` (the grave-accent key, usually above `Tab`) and choose **墨芯基底** (`cn_stellae`). Type `nihao` and check that **你好** appears.
 
-**Existing Weasel setup.** Back up your user folder, keep your learned dictionaries and update the files from `payload/`. Merge the entries you need from `weasel.custom.yaml`, `default.custom.yaml` and `rime.lua` in `samples/`, then redeploy. For a much older profile, follow the offline migration instructions in `tools/upgrade/`. [Weasel setup and migration](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.10.1/schemes/docs/official-weasel.md)
+**Existing Weasel setup.** Back up your user folder, keep your learned dictionaries and update the files from `payload/`. Merge the entries you need from `weasel.custom.yaml`, `default.custom.yaml` and `rime.lua` in `samples/`, then redeploy. For a much older profile, follow the offline migration instructions in `tools/upgrade/`. [Weasel setup and migration](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.13.1/schemes/docs/official-weasel.md)
 
 **Dictionary Manager.** In native Stellae, open Dictionary Manager from the Start menu and select the dictionary you want, `cn_stellae` for Chinese, `en_intelligence` for English or `jp_kanji` for Japanese kanji. Use its backup to save a snapshot of that dictionary, or export and import a word list.
 

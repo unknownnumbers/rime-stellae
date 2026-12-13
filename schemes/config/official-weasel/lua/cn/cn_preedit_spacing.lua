@@ -62,6 +62,7 @@ function M.publish(env)
   local ctx, state = env.engine.context, env.cn_preedit_spacing_state
   if not state then return end
   local raw = ctx.input
+  if raw == '' then state.raw, state.start, state.cache = nil, nil, nil end
   if raw == '' or ctx:get_option('ascii_mode') or ctx:get_option('research_english')
       or env.only_chinese or env.engine.schema.schema_id == 'jp_stellae'
       or ctx.composition:empty() or not ctx:has_menu() then

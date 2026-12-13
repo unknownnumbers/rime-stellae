@@ -5,6 +5,7 @@ local contexts, serial = {}, 0
 local owner_property = 'stellae_bracket_owner'
 local reader_option = '_stellae_bracket_reader'
 local lookup
+local privacy = require('shared.privacy')
 local spelling = require('ui.draft_spelling')
 
 local function han(cp)
@@ -57,7 +58,7 @@ local function read_rows(owner, raw, first, count)
     end
     lookup = loader()
   end
-  return lookup(owner.schema, raw, first, count, owner.simplified)
+  return privacy.read(owner.engine.context, lookup, owner.schema, raw, first, count, owner.simplified)
 end
 
 local function source_for(owner, raw, rows)
@@ -90,6 +91,7 @@ local function stream(next_row)
 end
 
 local function remember_menu(ctx, owner, seg, preferred, moves)
+  owner.forget = privacy.forget(ctx)
   local raw = ctx.input:sub(seg.start + 1, ctx.caret_pos)
   local menu, rows = seg.menu, {}
   local count = math.max(menu:candidate_count(),
@@ -312,6 +314,10 @@ function M.filter.func(input, env)
     if candidate.type == 'bracket_seed' then
       local owner = contexts[ctx:get_property(owner_property)]
       if owner then
+        local forget = privacy.forget(ctx)
+        if forget ~= owner.forget then
+          owner.sources, owner.navigation, owner.forget = {}, nil, forget
+        end
         local get = composition(candidate.preedit, owner, nil, candidate.start)
         local i, item = 1, get(1)
         while item do
@@ -386,7 +392,7 @@ function M.processor.init(env)
     if ctx.input == '' or owner.simplified ~= simplified then
       owner.sources, owner.navigation = {}, nil
     elseif owner.navigation and owner.navigation.raw ~= ctx.input then owner.navigation=nil end
-    if owner.focus_raw ~= ctx.input then owner.focus=nil end
+    if owner.focus_raw ~= ctx.input then owner.focus, owner.focus_raw = nil, nil end
     owner.simplified = simplified
   end)
 end
@@ -540,8 +546,7 @@ function M.processor.func(key, env)
       local tail = ctx.input:sub(candidate._end + 1)
       env.engine:commit_text(before .. reading)
       if owner.jp then require('jp.jp_memory').learn(owner.jp, candidate.text) end
-      ctx:clear()
-      if tail ~= '' then ctx:push_input(tail) end
+      privacy.replace(ctx, tail)
       return 1
     end
     return 2

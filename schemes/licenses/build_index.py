@@ -135,7 +135,7 @@ def classify(path: str, old: dict[str, dict], layout: dict[str, dict]) -> dict:
         return {'kind': 'data-or-generated-data', 'license_scope': scope,
                 'references': ['docs/dlc-sources.md', 'dlc/sources/terminology/sources.json', 'THIRD_PARTY_NOTICES.md']}
     if path in {'config/pc/lua/ui/bracket_draft.lua', 'config/pc/lua/ui/draft_spelling.lua',
-                'config/pc/lua/shared/literal_rows.lua'}:
+                'config/pc/lua/shared/literal_rows.lua', 'config/pc/lua/shared/privacy.lua'}:
         return copy.deepcopy(ORIGINAL_PROGRAM)
     if path in layout:
         return copy.deepcopy(layout[path])

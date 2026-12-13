@@ -1,5 +1,5 @@
 diff --git a/RimeWithWeasel/RimeWithWeasel.cpp b/RimeWithWeasel/RimeWithWeasel.cpp
-index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d167d0e64c3 100644
+index 3f4e59d9f410c79ad605460c5492314d71bdfb65..bf6850ef84afc58a6af593dfe0b0ecda5878beb1 100644
 --- a/RimeWithWeasel/RimeWithWeasel.cpp
 +++ b/RimeWithWeasel/RimeWithWeasel.cpp
 @@ -1,4 +1,4 @@
@@ -18,7 +18,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  #include <filesystem>
  #include <map>
  #include <regex>
-@@ -31,6 +34,105 @@ typedef enum { COLOR_ABGR = 0, COLOR_ARGB, COLOR_RGBA } ColorFormat;
+@@ -31,6 +34,110 @@ typedef enum { COLOR_ABGR = 0, COLOR_ARGB, COLOR_RGBA } ColorFormat;
  using namespace weasel;
  
  static RimeApi* rime_api;
@@ -105,18 +105,23 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
 +  return std::wstring();
 +}
 +
-+static bool ApplyModeStyle(const SessionStatus& session, int state, UIStyle& style) {
-+  const auto layout = session.mode_horizontal[state]
++static bool ApplyModeStyle(const SessionStatus& session, int state, UIStyle& style,
++                           bool switcher = false) {
++  // The switcher has its own context. Use vertical spacing and keep the mode icon.
++  if (switcher)
++    state = 1;
++  const auto layout = !switcher && session.mode_horizontal[state]
 +                          ? UIStyle::LAYOUT_HORIZONTAL : UIStyle::LAYOUT_VERTICAL;
 +  const bool changed = style.layout_type != layout ||
 +      style.candidate_spacing != session.mode_spacing[state] ||
 +      style.comment_font_point != session.mode_comment_font_point[state] ||
-+      style.current_zhung_icon != session.mode_zhung_icon[state];
++      (!switcher && style.current_zhung_icon != session.mode_zhung_icon[state]);
 +  if (changed) {
 +    style.layout_type = layout;
 +    style.candidate_spacing = session.mode_spacing[state];
 +    style.comment_font_point = session.mode_comment_font_point[state];
-+    style.current_zhung_icon = session.mode_zhung_icon[state];
++    if (!switcher)
++      style.current_zhung_icon = session.mode_zhung_icon[state];
 +  }
 +  return changed;
 +}
@@ -124,7 +129,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  WeaselSessionId _GenerateNewWeaselSessionId(SessionStatusMap sm, DWORD pid) {
    if (sm.empty())
      return (WeaselSessionId)(pid + 1);
-@@ -46,7 +148,7 @@ static void CleanOldLogs() {
+@@ -46,7 +153,7 @@ static void CleanOldLogs() {
    time_t now = time(NULL);
    strftime(ymd, sizeof(ymd), ".%Y%m%d", localtime(&now));
    std::string today(ymd);
@@ -133,7 +138,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    std::string dir = WeaselLogPath().string();
    if (!fs::exists(fs::path(dir)))
      return;
-@@ -110,22 +212,6 @@ bool _UpdateUIStyleColor(RimeConfig* config,
+@@ -110,22 +217,6 @@ bool _UpdateUIStyleColor(RimeConfig* config,
                           std::string color = "");
  void _LoadAppOptions(RimeConfig* config, AppOptionsByAppName& app_options);
  
@@ -156,7 +161,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  void RimeWithWeaselHandler::_Setup() {
    RIME_STRUCT(RimeTraits, weasel_traits);
    std::string shared_dir = wtou8(WeaselSharedDataPath().wstring());
-@@ -137,7 +223,7 @@ void RimeWithWeaselHandler::_Setup() {
+@@ -137,7 +228,7 @@ void RimeWithWeaselHandler::_Setup() {
    weasel_traits.distribution_name = distribution_name.c_str();
    weasel_traits.distribution_code_name = WEASEL_CODE_NAME;
    weasel_traits.distribution_version = WEASEL_VERSION;
@@ -165,7 +170,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    std::string log_dir = WeaselLogPath().u8string();
    weasel_traits.log_dir = log_dir.c_str();
    rime_api->setup(&weasel_traits);
-@@ -160,7 +246,7 @@ void RimeWithWeaselHandler::Initialize() {
+@@ -160,7 +251,7 @@ void RimeWithWeaselHandler::Initialize() {
    CleanOldLogs();
  
    RimeConfig config = {NULL};
@@ -174,7 +179,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
      if (m_ui) {
        _UpdateUIStyle(&config, m_ui, true);
        _UpdateShowNotifications(&config, true);
-@@ -189,6 +275,8 @@ void RimeWithWeaselHandler::Initialize() {
+@@ -189,6 +280,8 @@ void RimeWithWeaselHandler::Initialize() {
  }
  
  void RimeWithWeaselHandler::Finalize() {
@@ -183,7 +188,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    m_active_session = 0;
    m_disabled = true;
    m_session_status_map.clear();
-@@ -235,59 +323,62 @@ DWORD RimeWithWeaselHandler::AddSession(LPWSTR buffer, EatLine eat) {
+@@ -235,59 +328,62 @@ DWORD RimeWithWeaselHandler::AddSession(LPWSTR buffer, EatLine eat) {
    RIME_STRUCT(RimeStatus, status);
    if (rime_api->get_status(session_id, &status)) {
      std::string schema_id = status.schema_id;
@@ -271,7 +276,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  
    for (auto& pair : m_session_status_map) {
      RIME_STRUCT(RimeStatus, status);
-@@ -300,7 +391,12 @@ void RimeWithWeaselHandler::UpdateColorTheme(BOOL darkMode) {
+@@ -300,7 +396,12 @@ void RimeWithWeaselHandler::UpdateColorTheme(BOOL darkMode) {
        rime_api->free_status(&status);
      }
    }
@@ -285,7 +290,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  }
  
  BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
-@@ -310,11 +406,50 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
+@@ -310,11 +411,50 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
               << ", mask = " << keyEvent.mask << ", ipc_id = " << ipc_id;
    if (m_disabled)
      return FALSE;
@@ -339,7 +344,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
      bool isVimBackInCommandMode =
          (keyEvent.keycode == ibus::Keycode::Escape) ||
          ((keyEvent.mask & (1 << 2)) &&
-@@ -328,8 +463,17 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
+@@ -328,8 +468,17 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
      }
    }
    _Respond(ipc_id, eat);
@@ -358,7 +363,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    return (BOOL)handled;
  }
  
-@@ -337,18 +481,18 @@ void RimeWithWeaselHandler::CommitComposition(WeaselSessionId ipc_id) {
+@@ -337,18 +486,18 @@ void RimeWithWeaselHandler::CommitComposition(WeaselSessionId ipc_id) {
    DLOG(INFO) << "Commit composition: ipc_id = " << ipc_id;
    if (m_disabled)
      return;
@@ -379,7 +384,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  }
  
  void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
-@@ -358,6 +502,7 @@ void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
+@@ -358,6 +507,7 @@ void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
               << ", index = " << index;
    if (m_disabled)
      return;
@@ -387,7 +392,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    rime_api->select_candidate_on_current_page(to_session_id(ipc_id), index);
  }
  
-@@ -367,6 +512,7 @@ bool RimeWithWeaselHandler::HighlightCandidateOnCurrentPage(
+@@ -367,6 +517,7 @@ bool RimeWithWeaselHandler::HighlightCandidateOnCurrentPage(
      EatLine eat) {
    DLOG(INFO) << "highlight candidate on current page, ipc_id = " << ipc_id
               << ", index = " << index;
@@ -395,7 +400,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    bool res = rime_api->highlight_candidate_on_current_page(
        to_session_id(ipc_id), index);
    _Respond(ipc_id, eat);
-@@ -379,23 +525,67 @@ bool RimeWithWeaselHandler::ChangePage(bool backward,
+@@ -379,23 +530,68 @@ bool RimeWithWeaselHandler::ChangePage(bool backward,
                                         EatLine eat) {
    DLOG(INFO) << "change page, ipc_id = " << ipc_id
               << (backward ? "backward" : "foreward");
@@ -416,7 +421,8 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
 +  const std::string schema_id = status.schema_id ? status.schema_id : "";
 +  // Schema/app initialization belongs to the normal session/focus/content
 +  // path. Do not pair fresh status with a different schema's cached style.
-+  if (schema_id != ".default" && schema_id != session.mode_schema_id) {
++  const bool switcher = schema_id == ".default";
++  if (!switcher && schema_id != session.mode_schema_id) {
 +    rime_api->free_status(&status);
 +    return false;
 +  }
@@ -429,7 +435,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
 +  UIStyle style = session.style;
 +  if (!session.mode_option.empty())
 +    ApplyModeStyle(session, !!rime_api->get_option(session.session_id,
-+                       session.mode_option.c_str()), style);
++                       session.mode_option.c_str()), style, switcher);
 +  AppendStyleMetadata(style, true, actions, messages);
 +  // A query does not consume the content stream's __synced obligation.
 +  return EmitResponse(actions, messages, eat);
@@ -465,7 +471,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    if (m_ui)
      m_ui->Hide();
    m_active_session = 0;
-@@ -406,20 +596,61 @@ void RimeWithWeaselHandler::UpdateInputPosition(RECT const& rc,
+@@ -406,20 +602,61 @@ void RimeWithWeaselHandler::UpdateInputPosition(RECT const& rc,
    DLOG(INFO) << "Update input position: (" << rc.left << ", " << rc.top
               << "), ipc_id = " << ipc_id
               << ", m_active_session = " << m_active_session;
@@ -535,7 +541,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  
  void RimeWithWeaselHandler::OnNotify(void* context_object,
                                       uintptr_t session_id,
-@@ -430,19 +661,35 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
+@@ -430,19 +667,35 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
        reinterpret_cast<RimeWithWeaselHandler*>(context_object);
    if (!self || !message_type || !message_value)
      return;
@@ -575,7 +581,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  }
  
  void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
-@@ -495,16 +742,57 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
+@@ -495,16 +748,57 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
    rime_api->set_option(session_id, "soft_cursor", Bool(!inline_preedit));
  }
  
@@ -638,7 +644,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
      }
      if (RIME_STRUCT_HAS_MEMBER(ctx, ctx.select_labels) && ctx.select_labels) {
        cinfo.labels[i].str = escape_string(u8tow(ctx.select_labels[i]));
-@@ -537,16 +825,16 @@ void RimeWithWeaselHandler::EndMaintenance() {
+@@ -537,16 +831,16 @@ void RimeWithWeaselHandler::EndMaintenance() {
  void RimeWithWeaselHandler::SetOption(WeaselSessionId ipc_id,
                                        const std::string& opt,
                                        bool val) {
@@ -663,7 +669,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    }
  }
  
-@@ -555,7 +843,7 @@ void RimeWithWeaselHandler::OnUpdateUI(std::function<void()> const& cb) {
+@@ -555,7 +849,7 @@ void RimeWithWeaselHandler::OnUpdateUI(std::function<void()> const& cb) {
  }
  
  bool RimeWithWeaselHandler::_IsDeployerRunning() {
@@ -672,7 +678,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    bool deployer_detected = hMutex && GetLastError() == ERROR_ALREADY_EXISTS;
    if (hMutex) {
      CloseHandle(hMutex);
-@@ -563,14 +851,30 @@ bool RimeWithWeaselHandler::_IsDeployerRunning() {
+@@ -563,14 +857,30 @@ bool RimeWithWeaselHandler::_IsDeployerRunning() {
    return deployer_detected;
  }
  
@@ -706,7 +712,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    RimeSessionId session_id = to_session_id(ipc_id);
    bool is_tsf = _IsSessionTSF(session_id);
  
-@@ -578,12 +882,16 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
+@@ -578,12 +888,16 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
      weasel_status.disabled = m_disabled;
  
    _GetStatus(weasel_status, ipc_id, weasel_context);
@@ -724,7 +730,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    if (rime_api->get_option(session_id, "inline_preedit"))
      session_status.style.client_caps |= INLINE_PREEDIT_CAPABLE;
    else
-@@ -592,17 +900,23 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
+@@ -592,17 +906,23 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
    if (weasel_status.composing && !is_tsf) {
      m_ui->Update(weasel_context, weasel_status);
      m_ui->Show();
@@ -754,7 +760,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  }
  
  void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
-@@ -613,11 +927,16 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -613,11 +933,16 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
    RimeConfig config;
    if (!rime_api->schema_open(schema_id.c_str(), &config))
      return;
@@ -775,7 +781,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    UIStyle& style = session_status.style;
    // load schema color style config
    const int BUF_SIZE = 255;
-@@ -631,7 +950,7 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -631,7 +956,7 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
        rime_api->config_end(&preset);
      } else {
        RimeConfig weaselconfig;
@@ -784,7 +790,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
          _UpdateUIStyleColor(&weaselconfig, style, color_name);
          rime_api->config_close(&weaselconfig);
        }
-@@ -643,31 +962,79 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -643,31 +968,81 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
      update_color_scheme();
    // load schema icon start
    {
@@ -857,11 +863,13 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
 +  if (found == m_session_status_map.end() || !found->second.session_id)
 +    return;
 +  SessionStatus& session = found->second;
++  bool switcher = false;
 +  RIME_STRUCT(RimeStatus, status);
 +  if (rime_api->get_status(session.session_id, &status)) {
 +    const std::string schema_id = status.schema_id ? status.schema_id : "";
 +    rime_api->free_status(&status);
-+    if (session.mode_schema_id != schema_id && schema_id != ".default") {
++    switcher = schema_id == ".default";
++    if (!switcher && session.mode_schema_id != schema_id) {
 +      _LoadSchemaSpecificSettings(ipc_id, schema_id);
 +      _LoadAppInlinePreeditSet(ipc_id, true);
 +      session.__synced = false;
@@ -870,7 +878,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
 +  if (!session.mode_option.empty()) {
 +    const int state = !!rime_api->get_option(session.session_id,
 +                                               session.mode_option.c_str());
-+    if (ApplyModeStyle(session, state, session.style)) {
++    if (ApplyModeStyle(session, state, session.style, switcher)) {
 +      session.__synced = false;
 +    }
 +  }
@@ -885,7 +893,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  }
  
  void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
-@@ -678,9 +1045,9 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
+@@ -678,9 +1053,9 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
    rime_api->get_property(session_id, "client_app", _app_name,
                           sizeof(_app_name) - 1);
    std::string app_name(_app_name);
@@ -897,7 +905,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    bool inline_preedit = session_status.style.inline_preedit;
    bool found = false;
    if (!app_name.empty()) {
-@@ -720,54 +1087,55 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
+@@ -720,54 +1095,55 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
      _UpdateInlinePreeditStatus(ipc_id);
  }
  
@@ -969,7 +977,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
      m_ui->Update(ctx, status);
      if (m_show_notifications_time)
        m_ui->ShowWithTimeout(m_show_notifications_time);
-@@ -785,6 +1153,7 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
+@@ -785,6 +1161,7 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
  }
  
  bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
@@ -977,7 +985,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
    std::set<std::string> actions;
    std::list<std::string> messages;
  
-@@ -803,23 +1172,14 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -803,23 +1180,14 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
    RIME_STRUCT(RimeStatus, status);
    if (rime_api->get_status(session_id, &status)) {
      is_composing = !!status.is_composing;
@@ -1006,7 +1014,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
        }
      }
      session_status.status = status;
-@@ -830,6 +1190,8 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -830,6 +1198,8 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
    if (rime_api->get_context(session_id, &ctx)) {
      if (is_composing) {
        actions.insert("ctx");
@@ -1015,7 +1023,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
        switch (session_status.style.preedit_type) {
          case UIStyle::PREVIEW:
            if (ctx.commit_text_preview != NULL) {
-@@ -866,7 +1228,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -866,7 +1236,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
            break;
          case UIStyle::PREVIEW_ALL:
            CandidateInfo cinfo;
@@ -1024,7 +1032,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
            std::string topush = std::string("ctx.preedit=") +
                                 escape_string<char>(ctx.composition.preedit) +
                                 "  [";
-@@ -886,7 +1248,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -886,7 +1256,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
              std::string prefix =
                  (i != ctx.menu.highlighted_candidate_index) ? "" : mark_text;
              topush += " " + prefix + escape_string(label) +
@@ -1033,7 +1041,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
                        escape_string(comment);
            }
            messages.push_back(topush + " ]\n");
-@@ -910,7 +1272,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -910,7 +1280,7 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
        CandidateInfo cinfo;
        std::wstringstream ss;
        boost::archive::text_woarchive oa(ss);
@@ -1042,7 +1050,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  
        oa << cinfo;
  
-@@ -919,40 +1281,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -919,40 +1289,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
      rime_api->free_context(&ctx);
    }
  
@@ -1087,7 +1095,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  }
  
  static inline COLORREF blend_colors(COLORREF fcolor, COLORREF bcolor) {
-@@ -1385,6 +1717,7 @@ static bool _UpdateUIStyleColor(RimeConfig* config,
+@@ -1385,6 +1725,7 @@ static bool _UpdateUIStyleColor(RimeConfig* config,
      COLOR("hilited_comment_text_color", style.hilited_comment_text_color,
            style.hilited_label_text_color);
      COLOR("hilited_mark_color", style.hilited_mark_color, 0);
@@ -1095,7 +1103,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
  #undef COLOR
      return true;
    }
-@@ -1427,9 +1760,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1427,9 +1768,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
      stat.composing = !!status.is_composing;
      stat.disabled = !!status.is_disabled;
      stat.full_shape = !!status.is_full_shape;
@@ -1108,7 +1116,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
        if (schema_id != ".default") {  // don't load for schema select menu
          bool inline_preedit = session_status.style.inline_preedit;
          _LoadSchemaSpecificSettings(ipc_id, schema_id);
-@@ -1437,15 +1771,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1437,15 +1779,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
          if (session_status.style.inline_preedit != inline_preedit)
            // in case of inline_preedit set in schema
            _UpdateInlinePreeditStatus(ipc_id);
@@ -1128,7 +1136,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
        }
      }
      rime_api->free_status(&status);
-@@ -1453,11 +1782,13 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1453,11 +1790,13 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
  }
  
  void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
@@ -1143,7 +1151,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..752d3b33e2e5cfbd304bb306fc682d16
        if (ctx.composition.sel_start < ctx.composition.sel_end) {
          TextAttribute attr;
          attr.type = HIGHLIGHTED;
-@@ -1471,7 +1802,7 @@ void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
+@@ -1471,7 +1810,7 @@ void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
      }
      if (ctx.menu.num_candidates) {
        CandidateInfo& cinfo(weasel_context.cinfo);

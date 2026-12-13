@@ -80,6 +80,10 @@ function M.func(key, env)
   -- Space, selection numbers and navigation are not spelling in ordinary input.
   if code < 0x21 or code > 0x7e then return 2 end
   local raw, english = ctx.input, ctx:get_option('research_english')
+  if not ctx.composition:empty() and ctx.composition:back():has_tag('tool_calculator')
+      and not ctx.composition:back():has_tag('calculator_prefix') then
+    return #raw < env.limits.calculator and 2 or 1
+  end
   local confirmed = ctx.composition:toSegmentation():get_confirmed_position()
   local character = string.char(code)
   local shape = M.shape(raw, env.engine.schema.schema_id, english, env.limits, confirmed)

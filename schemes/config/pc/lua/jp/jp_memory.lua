@@ -1,6 +1,7 @@
 -- One JP Kanji learning owner per context; q/v spellings share word families.
 -- CN and legacy q counts are read-only bounded priors, never copied to this DB.
 local family = require('jp.jp_family')
+local privacy = require('shared.privacy')
 local M = {}
 local owners, serial, generation = {}, 0, 0
 
@@ -10,6 +11,7 @@ local function clear_query(owner)
   owner.query_generation = generation
 end
 local function lookup(owner, text)
+  if privacy.forget(owner.engine.context) then return end
   if owner.query_generation ~= generation then clear_query(owner) end
   local canonical, key = family.resolve(text), code(text)
   local cached = owner.entries[canonical]
@@ -37,6 +39,8 @@ function M.acquire(engine)
     owner = {engine=engine, refs=0, priors={}, cache=nil}
     owner.mem = Memory(engine, engine.schema, 'jp_family')
     owner.mem:memorize(function(commit)
+      -- A draft may have selected a normal Phrase before protection started.
+      if privacy.protected(ctx) then return true end
       local committed = commit:get()
       local records = require('jp.jp_reading_metadata').selected(ctx, committed,
         owner.mem.lang_name, require('jp.jp_v').navigation(ctx))
@@ -60,6 +64,10 @@ function M.acquire(engine)
         clear_query(owner)
       end
     end)
+    owner.option = ctx.option_update_notifier:connect(function()
+      -- An unhandled BackSpace can roll back a pending native transaction.
+      if privacy.protected(ctx) then owner.mem:finish_session() end
+    end)
     -- Native deletion acts on the canonical Phrase, hence resets the family.
     owner.deleted = ctx.delete_notifier:connect(function()
       generation = generation + 1
@@ -80,6 +88,7 @@ function M.release(owner)
   owner.mem:finish_session()
   owner.mem:disconnect()
   owner.update:disconnect()
+  owner.option:disconnect()
   owner.deleted:disconnect()
   owner.engine.context:set_property('jp_memory_owner', '')
   owners[owner.key] = nil
@@ -110,6 +119,7 @@ function M.wrap(owner, original, text, comment, kind)
 end
 
 function M.learn(owner, text)
+  if privacy.protected(owner.engine.context) then return false end
   if not family.is_han(text) and not require('jp.jp_query').admitted(text) then return false end
   owner.mem:start_session()
   local result = owner.mem:update_userdict(M.entry(owner, text), 1, '')
@@ -120,6 +130,7 @@ function M.learn(owner, text)
 end
 
 function M.reset(owner, text)
+  if privacy.protected(owner.engine.context) then return false end
   local result = owner.mem:update_userdict(M.entry(owner, text), -1, '')
   owner.mem:finish_session()
   generation = generation + 1
@@ -128,6 +139,7 @@ function M.reset(owner, text)
 end
 
 function M.learned(owner)
+  if privacy.forget(owner.engine.context) then return {} end
   if not owner.cache or owner.generation ~= generation then
     owner.cache = {}
     owner.mem:finish_session()
@@ -150,6 +162,7 @@ function M.learned(owner)
 end
 
 function M.readings(owner, text)
+  if privacy.forget(owner.engine.context) then return {} end
   M.learned(owner)
   return owner.reading_cache[family.resolve(text)] or {}
 end
@@ -157,6 +170,7 @@ end
 -- No second selection counter. Native commit_count is used for a smooth,
 -- unbounded personal boost; the native recency probability breaks close ties.
 function M.boost(owner, text)
+  if privacy.forget(owner.engine.context) then return 0 end
   if owner.query_generation ~= generation then clear_query(owner) end
   local canonical = family.resolve(text)
   if owner.boosts[canonical] ~= nil then return owner.boosts[canonical] end
@@ -168,6 +182,7 @@ function M.boost(owner, text)
 end
 
 function M.observe_prior(owner, text, original, source)
+  if privacy.forget(owner.engine.context) then return 0 end
   if source ~= 'chinese' and source ~= 'legacy_q' then return 0 end
   local phrase = original:get_genuine():to_phrase()
   local count = phrase and phrase.entry.commit_count or 0
@@ -182,8 +197,12 @@ function M.observe_prior(owner, text, original, source)
   return owner.priors[canonical]
 end
 
-function M.prior(owner, text) return owner.priors[family.resolve(text)] or 0 end
+function M.prior(owner, text)
+  if privacy.forget(owner.engine.context) then return 0 end
+  return owner.priors[family.resolve(text)] or 0
+end
 function M.score(owner, text)
+  if privacy.forget(owner.engine.context) then return 0 end
   if owner.query_generation ~= generation then clear_query(owner) end
   local canonical = family.resolve(text)
   if owner.scores[canonical] == nil then

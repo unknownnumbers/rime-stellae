@@ -1,3 +1,4 @@
+local privacy = require('shared.privacy')
 local M = {}
 
 function M.func(segmentation, env)
@@ -6,16 +7,20 @@ function M.func(segmentation, env)
   local start = segmentation:get_current_start_position()
   if start ~= 0 then return true end
   local input = segmentation.input:sub(start + 1)
-  -- Calculation covers the unconfirmed formula even while its caret is inside
-  -- the cC prefix. Other input tools retain their own segmentation rules.
-  local kind = ctx.input:sub(1, 2) == 'cC' and 'calculator'
-      or (input:match('^U%x*$') and 'unicode')
-      or (input:match("^uU[a-z]*U?'?$") and 'lookup')
-  if not kind then return true end
-  if kind == 'calculator' then segmentation.input = ctx.input end
+  -- Evaluate the entire formula even when the caret is in the middle.
+  local formula = privacy.calculating(ctx)
+  local tags
+  if formula or ctx.input:sub(1, 2) == 'cC' then
+    segmentation.input = ctx.input
+    tags = formula and {'tool_calculator', 'raw_preedit'}
+        or {'tool_calculator', 'raw_preedit', 'calculator_prefix'}
+  elseif input:match('^U%x*$') then
+    tags = {'tool_unicode'}
+  elseif input:match("^uU[a-z]*U?'?$") then
+    tags = {'abc', 'reverse_lookup'}
+  else return true end
   local seg = Segment(start, #segmentation.input)
-  seg.tags = kind == 'calculator' and Set({'tool_calculator', 'raw_preedit'})
-      or (kind == 'lookup' and Set({'abc', 'reverse_lookup'}) or Set({'tool_unicode'}))
+  seg.tags = Set(tags)
   segmentation:add_segment(seg)
   return false
 end
