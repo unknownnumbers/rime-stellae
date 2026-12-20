@@ -10,16 +10,17 @@ Stellae provides a Windows Rime frontend and input schemes. The frontend handles
 
 ## Installation and use
 
-- [Stellae frontend and complete scheme installer](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.13.1/stellae-2026.12.13.1-installer.exe).
-- [Complete Stellae scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.13.1/stellae-2026.12.13.1-schemes.zip), for version `2026.12.13.1` of the Stellae frontend.
-- [Official Weasel scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.13.1/stellae-2026.12.13.1-official-weasel-schemes.zip), with [installation and merge instructions](schemes/docs/official-weasel.md).
+- [Stellae frontend and complete scheme installer](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.20.1/stellae-2026.12.20.1-installer.exe).
+- [Complete Stellae scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.20.1/stellae-2026.12.20.1-schemes.zip), for version `2026.12.20.1` of the Stellae frontend.
+- [Official Weasel scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.20.1/stellae-2026.12.20.1-official-weasel-schemes.zip), with [installation and merge instructions](schemes/docs/official-weasel.md).
 - Poetry DLC downloads. [poetry_mini (Selected and frequently quoted verse)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | [poetry_standard (Full historical verse catalog)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip)
 - Supports 64-bit Windows, with compatibility clients for 32-bit applications.
-- The frontend is version `0.17.4.61052`. The installer is version `2026.12.13.1` and includes the `2026.12.13.1` base scheme.
+- The frontend is version `0.17.4.61052`. The installer is version `2026.12.20.1` and includes the `2026.12.20.1` base scheme.
 - A fresh profile defaults to SC output, five horizontal Chinese candidates and six vertical English candidates, with TC/SC switching.
 - The installer includes the Noto Sans CJK Regular collection. The SC or TC selection sets the initial candidate font. Use Stellae's appearance settings to switch among TC, HK and SC. Upgrades retain your font choice. [Candidate font guide](docs/PC.md#候選窗字體)
 - The bundled scheme uses a blue En status icon for English mode.
 - `Ctrl+Space` cancels the pending draft and switches between red A and the preceding Chinese or English mode. The integrated installer can add the English spelling correction index to an existing older math DLC.
+- At the end of a Chinese draft, press `Tab` once to go to the start. Press it again to reach the end of your selection or the first syllable. At the selection boundary, `Backspace` restores the pinyin for the last selection.
 - Use `tT` for one draft without saving new learning, or `fF` to also ignore previous learning. Press `Ctrl+Grave` to change the mode for future drafts. [Learning modes](docs/manual/Manual.en.md#learning)
 - Stellae appearance overrides use `stellae.custom.yaml`; official Weasel keeps `weasel.custom.yaml`. The installer migrates the previous Stellae file without rewriting its contents. Merge differing old and new files before upgrading.
 - Upgrades preserve user customization and learning. Check and merge conflicting custom files using the [user guide](docs/PC.md).

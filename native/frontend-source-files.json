@@ -1,7 +1,7 @@
 {
   "schema": "stellae-frontend-source-files/1",
   "upstreamCommit": "9cc96e20dc71b80876b12f689bb5863c76c2a7ed",
-  "patchSha256": "71a3674ee33e6b0ab39fc1423e180c8e6e547a7078a4a5e21ca5b9ec4a70ee6e",
+  "patchSha256": "6030a769786e167ca0da83bc032d2865eba9c7e76a7fe93592b8ae06dcf72ec8",
   "files": [
     {
       "path": "RimeWithWeasel/RimeWithWeasel.cpp",
@@ -299,8 +299,8 @@
     },
     {
       "path": "WeaselTSF/Composition.cpp",
-      "sha256": "7e625182e2ae09710179a1cd1a7a8b53bef828e6b46397d21b5ebb756f197348",
-      "bytes": 47884,
+      "sha256": "4530b58b0067bd81a0197f4aa394fb9427d1a1872d572235e965534cb84fdd32",
+      "bytes": 50546,
       "replayMatchesFrozen": true
     },
     {
@@ -401,8 +401,8 @@
     },
     {
       "path": "WeaselTSF/WeaselTSF.vcxproj",
-      "sha256": "8d9c77c761aa033eff68a5ce6fa11f1a112e3a17849e371f1fc107ef0424ff88",
-      "bytes": 31202,
+      "sha256": "b7fb90fdddd338e1681ac29e5c54d1097e594620ea1749f7a44c93ccc93640b8",
+      "bytes": 31450,
       "replayMatchesFrozen": true
     },
     {

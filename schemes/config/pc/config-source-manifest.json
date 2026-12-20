@@ -1,6 +1,6 @@
 {
   "format": "rymcp-public-config-v2",
-  "scheme_version": "2026.12.13.1",
+  "scheme_version": "2026.12.20.1",
   "allowlisted_source_files": 200,
   "source_files": [
     {
@@ -25,8 +25,8 @@
     },
     {
       "path": "cn_stellae.dict.yaml",
-      "bytes": 185,
-      "sha256": "f0449d8c6a8e128fa8f0cbbb29a12a91eb82eb8db4a5973d2fbb48c1912f9151"
+      "bytes": 198,
+      "sha256": "3d0ee742fdd61f799eaadb2c08ff73b35d7372a843f958f5654baa4fe97e639f"
     },
     {
       "path": "cn_stellae.schema.yaml",
@@ -540,8 +540,8 @@
     },
     {
       "path": "lua/ui/candidate_keys.lua",
-      "bytes": 3729,
-      "sha256": "af7d42a13ae3a3aa6361ae1a8b623d0e9a31c08979a0d4d1474c72972e908b5e"
+      "bytes": 5183,
+      "sha256": "7b03b3132a453e1a3ba5e66633cc2978772b2d84128bd631ff33323df12a6926"
     },
     {
       "path": "lua/ui/draft_spelling.lua",

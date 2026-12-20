@@ -1,6 +1,6 @@
 ---
 name: cn_stellae
-version: "2026.11.14.base"
+version: "2026.12.20.1"
 sort: by_weight
 use_preset_vocabulary: true
 import_tables:
@@ -9,3 +9,4 @@ import_tables:
   - project_symbols
 ...
 睏觉	kun jiao	1
+墨芯	mo xin	1

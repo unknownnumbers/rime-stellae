@@ -4,7 +4,7 @@ param(
   [Parameter(Mandatory)][string]$NewInstaller,
   [Parameter(Mandatory)][string]$SchemeSource,
   [Parameter(Mandatory)][ValidateSet('Personal','ProductCopy')][string]$Configuration,
-  [ValidateSet('2026.11.24.1','2026.11.27.3','2026.12.02.1','2026.12.08.2','2026.12.10.1')][string]$PreviousVersion='2026.11.24.1',
+  [ValidateSet('2026.11.24.1','2026.11.27.3','2026.12.02.1','2026.12.08.2','2026.12.10.1','2026.12.13.1')][string]$PreviousVersion='2026.11.24.1',
   [Parameter(Mandatory)][string]$OutputDirectory
 )
 Set-StrictMode -Version Latest
@@ -64,6 +64,7 @@ try{
     '2026.12.02.1' = @('74d31f3ae22ce3b07d7d420288e3efdc879722893967dff193dad519055e3340',121631011,'897a87df76501b2d25e10aeb10d22a8831d4a551')
     '2026.12.08.2' = @('2fa917a3405a9621ab3592e695cec7dff7b3d3960123b0ca614483ff5b1d009a',121878878,'b959c3cc41dccc0881ec2d2a9d24acb5b01ffd3f')
     '2026.12.10.1' = @('39849dd2da429cdadffb39e659da9c7a7142ebfdb4ec8205f8959a3755d6fb8f',121903587,'6a9ac3be174a6dc3b20187cfdd37fcab376c9da4')
+    '2026.12.13.1' = @('4940ec0d04c3d38413b484971f07065ef8e7fd3ec3248e088b229f911730349e',121925728,'44cdbbe538406dbd9ddad686dd5c50ce2ccdf968')
   }[$PreviousVersion]
   $report.previousSource=$previous[2]
   $releaseBase='https://github.com/unknownnumbers/rime-stellae/releases/download'

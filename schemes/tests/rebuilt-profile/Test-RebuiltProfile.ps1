@@ -613,9 +613,11 @@ try{
     [void](Press 0x5b)
     Record 'bracket at the beginning does not submit the active word' ([RimeProbe]::Input($session) -ceq 'haode[]ba' -and ![RimeProbe]::ReadCommit($session)) ([RimeProbe]::Input($session))
   }
+  Candidate-Case 'moxin' @('墨芯')
   Compose 'nihao';$chinesePage=[RebuildProbe]::PageSize($session)
   [RimeProbe]::RimeSetOption($session,'research_english',1)
   Candidate-Case 'hepl' @('help')
+  Candidate-Case 'stellae' @('stellae')
   $englishPage=[RebuildProbe]::PageSize($session)
   Record 'profile page-size capability' ($chinesePage -eq $(if($Kind -eq 'pc'){5}else{6}) -and $englishPage -eq 6) ([pscustomobject]@{Chinese=$chinesePage;English=$englishPage})
   foreach($prefix in 'tT','fF'){
@@ -632,8 +634,24 @@ try{
   $state=Snapshot
   Record 'uppercase pending deletion preserves selection' ($state.Raw -ceq 'haodeHell' -and $state.Preedit -ceq '好的Hell' -and -not $state.EarlyCommit) $state
   Compose 'haodeba';Select-Text '好的';[void](Press 0xff09)
+  $firstStop=Snapshot
+  [void](Press 0xff09)
   $state=Snapshot
-  Record 'selected prefix Tab boundary' ($state.Caret -eq 5 -and $state.Preedit -ceq '好的ba' -and -not $state.EarlyCommit) $state
+  Record 'selected prefix Tab boundary' ($firstStop.Caret -eq 0 -and $firstStop.Preedit -ceq '好的ba' -and !$firstStop.EarlyCommit -and $state.Caret -eq 5 -and $state.Preedit -ceq '好的ba' -and !$state.EarlyCommit) @($firstStop.Caret,$state.Caret)
+  Compose 'jinyue'
+  [void](Press 0xff09);$firstStop=Snapshot
+  [void](Press 0xff09);$secondStop=Snapshot
+  Record 'Tab wraps to the start before the first syllable' ($firstStop.Caret -eq 0 -and $secondStop.Caret -eq 3 -and $secondStop.Raw -ceq 'jinyue' -and !$firstStop.EarlyCommit -and !$secondStop.EarlyCommit) @($firstStop.Caret,$secondStop.Caret)
+  Select-Text '近';$picked=Snapshot
+  [void](Press 0xff09);$firstStop=Snapshot
+  [void](Press 0xff09);$secondStop=Snapshot
+  Record 'Tab keeps the chosen character at both stops' ($picked.Caret -eq 6 -and $firstStop.Caret -eq 0 -and $secondStop.Caret -eq 3 -and $firstStop.Preedit -ceq '近yue' -and $secondStop.Preedit -ceq '近yue' -and !$picked.EarlyCommit -and !$firstStop.EarlyCommit -and !$secondStop.EarlyCommit) @($picked.Caret,$firstStop.Caret,$secondStop.Caret)
+  [void](Press 0xff08);$unpicked=Snapshot
+  Select-Text '金';$replacement=Snapshot
+  Record 'Backspace at the boundary reopens the selection without editing its code' ($unpicked.Raw -ceq 'jinyue' -and $unpicked.Caret -eq 3 -and $unpicked.Preedit.Replace(' ','') -ceq 'jinyue' -and $replacement.Preedit -ceq '金yue' -and !$unpicked.EarlyCommit -and !$replacement.EarlyCommit) @($unpicked.Preedit,$replacement.Preedit)
+  Compose 'jinse';[void](Press 0xff09);[void](Press 0xff09);Select-Text '金'
+  [void](Press 0xff1b);$kept=Snapshot
+  [void](Press 0xff0d);$keptCommit=[RimeProbe]::ReadCommit($session)
   Compose 'haodeba';[RimeProbe]::SetCaret($session,0)
   $tab=Press 0xff09 2
   $state=Snapshot
@@ -679,10 +697,12 @@ try{
   $ordinary=[RimeProbe]::ReadCommit($session)
   Compose 'kunjiao';Select-Text '睏觉'
   $wholePick=[RimeProbe]::ReadCommit($session)
-  Compose 'kunjiao';[void](Press 0xff09);Select-Text '睏';Select-Text '觉'
+  Compose 'kunjiao';[void](Press 0xff09);[void](Press 0xff09);Select-Text '睏';Select-Text '觉'
   $segmentedPick=[RimeProbe]::ReadCommit($session)
   $dump=Join-Path $out 'orthography-learning.tsv'
   Export-OfflineLearning 'cn_stellae' $dump
+  $learnedPrefix=@([IO.File]::ReadLines($dump) | Where-Object {$_ -match '^(金|近|金色|近月|金月)\t'})
+  Record 'Escape drops the suffix and Return learns only the retained character' ($kept.Raw -ceq 'jin' -and $kept.Preedit -ceq '金' -and !$kept.EarlyCommit -and $keptCommit -ceq '金' -and $learnedPrefix.Count -eq 1 -and $learnedPrefix[0] -ceq "金`tjin`t1") $learnedPrefix
   $nativeWords=@([IO.File]::ReadLines($dump) | Where-Object {$_ -match '^(睏覺|睏觉)\tkun jiao\t'})
   Record 'SC whole and segmented choices learn their native spellings' ($ordinary -ceq '困觉' -and $wholePick -ceq '睏觉' -and $segmentedPick -ceq '睏觉' -and $nativeWords -ccontains "睏覺`tkun jiao`t1" -and $nativeWords -ccontains "睏觉`tkun jiao`t2") $nativeWords
   Open-PC

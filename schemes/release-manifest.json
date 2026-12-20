@@ -1,6 +1,6 @@
 {
   "format": "stellae-schemes-source-v1",
-  "date": "2026-12-13",
+  "date": "2026-12-20",
   "kind": "source-configuration-data-snapshot",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
@@ -24,18 +24,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 3780,
-      "sha256": "c0d61de0df0bf8a4b84d169807d0679693ee5d8e988720c2779905340570d490"
+      "bytes": 4006,
+      "sha256": "0810365c250624b45ede4ae512de53e07870c4092db77ad1f346cdc13d14eea2"
     },
     {
       "path": "README.md",
-      "bytes": 3187,
-      "sha256": "d1868f063a7714ad7498c966323609182cf12fe28ae0ac3dbd186ae390526731"
+      "bytes": 3411,
+      "sha256": "b94281e35679436ad8539589b8dade0448c4fdac89b0032b59d82c5009e936af"
     },
     {
       "path": "README.zh-SC.md",
-      "bytes": 3199,
-      "sha256": "aa91db9583b5a6258d0f502c25530b2b7dd28e4198f0c9ec0ef76221582d699e"
+      "bytes": 3423,
+      "sha256": "9946911b4fba52e6a96f570c59dcd826289eb08237b7d88d17d19c7a7b6900ad"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -74,8 +74,8 @@
     },
     {
       "path": "config/official-weasel/cn_stellae.dict.yaml",
-      "bytes": 185,
-      "sha256": "f0449d8c6a8e128fa8f0cbbb29a12a91eb82eb8db4a5973d2fbb48c1912f9151"
+      "bytes": 198,
+      "sha256": "3d0ee742fdd61f799eaadb2c08ff73b35d7372a843f958f5654baa4fe97e639f"
     },
     {
       "path": "config/official-weasel/cn_stellae.schema.yaml",
@@ -584,8 +584,8 @@
     },
     {
       "path": "config/official-weasel/lua/ui/candidate_keys.lua",
-      "bytes": 3729,
-      "sha256": "af7d42a13ae3a3aa6361ae1a8b623d0e9a31c08979a0d4d1474c72972e908b5e"
+      "bytes": 5183,
+      "sha256": "7b03b3132a453e1a3ba5e66633cc2978772b2d84128bd631ff33323df12a6926"
     },
     {
       "path": "config/official-weasel/lua/ui/draft_spelling.lua",
@@ -715,7 +715,7 @@
     {
       "path": "config/official-weasel/profile-manifest.json",
       "bytes": 32459,
-      "sha256": "d00291ae4b7323fabae463b2fd8a649a000053f0e854d2916098890d5ccd2bfe"
+      "sha256": "aa06053aa55218eef3995632ec1916f496a4517ccd88bfd5ca9e1ae8a1fd740f"
     },
     {
       "path": "config/official-weasel/project_radical.dict.yaml",
@@ -1079,8 +1079,8 @@
     },
     {
       "path": "config/pc/cn_stellae.dict.yaml",
-      "bytes": 185,
-      "sha256": "f0449d8c6a8e128fa8f0cbbb29a12a91eb82eb8db4a5973d2fbb48c1912f9151"
+      "bytes": 198,
+      "sha256": "3d0ee742fdd61f799eaadb2c08ff73b35d7372a843f958f5654baa4fe97e639f"
     },
     {
       "path": "config/pc/cn_stellae.schema.yaml",
@@ -1090,7 +1090,7 @@
     {
       "path": "config/pc/config-source-manifest.json",
       "bytes": 32668,
-      "sha256": "5bfcc4141a53c1ece8cbca2851e391433bef72aabb1ccc0418e0bcdb6d85761a"
+      "sha256": "fa893611a1d689da40563e649c283be18072e1ace58a9e49cba7eb193c084d89"
     },
     {
       "path": "config/pc/default.custom.yaml",
@@ -1609,8 +1609,8 @@
     },
     {
       "path": "config/pc/lua/ui/candidate_keys.lua",
-      "bytes": 3729,
-      "sha256": "af7d42a13ae3a3aa6361ae1a8b623d0e9a31c08979a0d4d1474c72972e908b5e"
+      "bytes": 5183,
+      "sha256": "7b03b3132a453e1a3ba5e66633cc2978772b2d84128bd631ff33323df12a6926"
     },
     {
       "path": "config/pc/lua/ui/draft_spelling.lua",
@@ -2354,8 +2354,8 @@
     },
     {
       "path": "docs/PC.md",
-      "bytes": 5160,
-      "sha256": "a349afbe336210993a83e6707ed2cfe5796fd42ea7ffe34e1add85413ed377a9"
+      "bytes": 5403,
+      "sha256": "0c0e2498246404db8a31e710a91a93f4296d50f249f7a1c60b93f6fa89a62850"
     },
     {
       "path": "docs/STRUCTURE.md",
@@ -2369,8 +2369,8 @@
     },
     {
       "path": "docs/official-weasel.md",
-      "bytes": 4498,
-      "sha256": "29e60a85337dc3ce13c10a9727b02a139d365e7fc1ff5b37d75a18afa66b36ef"
+      "bytes": 4931,
+      "sha256": "fd41c1c96183c0556310927a68a774a5cde035da513e380872e1aeefd9e7ab89"
     },
     {
       "path": "docs/sources/README.md",
@@ -2379,8 +2379,8 @@
     },
     {
       "path": "docs/sources/base-dictionaries.md",
-      "bytes": 2440,
-      "sha256": "537fd61b27d5eb27e32c11e81355dae4949a802cc5d84fb76c5fbf3ff762cfc6"
+      "bytes": 2505,
+      "sha256": "7629ba6eedad71d1916e86bd84951a3a540ed5bfdfe844193a121aae1dc92c94"
     },
     {
       "path": "docs/sources/english-case-forms-sources.md",
@@ -3229,8 +3229,8 @@
     },
     {
       "path": "tests/rebuilt-profile/Test-RebuiltProfile.ps1",
-      "bytes": 43335,
-      "sha256": "458fdc6bd25b15403fe8e95b317b1310a7e3a0969cd665fc19c371cbaaae4ee4"
+      "bytes": 45412,
+      "sha256": "2117b1c463c1e5a89d0e796c9fd6680cb0bfcfbf7ae9eae082f6645db64a3dd2"
     },
     {
       "path": "tests/schemes/Check-ChineseDlcTables.py",
@@ -3259,8 +3259,8 @@
     },
     {
       "path": "tests/schemes/Test-ExactSyllable.ps1",
-      "bytes": 30206,
-      "sha256": "4bfa1578fd5028e5336769cb048f01dfba82d046cd5c8bff4cba79f5b18c27c0"
+      "bytes": 30482,
+      "sha256": "ac30b8e91e6c632416bcbd6ff86b1dcdd8e578e5748533acfa2a85fcb8650f5e"
     },
     {
       "path": "tests/schemes/Test-OfficialChinese.ps1",

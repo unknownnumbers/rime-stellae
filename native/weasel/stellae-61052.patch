@@ -9688,10 +9688,10 @@ index d030666..886e872 100644
 +  LONG _refCount;
 +};
 diff --git a/WeaselTSF/Composition.cpp b/WeaselTSF/Composition.cpp
-index e94cea0a57575bf0f9fbe9742a7eaaf6d7b6fd3b..7f0f1e304ccc6c47d22b6bffc98cf22d5d999b2f 100644
+index e94cea0a57575bf0f9fbe9742a7eaaf6d7b6fd3b..9a52560ea1776d3b1880a7c14326afe13697d849 100644
 --- a/WeaselTSF/Composition.cpp
 +++ b/WeaselTSF/Composition.cpp
-@@ -1,421 +1,1002 @@
+@@ -1,421 +1,1056 @@
 -#include "stdafx.h"
 -#include "WeaselTSF.h"
 -#include "EditSession.h"
@@ -10118,6 +10118,7 @@ index e94cea0a57575bf0f9fbe9742a7eaaf6d7b6fd3b..7f0f1e304ccc6c47d22b6bffc98cf22d
 +#include "EditSession.h"
 +#include "ResponseParser.h"
 +#include "CandidateList.h"
++#include <oleacc.h>
 +
 +// The current host selection is independent of an old commit's write address.
 +// F/F anchors track the actual write, including a caret after later raw text.
@@ -10529,6 +10530,59 @@ index e94cea0a57575bf0f9fbe9742a7eaaf6d7b6fd3b..7f0f1e304ccc6c47d22b6bffc98cf22d
 +  if (!Current()) return S_FALSE;
 +  const bool has_text_rect = text_result == S_OK &&
 +      (rect.left || rect.top || rect.right || rect.bottom);
++  // Firefox may clip a scrolled field to an empty rectangle. Only its
++  // focused TSF window can supply the missing caret, never another thread.
++  if (text_result == S_OK && clipped && !has_text_rect &&
++      ::GetModuleHandleW(L"firefox.exe")) {
++    RECT caret = {};
++    const auto firefox_caret = [&]() {
++      HWND window = nullptr;
++      const DWORD thread = ::GetCurrentThreadId();
++      if (_view->GetWnd(&window) != S_OK || !Current() || !window ||
++          ::GetWindowThreadProcessId(window, nullptr) != thread) return false;
++      RECT editor = {};
++      if (_view->GetScreenExt(&editor) != S_OK || !Current()) return false;
++      GUITHREADINFO info = {sizeof(info)};
++      const auto focused = [&]() {
++        return ::GetGUIThreadInfo(thread, &info) && info.hwndFocus == window &&
++               info.hwndActive == window && ::GetForegroundWindow() == window &&
++               ::IsWindowVisible(window) && !::IsIconic(window);
++      };
++      if (!focused()) return false;
++      // Firefox creates its native caret on the first OBJID_CARET request.
++      static LONG requested = 0;
++      if (!info.hwndCaret && !::InterlockedCompareExchange(&requested, 1, 0)) {
++        {
++          com_ptr<IAccessible> accessible;
++          ::AccessibleObjectFromWindow(window, static_cast<DWORD>(OBJID_CARET),
++              __uuidof(IAccessible), reinterpret_cast<void**>(&accessible));
++        }
++        HWND current = nullptr;
++        if (!Current() || _view->GetWnd(&current) != S_OK || !Current() ||
++            current != window || !focused()) return false;
++      }
++      RECT client = {};
++      POINT origin = {};
++      caret = info.rcCaret;
++      if (info.hwndCaret != window || ::IsRectEmpty(&caret) ||
++          !::GetClientRect(window, &client) ||
++          caret.left < client.left || caret.left >= client.right ||
++          caret.bottom <= client.top || caret.top >= client.bottom ||
++          !::ClientToScreen(window, &origin)) return false;
++      ::OffsetRect(&caret, origin.x, origin.y);
++      // A long horizontal scroll can also clip the editor itself to zero.
++      // Require the actual caret to land on the same foreground window.
++      if (::IsRectEmpty(&editor)) {
++        POINT point = {caret.left, caret.top + (caret.bottom - caret.top) / 2};
++        return ::WindowFromPoint(point) == window && focused();
++      }
++      return caret.bottom > editor.top && caret.top < editor.bottom;
++    };
++    const bool located = firefox_caret();
++    if (!Current()) return S_FALSE;
++    if (located)
++      return _pTextService->_SetCompositionPosition(_packet, caret, true);
++  }
 +  const bool enhanced = _packet->response->style.enhanced_position;
 +  RECT bounds = {};
 +  const HRESULT bounds_result = enhanced ? OwnedScreenBounds(bounds) : S_FALSE;
@@ -17242,7 +17296,7 @@ zAQ{9E4CMPycH|bH{D6mJa)Acl<TnNi$i_|fH!z;;W2iDYM{^H5#2}@~2Mx3*PcSN)
 uET_)3`HEHuBXw->(Zz1V7QH4$6esx_1d`{G#Xg3pCIxEfZk}Ky#RC96=6-Ad
 
 diff --git a/WeaselTSF/WeaselTSF.vcxproj b/WeaselTSF/WeaselTSF.vcxproj
-index 3257ea6..043926e 100644
+index 3257ea6..167ca0f 100644
 --- a/WeaselTSF/WeaselTSF.vcxproj
 +++ b/WeaselTSF/WeaselTSF.vcxproj
 @@ -40,6 +40,7 @@
@@ -17394,6 +17448,19 @@ index 3257ea6..043926e 100644
        <AdditionalLibraryDirectories>$(SolutionDir)\lib;$(BOOST_ROOT)\stage\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
        <GenerateDebugInformation>true</GenerateDebugInformation>
        <SubSystem>Windows</SubSystem>
+@@ -513,6 +514,12 @@
+   <ItemGroup>
+     <ResourceCompile Include="WeaselTSF.rc" />
+   </ItemGroup>
++  <ItemDefinitionGroup>
++    <Link>
++      <AdditionalDependencies>oleacc.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
++      <DelayLoadDLLs>oleacc.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
++    </Link>
++  </ItemDefinitionGroup>
+   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+   <ImportGroup Label="ExtensionTargets">
+   </ImportGroup>
 diff --git a/WeaselTSF/dllmain.cpp b/WeaselTSF/dllmain.cpp
 index 212eea1..a11aeff 100644
 --- a/WeaselTSF/dllmain.cpp

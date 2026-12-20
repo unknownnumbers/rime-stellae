@@ -2,7 +2,7 @@
 
 [English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows edition `2026.12.13.1`
+Windows edition `2026.12.20.1`
 
 [First word](#start) | [Chinese and English](#typing) | [Learning modes](#learning) | [Typing -ing and -eng](#spelling) | [Bracket selection](#brackets) | [Japanese](#japanese) | [Lookup and calculator](#tools)
 
@@ -16,17 +16,21 @@ Windows edition `2026.12.13.1`
 2. In Chinese mode, type `nihao`. The letters form a draft. Find **你好** in the candidate window.
 3. Press `Space` if **你好** is highlighted, or press the number beside it. **你好** now appears in the editor. Other words may move up the list as the input method learns.
 
-The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.13.1)
+The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.20.1)
 
 | Feature | Native Stellae | Official Weasel with the Stellae profile |
 | --- | --- | --- |
-| Install | Run `stellae-2026.12.13.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.13.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
+| Install | Run `stellae-2026.12.20.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.20.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
 | Default candidate window | Chinese has 5 horizontal entries. English has 6 vertical entries. Japanese uses a vertical list. | 6 vertical entries across modes. |
 | Brackets on a complete Chinese word | Preview a span, change its width, or keep typing before committing. | `[` immediately commits the first Han character of the highlighted word. `]` commits the last. |
+
+In Firefox, the Stellae frontend keeps the candidate window near the caret when a long filename scrolls inside a narrow text field. Install the frontend update to get this fix.
 
 <a name="typing"></a>
 
 ## Chinese and English
+
+Type `moxin` to find **墨芯**. For a shorter candidate list, type `moxin;` to confirm the full spelling. In English mode, type `stellae` to find **stellae**.
 
 | What you want to do | Keys |
 | --- | --- |
@@ -34,7 +38,7 @@ The native installer supports 64-bit Windows and includes clients for 32-bit app
 | Type literal keys such as `/` | On native Stellae, `Ctrl+Space` clears the draft and switches to the red **A**. Press it again to return to the previous Chinese or English mode. Official Weasel handles this shortcut itself. |
 | Switch between SC and TC output | Press `Ctrl+Shift+F`. A fresh profile starts with SC output. |
 | Move through a candidate list | `Up` or `Down` highlights an entry. `Page Up` or `Page Down` changes pages. A number selects its entry on the current page. In an ordinary word list, `,` and `.` highlight the previous and next entry. |
-| Edit a Chinese draft | `Tab` moves to the next syllable boundary and `Shift+Tab` moves back. After a partial selection, `Backspace` edits the pending spelling first. `Esc` clears the draft. |
+| Edit a Chinese draft | From the end, `Tab` wraps to the start. Press it again to reach the end of the selected text or the first syllable. `Shift+Tab` moves back. |
 
 While composing, `Ctrl+A` and `Ctrl+D` work like `Left` and `Right`, and `Ctrl+G` works like `Backspace`. When candidates are showing, `Ctrl+W` pages back and `Ctrl+S` pages forward. In ordinary Chinese and English word lists, `=` also pages forward. `-` types a hyphen until the current draft has visited a later page, and after that it pages back. Type `shi`, press `=` and then `-` to see it work.
 
@@ -52,7 +56,9 @@ On the Chinese draft `xiao/`, `Enter` sends the literal spelling `xiao/`. `Tab` 
 
 **Abbreviations and typos.** `ken` can offer **可能**, and the slip `buuhao` can still offer **不好**. Abbreviated or corrected matches aren't always first, so page through the list if needed.
 
-**Choose a phrase in parts.** Type `womenzaikaolv` and select **我们在** (**我們在** with TC output). Nothing is sent to the editor yet. `kaolv` stays pending, and the list now offers **考虑** / **考慮**. Selecting it completes the draft. Until then, `Backspace` edits the pending `kaolv` first. In native Stellae, `Tab` can also bring the caret back to the boundary after the selected **我们在**.
+**Choose a phrase in parts.** Type `womenzaikaolv` and select **我们在** (**我們在** with TC output). Nothing is sent to the editor yet. `kaolv` stays pending, and the list now offers **考虑** / **考慮**. Selecting it completes the draft.
+
+At the end of the draft, `Backspace` deletes the last letter. Press `Tab` twice to reach the boundary after the selection. There, `Backspace` reopens the last choice with its spelling intact. To discard the pending letters and send just the selected text, press `Esc` and then `Enter`.
 
 **English.** In English suggestion mode, `hepl` offers **help**, `WH` offers **WHERE**, and `btw` can expand to **by the way**. At the end of a word, `Space` commits the highlighted candidate and adds one space. Its number commits it without a trailing space. `Enter` sends the letters as typed, including a spelling such as `wheer`.
 
@@ -95,7 +101,7 @@ In Chinese pinyin, Stellae always reads `ing` as `in` + `g` and `eng` as `en` + 
 - Type the examples continuously. The plus signs in the table show where the syllables meet.
 - A trailing `;` needs the full spelling to its left, and that spelling can be several syllables long. `pin;` and `fen;` deliberately test just one.
 
-Try `pinguo`, then press `Tab`. The caret stops after `pin` in both native Stellae and official Weasel.
+Try `pinguo`. The first `Tab` moves to the start, and the second stops after `pin` in both Stellae and official Weasel.
 
 In Japanese mode, when you look up kanji by pinyin, `vmin` offers 明 and `vfen` offers 風. Ordinary Japanese romaji and English keep their own spelling.
 
@@ -270,11 +276,11 @@ Official Weasel's Stellae profile includes the same six named presets. To use Sa
 
 ## Upgrades and learned words
 
-To upgrade native Stellae, run the integrated installer that matches your edition. It keeps your learned words, your previous candidate font and your customizations. Back up your user folder first, and merge any conflicting custom files the installer reports. A scheme-only ZIP can also refresh an existing native installation. Bracket preview needs the matching frontend, so give each frontend its own user folder. The native scheme archive for this edition is `stellae-2026.12.13.1-schemes.zip`.
+To upgrade native Stellae, run the integrated installer that matches your edition. It keeps your learned words, your previous candidate font and your customizations. Back up your user folder first, and merge any conflicting custom files the installer reports. A scheme-only ZIP can also refresh an existing native installation. Bracket preview needs the matching frontend, so give each frontend its own user folder. The native scheme archive for this edition is `stellae-2026.12.20.1-schemes.zip`.
 
-**New Weasel setup.** After installing stock Weasel, open `stellae-2026.12.13.1-official-weasel-schemes.zip` and copy the contents of `FreshUserProfile/` into Weasel's fresh user folder. Run Weasel's redeploy, press `Ctrl+Grave` (the grave-accent key, usually above `Tab`) and choose **墨芯基底** (`cn_stellae`). Type `nihao` and check that **你好** appears.
+**New Weasel setup.** After installing stock Weasel, open `stellae-2026.12.20.1-official-weasel-schemes.zip` and copy the contents of `FreshUserProfile/` into Weasel's fresh user folder. Run Weasel's redeploy, press `Ctrl+Grave` (the grave-accent key, usually above `Tab`) and choose **墨芯基底** (`cn_stellae`). Type `nihao` and check that **你好** appears.
 
-**Existing Weasel setup.** Back up your user folder, keep your learned dictionaries and update the files from `payload/`. Merge the entries you need from `weasel.custom.yaml`, `default.custom.yaml` and `rime.lua` in `samples/`, then redeploy. For a much older profile, follow the offline migration instructions in `tools/upgrade/`. [Weasel setup and migration](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.13.1/schemes/docs/official-weasel.md)
+**Existing Weasel setup.** Back up your user folder, keep your learned dictionaries and update the files from `payload/`. Merge the entries you need from `weasel.custom.yaml`, `default.custom.yaml` and `rime.lua` in `samples/`, then redeploy. For a much older profile, follow the offline migration instructions in `tools/upgrade/`. [Weasel setup and migration](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.20.1/schemes/docs/official-weasel.md)
 
 **Dictionary Manager.** In native Stellae, open Dictionary Manager from the Start menu and select the dictionary you want, `cn_stellae` for Chinese, `en_intelligence` for English or `jp_kanji` for Japanese kanji. Use its backup to save a snapshot of that dictionary, or export and import a word list.
 

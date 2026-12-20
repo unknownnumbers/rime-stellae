@@ -150,12 +150,12 @@ function New-Session([string]$schema='cn_stellae', [bool]$english=$false) {
     [RimeProbe]::RimeSetOption($script:s, 'ascii_punct', 0)
     $script:commits.Clear()
 }
-function Query([string]$raw) {
+function Query([string]$raw, [string]$expectedInput=$raw) {
     [RimeProbe]::RimeClearComposition($script:s)
     [void][RimeProbe]::ReadCommit($script:s)
     $script:commits.Clear()
     Type-Raw $raw
-    Check ('query-raw-' + $raw) ([RimeProbe]::Input($script:s) -ceq $raw) ([RimeProbe]::Input($script:s))
+    Check ('query-raw-' + $raw) ([RimeProbe]::Input($script:s) -ceq $expectedInput) ([RimeProbe]::Input($script:s))
     Check ('query-held-' + $raw) ($script:commits.Count -eq 0)
     return [RimeProbe]::Snapshot($script:s, 400)
 }
@@ -253,7 +253,7 @@ try {
         [void](Query 'U4e2d')
         Stroke 0xff0d 4
         Commit-Is 'on-demand-Unicode-input' '中 (U+4E2D)'
-        [void](Query 'cC(1+2.5)*log(2,8)')
+        [void](Query 'cC(1+2.5)*log(2,8)' '(1+2.5)*log(2,8)')
         Stroke 0xff0d
         Commit-Is 'on-demand-calculator' '(1+2.5)*log(2,8)=10.5'
     }
@@ -424,6 +424,8 @@ try {
     Highlight '小人'
     Stroke 0xff09
     if ($tabWordNavigation) {
+        Check 'ordinary-tab-first-stops-at-start' ([RimeProbe]::Caret($script:s) -eq 0)
+        Stroke 0xff09
         Check 'ordinary-tab-does-not-insert-marker' ([RimeProbe]::Input($script:s) -ceq 'xiaoren' -and [RimeProbe]::Caret($script:s) -eq 4 -and $script:commits.Count -eq 0)
     } else {
         $skippedChecks.Add('ordinary-tab-word-navigation')
@@ -433,6 +435,8 @@ try {
     Highlight '小人'
     Stroke 0xff09
     if ($tabWordNavigation) {
+        Check 'marked-tab-first-stops-at-start' ([RimeProbe]::Caret($script:s) -eq 0)
+        Stroke 0xff09
         Check 'marked-tab-consumes-marker-position' ([RimeProbe]::Input($script:s) -ceq 'xiao/ren/' -and [RimeProbe]::Caret($script:s) -eq 5)
         Stroke 0xff09 1
         Check 'marked-shift-tab-returns-to-start' ([RimeProbe]::Caret($script:s) -eq 0)

@@ -2,7 +2,7 @@
 
 [English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows 版 `2026.12.13.1`
+Windows 版 `2026.12.20.1`
 
 [打出第一個詞](#start) | [中文和英文](#typing) | [學習模式](#learning) | [拼音改音](#spelling) | [括號取字](#brackets) | [日語](#japanese) | [查字和計算](#tools)
 
@@ -16,17 +16,21 @@ Windows 版 `2026.12.13.1`
 2. 在中文模式輸入 `nihao`. 拼音先留在草稿, 候選窗會列出 **你好**.
 3. 如果 **你好** 已反白, 按 `Space`. 也可以按詞旁的數字. **你好** 這時才會寫入編輯器. 輸入法會記住選詞習慣, 候選次序可能有所不同.
 
-墨芯整合安裝器適用於 64 位元 Windows, 亦支援 32 位元應用程式. 首次安裝可按下表選擇套件. [下載此版本](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.13.1)
+墨芯整合安裝器適用於 64 位元 Windows, 亦支援 32 位元應用程式. 首次安裝可按下表選擇套件. [下載此版本](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.20.1)
 
 | 項目 | 墨芯前端 | 官方小狼毫搭配墨芯方案 |
 | --- | --- | --- |
-| 安裝 | 執行 `stellae-2026.12.13.1-installer.exe`, 一次安裝前端和方案. | 先安裝小狼毫, 再使用 `stellae-2026.12.13.1-official-weasel-schemes.zip`. [設定步驟](#setup) |
+| 安裝 | 執行 `stellae-2026.12.20.1-installer.exe`, 一次安裝前端和方案. | 先安裝小狼毫, 再使用 `stellae-2026.12.20.1-official-weasel-schemes.zip`. [設定步驟](#setup) |
 | 預設候選窗 | 中文橫排 5 項, 英文直排 6 項, 日語直排. | 各模式均為直排 6 項. |
 | 對完整中文詞按括號 | 可先看取字範圍, 再加寬、移動或續拼. | `[` 立即送出反白詞的首個漢字, `]` 立即送出末個漢字. |
+
+墨芯前端修復了 Firefox 窄輸入框內長檔名橫向捲動後候選窗消失的問題. 請使用整合安裝器更新前端.
 
 <a name="typing"></a>
 
 ## 中文和英文
+
+中文模式輸入 `moxin` 可選 **墨芯**. 輸入 `moxin;` 可確認整段拼寫, 縮小候選範圍. 英文模式輸入 `stellae` 可選 **stellae**.
 
 | 想做甚麼 | 按法 |
 | --- | --- |
@@ -34,7 +38,7 @@ Windows 版 `2026.12.13.1`
 | 直接輸入 `/` 等符號 | 在墨芯按 `Ctrl+Space` 會清除草稿並切到紅色 **A**. 再按一次會回到原來的中文或英文模式. 官方小狼毫自行處理這組快捷鍵. |
 | 切換 SC / TC 輸出 | 按 `Ctrl+Shift+F`. 全新安裝預設輸出 SC. |
 | 移動和選詞 | `Up` 或 `Down` 移動反白位置. `Page Up` 或 `Page Down` 翻頁. 數字選取當頁對應的候選. 在普通詞語候選中, `,` 和 `.` 分別移到上一項和下一項. |
-| 修改中文草稿 | `Tab` 跳到下一個音節邊界, `Shift+Tab` 往回跳. 已選好一部分時, `Backspace` 先刪除尚未選取的拼音. `Esc` 清除草稿. |
+| 修改中文草稿 | 在末尾按 `Tab` 回到開頭. 再按一次跳到已選文字之後, 還未選字時跳到第一個音節之後. `Shift+Tab` 往回跳. |
 
 組字時, `Ctrl+A` 和 `Ctrl+D` 的作用如同 `Left` 和 `Right`, `Ctrl+G` 則等同 `Backspace`. 出現候選時, `Ctrl+W` 翻到上一頁, `Ctrl+S` 翻到下一頁. 在一般的中英文詞語清單中, `=` 也能翻到下一頁, `-` 則會先輸入連字號, 等這份草稿翻過後面的頁面, 才改為翻回上一頁. 可以輸入 `shi`, 按 `=` 再按 `-` 試試看.
 
@@ -53,6 +57,8 @@ Windows 版 `2026.12.13.1`
 **簡拼、糾錯和分段選詞.** `ken` 可選 **可能**. 想打 **不好** 時, 即使多打一個 `u` 成了 `buuhao`, 仍可在候選中找到這個詞.
 
 試打 `womenzaikaolv`, 先選 **我們在**. 此時文字還未上屏, `kaolv` 仍留在草稿裏. 再選 **考慮**, 整句 **我們在考慮** 才會送到編輯器. 需要時可翻頁找詞.
+
+在草稿末尾按 `Backspace` 會刪除最後一個字母. 按兩次 `Tab` 移到已選文字與餘碼之間, 再按 `Backspace` 就能撤銷上一次選詞, 拼音完整保留. 只想送出已選文字時, 按 `Esc` 取消餘碼, 再按 `Enter` 上屏.
 
 **英文.** 在英文候選模式, `hepl` 可選 **help**, `WH` 可選 **WHERE**, `btw` 可展開為 **by the way**. 在詞尾按 `Space` 會送出反白詞並加上一個空格. 用候選數字可只送出該詞. 按 `Enter` 則照原樣送出字母, 例如保留 `wheer` 的拼寫.
 
@@ -95,7 +101,7 @@ SC 輸出下, 輸入 `kunjiao` 可以選 **困觉** 或 **睏觉**. 兩種寫法
 - 表中的拼寫請連續輸入. 加號表示兩個音節在哪裏分開.
 - 結尾的 `;` 要求左邊是完整拼寫, 可以包含好幾個音節. `pin;`、`fen;` 只是特意測試單一音節.
 
-試打 `pinguo` 再按 `Tab`. 在墨芯或官方小狼毫, 游標都會停在 `pin` 後面.
+在墨芯或官方小狼毫試打 `pinguo`. 第一次按 `Tab` 回到開頭, 第二次停在 `pin` 後面.
 
 日語模式用拼音查漢字時, `vmin` 可選 **明**, `vfen` 可選 **風**. 日語羅馬字和英文仍沿用各自的拼法.
 
@@ -270,11 +276,11 @@ patch:
 
 ## 升級和詞典管理
 
-升級原生 Stellae 時, 請執行與你所用版本相符的整合安裝程式. 已學習的詞語、原先的候選字型和自訂設定都會保留. 建議先備份用戶資料夾, 並合併安裝程式回報有衝突的自訂檔案. 只含方案的 ZIP 也能更新現有的原生安裝. 方括號預覽需要相符的前端, 因此兩種前端請各自使用自己的用戶資料夾. 本版墨芯的方案壓縮檔是 `stellae-2026.12.13.1-schemes.zip`.
+升級原生 Stellae 時, 請執行與你所用版本相符的整合安裝程式. 已學習的詞語、原先的候選字型和自訂設定都會保留. 建議先備份用戶資料夾, 並合併安裝程式回報有衝突的自訂檔案. 只含方案的 ZIP 也能更新現有的原生安裝. 方括號預覽需要相符的前端, 因此兩種前端請各自使用自己的用戶資料夾. 本版墨芯的方案壓縮檔是 `stellae-2026.12.20.1-schemes.zip`.
 
-**首次在小狼毫使用墨芯.** 裝好官方小狼毫後, 開啟 `stellae-2026.12.13.1-official-weasel-schemes.zip`, 把 `FreshUserProfile/` 裏的內容複製到小狼毫全新的用戶資料夾. 執行小狼毫的重新部署, 再按 `Ctrl+Grave` (鍵盤上通常在 `Tab` 上方的重音符鍵), 選擇 **墨芯基底** (`cn_stellae`). 輸入 `nihao`, 確認會出現 **你好**.
+**首次在小狼毫使用墨芯.** 裝好官方小狼毫後, 開啟 `stellae-2026.12.20.1-official-weasel-schemes.zip`, 把 `FreshUserProfile/` 裏的內容複製到小狼毫全新的用戶資料夾. 執行小狼毫的重新部署, 再按 `Ctrl+Grave` (鍵盤上通常在 `Tab` 上方的重音符鍵), 選擇 **墨芯基底** (`cn_stellae`). 輸入 `nihao`, 確認會出現 **你好**.
 
-**更新現有小狼毫.** 先備份用戶資料夾, 保留已學習的詞典, 再以 `payload/` 的檔案更新. 從 `samples/` 的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合併所需的項目, 然後重新部署. 如果設定檔非常舊, 請參照 `tools/upgrade/` 裏的離線遷移說明. [小狼毫安裝與遷移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.13.1/schemes/docs/official-weasel.md)
+**更新現有小狼毫.** 先備份用戶資料夾, 保留已學習的詞典, 再以 `payload/` 的檔案更新. 從 `samples/` 的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合併所需的項目, 然後重新部署. 如果設定檔非常舊, 請參照 `tools/upgrade/` 裏的離線遷移說明. [小狼毫安裝與遷移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.20.1/schemes/docs/official-weasel.md)
 
 **用戶詞典管理.** 在原生 Stellae 中, 從開始功能表開啟用戶詞典管理, 再選擇要管理的詞典, 中文為 `cn_stellae`, 英文為 `en_intelligence`, 日文漢字為 `jp_kanji`. 你可以用備份功能建立詞典快照, 也可以匯出或匯入詞語清單.
 
