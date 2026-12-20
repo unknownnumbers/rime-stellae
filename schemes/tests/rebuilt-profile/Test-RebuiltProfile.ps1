@@ -212,6 +212,31 @@ function Test-CandidateDeletion {
     }
   }
 }
+function Test-ReadingDeletion {
+  $targets=@(@('minchao','明朝',1),@('xinye','行业',4))
+  foreach($pair in @(@('minzhao','明朝'),@('hangye','行业'))+$targets){
+    foreach($i in 1..3){
+      Compose $pair[0];Select-Text $pair[1]
+      if([RimeProbe]::ReadCommit($session) -cne $pair[1]){throw 'Could not seed both readings.'}
+    }
+  }
+  foreach($pair in $targets){
+    Compose $pair[0]
+    $top=[RimeProbe]::Snapshot($session,1).Candidates[0]
+    $key=Press 0xffff $pair[2]
+    $state=Snapshot
+    Record ('delete current reading '+$pair[0]) ($top -ceq $pair[1] -and $key.Down -and !$key.Up -and !$state.EarlyCommit -and $state.Raw -ceq $pair[0] -and ($pair[0] -ne 'xinye' -or $state.Candidates[0] -ceq '兴业')) $top
+    Compose $pair[0];Select-Text $pair[1]
+    if([RimeProbe]::ReadCommit($session) -cne $pair[1]){throw 'Could not reselect the word.'}
+  }
+  $file=Join-Path $out 'reading-reset.tsv'
+  Export-OfflineLearning 'cn_stellae' $file
+  $words=@([IO.File]::ReadLines($file) | Where-Object {$_ -cmatch '^(明朝|行業)\t'} | Sort-Object)
+  $reselected=if($Kind -eq 'pc'){1}else{4}
+  $expected=@("明朝`tming chao`t$reselected","明朝`tming zhao`t3","行業`txing ye`t$reselected","行業`thang ye`t3")
+  Record ('reselection counts as '+$reselected+' and preserves other readings') ($words.Count -eq 4 -and !(Compare-Object $expected $words -CaseSensitive)) $words
+  Open-PC
+}
 function Test-CapsDraft([string]$mode,[string]$text){
   $keys=[ordered]@{Backspace=0xff08;Delete=0xffff;Left=0xff51;Right=0xff53;Home=0xff50;End=0xff57;Space=32;Return=0xff0d;Escape=0xff1b}
   $modifiers=[ordered]@{CtrlReturn=4;ShiftReturn=1;CtrlShiftReturn=5;CtrlDelete=4}
@@ -582,11 +607,33 @@ try{
   }
   foreach($case in @(
     @('nihao',@('你好'),@()),@('haode''ba;',@('好的吧'),@()),@('wenti;s',@('问题是'),@()),
+    @('bongkui',@('崩溃'),@()),@('pongyou',@('朋友'),@()),@('mongxiang',@('梦想'),@()),
+    @('fongge',@('风格'),@()),@('fengong',@('分工'),@()),@('tentong',@('疼痛'),@()),
+    @('hangye',@('行业'),@()),@('xinye;',@('兴业','行业'),@()),
+    @('minchao',@('明朝'),@()),@('minzhao',@('明朝'),@()),
+    @('yuanxiao',@('院校'),@()),@('wojuede',@('我觉得'),@()),@('nijuede',@('你觉得'),@()),
+    @('xinyongka',@('信用卡'),@()),@('yinhanghangzhang',@('银行行长'),@()),
+    @('mudishi',@('目的是'),@()),@('kuaijishi',@('会计师'),@()),
+    @('sanxinwushen',@('三省吾身'),@()),@('chunmianbujuexiao',@('春眠不觉晓'),@()),
+    @('uUshanfong',@('峰'),@()),@('uUfongyue',@('青'),@()),
     @('xiao/sr',@('笑死人'),@()),@('xian/ren',@('先人'),@('西安人')),@('xian;r',@('先人','西安人'),@()),
     @('jin/zhaoyoujiujin',@('今朝有酒今朝醉'),@()),@('jinzhaoyoujiujin;',@(),@('今朝有酒今朝醉')),
     @('in',@('∈','∞','∫'),@()),@('int',@('∫'),@()),@('alpha',@('α'),@()),
     @('U68B6',@('梶'),@()),@('uUmuwei',@('梶'),@())
   )){Candidate-Case $case[0] $case[1] $case[2]}
+  Compose 'xinye'
+  $readings = (Snapshot).Candidates
+  Record 'common reading ranks before the rare reading' ($readings[0] -ceq '兴业' -and '行业' -cin $readings) @($readings | Select-Object -First 5)
+  foreach($pair in @(@('b','本','崩'),@('p','盆','碰'),@('m','门','梦'),@('f','分','风'))){
+    $initial,$short,$long=$pair
+    Candidate-Case ($initial+'en/') @($short) @($long)
+    Candidate-Case ($initial+'ong/') @($long) @($short)
+    Candidate-Case ($initial+'eng;') @() @($long)
+    Compose ($initial+'eng')
+    Select-Text $short
+    $picked=Snapshot
+    Record ('keep g after '+$initial+'en') (!$picked.EarlyCommit -and $picked.Preedit -ceq ($short+'g')) $picked.Preedit
+  }
   foreach($case in @(
     @('upan',@('U 盘','U 盤')),@('asizhi',@('A4 纸','A4 紙')),
     @('sanddayin',@('3D 打印')),@('windowsban',@('Windows 版')),
@@ -638,6 +685,16 @@ try{
   [void](Press 0xff09)
   $state=Snapshot
   Record 'selected prefix Tab boundary' ($firstStop.Caret -eq 0 -and $firstStop.Preedit -ceq '好的ba' -and !$firstStop.EarlyCommit -and $state.Caret -eq 5 -and $state.Preedit -ceq '好的ba' -and !$state.EarlyCommit) @($firstStop.Caret,$state.Caret)
+  Compose 'haodeshijie';[RimeProbe]::SetCaret($session,5);Select-Text '好的'
+  [void](Press 0xff09);[void](Press 0xff09);Type-Text 'jin'
+  $inserted=Snapshot
+  [void](Press 0xff09);$middle=Snapshot
+  [void](Press 0xff09);$last=Snapshot
+  Record 'Tab crosses one remaining syllable after a middle insertion' (
+    $inserted.Caret -eq 8 -and $middle.Caret -eq 11 -and $last.Caret -eq 14 -and
+    $middle.Raw -ceq 'haodejinshijie' -and $middle.Preedit.Replace(' ','') -ceq '好的jinshijie' -and
+    !$inserted.EarlyCommit -and !$middle.EarlyCommit -and !$last.EarlyCommit
+  ) @($inserted.Caret,$middle.Caret,$last.Caret)
   Compose 'jinyue'
   [void](Press 0xff09);$firstStop=Snapshot
   [void](Press 0xff09);$secondStop=Snapshot
@@ -668,6 +725,8 @@ try{
   foreach($case in @(@('kana',@('かな')),@('KANA',@('カナ')),@('qnihon',@('日本')),@('vwo',@('我')),@('vwoni',@('我に')))){
     Candidate-Case $case[0] $case[1]
   }
+  Candidate-Case 'vfong' @('風')
+  Candidate-Case 'vVmong' @('夢')
   Compose 'wa';$beforeKana=@((Snapshot).Candidates)
   for($i=0;$i -lt 3;$i++){Compose 'wa';Select-Text 'うぁ';[void][RimeProbe]::ReadCommit($session)}
   Compose 'wa';$afterKana=@((Snapshot).Candidates)
@@ -715,6 +774,7 @@ try{
   $afterTC=@([IO.File]::ReadLines($dump) | Where-Object {$_ -match '^(睏覺|睏觉)\tkun jiao\t'})
   Record 'SC recalls its chosen form and TC still learns its original word' ($sc[0] -ceq '睏觉' -and $sc -ccontains '困觉' -and $tc -ccontains '困覺' -and $tc -cnotcontains '睏觉' -and $tcPick -ceq '睏覺' -and $afterTC -ccontains "睏覺`tkun jiao`t2" -and $afterTC -ccontains "睏觉`tkun jiao`t2") @{SC=$sc[0];TC=$tc[0];Words=$afterTC}
   Open-PC
+  Test-ReadingDeletion
   Symbol-Rank 'unlearned exact symbol precedes prefix' '∈' '∞'
   Learn-Symbol '∞' 1
   Symbol-Rank 'learned prefix can exceed unlearned exact symbol' '∞' '∈'

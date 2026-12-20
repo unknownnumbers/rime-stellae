@@ -11,6 +11,7 @@ speller:
   alphabet: abcdefghijklmnopqrstuvwxyz
   delimiter: " "
   algebra:
+    - xform/(^|')([bpmf])eng(?='|$)/$1$2ong/
     - xform/([ei])ng(?='|$)/$1n/
     - xform/'//
 translator:

@@ -84,6 +84,13 @@ function M.func(key, env)
       elseif code == 0xff09 and confirmed > 0 and ctx.caret_pos == 0 then
         ctx.caret_pos = confirmed
         return 1
+      elseif code == 0xff09 and ctx.caret_pos > confirmed then
+        local target = require('cn.cn_preedit_spacing').next_after_edit(ctx, seg.start)
+        if target then
+          ctx:confirm_previous_selection()
+          ctx.caret_pos = target
+          return 1
+        end
       elseif code == 0xff08 and confirmed > 0 and ctx.caret_pos == confirmed then
         -- Reopen exactly one selection without deleting its last letter.
         ctx:clear_non_confirmed_composition()

@@ -150,6 +150,7 @@ def check_common_contract(inputs):
 def official_pc_settings(text):
     if 'accept: Control+space' in text:
         raise ValueError('Chinese defaults must not own the default Ctrl+Space binding.')
+    text = replace_once(text, '  translator/reset_on_delete: true\n', '')
     return replace_once(text, '  translator/use_stock_word_completion: false\n',
                         '  translator/use_stock_word_completion: true\n')
 

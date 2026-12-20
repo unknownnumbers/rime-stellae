@@ -34,7 +34,8 @@ FINAL_SWAPS = {
 
 def ordinary_forms(syllable):
     """Return full spellings, proper prefixes, and bounded legacy errors."""
-    normal = re.sub(r'([ei])ng$', r'\1n', syllable)
+    normal = re.sub(r'^([bpmf])eng$', r'\1ong', syllable)
+    normal = re.sub(r'([ei])ng$', r'\1n', normal)
     aliases = {normal}
     for pattern, replacement in (
         (r'^([nl])ve$', r'\1ue'), (r'^([jqxy])u', r'\1v'),

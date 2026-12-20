@@ -19,7 +19,7 @@ end
 
 local function display_spelling(code)
   return (code:gsub('[a-z]+', function(syllable)
-    return (syllable:gsub('([ei])ng$', '%1n'))
+    return (syllable:gsub('^([bpmf])eng$', '%1ong'):gsub('([ei])ng$', '%1n'))
   end))
 end
 

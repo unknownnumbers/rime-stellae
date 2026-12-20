@@ -2,7 +2,7 @@
 
 [English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows 版 `2026.12.20.1`
+Windows 版 `2026.12.21.1`
 
 [打出第一个词](#start) | [中文和英文](#typing) | [学习模式](#learning) | [拼音改音](#spelling) | [括号取字](#brackets) | [日语](#japanese) | [查字和计算](#tools)
 
@@ -16,11 +16,11 @@ Windows 版 `2026.12.20.1`
 2. 在中文模式输入 `nihao`. 拼音先留在草稿里, 候选框会列出 **你好**.
 3. 如果 **你好** 已高亮, 按 `Space`. 也可以按词旁的数字. **你好** 这时才会写入编辑器. 输入法会记住选词习惯, 候选顺序可能有所不同.
 
-墨芯整合安装包适用于 64 位 Windows, 也支持 32 位应用程序. 首次安装可以按下表选择安装包. [下载此版本](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.20.1)
+墨芯整合安装包适用于 64 位 Windows, 也支持 32 位应用程序. 首次安装可以按下表选择安装包. [下载此版本](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.21.1)
 
 | 项目 | 墨芯前端 | 官方小狼毫搭配墨芯方案 |
 | --- | --- | --- |
-| 安装 | 运行 `stellae-2026.12.20.1-installer.exe`, 一次安装前端和方案. | 先安装小狼毫, 再使用 `stellae-2026.12.20.1-official-weasel-schemes.zip`. [设置步骤](#setup) |
+| 安装 | 运行 `stellae-2026.12.21.1-installer.exe`, 一次安装前端和方案. | 先安装小狼毫, 再使用 `stellae-2026.12.21.1-official-weasel-schemes.zip`. [设置步骤](#setup) |
 | 默认候选框 | 中文横排 5 项, 英文竖排 6 项, 日语竖排. | 各模式均为竖排 6 项. |
 | 对完整中文词按括号 | 可以先看取字范围, 再加宽、移动或续拼. | `[` 立即送出高亮词的首个汉字, `]` 立即送出末个汉字. |
 
@@ -54,11 +54,17 @@ Windows 版 `2026.12.20.1`
 
 在中文草稿 `xiao/` 按 `Enter`, 可以把含标记的原码 `xiao/` 直接送出. 打开 `Caps Lock` 后仍可以用 `Tab` 移动和用 `Backspace` 修改草稿.
 
+用 `ben`、`pen`、`men`、`fen` 输入本、盆、门、分, 用 `bong`、`pong`、`mong`、`fong` 输入崩、碰、梦、风. `feng` 按 `fen g` 切分. 疼用 `ten`, 痛用 `tong`.
+
+两套方案为 8,519 个词指定整词读音. 初次使用时, `hangye` 首选行业, `xinye` 首选兴业. 用 `xinye` 仍可选取和学习行业. `minchao` 和 `minzhao` 都可输入明朝.
+
 **简拼、纠错和分段选词.** `ken` 可以选到 **可能**. 想打 **不好** 时, 即使多打了一个 `u` 变成 `buuhao`, 仍可以在候选中找到这个词.
 
 试打 `womenzaikaolv`, 先选 **我们在**. 这时文字还没上屏, `kaolv` 仍留在草稿里. 再选 **考虑**, 整句 **我们在考虑** 才会出现在编辑器里. 需要时可以翻页找词.
 
 在草稿末尾按 `Backspace` 会删除最后一个字母. 按两次 `Tab` 移到已选文字和余码之间, 再按 `Backspace` 就能撤销上一次选词, 拼音完整保留. 只想送出已选文字时, 按 `Esc` 取消余码, 再按 `Enter` 上屏.
+
+在草稿中间补输拼音后, 按 `Tab` 会向右移过一个音节. 例如 `好的jin|shijie` 会变成 `好的jinshi|jie`. 竖线表示光标位置.
 
 **英文.** 在英文候选模式, `hepl` 可选 **help**, `WH` 可选 **WHERE**, `btw` 可展开为 **by the way**. 在词尾按 `Space` 会送出高亮词并加上一个空格. 用候选数字可以只送出该词. 按 `Enter` 则照原样送出字母, 例如保留 `wheer` 的拼写.
 
@@ -276,15 +282,17 @@ patch:
 
 ## 升级和词典管理
 
-升级原生 Stellae 时, 运行与所用版本对应的集成安装程序. 已学习的词语、原来的候选字体和自定义设置都会保留. 建议先备份用户文件夹, 并合并安装程序提示冲突的自定义文件. 仅含方案的 ZIP 也可以刷新现有的原生安装. 方括号预览需要对应的前端, 两个前端请分别使用各自的用户文件夹. 本版墨芯的方案压缩包是 `stellae-2026.12.20.1-schemes.zip`.
+升级原生 Stellae 时, 运行与所用版本对应的集成安装程序. 已学习的词语、原来的候选字体和自定义设置都会保留. 建议先备份用户文件夹, 并合并安装程序提示冲突的自定义文件. 仅含方案的 ZIP 也可以刷新现有的原生安装. 方括号预览需要对应的前端, 两个前端请分别使用各自的用户文件夹. 本版墨芯的方案压缩包是 `stellae-2026.12.21.1-schemes.zip`.
 
-**首次在小狼毫使用墨芯.** 装好官方小狼毫后, 打开 `stellae-2026.12.20.1-official-weasel-schemes.zip`, 把 `FreshUserProfile/` 中的内容复制到小狼毫全新的用户文件夹. 运行小狼毫的重新部署, 然后按 `Ctrl+Grave` (键盘上通常在 `Tab` 上方的重音符键), 选择 **墨芯基底** (`cn_stellae`). 输入 `nihao`, 看看是否出现 **你好**.
+**首次在小狼毫使用墨芯.** 装好官方小狼毫后, 打开 `stellae-2026.12.21.1-official-weasel-schemes.zip`, 把 `FreshUserProfile/` 中的内容复制到小狼毫全新的用户文件夹. 运行小狼毫的重新部署, 然后按 `Ctrl+Grave` (键盘上通常在 `Tab` 上方的重音符键), 选择 **墨芯基底** (`cn_stellae`). 输入 `nihao`, 看看是否出现 **你好**.
 
-**更新已有的小狼毫.** 先备份用户文件夹, 保留已学习的词典, 然后用 `payload/` 中的文件更新. 从 `samples/` 里的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合并需要的条目, 再重新部署. 如果配置非常旧, 请参照 `tools/upgrade/` 中的离线迁移说明. [小狼毫安装与迁移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.20.1/schemes/docs/official-weasel.md)
+**更新已有的小狼毫.** 先备份用户文件夹, 保留已学习的词典, 然后用 `payload/` 中的文件更新. 从 `samples/` 里的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合并需要的条目, 再重新部署. 如果配置非常旧, 请参照 `tools/upgrade/` 中的离线迁移说明. [小狼毫安装与迁移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.21.1/schemes/docs/official-weasel.md)
 
 **用户词典管理.** 在原生 Stellae 中, 从开始菜单打开用户词典管理, 选择要处理的词典, 中文选 `cn_stellae`, 英文选 `en_intelligence`, 日文汉字选 `jp_kanji`. 可以用备份功能保存词典快照, 也可以导出或导入词语列表.
 
-要移除一条学过的中文词条, 高亮该词后按 `Ctrl+Delete` 或 `Shift+Delete`. 开始菜单的墨芯组里还有 **用户资料同步**.
+在留痕模式下, `Shift+Del` 和 `Ctrl+Del` 都只处理当前高亮中文词的这个读音. **墨芯**重置该读音的学习, 再选时从第一次算起. **官方 Weasel** 停用该条学习, 再选时恢复原次数并加一. 例如删除 `minchao` 下的明朝学习记录, `minzhao` 下的记录会保留. 基础词典仍提供明朝.
+
+开始菜单的墨芯组里还有 **用户资料同步**.
 
 <a name="help"></a>
 

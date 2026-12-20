@@ -1,7 +1,7 @@
 {
   "format": "rymcp-official-profile-v2",
-  "version": "2026.12.20.1",
-  "maintenance_source_manifest_sha256": "fa893611a1d689da40563e649c283be18072e1ace58a9e49cba7eb193c084d89",
+  "version": "2026.12.21.1",
+  "maintenance_source_manifest_sha256": "0901b5de627f758ad2f79cc516ad584a2b4b598dc0456e808a1bec4afb8e1263",
   "files": [
     {
       "path": "JAPANESE.md",
@@ -30,8 +30,8 @@
     },
     {
       "path": "cn_stellae.dict.yaml",
-      "bytes": 198,
-      "sha256": "3d0ee742fdd61f799eaadb2c08ff73b35d7372a843f958f5654baa4fe97e639f"
+      "bytes": 237120,
+      "sha256": "2a369f45fd1debe2590373cbfb092dca2c062631c321ca87e11a58a0b5d56f67"
     },
     {
       "path": "cn_stellae.schema.yaml",
@@ -165,13 +165,13 @@
     },
     {
       "path": "jp_v_lookup.schema.yaml",
-      "bytes": 221466,
-      "sha256": "5f077ddfc2df825e23f9c33716263ac972e71ad2080f749bcb8afef9d9f42b20"
+      "bytes": 223053,
+      "sha256": "9d7753afeaf446a0c9e402d7a28aa499dec8df51c4cf7412002eed4242961f08"
     },
     {
       "path": "jp_v_pc_lookup.schema.yaml",
-      "bytes": 275115,
-      "sha256": "9efefb28d44ef37b9d36c99d183aa7a25e23ad37b962b2803b7ccb97c6244008"
+      "bytes": 276801,
+      "sha256": "413ed50738579be785cf7afd381cd6dd1b486598562b7c4ee8ddc678031121d8"
     },
     {
       "path": "jp_v_words.tsv",
@@ -345,8 +345,8 @@
     },
     {
       "path": "lua/cn/cn_preedit_spacing.lua",
-      "bytes": 6149,
-      "sha256": "cfa294a6ba714bbcf222c8a8fa0b6b752810a96ee73c4b71468ce4029bd0214d"
+      "bytes": 6722,
+      "sha256": "765cb4474356cf0f97d2efca3953115b7700658cc58d59d2873059320572cdf5"
     },
     {
       "path": "lua/cn/cn_tolerance.lua",
@@ -360,13 +360,13 @@
     },
     {
       "path": "lua/data/cn_extra_forms.lua",
-      "bytes": 108879,
-      "sha256": "5318c97dfb1aa7240ada89eb7aee470e99322b8252d3e41abb3aef62344c1835"
+      "bytes": 109436,
+      "sha256": "216c81d186a13edd3420c4e6b3f60131789006e32d37f539a14625b1f016d431"
     },
     {
       "path": "lua/data/cn_forms.lua",
-      "bytes": 1122446,
-      "sha256": "cf766b14dfa7a688dacc2e548f2b41520c12b2a81ea90477fd1f1190566607f5"
+      "bytes": 1128582,
+      "sha256": "37f4d8c398f4188f874106b903187f6f7af9722243f0173543220fe15be0d050"
     },
     {
       "path": "lua/data/jp_family_data.lua",
@@ -530,8 +530,8 @@
     },
     {
       "path": "lua/tools/u_translator.lua",
-      "bytes": 5401,
-      "sha256": "3eb2adf69d9dd59727978100d3b555ba6760768a7481f3387ae4b4fda24f2211"
+      "bytes": 5432,
+      "sha256": "b4534fa04b98a29cda23ada11d44953096774b338d175508576415282d626a71"
     },
     {
       "path": "lua/ui/candidate_comment_filter.lua",
@@ -540,8 +540,8 @@
     },
     {
       "path": "lua/ui/candidate_keys.lua",
-      "bytes": 5183,
-      "sha256": "7b03b3132a453e1a3ba5e66633cc2978772b2d84128bd631ff33323df12a6926"
+      "bytes": 5471,
+      "sha256": "0de4ce20015f7c9b8301ffc75244c0685da04b39065acc46b3a8b4773e1c8582"
     },
     {
       "path": "lua/ui/draft_spelling.lua",
@@ -675,8 +675,8 @@
     },
     {
       "path": "project_radical.schema.yaml",
-      "bytes": 564,
-      "sha256": "01af910694d8f254b6d491b3b532c8b5c09d6370fab1938f386407b2b28d1846"
+      "bytes": 609,
+      "sha256": "dc03c75842149be1a6542be0b86582427b9a3bbef90b58e6658dcc97f5597156"
     },
     {
       "path": "project_radical_parts.dict.yaml",
@@ -685,8 +685,8 @@
     },
     {
       "path": "project_radical_parts.schema.yaml",
-      "bytes": 1000,
-      "sha256": "5d923577a4d360bd90bc87eb21ce8ee044045694768ecf9e7d835a408abf3232"
+      "bytes": 1034,
+      "sha256": "624d8e277b92b6821dcf056cd1ea1fa18b7013d38708561a566d1ce3746403db"
     },
     {
       "path": "project_symbols.dict.yaml",
@@ -760,8 +760,8 @@
     },
     {
       "path": "stellae/spelling.yaml",
-      "bytes": 272108,
-      "sha256": "1fb8defd5c56058cc50a47c9b08161e6d41c66141894aa082659c46fc34ae167"
+      "bytes": 273750,
+      "sha256": "ea91df56a9b2b53f82ef005bcd4faae16db4676715361dbfa5f3b0828ffafe5f"
     },
     {
       "path": "stellae/tools.yaml",

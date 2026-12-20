@@ -113,6 +113,60 @@ index 43f0b41..acc074d 100644
  }
  
  bool Context::IsComposing() const {
+diff --git a/src/rime/dict/user_dictionary.cc b/src/rime/dict/user_dictionary.cc
+index b5f0acaeb88d458157f8840027adc0f6e9a28792..caf84d715a2171bf988695c9266474f99e04606b 100644
+--- a/src/rime/dict/user_dictionary.cc
++++ b/src/rime/dict/user_dictionary.cc
+@@ -420,6 +420,16 @@ bool UserDictionary::UpdateEntry(const DictEntry& entry,
+   if (code_str.empty() && !TranslateCodeToString(entry.code, &code_str))
+     return false;
+   string key(code_str + '\t' + entry.text);
++  if (commits < 0 && reset_on_delete_) {
++    // Forget only this text and reading. A negative count would revive
++    // the old frequency and recency when the phrase is selected again.
++    if (!db_->Erase(key))
++      return false;
++    // A queued deletion must be visible when Memory refreshes the menu.
++    auto transaction = As<Transactional>(db_);
++    return !transaction || !transaction->in_transaction() ||
++           transaction->CommitTransaction();
++  }
+   string value;
+   UserDbValue v;
+   if (db_->Fetch(key, &value)) {
+@@ -597,7 +607,11 @@ UserDictionary* UserDictionaryComponent::Create(const Ticket& ticket) {
+     // user specified db class
+   }
+   // obtain userdb object
+-  return Create(dict_name, db_class);
++  auto dict = Create(dict_name, db_class);
++  bool reset = false;
++  if (dict && config->GetBool(ticket.name_space + "/reset_on_delete", &reset))
++    dict->set_reset_on_delete(reset);
++  return dict;
+ }
+ 
+ }  // namespace rime
+diff --git a/src/rime/dict/user_dictionary.h b/src/rime/dict/user_dictionary.h
+index ba9ec9f2c8295209e7ce6afbefd07cd945c4b5e2..c45f6aa12f5108d8cbf473a41d460fe13eb1d0ae 100644
+--- a/src/rime/dict/user_dictionary.h
++++ b/src/rime/dict/user_dictionary.h
+@@ -78,6 +78,7 @@ class UserDictionary : public Class<UserDictionary, const Ticket&> {
+ 
+   const string& name() const { return name_; }
+   TickCount tick() const { return tick_; }
++  void set_reset_on_delete(bool reset) { reset_on_delete_ = reset; }
+ 
+   static an<DictEntry> CreateDictEntry(const string& key,
+                                        const string& value,
+@@ -103,6 +104,7 @@ class UserDictionary : public Class<UserDictionary, const Ticket&> {
+   hash_map<SyllableId, string> rev_syllabary_;
+   TickCount tick_ = 0;
+   time_t transaction_time_ = 0;
++  bool reset_on_delete_ = false;
+ };
+ 
+ class UserDictionaryComponent : public UserDictionary::Component {
 diff --git a/src/rime/engine.cc b/src/rime/engine.cc
 index 07aa6b7d76b9..8334efda2731 100644
 --- a/src/rime/engine.cc

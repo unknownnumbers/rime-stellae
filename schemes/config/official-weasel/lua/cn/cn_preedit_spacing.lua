@@ -86,6 +86,7 @@ function M.publish(env)
   if state.raw ~= raw or state.start ~= seg.start then
     local cache = {}
     M.normal_tail_cost(body, env, cache)
+    cache.partial = ctx.caret_pos > seg.start and ctx.caret_pos < #raw
     state.raw, state.start, state.cache = raw, seg.start, cache
   end
   local cache, position, breaks = state.cache, candidate._end - seg.start + 1, {}
@@ -104,6 +105,16 @@ function M.publish(env)
   if #breaks == 0 then set(ctx, ''); return end
   set(ctx, candidate.start .. ':' .. candidate._end .. ':' .. #raw .. ':' .. ctx.caret_pos
     .. '|' .. table.concat(breaks, ','))
+end
+
+-- After an edit in the middle, Navigator sees only the active prefix.
+-- Use the already displayed tail until the next full composition.
+function M.next_after_edit(ctx, start)
+  local env = owners[ctx:get_property(owner_property)]
+  local state = env and env.cn_preedit_spacing_state
+  if not state or state.raw ~= ctx.input or state.start ~= start or not state.cache.partial then return end
+  local pos = state.cache.tail_next[ctx.caret_pos - start + 1]
+  if pos then return start + pos - 1 end
 end
 
 function M.init(env)

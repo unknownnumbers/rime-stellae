@@ -1,6 +1,6 @@
 ---
 name: cn_stellae
-version: "2026.12.20.1"
+version: "2026.12.21.1"
 sort: by_weight
 use_preset_vocabulary: true
 import_tables:
@@ -10,3 +10,8743 @@ import_tables:
 ...
 睏觉	kun jiao	1
 墨芯	mo xin	1
+
+# Whole-word readings.
+一些地方	yi xie di fang
+一些行業	yi xie hang ye
+一個地方	yi ge di fang
+一個地點	yi ge di dian
+一個家長	yi ge jia zhang
+一個行業	yi ge hang ye
+一個重要方面	yi ge zhong yao fang mian
+一再強調	yi zai qiang diao
+一切都	yi qie dou
+一切都在	yi qie dou zai
+一切都是	yi qie dou shi
+一到學校	yi dao xue xiao
+一卡通	yi ka tong
+一同成長	yi tong cheng zhang
+一塊石頭落地	yi kuai shi tou luo di
+一天一地	yi tian yi di
+一定幾率	yi ding ji lv
+一定長度	yi ding chang du
+一彈	yi tan
+一所學校	yi suo xue xiao
+一拜天地	yi bai tian di
+一日看盡長安花	yi ri kan jin chang an hua
+一朝之忿	yi zhao zhi fen
+一本學校	yi ben xue xiao
+一本院校	yi ben yuan xiao
+一杯咖啡	yi bei ka fei
+一直不行	yi zhi bu xing
+一直都	yi zhi dou
+一直都在	yi zhi dou zai
+一直都是	yi zhi dou shi
+一着不慎	yi zhao bu shen
+一矢中的	yi shi zhong di
+一種樂器	yi zhong yue qi
+一種音樂	yi zhong yin yue
+一笑了之	yi xiao liao zhi
+一致地	yi zhi de
+一般地	yi ban de
+一般地說	yi ban de shuo
+一般違法行爲	yi ban wei fa xing wei
+一般都	yi ban dou
+一行行	yi hang hang
+一覺醒來	yi jiao xing lai
+一起成長	yi qi cheng zhang
+一重	yi chong
+一長串	yi chang chuan
+七行	qi hang
+七行詩	qi hang shi
+七重	qi chong
+七重奏	qi chong zou
+丈二和尚摸不着頭腦	zhang er he shang mo bu zhao tou nao
+丈量土地	zhang liang tu di
+三伯	san bo
+三伯母	san bo mu
+三伯父	san bo fu
+三個校區	san ge xiao qu
+三句話不離本行	san ju hua bu li ben hang
+三商行	san shang hang
+三徵高句麗	san zheng gao gou li
+三思而後行	san si er hou xing
+三惡道	san e dao
+三本院校	san ben yuan xiao
+三省吾身	san xing wu shen
+三都	san du
+三都水族自治縣	san du shui zu zi zhi xian
+三都縣	san du xian
+三重唱	san chong chang
+三重奏	san chong zou
+三重市	san chong shi
+三長制	san zhang zhi
+上下調整	shang xia tiao zheng
+上台	shang tai
+上學校	shang xue xiao
+上島咖啡	shang dao ka fei
+上市銀行	shang shi yin hang
+上座率	shang zuo lv
+上海浦東發展銀行	shang hai pu dong fa zhan yin hang
+上海立信會計學院	shang hai li xin kuai ji xue yuan
+上海銀行	shang hai yin hang
+上海音樂學院	shang hai yin yue xue yuan
+上牀睡覺	shang chuang shui jiao
+上知天文下知地理	shang zhi tian wen xia zhi di li
+上網卡	shang wang ka
+上課地點	shang ke di dian
+上饒地區	shang rao di qu
+下不了手	xia bu liao shou
+下台	xia tai
+下地幔	xia di man
+下載不了	xia zai bu liao
+下載音樂	xia zai yin yue
+下進行	xia jin xing
+不乾膠	bu gan jiao
+不了自己	bu liao zi ji
+不予執行	bu yu zhi xing
+不做調整	bu zuo tiao zheng
+不停地說	bu ting de shuo
+不償還	bu chang huan
+不再流行	bu zai liu xing
+不再重要	bu zai zhong yao
+不分伯仲	bu fen bo zhong
+不利地位	bu li di wei
+不到長城非好漢	bu dao chang cheng fei hao han
+不勻稱	bu yun chen
+不勻稱	bu yun cheng
+不協調	bu xie tiao
+不參加	bu can jia
+不參與	bu can yu
+不受重視	bu shou zhong shi
+不可行	bu ke xing
+不可重複讀	bu ke chong fu du
+不同地點	bu tong di dian
+不同行業	bu tong hang ye
+不同頻率	bu tong pin lv
+不嚴重	bu yan zhong
+不執行	bu zhi xing
+不太乾淨	bu tai gan jing
+不太便宜	bu tai pian yi
+不太嚴重	bu tai yan zhong
+不太樂觀	bu tai le guan
+不太相似	bu tai xiang si
+不太行	bu tai xing
+不太重要	bu tai zhong yao
+不安地	bu an de
+不尊重	bu zun zhong
+不尊重女性	bu zun zhong nv xing
+不對稱	bu dui chen
+不對稱	bu dui cheng
+不對稱性	bu dui chen xing
+不對稱性	bu dui cheng xing
+不少地方	bu shao di fang
+不強調	bu qiang diao
+不必着急	bu bi zhao ji
+不快樂的	bu kuai le de
+不念舊惡	bu nian jiu e
+不恰當地	bu qia dang de
+不惡而嚴	bu e er yan
+不懈地	bu xie de
+不擅長	bu shan chang
+不文明行爲	bu wen ming xing wei
+不斷增長	bu duan zeng zhang
+不斷強調	bu duan qiang diao
+不斷成長	bu duan cheng zhang
+不斷調整	bu duan tiao zheng
+不斷重複	bu duan chong fu
+不明飛行物	bu ming fei xing wu
+不曾在	bu ceng zai
+不曾有過	bu ceng you guo
+不樂於	bu le yu
+不正當競爭行爲	bu zheng dang jing zheng xing wei
+不正當行爲	bu zheng dang xing wei
+不流行	bu liu xing
+不當行爲	bu dang xing wei
+不發達地區	bu fa da di qu
+不盡長江滾滾來	bu jin chang jiang gun gun lai
+不相似	bu xiang si
+不知爲什麼	bu zhi wei shen me
+不知覺的	bu zhi jue de
+不知道爲什麼	bu zhi dao wei shen me
+不破樓蘭終不還	bu po lou lan zhong bu huan
+不端行爲	bu duan xing wei
+不給予	bu ji yu
+不能償還	bu neng chang huan
+不能運行	bu neng yun xing
+不自覺的	bu zi jue de
+不良率	bu liang lv
+不良行爲	bu liang xing wei
+不行了	bu xing le
+不行吧	bu xing ba
+不行呀	bu xing ya
+不行啊	bu xing a
+不行嗎	bu xing ma
+不行嘛	bu xing ma
+不要着急	bu yao zhao ji
+不覺得	bu jue de
+不覺得痛	bu jue de tong
+不調和	bu tiao he
+不調用	bu diao yong
+不負責任的行爲	bu fu ze ren de xing wei
+不買不行	bu mai bu xing
+不足的地方	bu zu de di fang
+不輕不重	bu qing bu zhong
+不進行	bu jin xing
+不達目的	bu da mu di
+不還價	bu hai jia
+不還價	bu huan jia
+不還得	bu hai de
+不還得	bu hai dei
+不還手	bu huan shou
+不重新	bu chong xin
+不重複	bu chong fu
+不重要	bu zhong yao
+不重要的	bu zhong yao de
+不重視	bu zhong shi
+不長不短	bu chang bu duan
+不顯著	bu xian zhu
+世界地圖	shi jie di tu
+世界地理	shi jie di li
+世界新聞專科學校	shi jie xin wen zhuan ke xue xiao
+世界新聞職業學校	shi jie xin wen zhi ye xue xiao
+世界經濟增長	shi jie jing ji zeng zhang
+世界著名	shi jie zhu ming
+世界音樂	shi jie yin yue
+世界領先地位	shi jie ling xian di wei
+丘陵地區	qiu ling di qu
+丘陵地形	qiu ling di xing
+丙酸氟替卡松	bing suan fu ti ka song
+丟不了	diu bu liao
+丟垃圾	diu la ji
+丟垃圾	diu le se
+丟垃圾桶	diu la ji tong
+丟垃圾桶	diu le se tong
+並不便宜	bing bu pian yi
+並不覺得	bing bu jue de
+並不重要	bing bu zhong yao
+並強調	bing qiang diao
+並沒收	bing mo shou
+並着手	bing zhuo shou
+並給予	bing ji yu
+並行口	bing xing kou
+並行程序	bing xing cheng xu
+並行計算	bing xing ji suan
+並進行	bing jin xing
+中不了	zhong bu liao
+中亞地區	zhong ya di qu
+中北部地區	zhong bei bu di qu
+中南部地區	zhong nan bu di qu
+中原地區	zhong yuan di qu
+中國人民銀行	zhong guo ren min yin hang
+中國人民銀行法	zhong guo ren min yin hang fa
+中國光大銀行	zhong guo guang da yin hang
+中國商業銀行	zhong guo shang ye yin hang
+中國國家地理	zhong guo guo jia di li
+中國國家地震局	zhong guo guo jia di zhen ju
+中國地圖	zhong guo di tu
+中國地球物理學會	zhong guo di qiu wu li xue hui
+中國地質大學	zhong guo di zhi da xue
+中國地震局	zhong guo di zhen ju
+中國地震臺	zhong guo di zhen tai
+中國工商專科學校	zhong guo gong shang zhuan ke xue xiao
+中國工商銀行	zhong guo gong shang yin hang
+中國建設銀行	zhong guo jian she yin hang
+中國搖滾樂	zhong guo yao gun yue
+中國會計準則	zhong guo kuai ji zhun ze
+中國海事專科學校	zhong guo hai shi zhuan ke xue xiao
+中國經濟增長	zhong guo jing ji zeng zhang
+中國註冊會計師	zhong guo zhu ce kuai ji shi
+中國註冊會計師協會	zhong guo zhu ce kuai ji shi xie hui
+中國農業發展銀行	zhong guo nong ye fa zhan yin hang
+中國農業銀行	zhong guo nong ye yin hang
+中國農民銀行	zhong guo nong min yin hang
+中國進出口銀行	zhong guo jin chu kou yin hang
+中國銀行業	zhong guo yin hang ye
+中國銀行業監督管理委員會	zhong guo yin hang ye jian du guan li wei yuan hui
+中國音樂	zhong guo yin yue
+中國香港特別行政區	zhong guo xiang gang te bie xing zheng qu
+中國高校	zhong guo gao xiao
+中執行	zhong zhi xing
+中壢地區	zhong li di qu
+中央執行委員會	zhong yang zhi xing wei yuan hui
+中央樂團	zhong yang yue tuan
+中央音樂學院	zhong yang yin yue xue yuan
+中央黨校	zhong yang dang xiao
+中學校園	zhong xue xiao yuan
+中學校長	zhong xue xiao zhang
+中專學校	zhong zhuan xue xiao
+中小企業銀行	zhong xiao qi ye yin hang
+中小學校	zhong xiao xue xiao
+中州工業專科學校	zhong zhou gong ye zhuan ke xue xiao
+中心地位	zhong xin di wei
+中心地帶	zhong xin di dai
+中心地段	zhong xin di duan
+中心頻率	zhong xin pin lv
+中惡	zhong e
+中校長	zhong xiao zhang
+中歐地區	zhong ou di qu
+中止執行	zhong zhi zhi xing
+中獎率	zhong jiang lv
+中科院地理所	zhong ke yuan di li suo
+中立地區	zhong li di qu
+中立地帶	zhong li di dai
+中等學校	zhong deng xue xiao
+中等專業學校	zhong deng zhuan ye xue xiao
+中等師範學校	zhong deng shi fan xue xiao
+中等技術學校	zhong deng ji shu xue xiao
+中等職業學校	zhong deng zhi ye xue xiao
+中級會計	zhong ji kuai ji
+中級會計師	zhong ji kuai ji shi
+中級會計職稱	zhong ji kuai ji zhi cheng
+中臺灣地區	zhong tai wan di qu
+中臺醫事技術專科學校	zhong tai yi shi ji shu zhuan ke xue xiao
+中華人民共和國商業銀行法	zhong hua ren min gong he guo shang ye yin hang fa
+中華人民共和國土地管理法	zhong hua ren min gong he guo tu di guan li fa
+中華工商專科學校	zhong hua gong shang zhuan ke xue xiao
+中華工業專科學校	zhong hua gong ye zhuan ke xue xiao
+中西部地區	zhong xi bu di qu
+中運行	zhong yun xing
+中長	zhong chang
+中長跑	zhong chang pao
+中隊長	zhong dui zhang
+中非地區	zhong fei di qu
+中風險地區	zhong feng xian di qu
+中高風險地區	zhong gao feng xian di qu
+串行口	chuan xing kou
+丹霞地貌	dan xia di mao
+主動參與	zhu dong can yu
+主動地	zhu dong de
+主校區	zhu xiao qu
+主要目的	zhu yao mu di
+主要目的是	zhu yao mu di shi
+主觀惡性	zhu guan e xing
+主調	zhu diao
+主長	zhu chang
+主頁地址	zhu ye di zhi
+主題樂園	zhu ti le yuan
+主題音樂	zhu ti yin yue
+久負盛名	jiu fu sheng ming
+之地位	zhi di wei
+乖乖地	guai guai de
+乘務長	cheng wu zhang
+九九重陽	jiu jiu chong yang
+九大行星	jiu da xing xing
+九江地區	jiu jiang di qu
+乞留惡濫	qi liu e lan
+也不樂觀	ye bu le guan
+也不行	ye bu xing
+也不覺得	ye bu jue de
+也似	ye si
+也似乎	ye si hu
+也參加	ye can jia
+也參與	ye can yu
+也很嚴重	ye hen yan zhong
+也很重要	ye hen zhong yao
+也得像	ye de xiang
+也得像	ye dei xiang
+也得是	ye de shi
+也得是	ye dei shi
+也得比	ye de bi
+也得比	ye dei bi
+也得看	ye de kan
+也得看	ye dei kan
+也得要	ye de yao
+也得要	ye dei yao
+也曾經	ye ceng jing
+也沒什麼	ye mei shen me
+也玩不了	ye wan bu liao
+也着急	ye zhao ji
+也睡不着	ye shui bu zhao
+也管不了	ye guan bu liao
+也虧不了	ye kui bu liao
+也覺得	ye jue de
+也買不了	ye mai bu liao
+也都	ye dou
+也都是	ye dou shi
+乾兒	gan er
+乾哥	gan ge
+乾屍	gan shi
+乾巴巴的	gan ba ba de
+乾性	gan xing
+乾性油	gan xing you
+乾性皮膚	gan xing pi fu
+乾打壘	gan da lei
+乾旱地區	gan han di qu
+乾材	gan cai
+乾枝	gan zhi
+乾梅子	gan mei zi
+乾洗店	gan xi dian
+乾淨了	gan jing le
+乾淨利索	gan jing li suo
+乾淨利落	gan jing li luo
+乾淨又衛生	gan jing you wei sheng
+乾淨整潔	gan jing zheng jie
+乾淨的	gan jing de
+乾渠	gan qu
+乾溝	gan gou
+乾炒牛河	gan chao niu he
+乾煸	gan bian
+乾煸四季豆	gan bian si ji dou
+乾煸土豆絲	gan bian tu dou si
+乾燥症	gan zao zheng
+乾燥管	gan zao guan
+乾燥綜合徵	gan zao zong he zheng
+乾燥過程	gan zao guo cheng
+乾爸	gan ba
+乾癟癟	gan bie bie
+乾白	gan bai
+乾硬	gan ying
+乾糧袋	gan liang dai
+乾縣	qian xian
+乾肉	gan rou
+乾脆利索	gan cui li suo
+乾脆利落	gan cui li luo
+乾草堆	gan cao dui
+乾衣	gan yi
+乾豆	gan dou
+乾豆腐	gan dou fu
+乾貝	gan bei
+乾透	gan tou
+乾重	gan zhong
+乾鍋	gan guo
+乾隆帝	qian long di
+乾隆年間	qian long nian jian
+乾隆皇帝	qian long huang di
+亂丟垃圾	luan diu la ji
+亂丟垃圾	luan diu le se
+亂倒垃圾	luan dao la ji
+亂倒垃圾	luan dao le se
+亂序執行	luan xu zhi xing
+亂彈琴	luan tan qin
+亂扔垃圾	luan reng la ji
+亂扔垃圾	luan reng le se
+亂行	luan xing
+了不得了	liao bu de le
+了不起嗎	liao bu qi ma
+了不起的狐狸爸爸	liao bu qi de hu li ba ba
+了什麼	le shen me
+了凡四訓	liao fan si xun
+了卻君王天下事	liao que jun wang tian xia shi
+了卻此生	liao que ci sheng
+了此一生	liao ci yi sheng
+了結了	liao jie le
+予以重視	yu yi zhong shi
+事了拂衣去	shi liao fu yi qu
+事態嚴重	shi tai yan zhong
+事故率	shi gu lv
+事故調查	shi gu diao cha
+事發地點	shi fa di dian
+事都	shi dou
+二伯母	er bo mu
+二伯父	er bo fu
+二本學校	er ben xue xiao
+二本院校	er ben yuan xiao
+二校門	er xiao men
+二萬五千里長征	er wan wu qian li chang zheng
+二重	er chong
+二重人格	er chong ren ge
+二重根	er chong gen
+于都縣	yu du xian
+互相尊重	hu xiang zun zhong
+互相平行	hu xiang ping xing
+互道珍重	hu dao zhen zhong
+五一出行	wu yi chu xing
+五七幹校	wu qi gan xiao
+五七幹部學校	wu qi gan bu xue xiao
+五濁惡世	wu zhuo e shi
+五金行	wu jin hang
+亞伯	ya bo
+亞投行	ya tou hang
+亞東工業專科學校	ya dong gong ye zhuan ke xue xiao
+亞洲地區	ya zhou di qu
+亞洲太平洋地區	ya zhou tai ping yang di qu
+亞洲與太平洋地區	ya zhou yu tai ping yang di qu
+亞熱帶地區	ya re dai di qu
+亞馬遜	ya ma xun
+交不了	jiao bu liao
+交互進行	jiao hu jin xing
+交易行爲	jiao yi xing wei
+交通堵塞	jiao tong du se
+交通違法行爲	jiao tong wei fa xing wei
+交通部長	jiao tong bu zhang
+交響樂隊	jiao xiang yue dui
+京朝	jing chao
+京都府	jing du fu
+亮度調整	liang du tiao zheng
+人不知鬼不覺	ren bu zhi gui bu jue
+人口增長	ren kou zeng zhang
+人口調查	ren kou diao cha
+人口負增長	ren kou fu zeng zhang
+人工效率	ren gong xiao lv
+人工調整	ren gong tiao zheng
+人性本惡	ren xing ben e
+人文地理	ren wen di li
+人民幣利率	ren min bi li lv
+人民幣匯率	ren min bi hui lv
+人民行動黨	ren min xing dong dang
+人氣旺盛	ren qi wang sheng
+人爲什麼	ren wei shen me
+人爲地	ren wei de
+人物傳記	ren wu chuan ji
+人物傳記	ren wu zhuan ji
+人生目的	ren sheng mu di
+人行橫道	ren xing heng dao
+人行橫道線	ren xing heng dao xian
+人造地球衛星	ren zao di qiu wei xing
+人都	ren dou
+人都知道	ren dou zhi dao
+人類行爲	ren lei xing wei
+人類視覺	ren lei shi jue
+人體炸彈	ren ti zha dan
+人鬼情未了	ren gui qing wei liao
+什件	shi jian
+什件兒	shi jian er
+什葉	shi ye
+什邡	shi fang
+什邡市	shi fang shi
+什錦菜	shi jin cai
+什麼也	shen me ye
+什麼什麼	shen me shen me
+什麼是	shen me shi
+什麼概念	shen me gai nian
+什麼樣的	shen me yang de
+什麼都	shen me dou
+什麼都沒有	shen me dou mei you
+什麼鬼	shen me gui
+仁慈地	ren ci de
+今月曾經照古人	jin yue ceng jing zhao gu ren
+介面卡	jie mian ka
+仔仔細細	zi zi xi xi
+仔細地看	zi xi de kan
+仔細想	zi xi xiang
+仔細聽	zi xi ting
+仔細觀察	zi xi guan cha
+仔豬	zi zhu
+仔雞	zi ji
+仔魚	zi yu
+他似乎	ta si hu
+他們都	ta men dou
+他強調	ta qiang diao
+他得	ta de
+他得	ta dei
+他感覺到	ta gan jue dao
+他曾	ta ceng
+他曾經	ta ceng jing
+他睡覺	ta shui jiao
+他覺得	ta jue de
+他都	ta dou
+付不了	fu bu liao
+付之行動	fu zhi xing dong
+付諸實行	fu zhu shi xing
+付諸行動	fu zhu xing dong
+仙林校區	xian lin xiao qu
+代數流行	dai shu liu xing
+代替不了	dai ti bu liao
+代理行	dai li hang
+代碼模板	dai ma mo ban
+代碼模板	dai ma mu ban
+代碼調試	dai ma tiao shi
+代行	dai xing
+代謝率	dai xie lv
+令人着迷	ling ren zhao mi
+令行	ling xing
+以供參考	yi gong can kao
+以前曾經	yi qian ceng jing
+以地方	yi di fang
+以實際行動	yi shi ji xing dong
+以營利爲目的	yi ying li wei mu di
+以行動	yi xing dong
+以調整	yi tiao zheng
+以銀行	yi yin hang
+仰天長嘯	yang tian chang xiao
+仰面朝天	yang mian chao tian
+任何地點	ren he di dian
+任重	ren zhong
+任重而道遠	ren zhong er dao yuan
+份地	fen di
+企業會計	qi ye kuai ji
+企業會計準則	qi ye kuai ji zhun ze
+企業調查	qi ye diao cha
+伊犁地區	yi li di qu
+伊薩卡	yi sa ka
+休耕地	xiu geng di
+伯仁	bo ren
+伯克利	bo ke li
+伯利茲	bo li zi
+伯德	bo de
+伯恩斯	bo en si
+伯明翰大學	bo ming han da xue
+伯爵夫人	bo jue fu ren
+伯爾	bo er
+伯爾尼	bo er ni
+伯羅奔尼撒	bo luo ben ni sa
+伯羅奔尼撒戰爭史	bo luo ben ni sa zhan zheng shi
+估計不行	gu ji bu xing
+伴你成長	ban ni cheng zhang
+似乎已經	si hu yi jing
+似乎是	si hu shi
+似乎有	si hu you
+似乎沒有	si hu mei you
+似動現象	si dong xian xiang
+似曾	si ceng
+似有若無	si you ruo wu
+似水年華	si shui nian hua
+似水流年	si shui liu nian
+似笑非笑	si xiao fei xiao
+似非而是	si fei er shi
+但我覺得	dan wo jue de
+但見長江送流水	dan jian chang jiang song liu shui
+但都	dan dou
+但願人長久	dan yuan ren chang jiu
+佈局調整	bu ju tiao zheng
+位於重慶	wei yu chong qing
+低不了	di bu liao
+低功率	di gong lv
+低卡	di ka
+低效率	di xiao lv
+低概率	di gai lv
+低溫乾燥	di wen gan zao
+低空飛行	di kong fei xing
+低窪地	di wa di
+低窪地區	di wa di qu
+低速率	di su lv
+低風險地區	di feng xian di qu
+住不了	zhu bu liao
+住地	zhu di
+住房供給	zhu fang gong ji
+住校	zhu xiao
+住校生	zhu xiao sheng
+住的地方	zhu de di fang
+佔不了	zhan bu liao
+佔人便宜	zhan ren pian yi
+佔地方	zhan di fang
+佔小便宜	zhan xiao pian yi
+佔領地	zhan ling di
+何其相似	he qi xiang si
+何時何地	he shi he di
+何樂而不爲	he le er bu wei
+佛山地區	fo shan di qu
+作參考	zuo can kao
+作惡	zuo e
+作惡多端	zuo e duo duan
+作戰行動	zuo zhan xing dong
+作業效率	zuo ye xiao lv
+你不快樂	ni bu kuai le
+你不行	ni bu xing
+你不覺得	ni bu jue de
+你不覺得嗎	ni bu jue de ma
+你得	ni de
+你得	ni dei
+你得問問	ni de wen wen
+你得問問	ni dei wen wen
+你快樂嗎	ni kuai le ma
+你想了解	ni xiang liao jie
+你有什麼	ni you shen me
+你爲什麼	ni wei shen me
+你用得着	ni yong de zhao
+你真行	ni zhen xing
+你管不着	ni guan bu zhao
+你管得着	ni guan de zhao
+你管得着嗎	ni guan de zhao ma
+你行	ni xing
+你覺得	ni jue de
+你覺得呢	ni jue de ne
+你還得	ni hai de
+你還得	ni hai dei
+你都	ni dou
+佳樂水	jia le shui
+使快樂	shi kuai le
+使用效率	shi yong xiao lv
+使用頻率	shi yong pin lv
+來不了	lai bu liao
+來不了了	lai bu liao le
+來到學校	lai dao xue xiao
+來執行	lai zhi xing
+來調整	lai tiao zheng
+例行工作	li xing gong zuo
+例行程序	li xing cheng xu
+侍衛長	shi wei zhang
+供你參考	gong ni can kao
+供參考	gong can kao
+供給不足	gong ji bu zu
+供給側	gong ji ce
+供給系統	gong ji xi tong
+供給者	gong ji zhe
+供給過剩	gong ji guo sheng
+供給量	gong ji liang
+供給需求	gong ji xu qiu
+供給面	gong ji mian
+依法行事	yi fa xing shi
+侵害行爲	qin hai xing wei
+侵權行爲法	qin quan xing wei fa
+侵犯行爲	qin fan xing wei
+侵略行爲	qin lve xing wei
+便宜不了	pian yi bu liao
+便宜不少	pian yi bu shao
+便宜了	bian yi le
+便宜了	pian yi le
+便宜些	pian yi xie
+便宜大碗	pian yi da wan
+便宜很多	pian yi hen duo
+便宜的	pian yi de
+便宜點	pian yi dian
+便宜點兒	pian yi dian er
+便覺得	bian jue de
+便車旅行者	bian che lv xing zhe
+保不了	bao bu liao
+保增長	bao zeng zhang
+保安局局長	bao an ju ju zhang
+保定地區	bao ding di qu
+保山地區	bao shan di qu
+保持乾燥	bao chi gan zao
+保持樂觀	bao chi le guan
+保證不了	bao zheng bu liao
+保護接地	bao hu jie di
+保險行業	bao xian hang ye
+保險行業協會	bao xian hang ye xie hui
+俠行	xia xing
+信息不對稱	xin xi bu dui chen
+信息不對稱	xin xi bu dui cheng
+信息隱藏	xin xi yin cang
+信用卡	xin yong ka
+信用卡線上訂購系統	xin yong ka xian shang ding gou xi tong
+信用卡詐騙	xin yong ka zha pian
+信用卡詐騙罪	xin yong ka zha pian zui
+信用調查	xin yong diao cha
+信託銀行	xin tuo yin hang
+信譽卓著	xin yu zhuo zhu
+信貸銀行	xin dai yin hang
+信陽地區	xin yang di qu
+修不了	xiu bu liao
+修行人	xiu xing ren
+個人住房貸款利率	ge ren zhu fang dai kuan li lv
+個人感覺	ge ren gan jue
+個人成長	ge ren cheng zhang
+個人所得稅稅率	ge ren suo de shui shui lv
+個人自傳	ge ren zi chuan
+個人自傳	ge ren zi zhuan
+個體行爲	ge ti xing wei
+倍增長	bei zeng zhang
+倒在地上	dao zai di shang
+倒地不起	dao di bu qi
+倒垃圾	dao la ji
+倒垃圾	dao le se
+倒沒覺得	dao mei jue de
+倒行	dao xing
+借不了	jie bu liao
+借款利率	jie kuan li lv
+借記卡	jie ji ka
+借還	jie huan
+值得尊重	zhi de zun zhong
+假不了	jia bu liao
+假的真不了	jia de zhen bu liao
+假醜惡	jia chou e
+偏僻地區	pian pi di qu
+偏心率	pian xin lv
+偏的地方	pian de di fang
+偏遠地區	pian yuan di qu
+偏重於	pian zhong yu
+偏長	pian chang
+做不了主	zuo bu liao zhu
+做了什麼	zuo le shen me
+做些什麼	zuo xie shen me
+做些調整	zuo xie tiao zheng
+做個參考	zuo ge can kao
+做出調整	zuo chu tiao zheng
+做參考	zuo can kao
+做好做惡	zuo hao zuo e
+做調整	zuo tiao zheng
+停不了	ting bu liao
+停止侵權行爲	ting zhi qin quan xing wei
+停止執行	ting zhi zhi xing
+停止運行	ting zhi yun xing
+側重於	ce zhong yu
+偶然地	ou ran de
+偷不了	tou bu liao
+偷樂	tou le
+偷竊行爲	tou qie xing wei
+偷雞不着	tou ji bu zhao
+傑西卡	jie xi ka
+備份還原	bei fen huan yuan
+傢什	jia shi
+傢俱行業	jia ju hang ye
+傳不了	chuan bu liao
+傳參	chuan can
+傳統行業	chuan tong hang ye
+傳記作家	chuan ji zuo jia
+傳記作家	zhuan ji zuo jia
+傳記作者	chuan ji zuo zhe
+傳記作者	zhuan ji zuo zhe
+傳記片	chuan ji pian
+傳記片	zhuan ji pian
+傳記體	chuan ji ti
+傳記體	zhuan ji ti
+傳輸效率	chuan shu xiao lv
+傳輸率	chuan shu lv
+債券發行	zhai quan fa xing
+債權行爲	zhai quan xing wei
+債權銀行	zhai quan yin hang
+傷不了	shang bu liao
+傷亡慘重	shang wang can zhong
+傷亡率	shang wang lv
+傷勢嚴重	shang shi yan zhong
+傷害行爲	shang hai xing wei
+傷心地	shang xin de
+傻傻地	sha sha de
+傾倒垃圾	qing dao la ji
+傾倒垃圾	qing dao le se
+傾卸卡車	qing xie ka che
+僅作參考	jin zuo can kao
+像似	xiang si
+像銀行	xiang yin hang
+僑居地	qiao ju di
+僞朝	wei chao
+價格行爲	jia ge xing wei
+儘可能地	jin ke neng de
+償還借款	chang huan jie kuan
+償還債務	chang huan zhai wu
+償還期限	chang huan qi xian
+償還欠款	chang huan qian kuan
+償還能力	chang huan neng li
+償還貸款	chang huan dai kuan
+優勢地位	you shi di wei
+優惠利率	you hui li lv
+優惠稅率	you hui shui lv
+優越地位	you yue di wei
+儲值卡	chu zhi ka
+儲蓄利率	chu xu li lv
+儲蓄卡	chu xu ka
+儲蓄率	chu xu lv
+儲藏室	chu cang shi
+儲藏所	chu cang suo
+元培醫事技術學校	yuan pei yi shi ji shu xue xiao
+元惡	yuan e
+元惡大奸	yuan e da jian
+元旦快樂	yuan dan kuai le
+兄弟院校	xiong di yuan xiao
+充不了	chong bu liao
+充值卡	chong zhi ka
+充分了解	chong fen liao jie
+充分地	chong fen de
+充分尊重	chong fen zun zhong
+充分調動	chong fen diao dong
+充分重視	chong fen zhong shi
+充盛	chong sheng
+兇惡	xiong e
+兇猛地	xiong meng de
+先了解	xian liao jie
+先行詞	xian xing ci
+先進行	xian jin xing
+先驗概率	xian yan gai lv
+光功率	guang gong lv
+光波長	guang bo chang
+光盤行動	guang pan xing dong
+克什克騰旗	ke shi ke teng qi
+克什米爾	ke shi mi er
+克孜勒蘇地區	ke zi le su di qu
+克羅地亞共和國	ke luo di ya gong he guo
+克羅地亞語	ke luo di ya yu
+克虜伯	ke lu bo
+免疫調節	mian yi tiao jie
+免疫調節劑	mian yi tiao jie ji
+免費下載地址	mian fei xia zai di zhi
+免費模板	mian fei mo ban
+免費模板	mian fei mu ban
+免費音樂	mian fei yin yue
+入不了	ru bu liao
+入地獄	ru di yu
+入學校	ru xue xiao
+入學率	ru xue lv
+內存地址	nei cun di zhi
+內存頻率	nei cun pin lv
+內政部長	nei zheng bu zhang
+內江地區	nei jiang di qu
+內海地區	nei hai di qu
+內省性	nei xing xing
+內藏	nei cang
+內行話	nei hang hua
+全國重點	quan guo zhong dian
+全國高校	quan guo gao xiao
+全家樂	quan jia le
+全校	quan xiao
+全校同學	quan xiao tong xue
+全校學生	quan xiao xue sheng
+全校師生	quan xiao shi sheng
+全盛時期	quan sheng shi qi
+全盛期	quan sheng qi
+全程參加	quan cheng can jia
+全行	quan xing
+全行業	quan hang ye
+全速進行	quan su jin xing
+全部都	quan bu dou
+全部都是	quan bu dou shi
+全都	quan dou
+全都是	quan dou shi
+全都有	quan dou you
+全面執行	quan mian zhi xing
+全面增長	quan mian zeng zhang
+全面進行	quan mian jin xing
+兩個校區	liang ge xiao qu
+兩側對稱	liang ce dui chen
+兩側對稱	liang ce dui cheng
+兩側對稱動物	liang ce dui chen dong wu
+兩側對稱動物	liang ce dui cheng dong wu
+兩地相思	liang di xiang si
+兩岸三地	liang an san di
+兩彈一星	liang dan yi xing
+兩朝	liang chao
+兩重	liang chong
+兩重天	liang chong tian
+兩重性	liang chong xing
+八十天環遊地球	ba shi tian huan you di qiu
+八斤重	ba jin zhong
+公仔麪	gong zai mian
+公侯伯子男	gong hou bo zi nan
+公司債券發行	gong si zhai quan fa xing
+公司地址	gong si di zhi
+公安局副局長	gong an ju fu ju zhang
+公安局局長	gong an ju ju zhang
+公安機關辦理行政案件	gong an ji guan ban li xing zheng an jian
+公安院校	gong an yuan xiao
+公正地	gong zheng de
+公積金貸款利率	gong ji jin dai kuan li lv
+公辦學校	gong ban xue xiao
+公開發行股票	gong kai fa xing gu piao
+六安	liu an
+六安	lu an
+六安地區	liu an di qu
+六安市	liu an shi
+六安市	lu an shi
+六行	liu hang
+共同參與	gong tong can yu
+共同成長	gong tong cheng zhang
+共同行動	gong tong xing dong
+共振頻率	gong zhen pin lv
+共進行了	gong jin xing le
+兵家必爭之地	bing jia bi zheng zhi di
+其他垃圾	qi ta la ji
+其他垃圾	qi ta le se
+其他銀行	qi ta yin hang
+其實都是	qi shi dou shi
+其重要性	qi zhong yao xing
+具體地址	ju ti di zhi
+具體地說	ju ti de shuo
+典型調查	dian xing diao cha
+典當行	dian dang hang
+冀朝鑄	ji chao zhu
+再三強調	zai san qiang diao
+再不行	zai bu xing
+再參加	zai can jia
+再增長	zai zeng zhang
+再次強調	zai ci qiang diao
+再生長	zai sheng zhang
+再發行	zai fa xing
+再調整	zai tiao zheng
+再調查	zai diao cha
+再調用	zai diao yong
+再進行	zai jin xing
+再運行	zai yun xing
+再重新	zai chong xin
+再重複	zai chong fu
+冒險行爲	mao xian xing wei
+冗長度	rong chang du
+冤冤相報何時了	yuan yuan xiang bao he shi liao
+冶金行業	ye jin hang ye
+冷凍乾燥	leng dong gan zao
+冷湖行政區	leng hu xing zheng qu
+冷湖行政委員會	leng hu xing zheng wei yuan hui
+冷萃咖啡	leng cui ka fei
+冷藏櫃	leng cang gui
+冷藏箱	leng cang xiang
+冷調	leng diao
+凌空飛行	ling kong fei xing
+凍不着	dong bu zhao
+凍乾	dong gan
+凝固汽油彈	ning gu qi you dan
+凶神惡煞	xiong shen e sha
+出事地點	chu shi di dian
+出勤率	chu qin lv
+出口增長	chu kou zeng zhang
+出口調查	chu kou diao cha
+出口退稅率	chu kou tui shui lv
+出國旅行	chu guo lv xing
+出土地	chu tu di
+出差了	chu chai le
+出差在外	chu chai zai wai
+出席率	chu xi lv
+出校	chu xiao
+出校門	chu xiao men
+出版行業	chu ban hang ye
+出現率	chu xian lv
+出現頻率	chu xian pin lv
+出生地點	chu sheng di dian
+出產地	chu chan di
+出租率	chu zu lv
+出苗率	chu miao lv
+出行方式	chu xing fang shi
+出行計劃	chu xing ji hua
+出調	chu diao
+出軌行爲	chu gui xing wei
+函數調用	han shu diao yong
+刁惡	diao e
+分不了	fen bu liao
+分享快樂	fen xiang kuai le
+分地	fen di
+分地區	fen di qu
+分局長	fen ju zhang
+分批進行	fen pi jin xing
+分期償還	fen qi chang huan
+分段進行	fen duan jin xing
+分片包乾	fen pian bao gan
+分行業	fen hang ye
+分配率	fen pei lv
+分隊長	fen dui zhang
+分頭行動	fen tou xing dong
+切不了	qie bu liao
+切實地	qie shi de
+切特豪斯學校	qie te hao si xue xiao
+刑罰執行	xing fa zhi xing
+刑罰執行完畢	xing fa zhi xing wan bi
+划行	hua xing
+初中地理	chu zhong di li
+初戀感覺	chu lian gan jue
+初戀的感覺	chu lian de gan jue
+初步調查	chu bu diao cha
+初級會計	chu ji kuai ji
+初級會計師	chu ji kuai ji shi
+初級會計職稱	chu ji kuai ji zhi cheng
+判不了	pan bu liao
+判決執行	pan jue zhi xing
+別乾淨	bie gan jing
+別的地方	bie de di fang
+別都	bie dou
+利他行爲	li ta xing wei
+利伯維爾	li bo wei er
+利多卡因	li duo ka yin
+利息率	li xi lv
+利率低	li lv di
+利率差	li lv cha
+利率市場化	li lv shi chang hua
+利率期貨	li lv qi huo
+利率水平	li lv shui ping
+利率計算	li lv ji suan
+利率調整	li lv tiao zheng
+利率風險	li lv feng xian
+刪不了	shan bu liao
+刮不乾淨	gua bu gan jing
+刮乾淨	gua gan jing
+刮刮卡	gua gua ka
+到學校	dao xue xiao
+到底是什麼	dao di shi shen me
+到校	dao xiao
+到處都	dao chu dou
+到處都是	dao chu dou shi
+到達目的	dao da mu di
+刷乾淨	shua gan jing
+刷卡	shua ka
+刷新率	shua xin lv
+刷新頻率	shua xin pin lv
+刻意地	ke yi de
+前來參加	qian lai can jia
+前短後長	qian duan hou chang
+前緣未了	qian yuan wei liao
+剛出校門	gang chu xiao men
+剛參加	gang can jia
+剩不了	sheng bu liao
+剪惡除奸	jian e chu jian
+副卡	fu ka
+副參謀長	fu can mou zhang
+副團長	fu tuan zhang
+副大隊長	fu da dui zhang
+副委員長	fu wei yuan zhang
+副局長	fu ju zhang
+副州長	fu zhou zhang
+副市長	fu shi zhang
+副廠長	fu chang zhang
+副所長	fu suo zhang
+副校長	fu xiao zhang
+副班長	fu ban zhang
+副理事長	fu li shi zhang
+副省長	fu sheng zhang
+副社長	fu she zhang
+副組長	fu zu zhang
+副縣長	fu xian zhang
+副董事長	fu dong shi zhang
+副處長	fu chu zhang
+副行長	fu hang zhang
+副連長	fu lian zhang
+副部長	fu bu zhang
+副院長	fu yuan zhang
+副隊長	fu dui zhang
+副館長	fu guan zhang
+割地求和	ge di qiu he
+割讓土地	ge rang tu di
+創造性地	chuang zao xing de
+剽竊行爲	piao qie xing wei
+劇烈地	ju lie de
+劉伯溫	liu bo wen
+劍網行動	jian wang xing dong
+功夫了得	gong fu liao de
+功率值	gong lv zhi
+功率大	gong lv da
+功率密度	gong lv mi du
+功率損失	gong lv sun shi
+功率損耗	gong lv sun hao
+功率放大	gong lv fang da
+功率放大器	gong lv fang da qi
+功率計	gong lv ji
+功率譜	gong lv pu
+功率輸出	gong lv shu chu
+功率電平	gong lv dian ping
+加不了	jia bu liao
+加入收藏	jia ru shou cang
+加塞兒	jia sai er
+加工效率	jia gong xiao lv
+加熱功率	jia re gong lv
+加速卡	jia su ka
+加速增長	jia su zeng zhang
+加速進行	jia su jin xing
+加長型	jia chang xing
+助人爲快樂之本	zhu ren wei kuai le zhi ben
+助理會計師	zhu li kuai ji shi
+助長聲勢	zhu zhang sheng shi
+努力地	nu li de
+勁舞	jing wu
+勇敢地	yong gan de
+動作協調	dong zuo xie tiao
+動地	dong di
+動態地	dong tai de
+動態調試	dong tai tiao shi
+動漫音樂	dong man yin yue
+動覺	dong jue
+勝不了	sheng bu liao
+勞動效率	lao dong xiao lv
+勞動生產率	lao dong sheng chan lv
+勸不了	quan bu liao
+勸善懲惡	quan shan cheng e
+勸善戒惡	quan shan jie e
+包乾	bao gan
+包乾兒	bao gan er
+包乾制	bao gan zhi
+包皮過長	bao pi guo chang
+包頭地區	bao tou di qu
+化學行業	hua xue hang ye
+化工行業	hua gong hang ye
+北京高校	bei jing gao xiao
+北卡羅來納	bei ka luo lai na
+北卡羅來納州	bei ka luo lai na zhou
+北地	bei di
+北庭都護府	bei ting du hu fu
+北方地區	bei fang di qu
+北校區	bei xiao qu
+北部地區	bei bu di qu
+匝地	za di
+匯業銀行	hui ye yin hang
+匯率制	hui lv zhi
+匯率制度	hui lv zhi du
+匯率問題	hui lv wen ti
+匯率差額	hui lv cha e
+匯率改革	hui lv gai ge
+匯率政策	hui lv zheng ce
+匯率調整	hui lv tiao zheng
+匯率變動	hui lv bian dong
+匯率變化	hui lv bian hua
+匯率風險	hui lv feng xian
+匿藏	ni cang
+區重點	qu zhong dian
+十一學校	shi yi xue xiao
+十分了解	shi fen liao jie
+十分便宜	shi fen pian yi
+十分嚴重	shi fen yan zhong
+十分地	shi fen de
+十分相似	shi fen xiang si
+十分重視	shi fen zhong shi
+十惡	shi e
+十惡不赦	shi e bu she
+十萬個爲什麼	shi wan ge wei shen me
+十行	shi hang
+千兆網卡	qian zhao wang ka
+千卡	qian ka
+千斤重擔	qian jin zhong dan
+千粒重	qian li zhong
+千里江陵一日還	qian li jiang ling yi ri huan
+升不了	sheng bu liao
+升調	sheng diao
+半地下室	ban di xia shi
+半島國際學校	ban dao guo ji xue xiao
+半日制學校	ban ri zhi xue xiao
+半長軸	ban chang zhou
+協助執行	xie zhu zhi xing
+協助執行通知書	xie zhu zhi xing tong zhi shu
+協調一致	xie tiao yi zhi
+協調世界時	xie tiao shi jie shi
+協調人	xie tiao ren
+協調出	xie tiao chu
+協調各方	xie tiao ge fang
+協調合作	xie tiao he zuo
+協調員	xie tiao yuan
+協調好	xie tiao hao
+協調工作	xie tiao gong zuo
+協調會	xie tiao hui
+協調會議	xie tiao hui yi
+協調系統	xie tiao xi tong
+協調者	xie tiao zhe
+協調能力	xie tiao neng li
+協調處理	xie tiao chu li
+協調解決	xie tiao jie jue
+協調運動	xie tiao yun dong
+協調配合	xie tiao pei he
+協調關係	xie tiao guan xi
+南亞地區	nan ya di qu
+南京銀行	nan jing yin hang
+南充地區	nan chong di qu
+南北長	nan bei chang
+南卡羅來納	nan ka luo lai na
+南卡羅來納州	nan ka luo lai na zhou
+南奧塞梯	nan ao sai ti
+南寧地區	nan ning di qu
+南平地區	nan ping di qu
+南方地區	nan fang di qu
+南朝梁	nan chao liang
+南朝鮮	nan chao xian
+南校區	nan xiao qu
+南樂縣	nan le xian
+南通地區	nan tong di qu
+南部地區	nan bu di qu
+南陽地區	nan yang di qu
+博客地址	bo ke di zhi
+博採衆長	bo cai zhong chang
+博樂市	bo le shi
+占主導地位	zhan zhu dao di wei
+卡丁車	ka ding che
+卡介苗	ka jie miao
+卡他	ka ta
+卡位	ka wei
+卡倫	ka lun
+卡內基	ka nei ji
+卡其	ka qi
+卡其布	ka qi bu
+卡其褲	ka qi ku
+卡具	qia ju
+卡到	ka dao
+卡卡	ka ka
+卡司	ka si
+卡哇伊	ka wa yi
+卡啦	ka la
+卡地亞	ka di ya
+卡塔尼亞	ka ta ni ya
+卡塔爾	ka ta er
+卡夫卡	ka fu ka
+卡宴	ka yan
+卡尺	ka chi
+卡巴斯基	ka ba si ji
+卡布其諾	ka bu qi nuo
+卡布奇諾	ka bu qi nuo
+卡帕	ka pa
+卡帶	ka dai
+卡帶機	ka dai ji
+卡座	ka zuo
+卡式	ka shi
+卡式錄音機	ka shi lu yin ji
+卡得	ka de
+卡恩	ka en
+卡拉	ka la
+卡拉什尼科夫	ka la shi ni ke fu
+卡拉卡斯	ka la ka si
+卡拉奇	ka la qi
+卡拉揚	ka la yang
+卡拉膠	ka la jiao
+卡拉馬佐夫兄弟	ka la ma zuo fu xiong di
+卡斯特羅	ka si te luo
+卡桑德拉	ka sang de la
+卡槽	ka cao
+卡殼	qia ke
+卡池	ka chi
+卡洛斯	ka luo si
+卡爾	ka er
+卡爾文	ka er wen
+卡爾森	ka er sen
+卡片	ka pian
+卡片式	ka pian shi
+卡片機	ka pian ji
+卡片櫃	ka pian gui
+卡片盒	ka pian he
+卡片目錄	ka pian mu lu
+卡片相機	ka pian xiang ji
+卡片碼	ka pian ma
+卡片箱	ka pian xiang
+卡片軟體	ka pian ruan ti
+卡牌	ka pai
+卡特	ka te
+卡特爾	ka te er
+卡珊德拉	ka shan de la
+卡紙	ka zhi
+卡美洛	ka mei luo
+卡耐基	ka nai ji
+卡薩布蘭卡	ka sa bu lan ka
+卡薩諾瓦	ka sa nuo wa
+卡號	ka hao
+卡西歐	ka xi ou
+卡規	ka gui
+卡諾	ka nuo
+卡賓槍	ka bin qiang
+卡路里	ka lu li
+卡車	ka che
+卡車司機	ka che si ji
+卡車工	ka che gong
+卡農	ka nong
+卡迪拉克	ka di la ke
+卡通	ka tong
+卡通世界	ka tong shi jie
+卡通人物	ka tong ren wu
+卡通劇	ka tong ju
+卡通動漫	ka tong dong man
+卡通動畫	ka tong dong hua
+卡通圖案	ka tong tu an
+卡通形象	ka tong xing xiang
+卡通影片	ka tong ying pian
+卡通漫畫	ka tong man hua
+卡通片	ka tong pian
+卡通畫	ka tong hua
+卡通造型	ka tong zao xing
+卡通電影	ka tong dian ying
+卡通頭像	ka tong tou xiang
+卡達	ka da
+卡里	ka li
+卡鉗	ka qian
+卡門	ka men
+卡關	ka guan
+卡頓	ka dun
+卡點	ka dian
+印刷行業	yin shua hang ye
+印地語	yin di yu
+印度音樂	yin du yin yue
+危地馬拉	wei di ma la
+危害行爲	wei hai xing wei
+危機重重	wei ji chong chong
+危重	wei zhong
+危重病人	wei zhong bing ren
+危險地區	wei xian di qu
+即將舉行	ji jiang ju xing
+即期匯率	ji qi hui lv
+即溶咖啡	ji rong ka fei
+即行	ji xing
+即飲咖啡	ji yin ka fei
+原創音樂	yuan chuang yin yue
+原地打轉	yuan di da zhuan
+原發性進行性失語	yuan fa xing jin xing xing shi yu
+去不了	qu bu liao
+去學校	qu xue xiao
+去旅行	qu lv xing
+去的地方	qu de di fang
+去睡覺	qu shui jiao
+去聽音樂	qu ting yin yue
+去調節	qu tiao jie
+去重	qu chong
+參加一下	can jia yi xia
+參加下	can jia xia
+參加世界	can jia shi jie
+參加了	can jia le
+參加人	can jia ren
+參加人員	can jia ren yuan
+參加人數	can jia ren shu
+參加全國	can jia quan guo
+參加到	can jia dao
+參加勞動	can jia lao dong
+參加北京	can jia bei jing
+參加國	can jia guo
+參加國際	can jia guo ji
+參加培訓	can jia pei xun
+參加奧運會	can jia ao yun hui
+參加婚禮	can jia hun li
+參加完	can jia wan
+參加宴會	can jia yan hui
+參加明年	can jia ming nian
+參加比賽	can jia bi sai
+參加爲	can jia wei
+參加獎	can jia jiang
+參加的	can jia de
+參加競選	can jia jing xuan
+參加考試	can jia kao shi
+參加聚會	can jia ju hui
+參加舞會	can jia wu hui
+參加複試	can jia fu shi
+參加訴訟	can jia su song
+參加這個	can jia zhe ge
+參加運動	can jia yun dong
+參加過	can jia guo
+參加革命	can jia ge ming
+參加黑社會性質組織罪	can jia hei she hui xing zhi zu zhi zui
+參奏	can zou
+參審	can shen
+參戰國	can zhan guo
+參拍	can pai
+參數方程	can shu fang cheng
+參照物	can zhao wu
+參照系	can zhao xi
+參考依據	can kao yi ju
+參考信息	can kao xin xi
+參考值	can kao zhi
+參考價	can kao jia
+參考價值	can kao jia zhi
+參考參考	can kao can kao
+參考報價	can kao bao jia
+參考座標	can kao zuo biao
+參考性	can kao xing
+參考意義	can kao yi yi
+參考意見	can kao yi jian
+參考手冊	can kao shou ce
+參考數據	can kao shu ju
+參考文檔	can kao wen dang
+參考時間	can kao shi jian
+參考書目	can kao shu mu
+參考書籍	can kao shu ji
+參考材料	can kao cai liao
+參考標準	can kao biao zhun
+參考模型	can kao mo xing
+參考法	can kao fa
+參考消息	can kao xiao xi
+參考答案	can kao da an
+參考系	can kao xi
+參考表	can kao biao
+參考讀物	can kao du wu
+參考點	can kao dian
+參與世界	can yu shi jie
+參與了	can yu le
+參與人員	can yu ren yuan
+參與其中	can yu qi zhong
+參與分紅	can yu fen hong
+參與分配	can yu fen pei
+參與到	can yu dao
+參與制	can yu zhi
+參與學習	can yu xue xi
+參與度	can yu du
+參與式	can yu shi
+參與性	can yu xing
+參與感	can yu gan
+參與投資	can yu tou zi
+參與政治	can yu zheng zhi
+參與權	can yu quan
+參與的	can yu de
+參與研究	can yu yan jiu
+參與程度	can yu cheng du
+參與管理	can yu guan li
+參與組建	can yu zu jian
+參與討論	can yu tao lun
+參與訴訟	can yu su song
+參與賭博	can yu du bo
+參與這項	can yu zhe xiang
+參與遊戲	can yu you xi
+參與過	can yu guo
+參茸	shen rong
+參薯	shen shu
+參觀團	can guan tuan
+參訪	can fang
+參試	can shi
+參詳	can xiang
+參謀總長	can mou zong zhang
+參謀部	can mou bu
+參賽權	can sai quan
+參贊大臣	can zan da chen
+參選人	can xuan ren
+參量	can liang
+參院	can yuan
+又不着急	you bu zhao ji
+又似乎	you si hu
+又便宜	you pian yi
+又睡不着	you shui bu zhao
+又睡着了	you shui zhao le
+又細又長	you xi you chang
+又覺得	you jue de
+又重新	you chong xin
+及時調整	ji shi tiao zheng
+及時調節	ji shi tiao jie
+反其道而行之	fan qi dao er xing zhi
+反射率	fan she lv
+反對稱	fan dui chen
+反對稱	fan dui cheng
+反導彈	fan dao dan
+反常行爲	fan chang xing wei
+反彈力	fan tan li
+反社會行爲	fan she hui xing wei
+反而覺得	fan er jue de
+反艦導彈	fan jian dao dan
+反覆強調	fan fu qiang diao
+反調	fan diao
+取不了	qu bu liao
+取行李	qu xing li
+受不了了	shou bu liao le
+受到尊重	shou dao zun zhong
+受到重視	shou dao zhong shi
+受孕率	shou yun lv
+受災地區	shou zai di qu
+受胎率	shou tai lv
+受重視	shou zhong shi
+口乾	kou gan
+口味重	kou wei zhong
+古典樂	gu dian yue
+古地圖	gu di tu
+古怪地	gu guai de
+古木參天	gu mu can tian
+古玩收藏	gu wan shou cang
+另有目的	ling you mu di
+另行通知	ling xing tong zhi
+只參加	zhi can jia
+只增長	zhi zeng zhang
+只爭朝夕	zhi zheng zhao xi
+只進行	zhi jin xing
+叫地不靈	jiao di bu ling
+可不行	ke bu xing
+可以自行	ke yi zi xing
+可以進行	ke yi jin xing
+可供參考	ke gong can kao
+可供執行	ke gong zhi xing
+可供執行的	ke gong zhi xing de
+可卡因	ke ka yin
+可參考的	ke can kao de
+可執行文件	ke zhi xing wen jian
+可執行程序	ke zhi xing cheng xu
+可執行財產	ke zhi xing cai chan
+可察覺	ke cha jue
+可延長	ke yan chang
+可樂定	ke le ding
+可樂餅	ke le bing
+可能覺得	ke neng jue de
+可能都	ke neng dou
+可行不	ke xing bu
+可行之道	ke xing zhi dao
+可行化	ke xing hua
+可行嗎	ke xing ma
+可行性報告	ke xing xing bao gao
+可行性研究	ke xing xing yan jiu
+可行性研究報告	ke xing xing yan jiu bao gao
+可行的	ke xing de
+可行解	ke xing jie
+可調式	ke tiao shi
+可調整	ke tiao zheng
+可調節	ke tiao jie
+可變長度	ke bian chang du
+可運行的	ke yun xing de
+可都	ke dou
+可都是	ke dou shi
+可重複	ke chong fu
+可重複性	ke chong fu xing
+可長可短	ke chang ke duan
+可靠地	ke kao de
+台州	tai zhou
+司務長	si wu zhang
+司法部部長	si fa bu bu zhang
+司法部長	si fa bu zhang
+司法院長	si fa yuan zhang
+各個地區	ge ge di qu
+各個地方	ge ge di fang
+各個學校	ge ge xue xiao
+各取所長	ge qu suo chang
+各地區	ge di qu
+各地方	ge di fang
+各大銀行	ge da yin hang
+各大高校	ge da gao xiao
+各學校	ge xue xiao
+各校	ge xiao
+各行	ge hang
+各行其道	ge xing qi dao
+各行業	ge hang ye
+各院校	ge yuan xiao
+各高校	ge gao xiao
+合作銀行	he zuo yin hang
+合成音樂	he cheng yin yue
+合法地	he fa de
+合法地位	he fa di wei
+合法行爲	he fa xing wei
+合理地	he li de
+合理調整	he li tiao zheng
+合理調節	he li tiao jie
+合衆銀行	he zhong yin hang
+吉安地區	ji an di qu
+同地	tong di
+同性性行爲	tong xing xing xing wei
+同性戀行爲	tong xing lian xing wei
+同惡相求	tong e xiang qiu
+同惡相濟	tong e xiang ji
+同期增長	tong qi zeng zhang
+同樣重要	tong yang zhong yao
+同步執行	tong bu zhi xing
+同步增長	tong bu zeng zhang
+同步進行	tong bu jin xing
+同等地位	tong deng di wei
+同等重要	tong deng zhong yao
+同行評議	tong hang ping yi
+同重	tong zhong
+名人傳記	ming ren chuan ji
+名人傳記	ming ren zhuan ji
+名地	ming di
+名校	ming xiao
+名義利率	ming yi li lv
+名義匯率	ming yi hui lv
+名譽會長	ming yu hui zhang
+向上調整	xiang shang tiao zheng
+向下調整	xiang xia tiao zheng
+向來都是	xiang lai dou shi
+向前行駛	xiang qian xing shi
+向地	xiang di
+向地面	xiang di mian
+向銀行	xiang yin hang
+君住長江尾	jun zhu chang jiang wei
+君子生非異也	jun zi xing fei yi ye
+含糊地	han hu de
+含蓄地	han xu de
+吳伯雄	wu bo xiong
+吸乾	xi gan
+吸地	xi di
+吹乾	chui gan
+吹吹空調	chui chui kong tiao
+吹奏樂	chui zou yue
+吹彈得破	chui tan de po
+吹拉彈唱	chui la tan chang
+告家長	gao jia zhang
+周口地區	zhou kou di qu
+味覺的	wei jue de
+呼吸調節器	hu xi tiao jie qi
+和樂器	he yue qi
+和田地區	he tian di qu
+咖啡人	ka fei ren
+咖啡伴侶	ka fei ban lv
+咖啡和茶	ka fei he cha
+咖啡壺	ka fei hu
+咖啡室	ka fei shi
+咖啡屋	ka fei wu
+咖啡師	ka fei shi
+咖啡廳裏	ka fei ting li
+咖啡杯	ka fei bei
+咖啡樹	ka fei shu
+咖啡機	ka fei ji
+咖啡渣	ka fei zha
+咖啡粉	ka fei fen
+咖啡色系	ka fei se xi
+咖啡茶	ka fei cha
+咖啡荳	ka fei dou
+咖啡豆	ka fei dou
+咖啡酸	ka fei suan
+咖啡飲料	ka fei yin liao
+咖啡館兒	ka fei guan er
+咸寧地區	xian ning di qu
+咸陽地區	xian yang di qu
+品行不良	pin xing bu liang
+品行優良	pin xing you liang
+品行好	pin xing hao
+品行業	pin hang ye
+哇哇地	wa wa de
+哈伯瑪斯	ha bo ma si
+哈利伯頓	ha li bo dun
+哈密地區	ha mi di qu
+哥倫比亞咖啡	ge lun bi ya ka fei
+哪個朝代	na ge chao dai
+哪個模板	na ge mo ban
+哪個模板	na ge mu ban
+哪所學校	na suo xue xiao
+哪用得着	na yong de zhao
+哭天喊地	ku tian han di
+哽塞	geng se
+唐卡	tang ka
+唐太宗徵高句麗	tang tai zong zheng gao gou li
+唐山地區	tang shan di qu
+唐山地震	tang shan di zhen
+唐朝人	tang chao ren
+唯見長江天際流	wei jian chang jiang tian ji liu
+唱不了	chang bu liao
+唱高調兒	chang gao diao er
+商丘地區	shang qiu di qu
+商人銀行	shang ren yin hang
+商務參贊	shang wu can zan
+商務旅行	shang wu lv xing
+商務部長	shang wu bu zhang
+商工職業學校	shang gong zhi ye xue xiao
+商朝人	shang chao ren
+商校	shang xiao
+商業學校	shang ye xue xiao
+商業專科學校	shang ye zhuan ke xue xiao
+商業會計	shang ye kuai ji
+商業目的	shang ye mu di
+商業職業學校	shang ye zhi ye xue xiao
+商業行爲	shang ye xing wei
+商業銀行法	shang ye yin hang fa
+商業銀行風險管理	shang ye yin hang feng xian guan li
+商科院校	shang ke yuan xiao
+商船海事職業學校	shang chuan hai shi zhi ye xue xiao
+商都	shang du
+商都縣	shang du xian
+啊什麼	a shen me
+問卷大調查	wen juan da diao cha
+問卷調查表	wen juan diao cha biao
+問我爲什麼	wen wo wei shen me
+問題行爲	wen ti xing wei
+問題重重	wen ti chong chong
+啓動不了	qi dong bu liao
+啓明學校	qi ming xue xiao
+啓聰學校	qi cong xue xiao
+啞彈	ya dan
+啤酒行業	pi jiu hang ye
+啥也幹不了	sha ye gan bu liao
+啥都	sha dou
+啦啦隊長	la la dui zhang
+喃喃地	nan nan de
+善惡	shan e
+善惡不分	shan e bu fen
+善惡到頭終有報	shan e dao tou zhong you bao
+善自保重	shan zi bao zhong
+喜憂參半	xi you can ban
+喜歡音樂	xi huan yin yue
+喝不了	he bu liao
+喝不着	he bu zhao
+喝黑咖啡	he hei ka fei
+喟然長嘆	kui ran chang tan
+喫不着	chi bu zhao
+喫乾飯	chi gan fan
+喫了蜜蜂兒屎似的	chi le mi feng er shi si de
+喫拿卡要	chi na qia yao
+喫阿膠	chi e jiao
+喫飯睡覺	chi fan shui jiao
+單位地址	dan wei di zhi
+單位重量	dan wei zhong liang
+單位長度	dan wei chang du
+單元頻率	dan yuan pin lv
+單向行駛	dan xiang xing shi
+單步執行	dan bu zhi xing
+單獨地	dan du de
+單獨行動	dan du xing dong
+單線行駛	dan xian xing shi
+單調乏味	dan diao fa wei
+單調無味	dan diao wu wei
+嗅覺作用	xiu jue zuo yong
+嗅覺喪失	xiu jue sang shi
+嗅覺感受器	xiu jue gan shou qi
+嗅覺敏銳	xiu jue min rui
+嗅覺的	xiu jue de
+嗖地	sou de
+嘉興地區	jia xing di qu
+嘩嘩地流	hua hua de liu
+嘲諷地	chao feng de
+嘿嘿地笑	hei hei de xiao
+器材行	qi cai hang
+器樂曲	qi yue qu
+噴霧乾燥	pen wu gan zao
+嚥不了	yan bu liao
+嚴不嚴重	yan bu yan zhong
+嚴惡	yan e
+嚴格地	yan ge de
+嚴格地說	yan ge de shuo
+嚴格地講	yan ge de jiang
+嚴肅音樂	yan su yin yue
+嚴重不足	yan zhong bu zu
+嚴重了	yan zhong le
+嚴重事故	yan zhong shi gu
+嚴重傷害	yan zhong shang hai
+嚴重危害	yan zhong wei hai
+嚴重危險	yan zhong wei xian
+嚴重受損	yan zhong shou sun
+嚴重問題	yan zhong wen ti
+嚴重嗎	yan zhong ma
+嚴重困難	yan zhong kun nan
+嚴重失實	yan zhong shi shi
+嚴重失真	yan zhong shi zhen
+嚴重失職	yan zhong shi zhi
+嚴重失誤	yan zhong shi wu
+嚴重威脅	yan zhong wei xie
+嚴重情況	yan zhong qing kuang
+嚴重損失	yan zhong sun shi
+嚴重損害	yan zhong sun hai
+嚴重摧殘	yan zhong cui can
+嚴重時	yan zhong shi
+嚴重污染	yan zhong wu ran
+嚴重犯罪	yan zhong fan zui
+嚴重疾病	yan zhong ji bing
+嚴重的	yan zhong de
+嚴重的錯誤	yan zhong de cuo wu
+嚴重破壞	yan zhong po huai
+嚴重程度	yan zhong cheng du
+嚴重缺乏	yan zhong que fa
+嚴重衰退	yan zhong shuai tui
+嚴重警告	yan zhong jing gao
+嚴重超標	yan zhong chao biao
+嚴重違法行爲	yan zhong wei fa xing wei
+嚴重錯誤	yan zhong cuo wu
+嚴重關切	yan zhong guan qie
+四國銀行	si guo yin hang
+四國銀行團	si guo yin hang tuan
+四大名校	si da ming xiao
+四大名著	si da ming zhu
+四大會計師事務所	si da kuai ji shi shi wu suo
+四大銀行	si da yin hang
+四川地震	si chuan di zhen
+四川大地震	si chuan da di zhen
+四川音樂學院	si chuan yin yue xue yuan
+四平地區	si ping di qu
+四旋翼飛行器	si xuan yi fei xing qi
+四校	si xiao
+四海工業專科學校	si hai gong ye zhuan ke xue xiao
+四軸飛行器	si zhou fei xing qi
+四重	si chong
+四重唱	si chong chang
+回不了	hui bu liao
+回信地址	hui xin di zhi
+回學校	hui xue xiao
+回家反省	hui jia fan xing
+回彈	hui tan
+回收率	hui shou lv
+回旋餘地	hui xuan yu di
+回母校	hui mu xiao
+回籠覺	hui long jiao
+回調函數	hui diao han shu
+回頭率	hui tou lv
+因爲什麼	yin wei shen me
+囤貨	tun huo
+困到不行	kun dao bu xing
+固原地區	gu yuan di qu
+固定匯率制	gu ding hui lv zhi
+固定長度	gu ding chang du
+固定頻率	gu ding pin lv
+固有頻率	gu you pin lv
+圈地運動	quan di yun dong
+國內發行	guo nei fa xing
+國內著名	guo nei zhu ming
+國內銀行	guo nei yin hang
+國務部長	guo wu bu zhang
+國外銀行	guo wai yin hang
+國家地震局	guo jia di zhen ju
+國家級重點	guo jia ji zhong dian
+國家行政	guo jia xing zheng
+國家行政學院	guo jia xing zheng xue yuan
+國家行政機關	guo jia xing zheng ji guan
+國家行爲	guo jia xing wei
+國家重點學科	guo jia zhong dian xue ke
+國家重點實驗室	guo jia zhong dian shi yan shi
+國家銀行	guo jia yin hang
+國家開發銀行	guo jia kai fa yin hang
+國有商業銀行	guo you shang ye yin hang
+國有土地使用權	guo you tu di shi yong quan
+國樂團	guo yue tuan
+國樂社	guo yue she
+國民學校	guo min xue xiao
+國際地位	guo ji di wei
+國際學校	guo ji xue xiao
+國際復興開發銀行	guo ji fu xing kai fa yin hang
+國際旅行社	guo ji lv xing she
+國際會計	guo ji kuai ji
+國際會計準則	guo ji kuai ji zhun ze
+國際著名	guo ji zhu ming
+國際都市	guo ji du shi
+國際銀行	guo ji yin hang
+國際電話信用卡	guo ji dian hua xin yong ka
+圍地	wei di
+圓不了	yuan bu liao
+圖坦卡蒙	tu tan ka meng
+圖坦卡門	tu tan ka men
+圖形卡	tu xing ka
+圖書發行	tu shu fa xing
+圖書行業	tu shu hang ye
+土地上	tu di shang
+土地交易	tu di jiao yi
+土地佔有	tu di zhan you
+土地使用	tu di shi yong
+土地使用權	tu di shi yong quan
+土地使用權出讓	tu di shi yong quan chu rang
+土地使用稅	tu di shi yong shui
+土地使用證	tu di shi yong zheng
+土地價格	tu di jia ge
+土地公公	tu di gong gong
+土地出讓金	tu di chu rang jin
+土地分配	tu di fen pei
+土地利用規劃	tu di li yong gui hua
+土地制度	tu di zhi du
+土地問題	tu di wen ti
+土地國有化	tu di guo you hua
+土地增值	tu di zeng zhi
+土地局	tu di ju
+土地後	tu di hou
+土地成本	tu di cheng ben
+土地所有	tu di suo you
+土地所有人	tu di suo you ren
+土地所有制	tu di suo you zhi
+土地承包經營權	tu di cheng bao jing ying quan
+土地收入	tu di shou ru
+土地改良	tu di gai liang
+土地改革運動	tu di gai ge yun dong
+土地政策	tu di zheng ce
+土地整理	tu di zheng li
+土地權	tu di quan
+土地權屬	tu di quan shu
+土地爺	tu di ye
+土地產權	tu di chan quan
+土地用途	tu di yong tu
+土地的	tu di de
+土地神	tu di shen
+土地管理法	tu di guan li fa
+土地肥沃	tu di fei wo
+土地荒漠化	tu di huang mo hua
+土地補償費	tu di bu chang fei
+土地規劃	tu di gui hua
+土地證	tu di zheng
+土地資產	tu di zi chan
+土地轉讓	tu di zhuan rang
+土地革命	tu di ge ming
+土地革命戰爭	tu di ge ming zhan zheng
+土耳其咖啡	tu er qi ka fei
+土著人	tu zhu ren
+在京舉行	zai jing ju xing
+在做什麼	zai zuo shen me
+在出差	zai chu chai
+在參加	zai can jia
+在參與	zai can yu
+在咖啡館	zai ka fei guan
+在地	zai di
+在地上	zai di shang
+在地下	zai di xia
+在地下室	zai di xia shi
+在地圖	zai di tu
+在地址欄	zai di zhi lan
+在地方	zai di fang
+在地球	zai di qiu
+在地理	zai di li
+在地面	zai di mian
+在執行	zai zhi xing
+在增長	zai zeng zhang
+在大陸	zai da lu
+在學校	zai xue xiao
+在強調	zai qiang diao
+在成都	zai cheng du
+在成長	zai cheng zhang
+在旅行中	zai lv xing zhong
+在會計	zai kuai ji
+在本地	zai ben di
+在校	zai xiao
+在校內	zai xiao nei
+在校園	zai xiao yuan
+在校園內	zai xiao yuan nei
+在校學生	zai xiao xue sheng
+在校生	zai xiao sheng
+在流行	zai liu xing
+在深圳	zai shen zhen
+在漫長	zai man chang
+在琢磨	zai zhuo mo
+在琢磨	zai zuo mo
+在生長	zai sheng zhang
+在當地	zai dang di
+在發行	zai fa xing
+在睡覺	zai shui jiao
+在線調查	zai xian diao cha
+在線音樂	zai xian yin yue
+在舉行	zai ju xing
+在航行中	zai hang xing zhong
+在著名	zai zhu ming
+在行業	zai hang ye
+在行駛中	zai xing shi zhong
+在西藏	zai xi zang
+在調整	zai tiao zheng
+在調查	zai diao cha
+在進行	zai jin xing
+在進行中	zai jin xing zhong
+在運行	zai yun xing
+在那遙遠的地方	zai na yao yuan de di fang
+在重慶	zai chong qing
+在銀行	zai yin hang
+在銀行間	zai yin hang jian
+在長安街	zai chang an jie
+在長期	zai chang qi
+在長江	zai chang jiang
+在音樂	zai yin yue
+在飛行	zai fei xing
+在飛行中	zai fei xing zhong
+在高校	zai gao xiao
+地三鮮	di san xian
+地上莖	di shang jing
+地下二層	di xia er ceng
+地下倉庫	di xia cang ku
+地下偶像	di xia ou xiang
+地下商場	di xia shang chang
+地下墓穴	di xia mu xue
+地下室裏	di xia shi li
+地下宮殿	di xia gong dian
+地下害蟲	di xia hai chong
+地下工程	di xia gong cheng
+地下掩體	di xia yan ti
+地下暗河	di xia an he
+地下核爆炸	di xia he bao zha
+地下核試驗	di xia he shi yan
+地下河	di xia he
+地下活動	di xia huo dong
+地下管道	di xia guan dao
+地下簽賭	di xia qian du
+地下組織	di xia zu zhi
+地下車位	di xia che wei
+地下軍	di xia jun
+地下通匯	di xia tong hui
+地下通道	di xia tong dao
+地下鐵路	di xia tie lu
+地下鐵道	di xia tie dao
+地下開採	di xia kai cai
+地下黨	di xia dang
+地中	di zhong
+地中海氣候	di zhong hai qi hou
+地主隊	di zhu dui
+地主階級	di zhu jie ji
+地仙	di xian
+地位低下	di wei di xia
+地位級	di wei ji
+地位高	di wei gao
+地光	di guang
+地勢圖	di shi tu
+地勤人員	di qin ren yuan
+地區化	di qu hua
+地區名	di qu ming
+地區差價	di qu cha jia
+地區政府	di qu zheng fu
+地區法院	di qu fa yuan
+地區的	di qu de
+地區級	di qu ji
+地區經濟	di qu jing ji
+地區衝突	di qu chong tu
+地區醫院	di qu yi yuan
+地區黨	di qu dang
+地圖冊	di tu ce
+地圖學	di tu xue
+地圖定位	di tu ding wei
+地圖工具	di tu gong ju
+地圖應用	di tu ying yong
+地圖投影	di tu tou ying
+地圖製圖	di tu zhi tu
+地圖開發	di tu kai fa
+地圖集	di tu ji
+地圖類	di tu lei
+地址吧	di zhi ba
+地址庫	di zhi ku
+地址映射	di zhi ying she
+地址的轉換	di zhi de zhuan huan
+地址空間	di zhi kong jian
+地址總線	di zhi zong xian
+地址解析協議	di zhi jie xi xie yi
+地堡	di bao
+地塞米松	di sai mi song
+地壇	di tan
+地壓	di ya
+地壟	di long
+地委	di wei
+地學	di xue
+地對地	di dui di
+地對空	di dui kong
+地層學	di ceng xue
+地市級	di shi ji
+地幔	di man
+地平	di ping
+地底下	di di xia
+地廣	di guang
+地形圖	di xing tu
+地心吸力	di xin xi li
+地心說	di xin shuo
+地拉那	di la na
+地接	di jie
+地推	di tui
+地攤兒	di tan er
+地方主義	di fang zhu yi
+地方人民政府	di fang ren min zheng fu
+地方保護	di fang bao hu
+地方保護主義	di fang bao hu zhu yi
+地方停車	di fang ting che
+地方勢力	di fang shi li
+地方化	di fang hua
+地方可以	di fang ke yi
+地方各級	di fang ge ji
+地方國營	di fang guo ying
+地方多	di fang duo
+地方大	di fang da
+地方官吏	di fang guan li
+地方官員	di fang guan yuan
+地方官職位	di fang guan zhi wei
+地方工業	di fang gong ye
+地方建設	di fang jian she
+地方性斑疹傷寒	di fang xing ban zhen shang han
+地方性法規	di fang xing fa gui
+地方武裝	di fang wu zhuang
+地方民族主義	di fang min zu zhu yi
+地方法	di fang fa
+地方法規	di fang fa gui
+地方當局	di fang dang ju
+地方病	di fang bing
+地方經濟發展	di fang jing ji fa zhan
+地方臺	di fang tai
+地方菜	di fang cai
+地方行政	di fang xing zheng
+地方誌	di fang zhi
+地方軍	di fang jun
+地方選舉	di fang xuan ju
+地方部隊	di fang bu dui
+地方電視臺	di fang dian shi tai
+地方風味	di fang feng wei
+地板磚	di ban zhuan
+地板革	di ban ge
+地核	di he
+地毯式轟炸	di tan shi hong zha
+地氣	di qi
+地波	di bo
+地溝油	di gou you
+地溫	di wen
+地滾球	di gun qiu
+地火	di huo
+地熱能	di re neng
+地熱資源	di re zi yuan
+地爐	di lu
+地物	di wu
+地球上	di qiu shang
+地球上的生物	di qiu shang de sheng wu
+地球化學	di qiu hua xue
+地球同步軌道	di qiu tong bu gui dao
+地球大氣	di qiu da qi
+地球家園	di qiu jia yuan
+地球引力	di qiu yin li
+地球往事	di qiu wang shi
+地球物理	di qiu wu li
+地球物理學	di qiu wu li xue
+地球生命	di qiu sheng ming
+地球磁場	di qiu ci chang
+地球空間	di qiu kong jian
+地球自轉	di qiu zi zhuan
+地球衛士	di qiu wei shi
+地球表面	di qiu biao mian
+地球軌道	di qiu gui dao
+地球靜止軌道	di qiu jing zhi gui dao
+地理上	di li shang
+地理信息	di li xin xi
+地理信息系統	di li xin xi xi tong
+地理優勢	di li you shi
+地理分佈	di li fen bu
+地理因素	di li yin su
+地理圖	di li tu
+地理大發現	di li da fa xian
+地理學家	di li xue jia
+地理學科	di li xue ke
+地理定位	di li ding wei
+地理志	di li zhi
+地理教學	di li jiao xue
+地理書	di li shu
+地理極	di li ji
+地理知識	di li zhi shi
+地理科學	di li ke xue
+地理系	di li xi
+地理編碼	di li bian ma
+地理課	di li ke
+地瓜湯	di gua tang
+地產稅	di chan shui
+地磁暴	di ci bao
+地礦	di kuang
+地神	di shen
+地空導彈	di kong dao dan
+地級	di ji
+地網	di wang
+地線	di xian
+地緣政治	di yuan zheng zhi
+地縫	di feng
+地膜	di mo
+地臺	di tai
+地表水	di biao shui
+地西泮	di xi pan
+地貌學	di mao xue
+地質圖	di zhi tu
+地質學家	di zhi xue jia
+地質年代	di zhi nian dai
+地速	di su
+地道戰	di dao zhan
+地邊	di bian
+地錢	di qian
+地陪	di pei
+地雷戰	di lei zhan
+地雷陣	di lei zhen
+地震中	di zhen zhong
+地震出版社	di zhen chu ban she
+地震區	di zhen qu
+地震學	di zhen xue
+地震學家	di zhen xue jia
+地震波	di zhen bo
+地震活動帶	di zhen huo dong dai
+地震烈度	di zhen lie du
+地震預報	di zhen yu bao
+地震預警	di zhen yu jing
+地面上	di mian shang
+地面下	di mian xia
+地面層	di mian ceng
+地面戰	di mian zhan
+地面控制	di mian kong zhi
+地面核爆炸	di mian he bao zha
+地面氣壓	di mian qi ya
+地面水	di mian shui
+地面溫度	di mian wen du
+地面灌溉	di mian guan gai
+地面球	di mian qiu
+地面站	di mian zhan
+地面部隊	di mian bu dui
+地面零點	di mian ling dian
+地鼠	di shu
+坎特伯雷	kan te bo lei
+坎特伯雷故事集	kan te bo lei gu shi ji
+坐不了	zuo bu liao
+坐的地方	zuo de di fang
+坦率地	tan shuai de
+坦率地說	tan shuai de shuo
+坦率地講	tan shuai de jiang
+垃圾	la ji
+垃圾	le se
+垃圾信息	la ji xin xi
+垃圾信息	le se xin xi
+垃圾債券	la ji zhai quan
+垃圾債券	le se zhai quan
+垃圾分類	la ji fen lei
+垃圾分類	le se fen lei
+垃圾啊	la ji a
+垃圾啊	le se a
+垃圾回收	la ji hui shou
+垃圾回收	le se hui shou
+垃圾回收器	la ji hui shou qi
+垃圾回收器	le se hui shou qi
+垃圾回收機制	la ji hui shou ji zhi
+垃圾回收機制	le se hui shou ji zhi
+垃圾坑	la ji keng
+垃圾坑	le se keng
+垃圾堆	la ji dui
+垃圾堆	le se dui
+垃圾場	la ji chang
+垃圾場	le se chang
+垃圾子母車	la ji zi mu che
+垃圾子母車	le se zi mu che
+垃圾山	la ji shan
+垃圾山	le se shan
+垃圾工	la ji gong
+垃圾工	le se gong
+垃圾帶	la ji dai
+垃圾帶	le se dai
+垃圾廣告	la ji guang gao
+垃圾廣告	le se guang gao
+垃圾收集	la ji shou ji
+垃圾收集	le se shou ji
+垃圾收集器	la ji shou ji qi
+垃圾收集器	le se shou ji qi
+垃圾文件	la ji wen jian
+垃圾文件	le se wen jian
+垃圾桶	la ji tong
+垃圾桶	le se tong
+垃圾桶內	la ji tong nei
+垃圾桶內	le se tong nei
+垃圾桶裏	la ji tong li
+垃圾桶裏	le se tong li
+垃圾污染	la ji wu ran
+垃圾污染	le se wu ran
+垃圾清理	la ji qing li
+垃圾清理	le se qing li
+垃圾清運	la ji qing yun
+垃圾清運	le se qing yun
+垃圾焚化爐	la ji fen hua lu
+垃圾焚化爐	le se fen hua lu
+垃圾焚燒	la ji fen shao
+垃圾焚燒	le se fen shao
+垃圾發電	la ji fa dian
+垃圾發電	le se fa dian
+垃圾相	la ji xiang
+垃圾相	le se xiang
+垃圾站	la ji zhan
+垃圾站	le se zhan
+垃圾筒	la ji tong
+垃圾筒	le se tong
+垃圾箱	la ji xiang
+垃圾箱	le se xiang
+垃圾簍	la ji lou
+垃圾簍	le se lou
+垃圾股	la ji gu
+垃圾股	le se gu
+垃圾處理	la ji chu li
+垃圾處理	le se chu li
+垃圾處置	la ji chu zhi
+垃圾處置	le se chu zhi
+垃圾蟲	la ji chong
+垃圾蟲	le se chong
+垃圾袋	la ji dai
+垃圾袋	le se dai
+垃圾車	la ji che
+垃圾車	le se che
+垃圾郵件	la ji you jian
+垃圾郵件	le se you jian
+垃圾量	la ji liang
+垃圾量	le se liang
+垃圾電郵	la ji dian you
+垃圾電郵	le se dian you
+垃圾食品	la ji shi pin
+垃圾食品	le se shi pin
+垃圾食物	la ji shi wu
+垃圾食物	le se shi wu
+埃塞	ai sai
+埃塞俄比亞	ai sai e bi ya
+埃塞俄比亞人	ai sai e bi ya ren
+埋入地下	mai ru di xia
+城市商業銀行	cheng shi shang ye yin hang
+執法行爲	zhi fa xing wei
+執着追求	zhi zhuo zhui qiu
+執行上	zhi xing shang
+執行主任	zhi xing zhu ren
+執行主席	zhi xing zhu xi
+執行主編	zhi xing zhu bian
+執行主體	zhi xing zhu ti
+執行人	zhi xing ren
+執行人員	zhi xing ren yuan
+執行任務	zhi xing ren wu
+執行公務	zhi xing gong wu
+執行刑罰	zhi xing xing fa
+執行力度	zhi xing li du
+執行合同	zhi xing he tong
+執行命令	zhi xing ming ling
+執行和解	zhi xing he jie
+執行員	zhi xing yuan
+執行單位	zhi xing dan wei
+執行單元	zhi xing dan yuan
+執行器	zhi xing qi
+執行委員會	zhi xing wei yuan hui
+執行官	zhi xing guan
+執行局	zhi xing ju
+執行工作	zhi xing gong zuo
+執行庭	zhi xing ting
+執行引擎	zhi xing yin qing
+執行性	zhi xing xing
+執行指揮官	zhi xing zhi hui guan
+執行措施	zhi xing cuo shi
+執行政策	zhi xing zheng ce
+執行效率	zhi xing xiao lv
+執行文件	zhi xing wen jian
+執行方法	zhi xing fang fa
+執行時間	zhi xing shi jian
+執行期	zhi xing qi
+執行案件	zhi xing an jian
+執行標準	zhi xing biao zhun
+執行機構	zhi xing ji gou
+執行權	zhi xing quan
+執行死刑	zhi xing si xing
+執行法官	zhi xing fa guan
+執行法律	zhi xing fa lv
+執行法院	zhi xing fa yuan
+執行流程	zhi xing liu cheng
+執行狀態	zhi xing zhuang tai
+執行環境	zhi xing huan jing
+執行異議	zhi xing yi yi
+執行的	zhi xing de
+執行的人	zhi xing de ren
+執行監督	zhi xing jian du
+執行着	zhi xing zhe
+執行程序	zhi xing cheng xu
+執行系統	zhi xing xi tong
+執行結果	zhi xing jie guo
+執行總監	zhi xing zong jian
+執行總裁	zhi xing zong cai
+執行職務	zhi xing zhi wu
+執行能力	zhi xing neng li
+執行落實	zhi xing luo shi
+執行計劃	zhi xing ji hua
+執行語句	zhi xing yu ju
+執行財產	zhi xing cai chan
+執行費	zhi xing fei
+執行起來	zhi xing qi lai
+執行通知書	zhi xing tong zhi shu
+執行速度	zhi xing su du
+執行逮捕	zhi xing dai bu
+執行長	zhi xing zhang
+執行難	zhi xing nan
+執行面	zhi xing mian
+執行順序	zhi xing shun xu
+培訓地點	pei xun di dian
+培訓學校	pei xun xue xiao
+基因重組	ji yin chong zu
+基地組織	ji di zu zhi
+基本利率	ji ben li lv
+基本目的	ji ben mu di
+堅決執行	jian jue zhi xing
+堪當重任	kan dang zhong ren
+堯都區	yao du qu
+報不了	bao bu liao
+報復性地	bao fu xing de
+報復行動	bao fu xing dong
+報復行爲	bao fu xing wei
+報考學校	bao kao xue xiao
+報考院校	bao kao yuan xiao
+場地面積	chang di mian ji
+塌不了	ta bu liao
+塔什干	ta shi gan
+塔什庫爾干	ta shi ku er gan
+塔什庫爾干塔吉克自治縣	ta shi ku er gan ta ji ke zi zhi xian
+塔什庫爾干縣	ta shi ku er gan xian
+塔城地區	ta cheng di qu
+塞上	sai shang
+塞上江南	sai shang jiang nan
+塞入	sai ru
+塞拉利昂	sai la li ang
+塞族	sai zu
+塞浦路斯	sai pu lu si
+塞爾維亞和黑山	sai er wei ya he hei shan
+塞爾達	sai er da
+塞舌爾	sai she er
+塞萬提斯	sai wan ti si
+塞規	sai gui
+塞進去	sai jin qu
+填不了	tian bu liao
+填塞物	tian se wu
+增值稅稅率	zeng zhi shui shui lv
+增加率	zeng jia lv
+增調	zeng diao
+增進了解	zeng jin liao jie
+增重	zeng zhong
+增長了	zeng zhang le
+增長到	zeng zhang dao
+增長前景	zeng zhang qian jing
+增長勢頭	zeng zhang shi tou
+增長型	zeng zhang xing
+增長天	zeng zhang tian
+增長很快	zeng zhang hen kuai
+增長性	zeng zhang xing
+增長情況	zeng zhang qing kuang
+增長態勢	zeng zhang tai shi
+增長放緩	zeng zhang fang huan
+增長最快	zeng zhang zui kuai
+增長模式	zeng zhang mo shi
+增長水平	zeng zhang shui ping
+增長潛力	zeng zhang qian li
+增長目標	zeng zhang mu biao
+增長知識	zeng zhang zhi shi
+增長空間	zeng zhang kong jian
+增長緩慢	zeng zhang huan man
+增長趨勢	zeng zhang qu shi
+增長迅猛	zeng zhang xun meng
+增長量	zeng zhang liang
+增長預測	zeng zhang yu ce
+增長額	zeng zhang e
+墨竹工卡	mo zhu gong ka
+墨竹工卡縣	mo zhu gong ka xian
+墨跡未乾	mo ji wei gan
+壓着	ya zhe
+壓縮行程	ya suo xing cheng
+壓縮餅乾	ya suo bing gan
+壞不了	huai bu liao
+壟斷地位	long duan di wei
+壟斷行爲	long duan xing wei
+士官學校	shi guan xue xiao
+壯士一去兮不復還	zhuang shi yi qu xi bu fu huan
+壹敗塗地	yi bai tu di
+外交部部長	wai jiao bu bu zhang
+外匯兌換率	wai hui dui huan lv
+外卡	wai ka
+外國語學校	wai guo yu xue xiao
+外國銀行	wai guo yin hang
+外圍地區	wai wei di qu
+外島地區	wai dao di qu
+外朝	wai chao
+外校	wai xiao
+外校學生	wai xiao xue sheng
+外海地區	wai hai di qu
+外語學校	wai yu xue xiao
+多不了	duo bu liao
+多參與	duo can yu
+多地	duo di
+多媒體卡	duo mei ti ka
+多山地區	duo shan di qu
+多彈頭	duo dan tou
+多所高校	duo suo gao xiao
+多目的	duo mu di
+多站地址	duo zhan di zhi
+多行不義	duo xing bu yi
+多重性	duo chong xing
+多重繼承	duo chong ji cheng
+多重選擇	duo chong xuan ze
+多麼嚴重	duo me yan zhong
+夜來幽夢忽還鄉	ye lai you meng hu huan xiang
+夜校生	ye xiao sheng
+夜行性	ye xing xing
+夜長	ye chang
+夜間飛行	ye jian fei xing
+夠不着	gou bu zhao
+夠得着	gou de zhao
+夠重	gou zhong
+夢開始的地方	meng kai shi de di fang
+大乾	da gan
+大伯母	da bo mu
+大伯父	da bo fu
+大便乾燥	da bian gan zao
+大倫敦地區	da lun dun di qu
+大包乾	da bao gan
+大卡	da ka
+大卡車	da ka che
+大咖	da ka
+大地圖	da di tu
+大地春回	da di chun hui
+大地水準面	da di shui zhun mian
+大地測量	da di ce liang
+大地藝術	da di yi shu
+大墓地	da mu di
+大學校園	da xue xiao yuan
+大學校院	da xue xiao yuan
+大家都	da jia dou
+大家都在	da jia dou zai
+大家都是	da jia dou shi
+大專學校	da zhuan xue xiao
+大幾率	da ji lv
+大惡	da e
+大柴旦行政區	da chai dan xing zheng qu
+大柴旦行政委員會	da chai dan xing zheng wei yuan hui
+大校園	da xiao yuan
+大校長	da xiao zhang
+大概地	da gai de
+大樂	da le
+大流行	da liu xing
+大溪豆乾	da xi dou gan
+大片土地	da pian tu di
+大盤調整	da pan tiao zheng
+大聲地說	da sheng de shuo
+大膽地	da dan de
+大膽地說	da dan de shuo
+大臺北地區	da tai bei di qu
+大興安嶺地區	da xing an ling di qu
+大藏	da zang
+大行動	da xing dong
+大行李箱	da xing li xiang
+大行業	da hang ye
+大調查	da diao cha
+大遊行	da you xing
+大部分地區	da bu fen di qu
+大部分都是	da bu fen dou shi
+大部地區	da bu di qu
+大都是	da dou shi
+大銀行	da yin hang
+大音樂家	da yin yue jia
+天上地下	tian shang di xia
+天不怕地不怕	tian bu pa di bu pa
+天使惡魔	tian shi e mo
+天倫樂	tian lun le
+天圓地方	tian yuan di fang
+天堂地獄	tian tang di yu
+天天快樂	tian tian kuai le
+天崩地坼	tian beng di che
+天時地利	tian shi di li
+天水地區	tian shui di qu
+天津音樂學院	tian jin yin yue xue yuan
+天真地問	tian zhen de wen
+天知地知你知我知	tian zhi di zhi ni zhi wo zhi
+天祝藏族自治縣	tian zhu zang zu zi zhi xian
+天秤	tian cheng
+天賦異稟	tian fu yi bing
+天長	tian chang
+天長市	tian chang shi
+太乾淨了	tai gan jing le
+太佔地方	tai zhan di fang
+太便宜	tai pian yi
+太便宜了	tai pian yi le
+太嚴重	tai yan zhong
+太嚴重了	tai yan zhong le
+太垃圾	tai la ji
+太垃圾	tai le se
+太垃圾了	tai la ji le
+太垃圾了	tai le se le
+太執着了	tai zhi zhuo le
+太子參	tai zi shen
+太快樂了	tai kuai le le
+太樂觀了	tai le guan le
+太漫長了	tai man chang le
+太相似了	tai xiang si le
+太着急了	tai zhao ji le
+太空垃圾	tai kong la ji
+太空垃圾	tai kong le se
+太空旅行	tai kong lv xing
+太空行走	tai kong xing zou
+太空飛行	tai kong fei xing
+太邪惡了	tai xie e le
+太重要	tai zhong yao
+太重要了	tai zhong yao le
+失去感覺	shi qu gan jue
+失去知覺	shi qu zhi jue
+失效率	shi xiao lv
+失敗率	shi bai lv
+失樂園	shi le yuan
+失職行爲	shi zhi xing wei
+奇偶性	ji ou xing
+奇函數	ji han shu
+奇怪地	qi guai de
+奇數年	ji shu nian
+奇數頁	ji shu ye
+奇行	qi xing
+奇變偶不變	ji bian ou bu bian
+奇蹟地	qi ji de
+奇蹟般地	qi ji ban de
+奈何不了	nai he bu liao
+奉命行事	feng ming xing shi
+契卡	qi ka
+套不着	tao bu zhao
+奧地利人	ao di li ren
+奧斯卡	ao si ka
+奧斯卡影后	ao si ka ying hou
+奧斯卡影帝	ao si ka ying di
+奧斯卡最佳	ao si ka zui jia
+奧斯卡獎	ao si ka jiang
+奧斯卡金像獎	ao si ka jin xiang jiang
+奧維地圖	ao wei di tu
+女僕咖啡	nv pu ka fei
+女僕咖啡廳	nv pu ka fei ting
+女家長	nv jia zhang
+女校長	nv xiao zhang
+女飛行員	nv fei xing yuan
+奶頭樂	nai tou le
+奸惡	jian e
+她得	ta de
+她得	ta dei
+她睡覺	ta shui jiao
+她覺得	ta jue de
+好乾	hao gan
+好便宜	hao pian yi
+好善嫉惡	hao shan ji e
+好嚴重	hao yan zhong
+好奇地	hao qi de
+好好地	hao hao de
+如何更好地	ru he geng hao de
+如何調整	ru he tiao zheng
+如數奉還	ru shu feng huan
+如數歸還	ru shu gui huan
+如期舉行	ru qi ju xing
+如期進行	ru qi jin xing
+如果你覺得	ru guo ni jue de
+姐覺得	jie jue de
+姑惡	gu e
+委以重任	wei yi zhong ren
+委婉地說	wei wan de shuo
+委託銀行	wei tuo yin hang
+威化餅乾	wei hua bing gan
+威嚴地	wei yan de
+威風掃地	wei feng sao di
+娛樂中心	yu le zhong xin
+娛樂城	yu le cheng
+娛樂場	yu le chang
+娛樂室	yu le shi
+娛樂版	yu le ban
+娛樂頻道	yu le pin dao
+婚前性行爲	hun qian xing xing wei
+婦女地位	fu nv di wei
+嫉惡	ji e
+子弟學校	zi di xue xiao
+子彈型	zi dan xing
+子彈頭	zi dan tou
+子母彈	zi mu dan
+字段長度	zi duan chang du
+字母順序概率	zi mu shun xu gai lv
+字符串長度	zi fu chuan chang du
+字符長度	zi fu chang du
+字調	zi diao
+字距調整	zi ju tiao zheng
+存不了	cun bu liao
+存儲卡	cun chu ka
+存入銀行	cun ru yin hang
+存放地點	cun fang di dian
+存款準備金率	cun kuan zhun bei jin lv
+存銀行	cun yin hang
+孝感地區	xiao gan di qu
+孤獨地	gu du de
+孫行者	sun xing zhe
+孰輕孰重	shu qing shu zhong
+孵化率	fu hua lv
+學不了	xue bu liao
+學有專長	xue you zhuan chang
+學校代碼	xue xiao dai ma
+學校停課	xue xiao ting ke
+學校公寓	xue xiao gong yu
+學校去	xue xiao qu
+學校同學	xue xiao tong xue
+學校啊	xue xiao a
+學校圖書館	xue xiao tu shu guan
+學校大門	xue xiao da men
+學校官網	xue xiao guan wang
+學校成績	xue xiao cheng ji
+學校招生	xue xiao zhao sheng
+學校排名	xue xiao pai ming
+學校教師	xue xiao jiao shi
+學校時	xue xiao shi
+學校校長	xue xiao xiao zhang
+學校概況	xue xiao gai kuang
+學校生活	xue xiao sheng huo
+學校的	xue xiao de
+學校管理	xue xiao guan li
+學校組織	xue xiao zu zhi
+學校線	xue xiao xian
+學校行政	xue xiao xing zheng
+學校衛生	xue xiao wei sheng
+學校裏	xue xiao li
+學校設備	xue xiao she bei
+學校辦學	xue xiao ban xue
+學校還要	xue xiao hai yao
+學校錄取	xue xiao lu qu
+學校領導	xue xiao ling dao
+學校類型	xue xiao lei xing
+學校食堂	xue xiao shi tang
+學校體育	xue xiao ti yu
+學生會長	xue sheng hui zhang
+學習效率	xue xi xiao lv
+學習目的	xue xi mu di
+學音樂	xue yin yue
+它睡覺	ta shui jiao
+宇宙航行員	yu zhou hang xing yuan
+宇宙飛行	yu zhou fei xing
+宇稱不守恆定律	yu chen bu shou heng ding lv
+宇稱不守恆定律	yu cheng bu shou heng ding lv
+安全出行	an quan chu xing
+安全運行	an quan yun xing
+安全飛行	an quan fei xing
+安卡拉	an ka la
+安塞	an sai
+安康地區	an kang di qu
+安徽六安	an hui liu an
+安徽六安	an hui lu an
+安慶地區	an qing di qu
+安排不了	an pai bu liao
+安樂區	an le qu
+安永會計師事務所	an yong kuai ji shi shi wu suo
+安裝空調	an zhuang kong tiao
+安裝調試	an zhuang tiao shi
+安西都護府	an xi du hu fu
+安陽地區	an yang di qu
+安靜地	an jing de
+安順地區	an shun di qu
+宋朝人	song chao ren
+完全地	wan quan de
+完全對稱	wan quan dui chen
+完全對稱	wan quan dui cheng
+完全民事行爲能力	wan quan min shi xing wei neng li
+完全沒感覺	wan quan mei gan jue
+完美地	wan mei de
+宏觀經濟調控	hong guan jing ji tiao kong
+宏觀調控法	hong guan tiao kong fa
+宗地	zong di
+官地	guan di
+官房長官	guan fang zhang guan
+官方匯率	guan fang hui lv
+官方調查	guan fang diao cha
+定不了	ding bu liao
+定西地區	ding xi di qu
+定調	ding diao
+定調子	ding diao zi
+定都在	ding du zai
+定都於	ding du yu
+定長	ding chang
+宛似	wan si
+宜昌地區	yi chang di qu
+宜春地區	yi chun di qu
+宜賓地區	yi bin di qu
+宜都市	yi du shi
+客地	ke di
+客氣地說	ke qi de shuo
+客觀地	ke guan de
+客觀地講	ke guan de jiang
+室內樂團	shi nei yue tuan
+害不了	hai bu liao
+家事商業職業學校	jia shi shang ye zhi ye xue xiao
+家事職業學校	jia shi zhi ye xue xiao
+家居行業	jia ju hang ye
+家庭地位	jia ting di wei
+家庭地址	jia ting di zhi
+家政專科學校	jia zheng zhuan ke xue xiao
+家用空調	jia yong kong tiao
+家裝行業	jia zhuang hang ye
+家長們	jia zhang men
+家長學校	jia zhang xue xiao
+家長式	jia zhang shi
+家長會	jia zhang hui
+家長陪同	jia zhang pei tong
+家電行業	jia dian hang ye
+容積效率	rong ji xiao lv
+容重	rong zhong
+寄存行李	ji cun xing li
+密切地	mi qie de
+密藏	mi cang
+富不了	fu bu liao
+富國銀行	fu guo yin hang
+富盛	fu sheng
+寒地	han di
+寓意深長	yu yi shen chang
+察布查爾錫伯自治縣	cha bu cha er xi bo zi zhi xian
+察覺出	cha jue chu
+察覺到	cha jue dao
+實力不行	shi li bu xing
+實參	shi can
+實地考察	shi di kao cha
+實地調查	shi di diao cha
+實彈	shi dan
+實物地租	shi wu di zu
+實行起來	shi xing qi lai
+實質成長	shi zhi cheng zhang
+實踐家政專科學校	shi jian jia zheng zhuan ke xue xiao
+實踐家政經濟專科學校	shi jian jia zheng jing ji zhuan ke xue xiao
+實際利率	shi ji li lv
+實際功率	shi ji gong lv
+實際匯率	shi ji hui lv
+實際參數	shi ji can shu
+實際地位	shi ji di wei
+實際地址	shi ji di zhi
+實際增長	shi ji zeng zhang
+實際重量	shi ji zhong liang
+實驗學校	shi yan xue xiao
+寧德地區	ning de di qu
+寧死不降	ning si bu xiang
+寧波地區	ning bo di qu
+寧波銀行	ning bo yin hang
+寧都	ning du
+寧都縣	ning du xian
+審校	shen jiao
+審計長	shen ji zhang
+寫不了	xie bu liao
+寫什麼	xie shen me
+寫地址	xie di zhi
+封不了	feng bu liao
+封藏	feng cang
+射電頻率	she dian pin lv
+將愛情進行到底	jiang ai qing jin xing dao di
+將樂縣	jiang le xian
+將行	jiang xing
+將進行	jiang jin xing
+專利侵權行爲	zhuan li qin quan xing wei
+專業學校	zhuan ye xue xiao
+專業銀行	zhuan ye yin hang
+專科院校	zhuan ke yuan xiao
+專門學校	zhuan men xue xiao
+專門調查	zhuan men diao cha
+尊師重教	zun shi zhong jiao
+尊重事實	zun zhong shi shi
+尊重人才	zun zhong ren cai
+尊重人權	zun zhong ren quan
+尊重他人	zun zhong ta ren
+尊重作者	zun zhong zuo zhe
+尊重別人	zun zhong bie ren
+尊重勞動	zun zhong lao dong
+尊重孩子	zun zhong hai zi
+尊重學生	zun zhong xue sheng
+尊重客觀事實	zun zhong ke guan shi shi
+尊重對方	zun zhong dui fang
+尊重我	zun zhong wo
+尊重歷史	zun zhong li shi
+尊重法律	zun zhong fa lv
+尊重生命	zun zhong sheng ming
+尊重知識	zun zhong zhi shi
+尊重科學	zun zhong ke xue
+尊重自然	zun zhong zi ran
+尋不着	xun bu zhao
+尋找快樂	xun zhao kuai le
+對地	dui di
+對稱分佈	dui chen fen bu
+對稱分佈	dui cheng fen bu
+對稱加密	dui chen jia mi
+對稱加密	dui cheng jia mi
+對稱型	dui chen xing
+對稱型	dui cheng xing
+對稱密碼	dui chen mi ma
+對稱密碼	dui cheng mi ma
+對稱式	dui chen shi
+對稱式	dui cheng shi
+對稱性	dui chen xing
+對稱性	dui cheng xing
+對稱矩陣	dui chen ju zhen
+對稱矩陣	dui cheng ju zhen
+對稱破缺	dui chen po que
+對稱破缺	dui cheng po que
+對稱空間	dui chen kong jian
+對稱空間	dui cheng kong jian
+對稱軸	dui chen zhou
+對稱軸	dui cheng zhou
+導彈基地	dao dan ji di
+導彈系統	dao dan xi tong
+導彈艇	dao dan ting
+小不了	xiao bu liao
+小企業會計準則	xiao qi ye kuai ji zhun ze
+小功率	xiao gong lv
+小卡	xiao ka
+小咖啡館	xiao ka fei guan
+小地主	xiao di zhu
+小地圖	xiao di tu
+小學校	xiao xue xiao
+小學校長	xiao xue xiao zhang
+小心地	xiao xin de
+小快樂	xiao kuai le
+小惡魔	xiao e mo
+小概率	xiao gai lv
+小樂	xiao le
+小組長	xiao zu zhang
+小行星帶	xiao xing xing dai
+小銀行	xiao yin hang
+小隊長	xiao dui zhang
+少女終末旅行	shao nv zhong mo lv xing
+少數民族地區	shao shu min zu di qu
+少校	shao xiao
+少校軍官	shao xiao jun guan
+尖銳地	jian rui de
+尤爲重要	you wei zhong yao
+就不行	jiu bu xing
+就不行了	jiu bu xing le
+就乾淨	jiu gan jing
+就地解決	jiu di jie jue
+就得去	jiu de qu
+就得去	jiu dei qu
+就感覺	jiu gan jue
+就是不行	jiu shi bu xing
+就是覺得	jiu shi jue de
+就曾經	jiu ceng jing
+就會覺得	jiu hui jue de
+就此了結	jiu ci liao jie
+就着急	jiu zhao ji
+就睡覺	jiu shui jiao
+就覺得	jiu jue de
+就都	jiu dou
+就類似	jiu lei si
+尷尬的	gan ga de
+尺地	chi di
+局地	ju di
+居住地址	ju zhu di zhi
+居住地點	ju zhu di dian
+居心險惡	ju xin xian e
+居留地	ju liu di
+履行義務	lv xing yi wu
+履行諾言	lv xing nuo yan
+屯長	tun zhang
+山南地區	shan nan di qu
+山地自行車	shan di zi xing che
+山地車	shan di che
+山東高校	shan dong gao xiao
+山行	shan xing
+山長水闊	shan chang shui kuo
+岩溶地貌	yan rong di mao
+岳陽地區	yue yang di qu
+峯值功率	feng zhi gong lv
+崗地	gang di
+崩潰了	beng kui le
+川地	chuan di
+川藏	chuan zang
+巢湖地區	chao hu di qu
+工作調動	gong zuo diao dong
+工作頻率	gong zuo pin lv
+工校	gong xiao
+工業基地	gong ye ji di
+工業學校	gong ye xue xiao
+工程行業	gong cheng hang ye
+工讀學校	gong du xue xiao
+工資卡	gong zi ka
+工資增長	gong zi zeng zhang
+工長	gong zhang
+左右對稱	zuo you dui chen
+左右對稱	zuo you dui cheng
+巧妙地	qiao miao de
+巨便宜	ju pian yi
+差不了	cha bu liao
+已執行	yi zhi xing
+已經行駛	yi jing xing shi
+已經進行	yi jing jin xing
+巴中地區	ba zhong di qu
+巴克萊銀行	ba ke lai yin hang
+巴巴地	ba ba de
+市佔率	shi zhan lv
+市場佔有率	shi chang zhan you lv
+市場利率	shi chang li lv
+市場匯率	shi chang hui lv
+市場參與者	shi chang can yu zhe
+市場地位	shi chang di wei
+市場支配地位	shi chang zhi pei di wei
+市場行爲	shi chang xing wei
+市場調查公司	shi chang diao cha gong si
+市場調節	shi chang tiao jie
+市淨率	shi jing lv
+市重點	shi zhong dian
+市長夫人	shi zhang fu ren
+市長盃	shi zhang bei
+布爾什維克	bu er shi wei ke
+希伯來文	xi bo lai wen
+希伯來語	xi bo lai yu
+希爾伯特	xi er bo te
+帕拉塞爾蘇斯	pa la sai er su si
+帕斯卡	pa si ka
+帕斯卡爾	pa si ka er
+師團長	shi tuan zhang
+師範院校	shi fan yuan xiao
+帶不了	dai bu liao
+帶團參加	dai tuan can jia
+帶着希望去旅行	dai zhe xi wang qu lv xing
+帶隊參加	dai dui can jia
+常德地區	chang de di qu
+常用參考書	chang yong can kao shu
+常用模板	chang yong mo ban
+常用模板	chang yong mu ban
+幫不了	bang bu liao
+平不了	ping bu liao
+平價發行	ping jia fa xing
+平原地帶	ping yuan di dai
+平和地	ping he de
+平地上	ping di shang
+平均利率	ping jun li lv
+平均功率	ping jun gong lv
+平均稅率	ping jun shui lv
+平安信用卡	ping an xin yong ka
+平安地	ping an de
+平整土地	ping zheng tu di
+平樂縣	ping le xian
+平涼地區	ping liang di qu
+平穩增長	ping wen zeng zhang
+平穩運行	ping wen yun xing
+平等的法律地位	ping deng de fa lv di wei
+平行作業	ping xing zuo ye
+平行公設	ping xing gong she
+平行六面	ping xing liu mian
+平行力	ping xing li
+平行四邊	ping xing si bian
+平行四邊形法則	ping xing si bian xing fa ze
+平行埠	ping xing bu
+平行度	ping xing du
+平行投影	ping xing tou ying
+平行於	ping xing yu
+平行發展	ping xing fa zhan
+平行結構	ping xing jie gou
+平靜地	ping jing de
+年均增長率	nian jun zeng zhang lv
+年增長	nian zeng zhang
+年年歲歲花相似	nian nian sui sui hua xiang si
+年率	nian lv
+幸福地	xing fu de
+幸福快樂	xing fu kuai le
+幸運地	xing yun de
+幸運餅乾	xing yun bing gan
+幹不了	gan bu liao
+幹事長	gan shi zhang
+幹校	gan xiao
+幹部學校	gan bu xue xiao
+幼兒師範學校	you er shi fan xue xiao
+幼稚地	you zhi de
+幽幽地	you you de
+幾乎都是	ji hu dou shi
+幾何校正	ji he jiao zheng
+幾率	ji lv
+幾率比	ji lv bi
+底朝天	di chao tian
+庫藏股	ku cang gu
+康乾	kang qian
+康乾盛世	kang qian sheng shi
+康巴地區	kang ba di qu
+康樂縣	kang le xian
+廊坊地區	lang fang di qu
+廚師長	chu shi zhang
+廚餘垃圾	chu yu la ji
+廚餘垃圾	chu yu le se
+廢品率	fei pin lv
+廣告行業	guang gao hang ye
+廣安地區	guang an di qu
+廣播地址	guang bo di zhi
+廣東音樂	guang dong yin yue
+廣泛地	guang fan de
+廣發銀行	guang fa yin hang
+廣義地說	guang yi de shuo
+廣闊天地	guang kuo tian di
+延安地區	yan an di qu
+延緩執行	yan huan zhi xing
+延邊地區	yan bian di qu
+延邊朝鮮族自治州	yan bian chao xian zu zi zhi zhou
+延長了	yan chang le
+延長到	yan chang dao
+延長時間	yan chang shi jian
+延長縣	yan chang xian
+延長至	yan chang zhi
+建材行業	jian cai hang ye
+建築模板	jian zhu mo ban
+建築模板	jian zhu mu ban
+建築行業	jian zhu hang ye
+建都於	jian du yu
+弄不了	nong bu liao
+弄乾	nong gan
+弄乾淨	nong gan jing
+弊惡	bi e
+式重複	shi chong fu
+弓長嶺	gong chang ling
+弓長嶺區	gong chang ling qu
+弘光護理專科學校	hong guang hu li zhuan ke xue xiao
+弘光醫事護理專科學校	hong guang yi shi hu li zhuan ke xue xiao
+弧長	hu chang
+弱弱地	ruo ruo de
+張伯倫	zhang bo lun
+張家口地區	zhang jia kou di qu
+張郃	zhang he
+強不了	qiang bu liao
+強盛時期	qiang sheng shi qi
+強盛起來	qiang sheng qi lai
+強盜行爲	qiang dao xing wei
+強行通過	qiang xing tong guo
+強行進入	qiang xing jin ru
+強調一下	qiang diao yi xia
+強調指出	qiang diao zhi chu
+強調說	qiang diao shuo
+強迫性性行爲	qiang po xing xing xing wei
+彆着急	bie zhao ji
+彈下去	tan xia qu
+彈出去	tan chu qu
+彈匣	dan xia
+彈去	tan qu
+彈吉他	tan ji ta
+彈回	tan hui
+彈回來	tan hui lai
+彈夾	dan jia
+彈奏出	tan zou chu
+彈孔	dan kong
+彈射器	tan she qi
+彈射座椅	tan she zuo yi
+彈幕	dan mu
+彈性模量	tan xing mo liang
+彈性體	tan xing ti
+彈指一揮間	tan zhi yi hui jian
+彈掉	tan diao
+彈撥	tan bo
+彈撥樂	tan bo yue
+彈撥樂器	tan bo yue qi
+彈球	tan qiu
+彈痕	dan hen
+彈盡糧絕	dan jin liang jue
+彈窗	tan chuang
+彈簧鎖	tan huang suo
+彈膛	dan tang
+彈藥庫	dan yao ku
+彈藥箱	dan yao xiang
+彈起	tan qi
+彈起來	tan qi lai
+彈跳力	tan tiao li
+彈道學	dan dao xue
+彈開	tan kai
+彈體	dan ti
+彎不了	wan bu liao
+形參	xing can
+彰化銀行	zhang hua yin hang
+彰善癉惡	zhang shan dan e
+影視音樂	ying shi yin yue
+往往都是	wang wang dou shi
+征討高句麗	zheng tao gao gou li
+待執行	dai zhi xing
+很不協調	hen bu xie tiao
+很乾	hen gan
+很乾淨	hen gan jing
+很便宜	hen pian yi
+很垃圾	hen la ji
+很垃圾	hen le se
+很執着	hen zhi zhuo
+很多人都	hen duo ren dou
+很多地方	hen duo di fang
+很多家長	hen duo jia zhang
+很好地	hen hao de
+很尷尬	hen gan ga
+很得意地	hen de yi de
+很快地	hen kuai de
+很擅長	hen shan chang
+很流行	hen liu xing
+很相似	hen xiang si
+很着急	hen zhao ji
+很著名	hen zhu ming
+很重視	hen zhong shi
+很高興地	hen gao xing de
+後勤補給線	hou qin bu ji xian
+後勤部長	hou qin bu zhang
+後感覺	hou gan jue
+後果嚴重	hou guo yan zhong
+後果很嚴重	hou guo hen yan zhong
+後臺運行	hou tai yun xing
+後行	hou xing
+後進行	hou jin xing
+後驗概率	hou yan gai lv
+徐崢	xu zheng
+徐州地區	xu zhou di qu
+徒勞地	tu lao de
+徒法不行	tu fa bu xing
+徒長	tu zhang
+徒長枝	tu zhang zhi
+得不着	de bu zhao
+得便宜	de pian yi
+得做	de zuo
+得做	dei zuo
+得在	de zai
+得在	dei zai
+得失參半	de shi can ban
+得學	de xue
+得學	dei xue
+得從	de cong
+得從	dei cong
+得想	de xiang
+得想	dei xiang
+得懂	de dong
+得懂	dei dong
+得把	de ba
+得把	dei ba
+得是	de shi
+得是	dei shi
+得治	de zhi
+得治	dei zhi
+得看	de kan
+得看	dei kan
+得着	de zhao
+得考	de kao
+得考	dei kao
+得聽	de ting
+得聽	dei ting
+得花錢	de hua qian
+得花錢	dei hua qian
+得虧	de kui
+得虧	dei kui
+得要	de yao
+得要	dei yao
+得說	de shuo
+得說	dei shuo
+得讓	de rang
+得讓	dei rang
+得買	de mai
+得買	dei mai
+得賣	de mai
+得賣	dei mai
+得走	de zou
+得走	dei zou
+得跟	de gen
+得跟	dei gen
+得配	de pei
+得配	dei pei
+得需要	de xu yao
+得需要	dei xu yao
+從中央到地方	cong zhong yang dao di fang
+從事行業	cong shi hang ye
+從來都	cong lai dou
+從來都不	cong lai dou bu
+從來都是	cong lai dou shi
+從大處着眼	cong da chu zhuo yan
+從小處着手	cong xiao chu zhuo shou
+從惡如崩	cong e ru beng
+從軍行	cong jun xing
+從重	cong zhong
+從長	cong chang
+從長遠來看	cong chang yuan lai kan
+徠卡	lai ka
+復仇者	fu chou zhe
+復興劇藝學校	fu xing ju yi xue xiao
+復讀學校	fu du xue xiao
+循環運行	xun huan yun xing
+徵高句麗	zheng gao gou li
+德惠地區	de hui di qu
+德意志銀行	de yi zhi yin hang
+德明商業專科學校	de ming shang ye zhuan ke xue xiao
+徹夜進行	che ye jin xing
+徹底地	che di de
+徹底調查	che di diao cha
+心動不如行動	xin dong bu ru xing dong
+心地善良	xin di shan liang
+心地好	xin di hao
+心地純潔	xin di chun jie
+心塞	xin sai
+心急喫不了熱豆腐	xin ji chi bu liao re dou fu
+心理調節	xin li tiao jie
+心臟地區	xin zang di qu
+心裏琢磨	xin li zhuo mo
+心裏琢磨	xin li zuo mo
+心裏覺得	xin li jue de
+心重	xin zhong
+必經之地	bi jing zhi di
+必要地	bi yao de
+必須得	bi xu de
+必須得	bi xu dei
+忍不了	ren bu liao
+忍不了了	ren bu liao le
+忍不住地	ren bu zhu de
+忍受不了	ren shou bu liao
+忘不了你	wang bu liao ni
+忙得不亦樂乎	mang de bu yi le hu
+忙碌地	mang lu de
+忠南大學校	zhong nan da xue xiao
+快不了	kuai bu liao
+快不快樂	kuai bu kuai le
+快乾	kuai gan
+快樂不起來	kuai le bu qi lai
+快樂人生	kuai le ren sheng
+快樂吧	kuai le ba
+快樂啊	kuai le a
+快樂嗎	kuai le ma
+快樂地	kuai le de
+快樂屋	kuai le wu
+快樂工作	kuai le gong zuo
+快樂幸福	kuai le xing fu
+快樂感	kuai le gan
+快樂成長	kuai le cheng zhang
+快樂時光	kuai le shi guang
+快樂每一天	kuai le mei yi tian
+快樂王子	kuai le wang zi
+快樂生活	kuai le sheng huo
+快樂男聲	kuai le nan sheng
+快樂的	kuai le de
+快樂的人	kuai le de ren
+快樂的時光	kuai le de shi guang
+快樂着	kuai le zhe
+快樂童年	kuai le tong nian
+快樂聖誕	kuai le sheng dan
+快樂肥宅水	kuai le fei zhai shui
+快樂西遊	kuai le xi you
+快樂起來	kuai le qi lai
+快樂足球	kuai le zu qiu
+快活地	kuai huo de
+快速地	kuai su de
+快速成長	kuai su cheng zhang
+快速調用	kuai su diao yong
+快速運行	kuai su yun xing
+念天地之悠悠	nian tian di zhi you you
+忽長忽短	hu chang hu duan
+怎一個愁字了得	zen yi ge chou zi liao de
+怎麼不行	zen me bu xing
+怎麼也得	zen me ye de
+怎麼也得	zen me ye dei
+怎麼都	zen me dou
+怒惡	nu e
+思茅地區	si mao di qu
+思覺失調	si jue shi tiao
+性惡	xing e
+性惡論	xing e lun
+怪不了	guai bu liao
+恆生銀行	heng sheng yin hang
+恆速率	heng su lv
+恐怖行動	kong bu xing dong
+恢復執行	hui fu zhi xing
+恢復增長	hui fu zeng zhang
+恢復知覺	hui fu zhi jue
+恩施地區	en shi di qu
+息率	xi lv
+悠遊卡	you you ka
+患病率	huan bing lv
+悲傷地	bei shang de
+情人節快樂	qing ren jie kuai le
+情意深重	qing yi shen zhong
+情未了	qing wei liao
+情況嚴重	qing kuang yan zhong
+情深意長	qing shen yi chang
+情義深重	qing yi shen zhong
+惠陽地區	hui yang di qu
+惡事	e shi
+惡事傳千里	e shi chuan qian li
+惡人	e ren
+惡人先告狀	e ren xian gao zhuang
+惡人自有惡人磨	e ren zi you e ren mo
+惡仗	e zhang
+惡作劇	e zuo ju
+惡作劇之吻	e zuo ju zhi wen
+惡作劇者	e zuo ju zhe
+惡例	e li
+惡俗	e su
+惡兆	e zhao
+惡劣	e lie
+惡勢力	e shi li
+惡化	e hua
+惡化趨勢	e hua qu shi
+惡叉白賴	e cha bai lai
+惡名	e ming
+惡名昭彰	e ming zhao zhang
+惡向膽邊生	e xiang dan bian sheng
+惡報	e bao
+惡夢	e meng
+惡女	e nv
+惡婦	e fu
+惡子	e zi
+惡孽	e nie
+惡客	e ke
+惡少	e shao
+惡形惡狀	e xing e zhuang
+惡徒	e tu
+惡德	e de
+惡念	e nian
+惡性	e xing
+惡性不改	e xing bu gai
+惡性事件	e xing shi jian
+惡性事故	e xing shi gu
+惡性倒閉	e xing dao bi
+惡性循環	e xing xun huan
+惡性案件	e xing an jian
+惡性淋巴瘤	e xing lin ba liu
+惡性瘤	e xing liu
+惡性競爭	e xing jing zheng
+惡性腫瘤	e xing zhong liu
+惡性膨脹	e xing peng zhang
+惡性補習	e xing bu xi
+惡性通貨膨脹	e xing tong huo peng zhang
+惡性高熱	e xing gao re
+惡惡實實	e e shi shi
+惡意	e yi
+惡意中傷	e yi zhong shang
+惡意串通	e yi chuan tong
+惡意代碼	e yi dai ma
+惡意佔有	e yi zhan you
+惡意傷人	e yi shang ren
+惡意剪輯	e yi jian ji
+惡意地	e yi de
+惡意搶注	e yi qiang zhu
+惡意攻擊	e yi gong ji
+惡意毀謗	e yi hui bang
+惡意炒作	e yi chao zuo
+惡意犯規	e yi fan gui
+惡意的	e yi de
+惡意程序	e yi cheng xu
+惡意舉報	e yi ju bao
+惡意行爲	e yi xing wei
+惡意討薪	e yi tao xin
+惡意誹謗	e yi fei bang
+惡意軟件	e yi ruan jian
+惡意透支	e yi tou zhi
+惡感	e gan
+惡戰	e zhan
+惡搞	e gao
+惡政	e zheng
+惡月	e yue
+惡有惡報	e you e bao
+惡果	e guo
+惡棍	e gun
+惡業	e ye
+惡歲	e sui
+惡毒	e du
+惡氣	e qi
+惡法	e fa
+惡浪	e lang
+惡漢	e han
+惡濁	e zhuo
+惡煞	e sha
+惡犬	e quan
+惡狗	e gou
+惡狠	e hen
+惡狠狠	e hen hen
+惡狠狠地	e hen hen de
+惡疾	e ji
+惡病質	e bing zhi
+惡瘡	e chuang
+惡癖	e pi
+惡發	e fa
+惡相	e xiang
+惡神	e shen
+惡積禍盈	e ji huo ying
+惡終	e zhong
+惡緣惡業	e yuan e ye
+惡罵	e ma
+惡習	e xi
+惡耗	e hao
+惡聲	e sheng
+惡聲惡氣	e sheng e qi
+惡臭	e chou
+惡臭味	e chou wei
+惡舌	e she
+惡衣糲食	e yi li shi
+惡衣菲食	e yi fei shi
+惡衣蔬食	e yi shu shi
+惡補	e bu
+惡言	e yan
+惡言惡語	e yan e yu
+惡言相向	e yan xiang xiang
+惡言詈辭	e yan li ci
+惡詫	e cha
+惡語	e yu
+惡語中傷	e yu zhong shang
+惡語傷人	e yu shang ren
+惡語傷人六月寒	e yu shang ren liu yue han
+惡語相加	e yu xiang jia
+惡語相向	e yu xiang xiang
+惡諡	e shi
+惡識	e shi
+惡變	e bian
+惡貫滿盈	e guan man ying
+惡賊	e zei
+惡賴	e lai
+惡趣	e qu
+惡躁	e zao
+惡逆	e ni
+惡運	e yun
+惡道	e dao
+惡阻	e zu
+惡限	e xian
+惡障	e zhang
+惡霸	e ba
+惡霸地主	e ba di zhu
+惡風	e feng
+惡食	e shi
+惡鬥	e dou
+惡鬼	e gui
+惡魔	e mo
+惡魔之子	e mo zhi zi
+惡魔之眼	e mo zhi yan
+惡魔之魂	e mo zhi hun
+惡魔在人間	e mo zai ren jian
+惡魔城	e mo cheng
+惡魔島	e mo dao
+惡魔獸	e mo shou
+惡魔黨	e mo dang
+惡黨	e dang
+想睡覺了	xiang shui jiao le
+想都不想	xiang dou bu xiang
+想都別想	xiang dou bie xiang
+愉快地	yu kuai de
+意味着什麼	yi wei zhe shen me
+意外地	yi wai de
+意式濃縮咖啡	yi shi nong suo ka fei
+意見調查	yi jian diao cha
+意見調查表	yi jian diao cha biao
+愚人節快樂	yu ren jie kuai le
+愚蠢地	yu chun de
+愛好音樂	ai hao yin yue
+愛樂	ai yue
+愛樂樂團	ai yue yue tuan
+愛爾蘭咖啡	ai er lan ka fei
+愛的感覺	ai de gan jue
+愛重	ai zhong
+愛音樂	ai yin yue
+愛音樂的	ai yin yue de
+感染率	gan ran lv
+感覺上	gan jue shang
+感覺不好	gan jue bu hao
+感覺不好看	gan jue bu hao kan
+感覺你	gan jue ni
+感覺出	gan jue chu
+感覺出來	gan jue chu lai
+感覺到	gan jue dao
+感覺到了	gan jue dao le
+感覺區	gan jue qu
+感覺器	gan jue qi
+感覺好	gan jue hao
+感覺如何	gan jue ru he
+感覺就是	gan jue jiu shi
+感覺得到	gan jue de dao
+感覺怎麼樣	gan jue zen me yang
+感覺性	gan jue xing
+感覺是	gan jue shi
+感覺有點	gan jue you dian
+感覺毛	gan jue mao
+感覺沒意思	gan jue mei yi si
+感覺減退	gan jue jian tui
+感覺特別	gan jue te bie
+感覺異常	gan jue yi chang
+感覺的	gan jue de
+感覺神經	gan jue shen jing
+感覺神經元	gan jue shen jing yuan
+感覺系統	gan jue xi tong
+感覺良好	gan jue liang hao
+感覺速度	gan jue su du
+感覺遲鈍	gan jue chi dun
+感覺還是	gan jue hai shi
+感覺障礙	gan jue zhang ai
+慈善行爲	ci shan xing wei
+慈福行動	ci fu xing dong
+慌得不行	huang de bu xing
+慎重考慮	shen zhong kao lv
+慎重處理	shen zhong chu li
+慎重點	shen zhong dian
+慢吞吞地	man tun tun de
+慢慢地走	man man de zou
+慢行	man xing
+慶陽地區	qing yang di qu
+憑感覺	ping gan jue
+憑直覺	ping zhi jue
+憑藉着	ping jie zhe
+憤怒地說	fen nu de shuo
+懇切地	ken qie de
+應付了事	ying fu liao shi
+應用概率	ying yong gai lv
+應當給予	ying dang ji yu
+應該尊重	ying gai zun zhong
+應該都是	ying gai dou shi
+應該重視	ying gai zhong shi
+應進行	ying jin xing
+應邀參加	ying yao can jia
+應重視	ying zhong shi
+懲惡	cheng e
+懲惡勸善	cheng e quan shan
+懲惡揚善	cheng e yang shan
+懶散地	lan san de
+戈蘭高地	ge lan gao di
+成交率	cheng jiao lv
+成人高校	cheng ren gao xiao
+成倍地	cheng bei de
+成倍增長	cheng bei zeng zhang
+成功地	cheng gong de
+成效卓著	cheng xiao zhuo zhu
+成效顯著	cheng xiao xian zhu
+成本效率	cheng ben xiao lv
+成渝地區	cheng yu di qu
+成績顯著	cheng ji xian zhu
+成纖維細胞生長因子	cheng xian wei xi bao sheng zhang yin zi
+成長之路	cheng zhang zhi lu
+成長史	cheng zhang shi
+成長型	cheng zhang xing
+成長型企業	cheng zhang xing qi ye
+成長壯大	cheng zhang zhuang da
+成長快樂	cheng zhang kuai le
+成長故事	cheng zhang gu shi
+成長於	cheng zhang yu
+成長日記	cheng zhang ri ji
+成長歷程	cheng zhang li cheng
+成長潛力	cheng zhang qian li
+成長環境	cheng zhang huan jing
+成長的	cheng zhang de
+成長的煩惱	cheng zhang de fan nao
+成長空間	cheng zhang kong jian
+成長經歷	cheng zhang jing li
+成長記錄	cheng zhang ji lu
+成長起來	cheng zhang qi lai
+成長速度	cheng zhang su du
+成長階段	cheng zhang jie duan
+我不快樂	wo bu kuai le
+我不行	wo bu xing
+我不行了	wo bu xing le
+我不覺得	wo bu jue de
+我也不知道爲什麼	wo ye bu zhi dao wei shen me
+我也覺得	wo ye jue de
+我亦是行人	wo yi shi xing ren
+我住長江頭	wo zhu chang jiang tou
+我們學校	wo men xue xiao
+我們得	wo men de
+我們得	wo men dei
+我們都是	wo men dou shi
+我受不了	wo shou bu liao
+我國著名	wo guo zhu ming
+我國銀行	wo guo yin hang
+我在校園	wo zai xiao yuan
+我很快樂	wo hen kuai le
+我得	wo de
+我得	wo dei
+我得走了	wo de zou le
+我得走了	wo dei zou le
+我快樂	wo kuai le
+我想了解	wo xiang liao jie
+我感覺	wo gan jue
+我感覺到	wo gan jue dao
+我曾經	wo ceng jing
+我校	wo xiao
+我琢磨	wo zhuo mo
+我琢磨	wo zuo mo
+我的快樂	wo de kuai le
+我的感覺	wo de gan jue
+我的收藏	wo de shou cang
+我的收藏夾	wo de shou cang jia
+我的確	wo di que
+我的音樂	wo de yin yue
+我睡不着	wo shui bu zhao
+我睡覺了	wo shui jiao le
+我管不了	wo guan bu liao
+我行	wo xing
+我要快樂	wo yao kuai le
+我要睡覺了	wo yao shui jiao le
+我覺得	wo jue de
+我覺得也是	wo jue de ye shi
+我覺得可以	wo jue de ke yi
+我覺得吧	wo jue de ba
+我覺得應該是	wo jue de ying gai shi
+我覺得把	wo jue de ba
+我還覺得	wo hai jue de
+我都	wo dou
+我都不知道	wo dou bu zhi dao
+我都是	wo dou shi
+我都會	wo dou hui
+戒不了	jie bu liao
+戒嚴地區	jie yan di qu
+截止頻率	jie zhi pin lv
+戰地記者	zhan di ji zhe
+戰爭行爲	zhan zheng xing wei
+戰略地位	zhan lve di wei
+戰略導彈	zhan lve dao dan
+戰略性調整	zhan lve xing tiao zheng
+戰略調整	zhan lve tiao zheng
+戰略重點	zhan lve zhong dian
+戰術導彈	zhan shu dao dan
+戰鬥行爲	zhan dou xing wei
+戲劇實驗學校	xi ju shi yan xue xiao
+戲校	xi xiao
+戴不了	dai bu liao
+房卡	fang ka
+房地產市場	fang di chan shi chang
+房地產界	fang di chan jie
+房地美	fang di mei
+房貸利率	fang dai li lv
+房貸銀行	fang dai yin hang
+所在地點	suo zai di dian
+所學校	suo xue xiao
+所屬地區	suo shu di qu
+所屬行業	suo shu hang ye
+所得稅率	suo de shui lv
+所有人都	suo you ren dou
+所進行	suo jin xing
+所高校	suo gao xiao
+扁率	bian lv
+手動空調	shou dong kong tiao
+手提行李	shou ti xing li
+手機銀行	shou ji yin hang
+手磨咖啡	shou mo ka fei
+手腳不乾淨	shou jiao bu gan jing
+手重	shou zhong
+才覺得	cai jue de
+才重要	cai zhong yao
+打一槍換一個地方	da yi qiang huan yi ge di fang
+打不了	da bu liao
+打不着	da bu zhao
+打不還手	da bu huan shou
+打乾淨毬兒	da gan jing qiu er
+打卡	da ka
+打卡機	da ka ji
+打卡鐘	da ka zhong
+打地鼠	da di shu
+打掃乾淨	da sao gan jing
+打破行業	da po hang ye
+打長工	da chang gong
+打長途	da chang tu
+扔垃圾	reng la ji
+扔垃圾	reng le se
+托運行李	tuo yun xing li
+扛不了	kang bu liao
+扛長工	kang chang gong
+批不了	pi bu liao
+找不了	zhao bu liao
+找不着北	zhao bu zhao bei
+找了個地方	zhao le ge di fang
+找個地方	zhao ge di fang
+找到感覺	zhao dao gan jue
+找地方	zhao di fang
+找得着	zhao de zhao
+找會計	zhao kuai ji
+找藉口	zhao jie kou
+承兌銀行	cheng dui yin hang
+承受不了	cheng shou bu liao
+承德地區	cheng de di qu
+承擔重任	cheng dan zhong ren
+技工學校	ji gong xue xiao
+技校	ji xiao
+技術可行性	ji shu ke xing xing
+技術學校	ji shu xue xiao
+技術專科學校	ji shu zhuan ke xue xiao
+抄襲行爲	chao xi xing wei
+抓不了	zhua bu liao
+抓不着	zhua bu zhao
+抓地	zhua di
+抓地力	zhua di li
+投入運行	tou ru yun xing
+投彈手	tou dan shou
+投票地點	tou piao di dian
+投票率	tou piao lv
+投訴率	tou su lv
+投資回報率	tou zi hui bao lv
+投資增長	tou zi zeng zhang
+投資率	tou zi lv
+投資行爲	tou zi xing wei
+投資銀行家	tou zi yin hang jia
+投降了	tou xiang le
+投降吧	tou xiang ba
+投降後	tou xiang hou
+投降派	tou xiang pai
+抗不了	kang bu liao
+抗美援朝戰爭	kang mei yuan chao zhan zheng
+折射率	zhe she lv
+折扣率	zhe kou lv
+折現率	zhe xian lv
+折算率	zhe suan lv
+折舊率	zhe jiu lv
+披着	pi zhe
+披頭士	pi tou shi
+抬不了	tai bu liao
+抱怨地	bao yuan de
+抵不了	di bu liao
+抵押銀行	di ya yin hang
+抽乾	chou gan
+抽卡	chou ka
+抽象地	chou xiang de
+拆不了	chai bu liao
+拉不了	la bu liao
+拍不了	pai bu liao
+拍攝地點	pai she di dian
+拒不執行	ju bu zhi xing
+拒不投降	ju bu tou xiang
+拒絕參與	ju jue can yu
+拒絕執行	ju jue zhi xing
+拔不了	ba bu liao
+拖不了	tuo bu liao
+拖乾淨	tuo gan jing
+拖地板	tuo di ban
+拖行	tuo xing
+拖長	tuo chang
+拙行	zhuo xing
+招會計	zhao kuai ji
+招生學校	zhao sheng xue xiao
+招生院校	zhao sheng yuan xiao
+拭乾	shi gan
+拯救地球	zheng jiu di qiu
+拱手行禮	gong shou xing li
+拼不了	pin bu liao
+拿不着	na bu zhao
+拿鐵咖啡	na tie ka fei
+持卡人	chi ka ren
+持樂觀態度	chi le guan tai du
+持續快速增長	chi xu kuai su zeng zhang
+指令地址	zhi ling di zhi
+指定地點	zhi ding di dian
+指定銀行	zhi ding yin hang
+指數增長	zhi shu zeng zhang
+按不了	an bu liao
+按揭	an jie
+按期償還	an qi chang huan
+按期歸還	an qi gui huan
+按當地	an dang di
+按行業	an hang ye
+按重量	an zhong liang
+挑學校	tiao xue xiao
+挖不了	wa bu liao
+挖地	wa di
+挖地洞	wa di dong
+挖地道	wa di dao
+挨不着	ai bu zhao
+振動頻率	zhen dong pin lv
+振盪頻率	zhen dang pin lv
+挺流行	ting liu xing
+挺着急的	ting zhao ji de
+掀天動地	xian tian dong di
+掃乾淨	sao gan jing
+掃描頻率	sao miao pin lv
+掉不了	diao bu liao
+排污地下主管網	pai wu di xia zhu guan wang
+掘地	jue di
+掙不了	zheng bu liao
+掙不着	zheng bu zhao
+掛不了	gua bu liao
+採收率	cai shou lv
+採樣率	cai yang lv
+採樣頻率	cai yang pin lv
+探長	tan zhang
+探險旅行	tan xian lv xing
+接不了	jie bu liao
+接不着	jie bu zhao
+接受不了	jie shou bu liao
+接口調用	jie kou diao yong
+接地點	jie di dian
+接收不了	jie shou bu liao
+控制不了	kong zhi bu liao
+控制人口增長	kong zhi ren kou zeng zhang
+控制地位	kong zhi di wei
+推不了	tui bu liao
+推乾淨兒	tui gan jing er
+推重比	tui zhong bi
+掩惡揚善	yan e yang shan
+掩藏不住	yan cang bu zhu
+提不了	ti bu liao
+提供參考	ti gong can kao
+提前償還	ti qian chang huan
+提前還款	ti qian huan kuan
+提款卡	ti kuan ka
+提行李	ti xing li
+提高利率	ti gao li lv
+提高功率	ti gao gong lv
+提高工作效率	ti gao gong zuo xiao lv
+提高生產效率	ti gao sheng chan xiao lv
+提高頻率	ti gao pin lv
+換不了	huan bu liao
+換了個地方	huan le ge di fang
+換個地方	huan ge di fang
+換個角度	huan ge jiao du
+換地方	huan di fang
+換顯卡	huan xian ka
+揭示了	jie shi le
+損壞嚴重	sun huai yan zhong
+損壞率	sun huai lv
+損失率	sun shi lv
+損毀嚴重	sun hui yan zhong
+搖滾樂團	yao gun yue tuan
+搖滾樂手	yao gun yue shou
+搖滾樂迷	yao gun yue mi
+搖滾樂隊	yao gun yue dui
+搖滾音樂	yao gun yin yue
+搜狗地圖	sou gou di tu
+搞不了	gao bu liao
+搬不了	ban bu liao
+搶不了	qiang bu liao
+搶不着	qiang bu zhao
+搶劫銀行	qiang jie yin hang
+搶行	qiang xing
+搶銀行	qiang yin hang
+搶風航行	qiang feng hang xing
+摩卡	mo ka
+摸得着	mo de zhao
+摸着	mo zhe
+撈不着	lao bu zhao
+撐不了	cheng bu liao
+播不了	bo bu liao
+播放音樂	bo fang yin yue
+撼天動地	han tian dong di
+撿了個便宜	jian le ge pian yi
+撿到便宜	jian dao pian yi
+撿垃圾	jian la ji
+撿垃圾	jian le se
+擁兵自重	yong bing zi zhong
+擅自行動	shan zi xing dong
+擅長於	shan chang yu
+擅長製作	shan chang zhi zuo
+擇校	ze xiao
+擋不了	dang bu liao
+操作執行	cao zuo zhi xing
+操作效率	cao zuo xiao lv
+擔任校長	dan ren xiao zhang
+據調查	ju diao cha
+擦乾	ca gan
+擦乾淨	ca gan jing
+擦洗乾淨	ca xi gan jing
+擺脫不了	bai tuo bu liao
+攀枝花地區	pan zhi hua di qu
+攪拌均勻	jiao ban jun yun
+支持不了	zhi chi bu liao
+支柱行業	zhi zhu hang ye
+支配地位	zhi pei di wei
+支隊長	zhi dui zhang
+收不了	shou bu liao
+收不了場	shou bu liao chang
+收單銀行	shou dan yin hang
+收復失地	shou fu shi di
+收拾乾淨	shou shi gan jing
+收拾行李	shou shi xing li
+收率	shou lv
+收盤匯率	shou pan hui lv
+收聽率	shou ting lv
+收藏了	shou cang le
+收藏室	shou cang shi
+收藏性	shou cang xing
+收藏欄	shou cang lan
+收藏版	shou cang ban
+收藏界	shou cang jie
+收藏着	shou cang zhe
+收藏起來	shou cang qi lai
+收行李	shou xing li
+收購行爲	shou gou xing wei
+收降	shou xiang
+改地	gai di
+改惡向善	gai e xiang shan
+改惡從善	gai e cong shan
+改道行駛	gai dao xing shi
+攻打高句麗	gong da gao gou li
+攻擊行爲	gong ji xing wei
+放下屠刀立地成佛	fang xia tu dao li di cheng fo
+放不了	fang bu liao
+放乾淨	fang gan jing
+放煙幕彈	fang yan mu dan
+放錯地方	fang cuo di fang
+放長	fang chang
+放長線	fang chang xian
+政府行爲	zheng fu xing wei
+政戰學校	zheng zhan xue xiao
+政治作戰學校	zheng zhi zuo zhan xue xiao
+政治地位	zheng zhi di wei
+政治地理	zheng zhi di li
+政治目的	zheng zhi mu di
+政治行動	zheng zhi xing dong
+政策性銀行	zheng ce xing yin hang
+政策調整	zheng ce tiao zheng
+故地重遊	gu di chong you
+故意地	gu yi de
+故技重演	gu ji chong yan
+故障率	gu zhang lv
+效果顯著	xiao guo xian zhu
+效率低	xiao lv di
+效率低下	xiao lv di xia
+效率優先	xiao lv you xian
+效率工具	xiao lv gong ju
+效率最高	xiao lv zui gao
+效率比	xiao lv bi
+敏捷地	min jie de
+敏銳地	min rui de
+救不了	jiu bu liao
+救援行動	jiu yuan xing dong
+教不了	jiao bu liao
+教培行業	jiao pei hang ye
+教學效率	jiao xue xiao lv
+教學目的	jiao xue mu di
+教學行爲	jiao xue xing wei
+教學重點	jiao xue zhong dian
+教育局長	jiao yu ju zhang
+教育部重點實驗室	jiao yu bu zhong dian shi yan shi
+教育部長	jiao yu bu zhang
+教育長	jiao yu zhang
+教長	jiao zhang
+散彈	san dan
+散彈槍	san dan qiang
+敬業樂羣	jing ye le qun
+整不了	zheng bu liao
+整個地球	zheng ge di qiu
+整個行業	zheng ge hang ye
+整理乾淨	zheng li gan jing
+整齊乾淨	zheng qi gan jing
+敵對行爲	di dui xing wei
+數不着	shu bu zhao
+數字地圖	shu zi di tu
+數字音樂	shu zi yin yue
+數得着	shu de zhao
+數據卡	shu ju ka
+數據參考	shu ju can kao
+數據校驗	shu ju jiao yan
+數組長度	shu zu chang du
+數量增長	shu liang zeng zhang
+文伯	wen bo
+文具行	wen ju hang
+文化垃圾	wen hua la ji
+文化垃圾	wen hua le se
+文化部部長	wen hua bu bu zhang
+文化部長	wen hua bu zhang
+文明行爲	wen ming xing wei
+文本相似度	wen ben xiang si du
+文檔模板	wen dang mo ban
+文檔模板	wen dang mu ban
+文盲率	wen mang lv
+斗折蛇行	dou zhe she xing
+斜率	xie lv
+斬首行動	zhan shou xing dong
+斯皮爾伯格	si pi er bo ge
+斯里蘭卡	si li lan ka
+斯里蘭卡民主社會主義共和國	si li lan ka min zhu she hui zhu yi gong he guo
+新世紀音樂	xin shi ji yin yue
+新地圖	xin di tu
+新地址	xin di zhi
+新地方	xin di fang
+新地球	xin di qiu
+新增長	xin zeng zhang
+新婚旅行	xin hun lv xing
+新年音樂會	xin nian yin yue hui
+新感覺	xin gan jue
+新春快樂	xin chun kuai le
+新會計準則	xin kuai ji zhun ze
+新東方學校	xin dong fang xue xiao
+新校區	xin xiao qu
+新校園	xin xiao yuan
+新樂市	xin le shi
+新樂府	xin yue fu
+新疆西藏	xin jiang xi zang
+新發行	xin fa xing
+新罕布什爾	xin han bu shi er
+新聞專科學校	xin wen zhuan ke xue xiao
+新聞調查	xin wen diao cha
+新興行業	xin xing hang ye
+新著	xin zhu
+新西伯利亞	xin xi bo li ya
+新鄉地區	xin xiang di qu
+斷不了	duan bu liao
+斷點調試	duan dian tiao shi
+方便地	fang bian de
+方寸地	fang cun di
+方法調用	fang fa diao yong
+施樂	shi le
+旅行保險	lv xing bao xian
+旅行家	lv xing jia
+旅行指南	lv xing zhi nan
+旅行時	lv xing shi
+旅行杯	lv xing bei
+旅行箱	lv xing xiang
+旅行線路	lv xing xian lu
+旅行袋	lv xing dai
+旅行裝	lv xing zhuang
+旅行裝備	lv xing zhuang bei
+旅行證件	lv xing zheng jian
+旅行路線	lv xing lu xian
+旅遊地理	lv you di li
+旅遊局長	lv you ju zhang
+旅遊行業	lv you hang ye
+旋轉行李傳送帶	xuan zhuan xing li chuan song dai
+日元匯率	ri yuan hui lv
+日利率	ri li lv
+日常行爲	ri chang xing wei
+日本地圖	ri ben di tu
+日本投降	ri ben tou xiang
+日本沉沒	ri ben chen mo
+日本銀行	ri ben yin hang
+日校	ri xiao
+日益嚴重	ri yi yan zhong
+日益增長	ri yi zeng zhang
+日趨嚴重	ri qu yan zhong
+早晚都是	zao wan dou shi
+早晚都會	zao wan dou hui
+旺地	wang di
+昆卡	kun ka
+昆汀	kun ting
+昌樂	chang le
+昌樂縣	chang le xian
+昌都	chang du
+明倫校區	ming lun xiao qu
+明志工業專科學校	ming zhi gong ye zhuan ke xue xiao
+明智地	ming zhi de
+明朝	ming chao
+明朝	ming zhao
+明確地	ming que de
+易地而處	yi di er chu
+星冰樂	xing bing le
+星海音樂學院	xing hai yin yue xue yuan
+星際旅行	xing ji lv xing
+星際飛行	xing ji fei xing
+星馬地區	xing ma di qu
+春季旅行	chun ji lv xing
+春生夏長	chun sheng xia zhang
+春眠不覺曉	chun mian bu jue xiao
+春節快樂	chun jie kuai le
+春花秋月何時了	chun hua qiu yue he shi liao
+昭覺	zhao jue
+昭覺縣	zhao jue xian
+昭通地區	zhao tong di qu
+是不行	shi bu xing
+是什麼	shi shen me
+是什麼原因	shi shen me yuan yin
+是什麼意思	shi shen me yi si
+是什麼樣子	shi shen me yang zi
+是個什麼	shi ge shen me
+是垃圾	shi la ji
+是垃圾	shi le se
+是很便宜	shi hen pian yi
+是覺得	shi jue de
+是錯覺	shi cuo jue
+時下流行	shi xia liu xing
+時執行	shi zhi xing
+時空旅行	shi kong lv xing
+時鐘頻率	shi zhong pin lv
+時間地點	shi jian di dian
+時間延長	shi jian yan chang
+時間知覺	shi jian zhi jue
+時間越長	shi jian yue chang
+時間長了	shi jian chang le
+時間長度	shi jian chang du
+時間長達	shi jian chang da
+晉江地區	jin jiang di qu
+晝長夜短	zhou chang ye duan
+普通高校	pu tong gao xiao
+普通高等學校招生全國統一考試	pu tong gao deng xue xiao zhao sheng quan guo tong yi kao shi
+普魯卡因	pu lu ka yin
+晶體生長	jing ti sheng zhang
+智能卡	zhi neng ka
+暖通空調	nuan tong kong tiao
+暗暗地	an an de
+暢盛	chang sheng
+暫緩執行	zan huan zhi xing
+暴利行業	bao li hang ye
+暴力行爲	bao li xing wei
+暴發流行	bao fa liu xing
+曖昧行爲	ai mei xing wei
+曠地	kuang di
+曬乾	shai gan
+曲靖地區	qu jing di qu
+更便宜	geng pian yi
+更加了解	geng jia liao jie
+更加協調	geng jia xie tiao
+更加嚴重	geng jia yan zhong
+更加樂觀	geng jia le guan
+更加重要	geng jia zhong yao
+更加重視	geng jia zhong shi
+更可行	geng ke xing
+更嚴重	geng yan zhong
+更多地	geng duo de
+更多地區	geng duo di qu
+更好地	geng hao de
+更快地	geng kuai de
+更新頻率	geng xin pin lv
+更有效率	geng you xiao lv
+更注重	geng zhu zhong
+更爲嚴重	geng wei yan zhong
+更爲重要	geng wei zhong yao
+更爲顯著	geng wei xian zhu
+更看重	geng kan zhong
+更確切地說	geng que qie de shuo
+更覺得	geng jue de
+更遠的地方	geng yuan de di fang
+更重要的	geng zhong yao de
+更重視	geng zhong shi
+曾孝谷	zeng xiao gu
+曾孫女	zeng sun nv
+曾寶儀	zeng bao yi
+曾祖父母	zeng zu fu mu
+曾經一度	ceng jing yi du
+曾經來	ceng jing lai
+曾經到	ceng jing dao
+曾經到過	ceng jing dao guo
+曾經去	ceng jing qu
+曾經因爲	ceng jing yin wei
+曾經在	ceng jing zai
+曾經愛過	ceng jing ai guo
+曾經是	ceng jing shi
+曾經有	ceng jing you
+曾經有人	ceng jing you ren
+曾經的你	ceng jing de ni
+曾經相愛	ceng jing xiang ai
+曾經輝煌	ceng jing hui huang
+曾都	zeng du
+曾都區	zeng du qu
+替代不了	ti dai bu liao
+最不重要	zui bu zhong yao
+最了不起	zui liao bu qi
+最便宜	zui pian yi
+最嚴重	zui yan zhong
+最大似然估計	zui da si ran gu ji
+最大重量	zui da zhong liang
+最大長度	zui da chang du
+最快樂	zui kuai le
+最擅長	zui shan chang
+最新流行	zui xin liu xing
+最最重要	zui zui zhong yao
+最有效率	zui you xiao lv
+最流行	zui liu xing
+最爲嚴重	zui wei yan zhong
+最相似	zui xiang si
+最著名	zui zhu ming
+最近流行	zui jin liu xing
+最醜惡	zui chou e
+最重要	zui zhong yao
+最重要的事	zui zhong yao de shi
+最重要的是	zui zhong yao de shi
+最重視的	zui zhong shi de
+最高地位	zui gao di wei
+會乾淨	hui gan jing
+會了解	hui liao jie
+會員卡	hui yuan ka
+會員銀行	hui yuan yin hang
+會有什麼	hui you shen me
+會稽郡	kuai ji jun
+會計主管	kuai ji zhu guan
+會計事務	kuai ji shi wu
+會計人員	kuai ji ren yuan
+會計信息	kuai ji xin xi
+會計信息質量	kuai ji xin xi zhi liang
+會計公司	kuai ji gong si
+會計分錄	kuai ji fen lu
+會計利潤	kuai ji li run
+會計助理	kuai ji zhu li
+會計原則	kuai ji yuan ze
+會計員	kuai ji yuan
+會計基礎	kuai ji ji chu
+會計學院	kuai ji xue yuan
+會計實務	kuai ji shi wu
+會計專業	kuai ji zhuan ye
+會計專業技術資格	kuai ji zhuan ye ji shu zi ge
+會計工作	kuai ji gong zuo
+會計師事務所	kuai ji shi shi wu suo
+會計師證	kuai ji shi zheng
+會計從業資格考試	kuai ji cong ye zi ge kao shi
+會計從業資格證	kuai ji cong ye zi ge zheng
+會計恆等式	kuai ji heng deng shi
+會計憑證	kuai ji ping zheng
+會計政策	kuai ji zheng ce
+會計機構	kuai ji ji gou
+會計檔案	kuai ji dang an
+會計法律制度	kuai ji fa lv zhi du
+會計準則理事會	kuai ji zhun ze li shi hui
+會計理論	kuai ji li lun
+會計界	kuai ji jie
+會計科目	kuai ji ke mu
+會計等式	kuai ji deng shi
+會計網	kuai ji wang
+會計職業	kuai ji zhi ye
+會計處理	kuai ji chu li
+會計視野	kuai ji shi ye
+會計記錄	kuai ji ji lu
+會計課	kuai ji ke
+會計證	kuai ji zheng
+會計資料	kuai ji zi liao
+會計賬	kuai ji zhang
+會計金融	kuai ji jin rong
+會計領域	kuai ji ling yu
+會長期	hui chang qi
+月還款	yue huan kuan
+有了解	you liao jie
+有些地方	you xie di fang
+有些家長	you xie jia zhang
+有什麼	you shen me
+有什麼不同	you shen me bu tong
+有什麼區別	you shen me qu bie
+有什麼好處	you shen me hao chu
+有什麼意義	you shen me yi yi
+有什麼特點	you shen me te dian
+有什麼用	you shen me yong
+有什麼關係	you shen me guan xi
+有便宜	you pian yi
+有便宜的	you pian yi de
+有利地位	you li di wei
+有力地	you li de
+有功功率	you gong gong lv
+有嚴重	you yan zhong
+有地位	you di wei
+有地圖	you di tu
+有地方	you di fang
+有增長	you zeng zhang
+有多重要	you duo zhong yao
+有幾率	you ji lv
+有彈性	you tan xing
+有惡意	you e yi
+有感覺的	you gan jue de
+有效功率	you xiao gong lv
+有效地	you xiao de
+有效執行	you xiao zhi xing
+有效增長	you xiao zeng zhang
+有效率	you xiao lv
+有效運行	you xiao yun xing
+有效長度	you xiao chang du
+有模板	you mo ban
+有模板	you mu ban
+有沒有什麼	you mei you shen me
+有目的的	you mu di de
+有相似	you xiang si
+有知覺	you zhi jue
+有秩序地	you zhi xu de
+有線網卡	you xian wang ka
+有行	you xing
+有規律地	you gui lv de
+有調整	you tiao zheng
+有調查	you diao cha
+有選擇地	you xuan ze de
+有重要	you zhong yao
+有長期	you chang qi
+有音樂	you yin yue
+有類似	you lei si
+有顯著	you xian zhu
+有點着急	you dian zhao ji
+服務性行業	fu wu xing hang ye
+服務效率	fu wu xiao lv
+服務調用	fu wu diao yong
+服裝行業	fu zhuang hang ye
+朗朗乾坤	lang lang qian kun
+望都縣	wang du xian
+朝中社	chao zhong she
+朝九晚五	zhao jiu wan wu
+朝前	chao qian
+朝右	chao you
+朝堂	chao tang
+朝外	chao wai
+朝天區	chao tian qu
+朝天椒	chao tian jiao
+朝左邊	chao zuo bian
+朝後	chao hou
+朝朝夕夕	zhao zhao xi xi
+朝東北	chao dong bei
+朝東南	chao dong nan
+朝聖者	chao sheng zhe
+朝花夕拾	zhao hua xi shi
+朝華	chao hua
+朝西北	chao xi bei
+朝野上下	chao ye shang xia
+朝門	chao men
+朝陽市	chao yang shi
+朝陽門	chao yang men
+朝韓	chao han
+朝鮮	chao xian
+朝鮮中央新聞社	chao xian zhong yang xin wen she
+朝鮮中央通訊社	chao xian zhong yang tong xun she
+朝鮮人	chao xian ren
+朝鮮人民	chao xian ren min
+朝鮮八道	chao xian ba dao
+朝鮮冷麪	chao xian leng mian
+朝鮮勞動黨	chao xian lao dong dang
+朝鮮太宗	chao xian tai zong
+朝鮮字母	chao xian zi mu
+朝鮮戰場	chao xian zhan chang
+朝鮮日報	chao xian ri bao
+朝鮮核談	chao xian he tan
+朝鮮民主主義人民共和國	chao xian min zhu zhu yi ren min gong he guo
+朝鮮箏	chao xian zheng
+朝鮮總督府	chao xian zong du fu
+朝鮮隊	chao xian dui
+木卡姆	mu ka mu
+木材行	mu cai hang
+木里藏族自治縣	mu li zang zu zi zhi xian
+未參加	wei can jia
+未參與	wei can yu
+未執行	wei zhi xing
+未曾在	wei ceng zai
+未曾有	wei ceng you
+未歸還	wei gui huan
+未覺	wei jue
+未進行	wei jin xing
+本地下載	ben di xia zai
+本地圖片	ben di tu pian
+本地方法	ben di fang fa
+本底調查	ben di diao cha
+本校	ben xiao
+本校生	ben xiao sheng
+本科學校	ben ke xue xiao
+本科院校	ben ke yuan xiao
+本能行爲	ben neng xing wei
+本行業	ben hang ye
+朱棣	zhu di
+李氏朝鮮	li shi chao xian
+杜塞爾多夫	du sai er duo fu
+杜爾伯特	du er bo te
+杜爾伯特縣	du er bo te xian
+杜爾伯特蒙古族自治縣	du er bo te meng gu zu zi zhi xian
+東亞地區	dong ya di qu
+東亞銀行	dong ya yin hang
+東京都	dong jing du
+東北地方	dong bei di fang
+東南地區	dong nan di qu
+東南工業專科學校	dong nan gong ye zhuan ke xue xiao
+東山校區	dong shan xiao qu
+東征高句麗	dong zheng gao gou li
+東校區	dong xiao qu
+東長安街	dong chang an jie
+東阿	dong e
+東阿縣	dong e xian
+林卡	lin ka
+林木參天	lin mu can tian
+林芝地區	lin zhi di qu
+果洛藏族自治州	guo luo zang zu zi zhi zhou
+枝葉茂盛	zhi ye mao sheng
+某一地區	mou yi di qu
+某一地方	mou yi di fang
+某些地區	mou xie di qu
+某些地方	mou xie di fang
+某行	mou hang
+柔情似水	rou qing si shui
+柔情脈脈	rou qing mai mai
+柔情脈脈	rou qing mo mo
+查不了	cha bu liao
+查重	cha chong
+柱塞	zhu sai
+柳州地區	liu zhou di qu
+校內	xiao nei
+校內外	xiao nei wai
+校內網	xiao nei wang
+校內考試	xiao nei kao shi
+校區內	xiao qu nei
+校區外	xiao qu wai
+校友網	xiao you wang
+校友錄	xiao you lu
+校史	xiao shi
+校史館	xiao shi guan
+校名	xiao ming
+校園一卡通	xiao yuan yi ka tong
+校園中	xiao yuan zhong
+校園內	xiao yuan nei
+校園安全	xiao yuan an quan
+校園廣播	xiao yuan guang bo
+校園愛情	xiao yuan ai qing
+校園戀情	xiao yuan lian qing
+校園文化	xiao yuan wen hua
+校園文化建設	xiao yuan wen hua jian she
+校園暴力	xiao yuan bao li
+校園歌曲	xiao yuan ge qu
+校園民謠	xiao yuan min yao
+校園環境	xiao yuan huan jing
+校園生活	xiao yuan sheng huo
+校園網	xiao yuan wang
+校園網絡	xiao yuan wang luo
+校園裏	xiao yuan li
+校園風光	xiao yuan feng guang
+校園骨幹	xiao yuan gu gan
+校外	xiao wai
+校外活動	xiao wai huo dong
+校對人員	jiao dui ren yuan
+校對者	jiao dui zhe
+校招	xiao zhao
+校服上	xiao fu shang
+校本部	xiao ben bu
+校正子	jiao zheng zi
+校歷	xiao li
+校注	jiao zhu
+校測	jiao ce
+校準器	jiao zhun qi
+校產	xiao chan
+校稿員	jiao gao yuan
+校考	xiao kao
+校草	xiao cao
+校訂本	jiao ding ben
+校警	xiao jing
+校車	xiao che
+校運會	xiao yun hui
+校長助理	xiao zhang zhu li
+校長室	xiao zhang shi
+校長家	xiao zhang jia
+校長負責制	xiao zhang fu ze zhi
+校長辦公室	xiao zhang ban gong shi
+校門	xiao men
+校門口	xiao men kou
+校際比賽	xiao ji bi sai
+校驗位	jiao yan wei
+校驗和	jiao yan he
+校驗碼	jiao yan ma
+核導彈	he dao dan
+核心地位	he xin di wei
+核心頻率	he xin pin lv
+核爆炸地球物理效應	he bao zha di qiu wu li xiao ying
+根本目的	gen ben mu di
+格力空調	ge li kong tiao
+格爾尼卡	ge er ni ka
+桂林地區	gui lin di qu
+案發地點	an fa di dian
+梁山伯與祝英臺	liang shan bo yu zhu ying tai
+梅乾	mei gan
+梅乾菜	mei gan cai
+條件概率	tiao jian gai lv
+梧州地區	wu zhou di qu
+梯形校正	ti xing jiao zheng
+梵行	fan xing
+棄惡從善	qi e cong shan
+棋高一着	qi gao yi zhao
+棧地址	zhan di zhi
+森林地區	sen lin di qu
+森林地帶	sen lin di dai
+森海塞爾	sen hai sai er
+植物生長	zhi wu sheng zhang
+極不相稱	ji bu xiang chen
+極不相稱	ji bu xiang cheng
+極其重要	ji qi zhong yao
+極大地	ji da de
+極好地	ji hao de
+極帶地區	ji dai di qu
+極惡	ji e
+極盛	ji sheng
+極盛時期	ji sheng shi qi
+極端重要	ji duan zhong yao
+極重	ji zhong
+極重要	ji zhong yao
+概括地	gai kuo de
+概率上	gai lv shang
+概率函數	gai lv han shu
+概率分佈	gai lv fen bu
+概率分析	gai lv fen xi
+概率和數理統計	gai lv he shu li tong ji
+概率圖模型	gai lv tu mo xing
+概率密度	gai lv mi du
+概率密度函數	gai lv mi du han shu
+概率小	gai lv xiao
+概率模型	gai lv mo xing
+概率算法	gai lv suan fa
+概率統計	gai lv tong ji
+概率論	gai lv lun
+概率題	gai lv ti
+榆中校區	yu zhong xiao qu
+榆林地區	yu lin di qu
+榨乾	zha gan
+槍榴彈	qiang liu dan
+槓桿比率	gang gan bi lv
+樂兒	le er
+樂命	le ming
+樂哈哈	le ha ha
+樂器廠	yue qi chang
+樂器行	yue qi hang
+樂器鐘	yue qi zhong
+樂壞了	le huai le
+樂安縣	le an xian
+樂官	yue guan
+樂山大佛	le shan da fo
+樂山市	le shan shi
+樂平	le ping
+樂平市	le ping shi
+樂從	le cong
+樂悠悠	le you you
+樂感	yue gan
+樂於助人	le yu zhu ren
+樂施會	le shi hui
+樂昌	le chang
+樂昌市	le chang shi
+樂東縣	le dong xian
+樂東黎族自治縣	le dong li zu zi zhi xian
+樂果	le guo
+樂業縣	le ye xian
+樂死	le si
+樂段	yue duan
+樂民	le min
+樂活	le huo
+樂清市	yue qing shi
+樂的	le de
+樂至	le zhi
+樂至縣	le zhi xian
+樂見	le jian
+樂視	le shi
+樂觀主義者	le guan zhu yi zhe
+樂觀向上	le guan xiang shang
+樂觀地	le guan de
+樂觀態度	le guan tai du
+樂觀的	le guan de
+樂觀者	le guan zhe
+樂觀鎖	le guan suo
+樂評	yue ping
+樂評家	yue ping jia
+樂趣橫生	le qu heng sheng
+樂透彩	le tou cai
+樂開花	le kai hua
+樂顛顛	le dian dian
+樂高	le gao
+標準地圖	biao zhun di tu
+標準模板庫	biao zhun mo ban ku
+標準模板庫	biao zhun mu ban ku
+標準長度	biao zhun chang du
+模擬飛行	mo ni fei xing
+模板上	mo ban shang
+模板上	mu ban shang
+模板下載	mo ban xia zai
+模板下載	mu ban xia zai
+模板中	mo ban zhong
+模板中	mu ban zhong
+模板元編程	mo ban yuan bian cheng
+模板元編程	mu ban yuan bian cheng
+模板匹配	mo ban pi pei
+模板匹配	mu ban pi pei
+模板庫	mo ban ku
+模板庫	mu ban ku
+模板引擎	mo ban yin qing
+模板引擎	mu ban yin qing
+模板方法	mo ban fang fa
+模板方法	mu ban fang fa
+模板方法模式	mo ban fang fa mo shi
+模板方法模式	mu ban fang fa mo shi
+模板消息	mo ban xiao xi
+模板消息	mu ban xiao xi
+模板裏	mo ban li
+模板裏	mu ban li
+模板題	mo ban ti
+模板題	mu ban ti
+模板類	mo ban lei
+模板類	mu ban lei
+模範行動	mo fan xing dong
+模糊地	mo hu de
+機器視覺	ji qi shi jue
+機器運行	ji qi yun xing
+機構調整	ji gou tiao zheng
+機率論	ji lv lun
+機警地	ji jing de
+橫渡長江	heng du chang jiang
+檔案執行	dang an zhi xing
+檢察總長	jian cha zong zhang
+檢警調	jian jing diao
+欠發達地區	qian fa da di qu
+次重量級	ci zhong liang ji
+欣賞音樂	xin shang yin yue
+欺善怕惡	qi shan pa e
+欺詐行爲	qi zha xing wei
+欺騙行爲	qi pian xing wei
+欽州地區	qin zhou di qu
+歐元匯率	ou yuan hui lv
+歐洲中央銀行	ou zhou zhong yang yin hang
+歐洲地區	ou zhou di qu
+歐洲地圖	ou zhou di tu
+歐米茄	ou mi jia
+歐美地區	ou mei di qu
+歐美流行	ou mei liu xing
+歐美音樂	ou mei yin yue
+歡樂氣氛	huan le qi fen
+正在增長	zheng zai zeng zhang
+正在流行	zheng zai liu xing
+正常出行	zheng chang chu xing
+正常進行	zheng chang jin xing
+正朝	zheng chao
+正當行爲	zheng dang xing wei
+正確地	zheng que de
+正確率	zheng que lv
+正行	zheng xing
+此時此地	ci shi ci di
+此消彼長	ci xiao bi zhang
+此風不可長	ci feng bu ke zhang
+步行者	bu xing zhe
+步調一致	bu diao yi zhi
+武威地區	wu wei di qu
+武校	wu xiao
+武漢地區	wu han di qu
+武漢長江大橋	wu han chang jiang da qiao
+武藏	wu zang
+武術學校	wu shu xue xiao
+武都區	wu du qu
+歲月漫長	sui yue man chang
+歷史地位	li shi di wei
+歷史地圖	li shi di tu
+歷史地理	li shi di li
+歸還貸款	gui huan dai kuan
+死刑緩期執行	si xing huan qi zhi xing
+死守陣地	si shou zhen di
+殘酷地	can ku de
+段地址	duan di zhi
+段長度	duan chang du
+殺不了	sha bu liao
+殺人行爲	sha ren xing wei
+殼牌公司	ke pai gong si
+殼牌公司	qiao pai gong si
+每個人都	mei ge ren dou
+每個人都有	mei ge ren dou you
+每個地區	mei ge di qu
+每天都有	mei tian dou you
+每天都要	mei tian dou yao
+每年增長	mei nian zeng zhang
+每年都有	mei nian dou you
+每次都	mei ci dou
+每次都是	mei ci dou shi
+毒氣彈	du qi dan
+比什凱克	bi shi kai ke
+比例失調	bi li shi tiao
+比例稅率	bi li shui lv
+比去年同期增長	bi qu nian tong qi zeng zhang
+比率高	bi lv gao
+比賽地點	bi sai di dian
+比較嚴重	bi jiao yan zhong
+比較重	bi jiao zhong
+比較長	bi jiao chang
+比較顯著	bi jiao xian zhu
+比重要	bi zhong yao
+比長	bi chang
+毫無知覺	hao wu zhi jue
+毫無還手之力	hao wu huan shou zhi li
+民事執行	min shi zhi xing
+民事法律行爲	min shi fa lv xing wei
+民事行爲	min shi xing wei
+民事行爲能力	min shi xing wei neng li
+民政局長	min zheng ju zhang
+民族雜居地區	min zu za ju di qu
+民校	min xiao
+民樂縣	min le xian
+民營銀行	min ying yin hang
+民衆參與	min zhong can yu
+民辦學校	min ban xue xiao
+民辦高校	min ban gao xiao
+民間音樂	min jian yin yue
+氣孔率	qi kong lv
+氣的不行	qi de bu xing
+氣盛	qi sheng
+氧化還原	yang hua huan yuan
+氧化還原反應	yang hua huan yuan fan ying
+氧化還原電位	yang hua huan yuan dian wei
+水上樂園	shui shang le yuan
+水上飛行	shui shang fei xing
+水地	shui di
+水平調整	shui ping tiao zheng
+水手長	shui shou zhang
+水文地理學	shui wen di li xue
+水文地質	shui wen di zhi
+水泥地	shui ni di
+水澆地	shui jiao di
+水產學校	shui chan xue xiao
+水蔥兒似的	shui cong er si de
+水調歌頭	shui diao ge tou
+永吉地區	yong ji di qu
+永遇樂	yong yu le
+永遠快樂	yong yuan kuai le
+永遠都	yong yuan dou
+永遠都是	yong yuan dou shi
+氹仔	dang zai
+汕頭地區	shan tou di qu
+江北地區	jiang bei di qu
+江南地區	jiang nan di qu
+江口地區	jiang kou di qu
+江孜地區	jiang zi di qu
+江都	jiang du
+污染嚴重	wu ran yan zhong
+汶川地震	wen chuan di zhen
+汶川大地震	wen chuan da di zhen
+決策行爲	jue ce xing wei
+決而不行	jue er bu xing
+汽油彈	qi you dan
+汽車空調	qi che kong tiao
+沉沒成本	chen mo cheng ben
+沉沒於	chen mo yu
+沉着冷靜	chen zhuo leng jing
+沉重地	chen zhong de
+沉重打擊	chen zhong da ji
+沉重的	chen zhong de
+沒什麼用	mei shen me yong
+沒你不行	mei ni bu xing
+沒參與	mei can yu
+沒地方	mei di fang
+沒完沒了了	mei wan mei liao le
+沒察覺到	mei cha jue dao
+沒感覺了	mei gan jue le
+沒收了	mo shou le
+沒收財產	mo shou cai chan
+沒收違法所得	mo shou wei fa suo de
+沒有了解過	mei you liao jie guo
+沒有參加	mei you can jia
+沒有地方	mei you di fang
+沒有着落	mei you zhuo luo
+沒有知覺	mei you zhi jue
+沒有覺得	mei you jue de
+沒睡着	mei shui zhao
+沒睡覺	mei shui jiao
+沒知覺	mei zhi jue
+沒藏	mei cang
+沒覺得	mei jue de
+沒調整	mei tiao zheng
+沒長眼睛	mei zhang yan jing
+沖調	chong tiao
+沙河校區	sha he xiao qu
+沙漠地	sha mo di
+沙特阿拉伯	sha te a la bo
+河北地區	he bei di qu
+河南高校	he nan gao xiao
+河池地區	he chi di qu
+油漆未乾	you qi wei gan
+治不了	zhi bu liao
+治癒率	zhi yu lv
+沼地	zhao di
+沼澤地	zhao ze di
+沼澤地帶	zhao ze di dai
+沿岸地區	yan an di qu
+法人地位	fa ren di wei
+法國著名	fa guo zhu ming
+法定稅率	fa ding shui lv
+法庭調查	fa ting diao cha
+法律地位	fa lv di wei
+法律學校	fa lv xue xiao
+法律院校	fa lv yuan xiao
+法院執行	fa yuan zhi xing
+法院強制執行	fa yuan qiang zhi zhi xing
+波卡	bo ka
+波塞冬	bo sai dong
+波斯尼亞和黑塞哥維那	bo si ni ya he hei sai ge wei na
+波爾卡	bo er ka
+波爾干地區	bo er gan di qu
+波特率	bo te lv
+泰安地區	tai an di qu
+洋垃圾	yang la ji
+洋垃圾	yang le se
+洋腔洋調	yang qiang yang diao
+洗不乾淨	xi bu gan jing
+洗不了	xi bu liao
+洗乾淨	xi gan jing
+洗地	xi di
+洗地板	xi di ban
+洗手不乾	xi shou bu gan
+洛希爾銀行	luo xi er yin hang
+洛陽地區	luo yang di qu
+洪水淹沒	hong shui yan mo
+洲際導彈	zhou ji dao dan
+洲際彈道導彈	zhou ji dan dao dao dan
+活似	huo si
+活動卡通	huo dong ka tong
+活動地點	huo dong di dian
+活地圖	huo di tu
+活塞桿	huo sai gan
+活塞環	huo sai huan
+活塞隊	huo sai dui
+活潑地	huo po de
+活點地圖	huo dian di tu
+派團參加	pai tuan can jia
+派調	pai diao
+流利地	liu li de
+流動率	liu dong lv
+流失率	liu shi lv
+流暢地	liu chang de
+流流行性	liu liu xing xing
+流產率	liu chan lv
+流行度	liu xing du
+流行急性結膜炎	liu xing ji xing jie mo yan
+流行性腮腺炎	liu xing xing sai xian yan
+流行感冒	liu xing gan mao
+流行文化	liu xing wen hua
+流行於	liu xing yu
+流行時尚	liu xing shi shang
+流行曲	liu xing qu
+流行服飾	liu xing fu shi
+流行株	liu xing zhu
+流行榜	liu xing bang
+流行樂	liu xing yue
+流行樂曲	liu xing yue qu
+流行歌	liu xing ge
+流行歌手	liu xing ge shou
+流行歌星	liu xing ge xing
+流行病學調查	liu xing bing xue diao cha
+流行病毒	liu xing bing du
+流行的	liu xing de
+流行着	liu xing zhe
+流行藝術	liu xing yi shu
+流行起來	liu xing qi lai
+流行金曲	liu xing jin qu
+流行風	liu xing feng
+流調	liu diao
+浙商銀行	zhe shang yin hang
+浙江地區	zhe jiang di qu
+浪卡子	lang ka zi
+浪卡子縣	lang ka zi xian
+浮力調整背心	fu li tiao zheng bei xin
+浮力調整裝置	fu li tiao zheng zhuang zhi
+浮動利率	fu dong li lv
+浮動匯率制	fu dong hui lv zhi
+海事專科學校	hai shi zhuan ke xue xiao
+海事水產職業學校	hai shi shui chan zhi ye xue xiao
+海事職業學校	hai shi zhi ye xue xiao
+海北藏族自治州	hai bei zang zu zi zhi zhou
+海南藏族自治州	hai nan zang zu zi zhi zhou
+海外旅行	hai wai lv xing
+海東地區	hai dong di qu
+海森伯	hai sen bo
+海灣地區	hai wan di qu
+海爾空調	hai er kong tiao
+海盜行爲	hai dao xing wei
+海西蒙古族藏族自治州	hai xi meng gu zu zang zu zi zhi zhou
+浸沒	jin mo
+涂長望	tu chang wang
+消不了	xiao bu liao
+消化率	xiao hua lv
+消極地	xiao ji de
+消耗功率	xiao hao gong lv
+消費者行爲	xiao fei zhe xing wei
+消費者行爲研究	xiao fei zhe xing wei yan jiu
+消費行爲	xiao fei xing wei
+涉水而行	she shui er xing
+涪陵地區	fu ling di qu
+淨利率	jing li lv
+淨化效率	jing hua xiao lv
+淨網行動	jing wang xing dong
+淨重量	jing zhong liang
+淫行	yin xing
+淮陰地區	huai yin di qu
+深入調查	shen ru diao cha
+深刻了解	shen ke liao jie
+深刻反省	shen ke fan xing
+深刻地	shen ke de
+深刻的反省	shen ke de fan xing
+深圳市	shen zhen shi
+深度知覺	shen du zhi jue
+深惡痛疾	shen wu tong ji
+混不了	hun bu liao
+混亂邪惡	hun luan xie e
+混行	hun xing
+淹沒了	yan mo le
+淹沒在	yan mo zai
+淺源地震	qian yuan di zhen
+清乾隆	qing qian long
+清史列傳	qing shi lie chuan
+清史列傳	qing shi lie zhuan
+清晰地	qing xi de
+清朗行動	qing lang xing dong
+清朝人	qing chao ren
+清朝皇帝	qing chao huang di
+清楚地	qing chu de
+清理乾淨	qing li gan jing
+清理垃圾	qing li la ji
+清理垃圾	qing li le se
+清算銀行	qing suan yin hang
+清黨行動	qing dang xing dong
+減不了	jian bu liao
+減速慢行	jian su man xing
+減重	jian zhong
+渣打銀行	zha da yin hang
+測不了	ce bu liao
+測試運行	ce shi yun xing
+渭南地區	wei nan di qu
+港海地區	gang hai di qu
+港澳地區	gang ao di qu
+港澳臺地區	gang ao tai di qu
+港臺地區	gang tai di qu
+游標卡尺	you biao ka chi
+湘潭地區	xiang tan di qu
+湛江地區	zhan jiang di qu
+源地	yuan di
+源地址	yuan di zhi
+源點地址	yuan dian di zhi
+準備行動	zhun bei xing dong
+準備銀行	zhun bei yin hang
+準確地說	zhun que de shuo
+溝通了解	gou tong liao jie
+溝通協調	gou tong xie tiao
+溫度調節	wen du tiao jie
+溫情脈脈	wen qing mai mai
+溫情脈脈	wen qing mo mo
+溫柔地	wen rou de
+溫江地區	wen jiang di qu
+滅不了	mie bu liao
+滌卡	di ka
+滑稽地	hua ji de
+滑翔飛行	hua xiang fei xing
+滔天罪行	tao tian zui xing
+滙豐銀行	hui feng yin hang
+滾地	gun di
+滿嘴都是	man zui dou shi
+滿地圖	man di tu
+滿地找牙	man di zhao ya
+滿意地	man yi de
+滿意度調查	man yi du diao cha
+滿足不了	man zu bu liao
+漆彈	qi dan
+演不了	yan bu liao
+演出地點	yan chu di dian
+演奏音樂	yan zou yin yue
+演示地址	yan shi di zhi
+漢中地區	han zhong di qu
+漢樂府	han yue fu
+漢藏	han zang
+漣源地區	lian yuan di qu
+漫漫長夜	man man chang ye
+漫漫長路	man man chang lu
+漫長歲月	man chang sui yue
+漫長的	man chang de
+漲不了	zhang bu liao
+漸漸地	jian jian de
+漸行漸遠	jian xing jian yuan
+潔西卡	jie xi ka
+潘長江	pan chang jiang
+潛沒	qian mo
+潛藏在	qian cang zai
+澆地	jiao di
+澳門特別行政區	ao men te bie xing zheng qu
+濃咖啡	nong ka fei
+濃墨重彩	nong mo zhong cai
+濟南地區	ji nan di qu
+濟寧地區	ji ning di qu
+濟惡	ji e
+濫用市場支配地位	lan yong shi chang zhi pei di wei
+濰坊地區	wei fang di qu
+濱州地區	bin zhou di qu
+濱海地區	bin hai di qu
+瀝乾	li gan
+灘地	tan di
+灘頭陣地	tan tou zhen di
+灣仔	wan zai
+火不了	huo bu liao
+火山地震	huo shan di zhen
+灰色地帶	hui se di dai
+災難深重	zai nan shen zhong
+炸不了	zha bu liao
+炸彈開花	zha dan kai hua
+烏什縣	wu shi xian
+烏爾都語	wu er du yu
+烤乾	kao gan
+烤地瓜	kao di gua
+烹調法	peng tiao fa
+烹飪學校	peng ren xue xiao
+無一生還	wu yi sheng huan
+無力償還	wu li chang huan
+無功功率	wu gong gong lv
+無咖啡因	wu ka fei yin
+無地址	wu di zhi
+無從着手	wu cong zhuo shou
+無情地	wu qing de
+無惡不作	wu e bu zuo
+無惡意	wu e yi
+無感覺	wu gan jue
+無效率	wu xiao lv
+無時無地	wu shi wu di
+無民事行爲能力	wu min shi xing wei neng li
+無民事行爲能力人	wu min shi xing wei neng li ren
+無法執行	wu fa zhi xing
+無法進行	wu fa jin xing
+無法還款	wu fa huan kuan
+無畏地	wu wei de
+無目的	wu mu di
+無目的的	wu mu di de
+無知覺	wu zhi jue
+無私地	wu si de
+無窮樂趣	wu qiong le qu
+無線網卡	wu xian wang ka
+無處可藏	wu chu ke cang
+無行爲能力	wu xing wei neng li
+無論什麼	wu lun shen me
+無賴行爲	wu lai xing wei
+無重量	wu zhong liang
+無限樂趣	wu xian le qu
+焦乾	jiao gan
+煙彈	yan dan
+煙臺地區	yan tai di qu
+煙霧彈	yan wu dan
+照常進行	zhao chang jin xing
+照此進行	zhao ci jin xing
+煮咖啡	zhu ka fei
+熬不了	ao bu liao
+熱乾麪	re gan mian
+熱切地	re qie de
+熱功率	re gong lv
+熱咖啡	re ka fei
+熱帶地區	re dai di qu
+熱忱地	re chen de
+熱情參與	re qing can yu
+熱效率	re xiao lv
+熱烈地	re lie de
+熱門行業	re men hang ye
+熱點地區	re dian di qu
+燃燒彈	ran shao dan
+燃燒效率	ran shao xiao lv
+燒不了	shao bu liao
+燒垃圾	shao la ji
+燒垃圾	shao le se
+燕趙都市報	yan zhao du shi bao
+營利目的	ying li mu di
+營業稅稅率	ying ye shui shui lv
+營養生長	ying yang sheng zhang
+營養調查	ying yang diao cha
+爆不了	bao bu liao
+爛仔	lan zai
+爬不了	pa bu liao
+爭議地區	zheng yi di qu
+爲什麼不	wei shen me bu
+爲什麼不接	wei shen me bu jie
+爲什麼不說話	wei shen me bu shuo hua
+爲什麼他	wei shen me ta
+爲什麼你	wei shen me ni
+爲什麼呀	wei shen me ya
+爲什麼呢	wei shen me ne
+爲什麼啊	wei shen me a
+爲什麼她	wei shen me ta
+爲什麼學	wei shen me xue
+爲什麼是	wei shen me shi
+爲什麼會	wei shen me hui
+爲什麼會有	wei shen me hui you
+爲什麼要	wei shen me yao
+爲什麼要對	wei shen me yao dui
+爲什麼說	wei shen me shuo
+爲什麼這樣說	wei shen me zhe yang shuo
+爲什麼這麼說	wei shen me zhe me shuo
+爲什麼這麼說呢	wei shen me zhe me shuo ne
+爲各行業	wei ge hang ye
+爲執行	wei zhi xing
+爲學校	wei xue xiao
+爲目的	wei mu di
+爲達目的	wei da mu di
+爲重要	wei zhong yao
+爲重點	wei zhong dian
+爵士樂團	jue shi yue tuan
+爵士樂隊	jue shi yue dui
+爵士音樂	jue shi yin yue
+爽快地	shuang kuai de
+爽朗地	shuang lang de
+牆外行人	qiang wai xing ren
+片面強調	pian mian qiang diao
+牛仔服	niu zai fu
+牛仔衣	niu zai yi
+牛仔裙	niu zai qun
+牛奶咖啡	niu nai ka fei
+牛局長	niu ju zhang
+牛肉乾	niu rou gan
+牡丹卡	mu dan ka
+牡丹江地區	mu dan jiang di qu
+牧草地	mu cao di
+物價便宜	wu jia pian yi
+物權行爲	wu quan xing wei
+物權行爲無因性	wu quan xing wei wu yin xing
+物理地址	wu li di zhi
+特別嚴重	te bie yan zhong
+特別地	te bie de
+特別強調	te bie qiang diao
+特別行動	te bie xing dong
+特別重要	te bie zhong yao
+特地來	te di lai
+特地到	te di dao
+特地去	te di qu
+特地回	te di hui
+特技飛行	te ji fei xing
+特殊學校	te shu xue xiao
+特種行業	te zhong hang ye
+特許公認會計師	te xu gong ren kuai ji shi
+特許公認會計師公會	te xu gong ren kuai ji shi gong hui
+特調	te tiao
+特長生	te chang sheng
+牽制行動	qian zhi xing dong
+犯惡	fan e
+犯罪目的	fan zui mu di
+狀態參數	zhuang tai can shu
+狄斯耐卡通	di si nai ka tong
+狗仔	gou zai
+狠惡	hen e
+狠狠地	hen hen de
+狠狠地打	hen hen de da
+狡猾地	jiao hua de
+猛烈地	meng lie de
+猜枚行令	cai mei xing ling
+猥褻行爲	wei xie xing wei
+猶豫地	you yu de
+獎勵旅行	jiang li lv xing
+獨佔地位	du zhan di wei
+獨樂寺	du le si
+獨立行動	du li xing dong
+獨立院校	du li yuan xiao
+獨立顯卡	du li xian ka
+獨自行動	du zi xing dong
+獨角獸	du jiao shou
+獰惡	ning e
+玄機暗藏	xuan ji an cang
+率兵	shuai bing
+率團	shuai tuan
+率團參加	shuai tuan can jia
+率意	shuai yi
+率軍	shuai jun
+率達	lv da
+率領着	shuai ling zhe
+玉林地區	yu lin di qu
+玉樹藏族自治州	yu shu zang zu zi zhi zhou
+玉溪地區	yu xi di qu
+王不留行	wang bu liu xing
+王重陽	wang chong yang
+玩不了	wan bu liao
+玩心很重	wan xin hen zhong
+珍藏品	zhen cang pin
+珍藏本	zhen cang ben
+珠寶行	zhu bao hang
+珠海校區	zhu hai xiao qu
+現代音樂	xian dai yin yue
+現在不行	xian zai bu xing
+現在完成進行時	xian zai wan cheng jin xing shi
+現在進行時	xian zai jin xing shi
+現在都	xian zai dou
+現場調查	xian chang diao cha
+現狀調查	xian zhuang diao cha
+現行政策	xian xing zheng ce
+現金比率	xian jin bi lv
+理性行爲	li xing xing wei
+琢磨不透	zhuo mo bu tou
+琢磨不透	zuo mo bu tou
+琢磨他	zhuo mo ta
+琢磨他	zuo mo ta
+琢磨它	zhuo mo ta
+琢磨它	zuo mo ta
+琢磨着	zhuo mo zhe
+琢磨着	zuo mo zhe
+琢磨透了	zhuo mo tou le
+琢磨透了	zuo mo tou le
+琴行	qin hang
+琴調	qin diao
+瑞士聯合銀行	rui shi lian he yin hang
+瑞士銀行	rui shi yin hang
+環保行動	huan bao xing dong
+環境行動主義	huan jing xing dong zhu yi
+環太平洋地震帶	huan tai ping yang di zhen dai
+環島旅行	huan dao lv xing
+環渤海灣地區	huan bo hai wan di qu
+環球旅行	huan qiu lv xing
+環球航行	huan qiu hang xing
+環球音樂	huan qiu yin yue
+環繞地球	huan rao di qiu
+環遊地球	huan you di qiu
+瓦片地圖	wa pian di tu
+甘南藏族自治州	gan nan zang zu zi zhi zhou
+甘地	gan di
+甘孜藏族自治州	gan zi zang zu zi zhi zhou
+甚至覺得	shen zhi jue de
+甚至都	shen zhi dou
+甜咖啡	tian ka fei
+甜甜地	tian tian de
+生不了	sheng bu liao
+生存幾率	sheng cun ji lv
+生存概率	sheng cun gai lv
+生日卡	sheng ri ka
+生氣地說	sheng qi de shuo
+生活垃圾	sheng huo la ji
+生活垃圾	sheng huo le se
+生活樂趣	sheng huo le qu
+生產行爲	sheng chan xing wei
+生產運行	sheng chan yun xing
+生育率	sheng yu lv
+生長出	sheng zhang chu
+生長在	sheng zhang zai
+生長抑素	sheng zhang yi su
+生長曲線	sheng zhang qu xian
+生長板	sheng zhang ban
+生長率	sheng zhang lv
+生長環境	sheng zhang huan jing
+生長着	sheng zhang zhe
+生長速度	sheng zhang su du
+生長週期	sheng zhang zhou qi
+生長過程	sheng zhang guo cheng
+生長遲緩	sheng zhang chi huan
+生長需要	sheng zhang xu yao
+產地證	chan di zheng
+產地證明	chan di zheng ming
+產業結構調整	chan ye jie gou tiao zheng
+產業調整	chan ye tiao zheng
+產量增長	chan liang zeng zhang
+用戶行爲分析	yong hu xing wei fen xi
+用非所長	yong fei suo chang
+甩乾	shuai gan
+田野調查	tian ye diao cha
+田長霖	tian chang lin
+由地方	you di fang
+由學校	you xue xiao
+由當地	you dang di
+由著名	you zhu ming
+甲地	jia di
+甲殼動物	jia ke dong wu
+甲殼動物	jia qiao dong wu
+甲殼素	jia ke su
+甲殼素	jia qiao su
+甲殼蟲	jia ke chong
+甲殼蟲	jia qiao chong
+甲狀腺惡性腫瘤	jia zhuang xian e xing zhong liu
+申請不了	shen qing bu liao
+申請執行	shen qing zhi xing
+申請執行人	shen qing zhi xing ren
+申請法院強制執行	shen qing fa yuan qiang zhi zhi xing
+男人都	nan ren dou
+留不了	liu bu liao
+留校	liu xiao
+留校察看	liu xiao cha kan
+留都	liu du
+留長髮	liu chang fa
+畢卡索	bi ka suo
+畢業學校	bi ye xue xiao
+畢業院校	bi ye yuan xiao
+畢節地區	bi jie di qu
+畫不了	hua bu liao
+異地戀	yi di lian
+異步調用	yi bu diao yong
+異行	yi xing
+當地化	dang di hua
+當地報紙	dang di bao zhi
+當地居民	dang di ju min
+當地法律	dang di fa lv
+當地法院	dang di fa yuan
+當地的人	dang di de ren
+當地警察	dang di jing cha
+當局長	dang ju zhang
+疑似病例	yi si bing li
+疑雲重重	yi yun chong chong
+疫情不嚴重	yi qing bu yan zhong
+疫情嚴重	yi qing yan zhong
+疫情地圖	yi qing di tu
+病情嚴重	bing qing yan zhong
+病歷卡	bing li ka
+痛並快樂着	tong bing kuai le zhe
+痛快地	tong kuai de
+痛苦地	tong ku de
+瘋狂地	feng kuang de
+瘋狂行爲	feng kuang xing wei
+瘠地	ji di
+瘦不了	shou bu liao
+療效顯著	liao xiao xian zhu
+癉惡彰善	dan e zhang shan
+癡長	chi zhang
+登不了	deng bu liao
+登記卡	deng ji ka
+登錄不了	deng lu bu liao
+發不了	fa bu liao
+發不了財	fa bu liao cai
+發不了貨	fa bu liao huo
+發乾	fa gan
+發光效率	fa guang xiao lv
+發動機功率	fa dong ji gong lv
+發射功率	fa she gong lv
+發射頻率	fa she pin lv
+發展銀行	fa zhan yin hang
+發揮所長	fa hui suo chang
+發生了什麼	fa sheng le shen me
+發生地震	fa sheng di zhen
+發生地點	fa sheng di dian
+發生幾率	fa sheng ji lv
+發生性行爲	fa sheng xing xing wei
+發生概率	fa sheng gai lv
+發生的概率	fa sheng de gai lv
+發芽率	fa ya lv
+發行企業	fa xing qi ye
+發行備忘錄	fa xing bei wang lu
+發行債券	fa xing zhai quan
+發行公司	fa xing gong si
+發行商	fa xing shang
+發行工作	fa xing gong zuo
+發行市場	fa xing shi chang
+發行成本	fa xing cheng ben
+發行數量	fa xing shu liang
+發行方式	fa xing fang shi
+發行日	fa xing ri
+發行日期	fa xing ri qi
+發行時間	fa xing shi jian
+發行期	fa xing qi
+發行機構	fa xing ji gou
+發行權	fa xing quan
+發行版	fa xing ban
+發行的	fa xing de
+發行紅利股	fa xing hong li gu
+發行者	fa xing zhe
+發行股份	fa xing gu fen
+發行規模	fa xing gui mo
+發行證券	fa xing zheng quan
+發行貨幣	fa xing huo bi
+發行費	fa xing fei
+發行部	fa xing bu
+發行部門	fa xing bu men
+發行額	fa xing e
+發表重要講話	fa biao zhong yao jiang hua
+發覺出	fa jue chu
+發覺到	fa jue dao
+發送功率	fa song gong lv
+白乾兒	bai gan er
+白城地區	bai cheng di qu
+白蘭地酒	bai lan di jiu
+百年名校	bai nian ming xiao
+百度地圖	bai du di tu
+百色地區	bai se di qu
+的地位	de di wei
+的地圖	de di tu
+的地方	de di fang
+的士高	di shi gao
+的確沒有	di que mei you
+的調查	de diao cha
+的重要性	de zhong yao xing
+的長度	de chang du
+皮卡	pi ka
+皮卡丘	pi ka qiu
+皮卡爾	pi ka er
+皮卡車	pi ka che
+皮膚乾燥	pi fu gan zao
+皮膚色素沉着	pi fu se su chen zhuo
+盈利率	ying li lv
+盈利目的	ying li mu di
+益陽地區	yi yang di qu
+盛了	cheng le
+盛名之下	sheng ming zhi xia
+盛在	cheng zai
+盛大舞會	sheng da wu hui
+盛好	cheng hao
+盛季	sheng ji
+盛寵	sheng chong
+盛德	sheng de
+盛怒之下	sheng nu zhi xia
+盛景	sheng jing
+盛業	sheng ye
+盛極而衰	sheng ji er shuai
+盛滿	cheng man
+盛菜	cheng cai
+盛行一時	sheng xing yi shi
+盛行於	sheng xing yu
+盛起	cheng qi
+盜版行爲	dao ban xing wei
+盜竊行爲	dao qie xing wei
+盡情玩樂	jin qing wan le
+監外執行	jian wai zhi xing
+監獄長	jian yu zhang
+盤古開天地	pan gu kai tian di
+盧卡	lu ka
+盧卡斯	lu ka si
+盧卡申科	lu ka shen ke
+盧塞恩	lu sai en
+盧薩卡	lu sa ka
+目標地址	mu biao di zhi
+目的之一	mu di zhi yi
+目的何在	mu di he zai
+目的在於	mu di zai yu
+目的就是	mu di jiu shi
+目的意義	mu di yi yi
+目的明確	mu di ming que
+目的是	mu di shi
+目的論	mu di lun
+盲啞學校	mang ya xue xiao
+盲目樂觀	mang mu le guan
+盲聾學校	mang long xue xiao
+直屬學校	zhi shu xue xiao
+直接參與	zhi jie can yu
+直接發行	zhi jie fa xing
+直接行動	zhi jie xing dong
+直接調控	zhi jie tiao kong
+直接調用	zhi jie diao yong
+直接進行	zhi jie jin xing
+直接還原	zhi jie huan yuan
+直播行業	zhi bo hang ye
+直立行走	zhi li xing zou
+直覺主義	zhi jue zhu yi
+直覺力	zhi jue li
+直覺反應	zhi jue fan ying
+直覺思維	zhi jue si wei
+直覺性	zhi jue xing
+直覺的	zhi jue de
+直言不諱地	zhi yan bu hui de
+直道相思了無益	zhi dao xiang si liao wu yi
+相互協調	xiang hu xie tiao
+相互尊重	xiang hu zun zhong
+相互調用	xiang hu diao yong
+相似度	xiang si du
+相似度計算	xiang si du ji suan
+相似於	xiang si yu
+相似的	xiang si de
+相似的人	xiang si de ren
+相似處	xiang si chu
+相似點	xiang si dian
+相協調	xiang xie tiao
+相反地	xiang fan de
+相對便宜	xiang dui pian yi
+相對地址	xiang dui di zhi
+相應調整	xiang ying tiao zheng
+相當嚴重	xiang dang yan zhong
+相當重要	xiang dang zhong yao
+省不了	sheng bu liao
+省屬高校	sheng shu gao xiao
+省級重點	sheng ji zhong dian
+看不了	kan bu liao
+看不着	kan bu zhao
+看來似乎	kan lai si hu
+看地圖	kan di tu
+看地球	kan di qiu
+看得着	kan de zhao
+看得見摸得着	kan de jian mo de zhao
+看得見摸得着的	kan de jian mo de zhao de
+看見惡魔	kan jian e mo
+真了不起	zhen liao bu qi
+真似	zhen si
+真便宜	zhen pian yi
+真實地	zhen shi de
+真實目的	zhen shi mu di
+真槍實彈	zhen qiang shi dan
+真機調試	zhen ji tiao shi
+真正地	zhen zheng de
+真的假不了	zhen de jia bu liao
+真空乾燥	zhen kong gan zao
+真空地帶	zhen kong di dai
+真行	zhen xing
+真覺得	zhen jue de
+真誠地	zhen cheng de
+真重	zhen zhong
+眼睜睜地	yan zheng zheng de
+着力於	zhuo li yu
+着力解決	zhuo li jie jue
+着地	zhao di
+着墨不多	zhuo mo bu duo
+着急了	zhao ji le
+着手做	zhuo shou zuo
+着手研究	zhuo shou yan jiu
+着手解決	zhuo shou jie jue
+着手開始	zhuo shou kai shi
+着涼了	zhao liang le
+着火了	zhao huo le
+着眼未來	zhuo yan wei lai
+着眼點	zhuo yan dian
+着艦	zhuo jian
+着色劑	zhuo se ji
+着色器	zhuo se qi
+睡一覺	shui yi jiao
+睡不了	shui bu liao
+睡不着了	shui bu zhao le
+睡得着	shui de zhao
+睡着啦	shui zhao la
+睡睡覺	shui shui jiao
+睡覺了	shui jiao le
+睡覺去	shui jiao qu
+睡覺去了	shui jiao qu le
+睡覺吧	shui jiao ba
+睡覺啊	shui jiao a
+睡覺時	shui jiao shi
+睡覺時間	shui jiao shi jian
+睡覺的	shui jiao de
+睡覺的人	shui jiao de ren
+瞎琢磨	xia zhuo mo
+瞎琢磨	xia zuo mo
+瞞不了	man bu liao
+矛盾重重	mao dun chong chong
+知行	zhi xing
+知覺力	zhi jue li
+知覺性	zhi jue xing
+知覺的	zhi jue de
+知覺能力	zhi jue neng li
+知覺解體	zhi jue jie ti
+短期利率	duan qi li lv
+短期行爲	duan qi xing wei
+短歌行	duan ge xing
+短途旅行	duan tu lv xing
+矮行星	ai xing xing
+石化行業	shi hua hang ye
+石家莊地區	shi jia zhuang di qu
+石牌校區	shi pai xiao qu
+砍不了	kan bu liao
+破不了	po bu liao
+破地方	po di fang
+破壞行爲	po huai xing wei
+破損嚴重	po sun yan zhong
+破案率	po an lv
+硅膠乾燥劑	gui jiao gan zao ji
+硬塞	ying sai
+碰不了	peng bu liao
+碰不着	peng bu zhao
+確切地	que qie de
+確切地說	que qie de shuo
+確切地講	que qie de jiang
+磁卡	ci ka
+磨損率	mo sun lv
+礙不着	ai bu zhao
+礦長	kuang zhang
+示範學校	shi fan xue xiao
+社區學校	she qu xue xiao
+社區銀行	she qu yin hang
+社會行動	she hui xing dong
+社畜	she chu
+祖率	zu lv
+祝你快樂	zhu ni kuai le
+祝你生日快樂	zhu ni sheng ri kuai le
+祝我生日快樂	zhu wo sheng ri kuai le
+神不知鬼不覺	shen bu zhi gui bu jue
+神似的	shen si de
+神奇地	shen qi de
+神經生長因子	shen jing sheng zhang yin zi
+神經調節	shen jing tiao jie
+神農架地區	shen nong jia di qu
+票面利率	piao mian li lv
+祭地	ji di
+禁止行爲	jin zhi xing wei
+禁止通行	jin zhi tong xing
+禮品卡	li pin ka
+禮輕情意重	li qing qing yi zhong
+禽獸行爲	qin shou xing wei
+私人收藏	si ren shou cang
+私人銀行	si ren yin hang
+私有土地	si you tu di
+私立學校	si li xue xiao
+秋季旅行	qiu ji lv xing
+秒不了	miao bu liao
+租地	zu di
+秦都	qin du
+秦都區	qin du qu
+稅卡	shui qia
+稅收調節	shui shou tiao jie
+稅率表	shui lv biao
+程序調試	cheng xu tiao shi
+稍有了解	shao you liao jie
+種不了	zhong bu liao
+稱手	chen shou
+稱手	cheng shou
+稱職的	chen zhi de
+稱職的	cheng zhi de
+稱重量	cheng zhong liang
+積惡	ji e
+積惡餘殃	ji e yu yang
+積極地	ji ji de
+積極行動	ji ji xing dong
+積極調整	ji ji tiao zheng
+穩定增長	wen ding zeng zhang
+穩定運行	wen ding yun xing
+穩步增長	wen bu zeng zhang
+空對地	kong dui di
+空空導彈	kong kong dao dan
+空行	kong hang
+空調企業	kong tiao qi ye
+空調價格	kong tiao jia ge
+空調品牌	kong tiao pin pai
+空調器	kong tiao qi
+空調安裝	kong tiao an zhuang
+空調機組	kong tiao ji zu
+空調濾芯	kong tiao lv xin
+空調產品	kong tiao chan pin
+空調病	kong tiao bing
+空調管路	kong tiao guan lu
+空調系統	kong tiao xi tong
+空調行業	kong tiao hang ye
+空調車	kong tiao che
+空調銷售	kong tiao xiao shou
+空調間	kong tiao jian
+空軍軍官學校	kong jun jun guan xue xiao
+空軍通信電子學校	kong jun tong xin dian zi xue xiao
+穿不了	chuan bu liao
+穿校服	chuan xiao fu
+穿着講究	chuan zhuo jiang jiu
+突出重圍	tu chu chong wei
+突然地	tu ran de
+窗式空調	chuang shi kong tiao
+窮兇極惡	qiong xiong ji e
+窮山惡水	qiong shan e shui
+立信會計	li xin kuai ji
+立即執行	li ji zhi xing
+立即着手	li ji zhuo shou
+立即行動	li ji xing dong
+立地條件	li di tiao jian
+立案調查	li an diao cha
+立體視覺	li ti shi jue
+站點地圖	zhan dian di tu
+端口地址	duan kou di zhi
+端重	duan zhong
+競爭地位	jing zheng di wei
+競爭行爲	jing zheng xing wei
+笛卡兒	di ka er
+笛卡爾	di ka er
+第一直覺	di yi zhi jue
+第三行	di san hang
+第六感覺	di liu gan jue
+等不了	deng bu liao
+等都	deng dou
+等重量	deng zhong liang
+等高校	deng gao xiao
+答不了	da bu liao
+答題卡	da ti ka
+答題模板	da ti mo ban
+答題模板	da ti mu ban
+算法模板	suan fa mo ban
+算法模板	suan fa mu ban
+管得着	guan de zhao
+管樂團	guan yue tuan
+管理學校	guan li xue xiao
+管理局局長	guan li ju ju zhang
+管理效率	guan li xiao lv
+管理會計	guan li kuai ji
+管理行爲	guan li xing wei
+節行	jie xing
+範圍調整	fan wei tiao zheng
+簡單地	jian dan de
+簡單地說	jian dan de shuo
+簡要地	jian yao de
+簽發地點	qian fa di dian
+籤不了	qian bu liao
+米諾地爾	mi nuo di er
+粉團兒似的	fen tuan er si de
+粗惡	cu e
+粗略地	cu lve de
+粗衣惡食	cu yi e shi
+精力旺盛	jing li wang sheng
+精校	jing jiao
+精確地	jing que de
+精細地	jing xi de
+糖彈	tang dan
+系列顯卡	xi lie xian ka
+系統效率	xi tong xiao lv
+系統調用	xi tong diao yong
+紀伯倫	ji bo lun
+紀念卡	ji nian ka
+約伯	yue bo
+約伯記	yue bo ji
+約定地點	yue ding di dian
+約會地點	yue hui di dian
+約翰遜	yue han xun
+紅不了	hong bu liao
+紅參	hong shen
+紅土地	hong tu di
+納稅地點	na shui di dian
+納稅調整	na shui tiao zheng
+紐卡斯爾	niu ka si er
+紐卡素	niu ka su
+紐澳地區	niu ao di qu
+純利率	chun li lv
+純音樂	chun yin yue
+紙幣發行量	zhi bi fa xing liang
+級差地租	ji cha di zu
+紡織行業	fang zhi hang ye
+索尼音樂	suo ni yin yue
+細心地	xi xin de
+細細長長	xi xi chang chang
+細胞生長	xi bao sheng zhang
+紹興地區	shao xing di qu
+終極目的	zhong ji mu di
+終結執行	zhong jie zhi xing
+終點地址	zhong dian di zhi
+組織行爲	zu zhi xing wei
+組織行爲學	zu zhi xing wei xue
+組隊參加	zu dui can jia
+結不了	jie bu liao
+結伴而行	jie ban er xing
+結算銀行	jie suan yin hang
+絕對不行	jue dui bu xing
+絕對地址	jue dui di zhi
+給不了	gei bu liao
+給不了你	gei bu liao ni
+給予優惠	ji yu you hui
+給予幫助	ji yu bang zhu
+給予支持	ji yu zhi chi
+給予機會	ji yu ji hui
+給予照顧	ji yu zhao gu
+給予獎勵	ji yu jiang li
+給予答覆	ji yu da fu
+給予者	ji yu zhe
+給予肯定	ji yu ken ding
+給予處分	ji yu chu fen
+給予警告	ji yu jing gao
+給予賠償	ji yu pei chang
+給家長	gei jia zhang
+給排水	ji pai shui
+給水器	ji shui qi
+給水站	ji shui zhan
+給水管	ji shui guan
+給水箱	ji shui xiang
+給水處理	ji shui chu li
+給銀行	gei yin hang
+統一協調	tong yi xie tiao
+統一着裝	tong yi zhuo zhuang
+統一行動	tong yi xing dong
+統治地位	tong zhi di wei
+統籌協調	tong chou xie tiao
+統計調查	tong ji diao cha
+統計顯著性	tong ji xian zhu xing
+綏化地區	sui hua di qu
+經典音樂	jing dian yin yue
+經常出差	jing chang chu chai
+經常進行	jing chang jin xing
+經期延長	jing qi yan chang
+經濟參考報	jing ji can kao bao
+經濟可行性	jing ji ke xing xing
+經濟地位	jing ji di wei
+經濟地理	jing ji di li
+經濟增長率	jing ji zeng zhang lv
+經濟增長點	jing ji zeng zhang dian
+經濟專科學校	jing ji zhuan ke xue xiao
+經濟發達地區	jing ji fa da di qu
+經濟結構調整	jing ji jie gou tiao zheng
+經濟行爲	jing ji xing wei
+經濟部長	jing ji bu zhang
+經營效率	jing ying xiao lv
+經行	jing xing
+經過了解	jing guo liao jie
+綜合稅率	zong he shui lv
+綠卡	lv ka
+綠地區	lv di qu
+維權行動	wei quan xing dong
+網卡	wang ka
+網卡驅動	wang ka qu dong
+網商銀行	wang shang yin hang
+網易雲音樂	wang yi yun yin yue
+網站地圖	wang zhan di tu
+網站模板	wang zhan mo ban
+網站模板	wang zhan mu ban
+網絡地址	wang luo di zhi
+網絡調查	wang luo diao cha
+網絡銀行	wang luo yin hang
+網頁地址	wang ye di zhi
+網頁模板	wang ye mo ban
+網頁模板	wang ye mu ban
+綾辻行人	ling shi xing ren
+綿裏藏針	mian li cang zhen
+綿陽地區	mian yang di qu
+緊急行動	jin ji xing dong
+緊緊地	jin jin de
+線的長度	xian de chang du
+線路長度	xian lu chang du
+編校	bian jiao
+編碼效率	bian ma xiao lv
+編程效率	bian cheng xiao lv
+緩慢行走	huan man xing zou
+緩期執行	huan qi zhi xing
+緩衝地區	huan chong di qu
+練不了	lian bu liao
+縣地	xian di
+縮水率	suo shui lv
+總供給	zong gong ji
+總免不了	zong mian bu liao
+總功率	zong gong lv
+總務組長	zong wu zu zhang
+總參	zong can
+總參謀部	zong can mou bu
+總參謀長	zong can mou zhang
+總少不了	zong shao bu liao
+總局局長	zong ju ju zhang
+總得有	zong de you
+總得有	zong dei you
+總感覺	zong gan jue
+總效率	zong xiao lv
+總會計師	zong kuai ji shi
+總有效率	zong you xiao lv
+總校	zong xiao
+總概率	zong gai lv
+總發行量	zong fa xing liang
+總覺得	zong jue de
+總賬會計	zong zhang kuai ji
+總重	zong zhong
+總重量	zong zhong liang
+總長度	zong chang du
+繁花似錦	fan hua si jin
+繪製地圖	hui zhi di tu
+繼續執行	ji xu zhi xing
+繼續進行	ji xu jin xing
+繼續運行	ji xu yun xing
+纔乾淨	cai gan jing
+纔感覺	cai gan jue
+纔行	cai xing
+纔覺得	cai jue de
+纖維長度	xian wei chang du
+纖長	xian chang
+缺不了	que bu liao
+缺席率	que xi lv
+罪大惡極	zui da e ji
+罪惡	zui e
+罪惡如山	zui e ru shan
+罪惡感	zui e gan
+罪惡滔天	zui e tao tian
+罪惡貫盈	zui e guan ying
+罪行累累	zui xing lei lei
+置之死地	zhi zhi si di
+置入性行銷	zhi ru xing xing xiao
+置於死地	zhi yu si di
+罰沒	fa mo
+罰沒收入	fa mo shou ru
+罰沒款	fa mo kuan
+罵不還口	ma bu huan kou
+罷朝	ba chao
+羅伯斯庇爾	luo bo si bi er
+羅布林卡	luo bu lin ka
+美元利率	mei yuan li lv
+美元匯率	mei yuan hui lv
+美加地區	mei jia di qu
+美國著名	mei guo zhu ming
+美國銀行	mei guo yin hang
+美惡	mei e
+美聯銀行	mei lian yin hang
+美術學校	mei shu xue xiao
+美術院校	mei shu yuan xiao
+美軍基地	mei jun ji di
+美麗的地方	mei li de di fang
+羣體行爲	qun ti xing wei
+羨長江之無窮	xian chang jiang zhi wu qiong
+義勇軍進行曲	yi yong jun jin xing qu
+習慣地	xi guan de
+翦伯贊	jian bo zan
+翻不了	fan bu liao
+老乾媽	lao gan ma
+老伯伯	lao bo bo
+老孃	lao niang
+老感覺	lao gan jue
+老校長	lao xiao zhang
+老連長	lao lian zhang
+老闆們	lao ban men
+考不了	kao bu liao
+考什麼	kao shen me
+而且都	er qie dou
+而著名	er zhu ming
+耕地面積	geng di mian ji
+耗油率	hao you lv
+聆聽音樂	ling ting yin yue
+聊不了	liao bu liao
+聊城地區	liao cheng di qu
+聖伯納	sheng bo na
+聖地亞哥	sheng di ya ge
+聖經外傳	sheng jing wai chuan
+聖經外傳	sheng jing wai zhuan
+聖誕卡	sheng dan ka
+聚居地	ju ju di
+聚會地點	ju hui di dian
+聞不了	wen bu liao
+聯合核事故協調中心	lian he he shi gu xie tiao zhong xin
+聯合行動	lian he xing dong
+聯合銀行	lian he yin hang
+聯絡地點	lian luo di dian
+聯繫匯率	lian xi hui lv
+聯繫地址	lian xi di zhi
+聯邦調查局	lian bang diao cha ju
+聲功率	sheng gong lv
+聲卡	sheng ka
+聲樂家	sheng yue jia
+聲調語言	sheng diao yu yan
+聲調輪廓	sheng diao lun kuo
+聲譽卓著	sheng yu zhuo zhu
+職務行爲	zhi wu xing wei
+職業院校	zhi ye yuan xiao
+聽不了	ting bu liao
+聽不着	ting bu zhao
+聽聽音樂	ting ting yin yue
+聽覺上	ting jue shang
+聽覺疲勞	ting jue pi lao
+聽覺的	ting jue de
+聽覺神經	ting jue shen jing
+聽覺範圍	ting jue fan wei
+肆意橫行	si yi heng xing
+肇慶地區	zhao qing di qu
+股份制商業銀行	gu fen zhi shang ye yin hang
+股市行情	gu shi hang qing
+股本金比率	gu ben jin bi lv
+股票發行	gu piao fa xing
+股票發行註冊制	gu piao fa xing zhu ce zhi
+肥宅快樂	fei zhai kuai le
+肥宅快樂水	fei zhai kuai le shui
+肩負重任	jian fu zhong ren
+育空地區	yu kong di qu
+肺栓塞	fei shuan se
+背不了	bei bu liao
+背調	bei diao
+胎教音樂	tai jiao yin yue
+胡地	hu di
+胡塞爾	hu sai er
+胰島素樣生長因子	yi dao su yang sheng zhang yin zi
+胳膊肘朝外拐	ge bo zhou chao wai guai
+胸卡	xiong ka
+能夠重新	neng gou chong xin
+能源效率	neng yuan xiao lv
+能源行業	neng yuan hang ye
+能源部長	neng yuan bu zhang
+脅迫行爲	xie po xing wei
+脈脈不得語	mai mai bu de yu
+脈脈不得語	mo mo bu de yu
+脈衝頻率	mai chong pin lv
+脫不了身	tuo bu liao shen
+脫咖啡因	tuo ka fei yin
+脫離不了	tuo li bu liao
+腐惡	fu e
+腐敗行爲	fu bai xing wei
+腦梗塞	nao geng se
+臂長	bi chang
+臥倒在地	wo dao zai di
+臨時澳門市政執行委員會	lin shi ao men shi zheng zhi xing wei yuan hui
+臨汾地區	lin fen di qu
+臨沂地區	lin yi di qu
+臨河地區	lin he di qu
+臨海地區	lin hai di qu
+臨湖地區	lin hu di qu
+臨滄地區	lin cang di qu
+自動執行	zi dong zhi xing
+自動校正	zi dong jiao zheng
+自動自覺	zi dong zi jue
+自動調整	zi dong tiao zheng
+自動調節	zi dong tiao jie
+自動隱藏	zi dong yin cang
+自增長	zi zeng zhang
+自己覺得	zi ji jue de
+自彈自唱	zi tan zi chang
+自我感覺	zi wo gan jue
+自我調節	zi wo tiao jie
+自救行爲	zi jiu xing wei
+自殺率	zi sha lv
+自殺行爲	zi sha xing wei
+自治市長	zi zhi shi zhang
+自然地	zi ran de
+自然地理	zi ran di li
+自然地理學	zi ran di li xue
+自然增長	zi ran zeng zhang
+自然生長	zi ran sheng zhang
+自由地	zi you de
+自由地區	zi you di qu
+自由行動	zi you xing dong
+自由行走	zi you xing zou
+自發對稱破缺	zi fa dui chen po que
+自發對稱破缺	zi fa dui cheng po que
+自發行爲	zi fa xing wei
+自行其是	zi xing qi shi
+自行決定	zi xing jue ding
+自行火炮	zi xing huo pao
+自行解決	zi xing jie jue
+自行車賽	zi xing che sai
+自行車道	zi xing che dao
+自覺地	zi jue de
+自覺的	zi jue de
+自覺自願	zi jue zi yuan
+自覺運動	zi jue yun dong
+自費旅行	zi fei lv xing
+自身調節	zi shen tiao jie
+自願參加	zi yuan can jia
+自願地	zi yuan de
+自願行爲	zi yuan xing wei
+自食惡果	zi shi e guo
+臭彈	chou dan
+至爲重要	zhi wei zhong yao
+致理商業專科學校	zhi li shang ye zhuan ke xue xiao
+臺北工業專科學校	tai bei gong ye zhuan ke xue xiao
+臺北市立師範學校	tai bei shi li shi fan xue xiao
+臺北市長	tai bei shi zhang
+臺北護理專科學校	tai bei hu li zhuan ke xue xiao
+臺南家政專科學校	tai nan jia zheng zhuan ke xue xiao
+臺灣藝術專科學校	tai wan yi shu zhuan ke xue xiao
+與地方	yu di fang
+與地面	yu di mian
+與增長	yu zeng zhang
+與學校	yu xue xiao
+與快樂	yu kuai le
+與效率	yu xiao lv
+與時偕行	yu shi xie xing
+與朝鮮	yu chao xian
+與發行	yu fa xing
+與調整	yu tiao zheng
+與重慶	yu chong qing
+與銀行	yu yin hang
+與長江	yu chang jiang
+興奮地	xing fen de
+舉止行爲	ju zhi xing wei
+舉行了	ju xing le
+舉行儀式	ju xing yi shi
+舉行婚禮	ju xing hun li
+舉行宴會	ju xing yan hui
+舉行會談	ju xing hui tan
+舉重選手	ju zhong xuan shou
+舊事重提	jiu shi chong ti
+舊惡	jiu e
+舊話重提	jiu hua chong ti
+舔乾淨	tian gan jing
+舞臺音樂	wu tai yin yue
+舞蹈學校	wu dao xue xiao
+航天飛行	hang tian fei xing
+航校	hang xiao
+航行於	hang xing yu
+航行權	hang xing quan
+航行速度	hang xing su du
+船長室	chuan zhang shi
+艇長	ting zhang
+良品率	liang pin lv
+良率	liang lv
+艱苦地區	jian ku di qu
+艱難地	jian nan de
+色情行業	se qing hang ye
+色素沉着	se su chen zhuo
+花不了	hua bu liao
+花旗參	hua qi shen
+花車遊行	hua che you xing
+花都區	hua du qu
+苦咖啡	ku ka fei
+苦樂不均	ku le bu jun
+苦行僧	ku xing seng
+苦行者	ku xing zhe
+苦難深重	ku nan shen zhong
+英勇地	ying yong de
+英名掃地	ying ming sao di
+英國著名	ying guo zhu ming
+英格蘭銀行	ying ge lan yin hang
+英雄行爲	ying xiong xing wei
+茶和咖啡	cha he ka fei
+草率地	cao shuai de
+草率從事	cao shuai cong shi
+草草率率	cao cao shuai shuai
+草行	cao xing
+荷重量	he zhong liang
+莊嚴地	zhuang yan de
+菜乾	cai gan
+華中地區	hua zhong di qu
+華仔	hua zai
+華僑銀行	hua qiao yin hang
+華南銀行	hua nan yin hang
+華夏工業專科學校	hua xia gong ye zhuan ke xue xiao
+華岡藝術學校	hua gang yi shu xue xiao
+華盛頓州	hua sheng dun zhou
+華盛頓時報	hua sheng dun shi bao
+華盛頓郵報	hua sheng dun you bao
+華納音樂集團	hua na yin yue ji tuan
+華語學校	hua yu xue xiao
+華語流行	hua yu liu xing
+華語音樂	hua yu yin yue
+萊卡	lai ka
+萬事達卡	wan shi da ka
+萬兆網卡	wan zhao wang ka
+萬古長存	wan gu chang cun
+萬古長新	wan gu chang xin
+萬家樂	wan jia le
+萬惡	wan e
+萬惡不赦	wan e bu she
+萬惡之源	wan e zhi yuan
+萬曆會計錄	wan li kuai ji lu
+萬物生長	wan wu sheng zhang
+萬縣地區	wan xian di qu
+萬里長征	wan li chang zheng
+萬里長江	wan li chang jiang
+萬重山	wan chong shan
+落不了	luo bu liao
+落地式	luo di shi
+落地燈	luo di deng
+落後地區	luo hou di qu
+葉卡捷琳堡	ye ka jie lin bao
+著作人	zhu zuo ren
+著作權人	zhu zuo quan ren
+著作者	zhu zuo zhe
+著名主持人	zhu ming zhu chi ren
+著名人士	zhu ming ren shi
+著名人物	zhu ming ren wu
+著名企業	zhu ming qi ye
+著名作家	zhu ming zuo jia
+著名品牌	zhu ming pin pai
+著名商標	zhu ming shang biao
+著名大學	zhu ming da xue
+著名學者	zhu ming xue zhe
+著名專家	zhu ming zhuan jia
+著名導演	zhu ming dao yan
+著名影星	zhu ming ying xing
+著名教授	zhu ming jiao shou
+著名歌手	zhu ming ge shou
+著名法學家	zhu ming fa xue jia
+著名演員	zhu ming yan yuan
+著名球星	zhu ming qiu xing
+著名畫家	zhu ming hua jia
+著名的	zhu ming de
+著名經濟學家	zhu ming jing ji xue jia
+著名詩人	zhu ming shi ren
+著名選手	zhu ming xuan shou
+著名高校	zhu ming gao xiao
+著文	zhu wen
+著稱於世	zhu cheng yu shi
+蒙特塞拉特	meng te sai la te
+蒸發空調	zheng fa kong tiao
+蓄長髮	xu chang fa
+蓋不了	gai bu liao
+蓮都區	lian du qu
+蕭乾	xiao qian
+蕭萬長	xiao wan chang
+薩斯卡通	sa si ka tong
+藉此	jie ci
+藉着	jie zhe
+藍山咖啡	lan shan ka fei
+藏不住	cang bu zhu
+藏匿在	cang ni zai
+藏匿處	cang ni chu
+藏家	cang jia
+藏寶圖	cang bao tu
+藏戲	zang xi
+藏族人	zang zu ren
+藏族人民	zang zu ren min
+藏族同胞	zang zu tong bao
+藏書室	cang shu shi
+藏書量	cang shu liang
+藏獨	zang du
+藏經洞	cang jing dong
+藏羚	zang ling
+藏藥	zang yao
+藏貓兒	cang mao er
+藏貓貓	cang mao mao
+藏起	cang qi
+藏蹤	cang zong
+藏身之處	cang shen zhi chu
+藏身處	cang shen chu
+藏鏡人	cang jing ren
+藏青色	zang qing se
+藝校	yi xiao
+藝術學校	yi shu xue xiao
+藝術專科學校	yi shu zhuan ke xue xiao
+藝術院校	yi shu yuan xiao
+藥學專科學校	yao xue zhuan ke xue xiao
+蘇州地區	su zhou di qu
+蘇臺德地區	su tai de di qu
+虔誠地	qian cheng de
+處於領先地位	chu yu ling xian di wei
+處理效率	chu li xiao lv
+處理的效率	chu li de xiao lv
+虛僞地	xu wei de
+虛擬地址	xu ni di zhi
+虧不了	kui bu liao
+蛇無頭不行	she wu tou bu xing
+蜜月旅行	mi yue lv xing
+蝦乾	xia gan
+螺旋彈簧	luo xuan tan huang
+蠶兒似的	can er si de
+蠻乾淨	man gan jing
+蠻行	man xing
+行之有年	xing zhi you nian
+行人安全島	xing ren an quan dao
+行人徑	xing ren jing
+行人檢測	xing ren jian ce
+行人識別	xing ren shi bie
+行人道	xing ren dao
+行住坐臥	xing zhu zuo wo
+行使職權	xing shi zhi quan
+行俠仗義	xing xia zhang yi
+行兇後	xing xiong hou
+行兇殺人	xing xiong sha ren
+行兇者	xing xiong zhe
+行刑隊	xing xing dui
+行前	xing qian
+行動上	xing dong shang
+行動不便	xing dong bu bian
+行動中	xing dong zhong
+行動主義	xing dong zhu yi
+行動劇	xing dong ju
+行動力	xing dong li
+行動吧	xing dong ba
+行動小組	xing dong xiao zu
+行動指南	xing dong zhi nan
+行動敏捷	xing dong min jie
+行動方案	xing dong fang an
+行動準則	xing dong zhun ze
+行動綱領	xing dong gang ling
+行動緩慢	xing dong huan man
+行動者	xing dong zhe
+行動自由	xing dong zi you
+行動證明	xing dong zheng ming
+行動起來	xing dong qi lai
+行動遲緩	xing dong chi huan
+行動黨	xing dong dang
+行吟詩人	xing yin shi ren
+行唐縣	xing tang xian
+行大禮	xing da li
+行天宮	xing tian gong
+行好	xing hao
+行家裏手	hang jia li shou
+行寬	hang kuan
+行將結束	xing jiang jie shu
+行屍	xing shi
+行得	xing de
+行得通	xing de tong
+行情看漲	hang qing kan zhang
+行情表	hang qing biao
+行搶	xing qiang
+行政不作爲	xing zheng bu zuo wei
+行政中心	xing zheng zhong xin
+行政主體	xing zheng zhu ti
+行政事務	xing zheng shi wu
+行政事業單位	xing zheng shi ye dan wei
+行政事業性收費	xing zheng shi ye xing shou fei
+行政人	xing zheng ren
+行政人員	xing zheng ren yuan
+行政公署	xing zheng gong shu
+行政判決書	xing zheng pan jue shu
+行政助理	xing zheng zhu li
+行政化	xing zheng hua
+行政區劃圖	xing zheng qu hua tu
+行政員	xing zheng yuan
+行政單位	xing zheng dan wei
+行政執法類	xing zheng zhi fa lei
+行政大樓	xing zheng da lou
+行政學院	xing zheng xue yuan
+行政官員	xing zheng guan yuan
+行政局	xing zheng ju
+行政工作	xing zheng gong zuo
+行政干預	xing zheng gan yu
+行政庭	xing zheng ting
+行政強制	xing zheng qiang zhi
+行政性	xing zheng xing
+行政成本	xing zheng cheng ben
+行政拘留	xing zheng ju liu
+行政指令	xing zheng zhi ling
+行政指導	xing zheng zhi dao
+行政會議	xing zheng hui yi
+行政服務中心	xing zheng fu wu zhong xin
+行政案件	xing zheng an jian
+行政樓	xing zheng lou
+行政機構	xing zheng ji gou
+行政決定	xing zheng jue ding
+行政法學	xing zheng fa xue
+行政當局	xing zheng dang ju
+行政程序	xing zheng cheng xu
+行政管理人員	xing zheng guan li ren yuan
+行政管理學	xing zheng guan li xue
+行政管理權	xing zheng guan li quan
+行政管理部門	xing zheng guan li bu men
+行政系	xing zheng xi
+行政級別	xing zheng ji bie
+行政組織	xing zheng zu zhi
+行政編制	xing zheng bian zhi
+行政總監	xing zheng zong jian
+行政總裁	xing zheng zong cai
+行政職務	xing zheng zhi wu
+行政職能	xing zheng zhi neng
+行政處罰法	xing zheng chu fa fa
+行政裁決	xing zheng cai jue
+行政複議法	xing zheng fu yi fa
+行政規定	xing zheng gui ding
+行政規章	xing zheng gui zhang
+行政訴訟法	xing zheng su song fa
+行政責任	xing zheng ze ren
+行政違法	xing zheng wei fa
+行政部長	xing zheng bu zhang
+行政開支	xing zheng kai zhi
+行政開除	xing zheng kai chu
+行政院研究發展考核委員會	xing zheng yuan yan jiu fa zhan kao he wei yuan hui
+行政院長	xing zheng yuan zhang
+行政領導	xing zheng ling dao
+行政體制	xing zheng ti zhi
+行文流暢	xing wen liu chang
+行方便	xing fang bian
+行易知難	xing yi zhi nan
+行有行規	hang you hang gui
+行李傳送帶	xing li chuan song dai
+行李包	xing li bao
+行李員	xing li yuan
+行李多	xing li duo
+行李寄存	xing li ji cun
+行李房	xing li fang
+行李捲	xing li juan
+行李搬運工	xing li ban yun gong
+行李架	xing li jia
+行李牌	xing li pai
+行李物品	xing li wu pin
+行李票	xing li piao
+行李箱裏	xing li xiang li
+行李艙	xing li cang
+行李車	xing li che
+行板	xing ban
+行業	hang ye
+行業	xing ye	1
+行業信息	hang ye xin xi
+行業優勢	hang ye you shi
+行業內部	hang ye nei bu
+行業分析	hang ye fen xi
+行業分類	hang ye fen lei
+行業別	hang ye bie
+行業利潤	hang ye li run
+行業前景	hang ye qian jing
+行業動態	hang ye dong tai
+行業地位	hang ye di wei
+行業壟斷	hang ye long duan
+行業市場	hang ye shi chang
+行業性	hang ye xing
+行業性質	hang ye xing zhi
+行業慣例	hang ye guan li
+行業數據	hang ye shu ju
+行業特點	hang ye te dian
+行業用戶	hang ye yong hu
+行業的	hang ye de
+行業組織	hang ye zu zhi
+行業經驗	hang ye jing yan
+行業規範	hang ye gui fan
+行業趨勢	hang ye qu shi
+行業軟件	hang ye ruan jian
+行業雜誌	hang ye za zhi
+行楷	xing kai
+行測	xing ce
+行爲上	xing wei shang
+行爲不檢	xing wei bu jian
+行爲不端	xing wei bu duan
+行爲世範	xing wei shi fan
+行爲主義心理學	xing wei zhu yi xin li xue
+行爲主體	xing wei zhu ti
+行爲反應	xing wei fan ying
+行爲型模式	xing wei xing mo shi
+行爲學	xing wei xue
+行爲方式	xing wei fang shi
+行爲模型	xing wei mo xing
+行爲樹	xing wei shu
+行爲治療	xing wei zhi liao
+行爲犯	xing wei fan
+行爲療法	xing wei liao fa
+行爲的	xing wei de
+行爲的合法性	xing wei de he fa xing
+行爲矯正	xing wei jiao zheng
+行爲稅	xing wei shui
+行爲習慣	xing wei xi guan
+行爲者	xing wei zhe
+行爲表現	xing wei biao xian
+行爲表示	xing wei biao shi
+行爲規則	xing wei gui ze
+行爲識別	xing wei shi bie
+行爲責任	xing wei ze ren
+行爲障礙	xing wei zhang ai
+行百里	xing bai li
+行百里者半九十	xing bai li zhe ban jiu shi
+行知	xing zhi
+行禮如儀	xing li ru yi
+行程中	xing cheng zhong
+行程圖	xing cheng tu
+行程安排	xing cheng an pai
+行程表	xing cheng biao
+行程記錄	xing cheng ji lu
+行程軌跡	xing cheng gui ji
+行程開關	xing cheng kai guan
+行空	xing kong
+行署	xing shu
+行義	xing yi
+行草	xing cao
+行行好	xing xing hao
+行賞	xing shang
+行走在	xing zou zai
+行走機構	xing zou ji gou
+行走路線	xing zou lu xian
+行走速度	xing zou su du
+行路人	xing lu ren
+行蹤不定	xing zong bu ding
+行蹤不明	xing zong bu ming
+行車時間	xing che shi jian
+行進路線	xing jin lu xian
+行運	xing yun
+行銷國內	xing xiao guo nei
+行銷國內外	xing xiao guo nei wai
+行銷海內外	xing xiao hai nei wai
+行銷網	xing xiao wang
+行銷訴求	xing xiao su qiu
+行銷費用	xing xiao fei yong
+行駛中	xing shi zhong
+行駛着	xing shi zhe
+行駛路線	xing shi lu xian
+行駛速度	xing shi su du
+街景地圖	jie jing di tu
+衛星地圖	wei xing di tu
+衛校	wei xiao
+衛氏朝鮮	wei shi chao xian
+衛滿朝鮮	wei man chao xian
+衛生學校	wei sheng xue xiao
+衛生行政部門	wei sheng xing zheng bu men
+衛生部部長	wei sheng bu bu zhang
+衛生部長	wei sheng bu zhang
+衝出地球	chong chu di qiu
+衝出重圍	chong chu chong wei
+衝動行爲	chong dong xing wei
+衡水地區	heng shui di qu
+衡陽地區	heng yang di qu
+衣着光鮮	yi zhuo guang xian
+衣着得體	yi zhuo de ti
+表皮生長因子	biao pi sheng zhang yin zi
+表示樂觀	biao shi le guan
+表示行爲	biao shi xing wei
+衰仔	shuai zai
+袖長	xiu chang
+被嚴重	bei yan zhong
+被執行	bei zhi xing
+被學校	bei xue xiao
+被沒收	bei mo shou
+被淹沒	bei yan mo
+被行政	bei xing zheng
+被調整	bei tiao zheng
+被調查	bei diao cha
+被調查者	bei diao cha zhe
+被重新	bei chong xin
+被重視	bei zhong shi
+裁判長	cai pan zhang
+補不了	bu bu liao
+補給箱	bu ji xiang
+補給船	bu ji chuan
+補給艦	bu ji jian
+補給點	bu ji dian
+補覺	bu jiao
+裝不了	zhuang bu liao
+裝子彈	zhuang zi dan
+裝彈	zhuang dan
+裝行李	zhuang xing li
+裝飾行業	zhuang shi hang ye
+製藥行業	zhi yao hang ye
+製造行業	zhi zao hang ye
+複利率	fu li lv
+複合增長	fu he zeng zhang
+複製發行	fu zhi fa xing
+褒善貶惡	bao shan bian e
+襄陽地區	xiang yang di qu
+西北地方	xi bei di fang
+西地那非	xi di na fei
+西塞	xi sai
+西方音樂史	xi fang yin yue shi
+西洋樂器	xi yang yue qi
+西洋音樂	xi yang yin yue
+西藏人	xi zang ren
+西藏大學	xi zang da xue
+西藏拉薩	xi zang la sa
+西藏文	xi zang wen
+西藏旅遊	xi zang lv you
+西藏毛腿沙雞	xi zang mao tui sha ji
+西藏百萬農奴解放紀念日	xi zang bai wan nong nu jie fang ji nian ri
+西藏自治區	xi zang zi zhi qu
+西藏路	xi zang lu
+西藏高原	xi zang gao yuan
+西長安街	xi chang an jie
+西非地區	xi fei di qu
+要不了	yao bu liao
+要了解	yao liao jie
+要什麼	yao shen me
+要便宜	yao pian yi
+要出差	yao chu chai
+要參加	yao can jia
+要執行	yao zhi xing
+要求歸還	yao qiu gui huan
+要着力	yao zhuo li
+要自覺	yao zi jue
+要調整	yao tiao zheng
+要進行	yao jin xing
+要重新	yao chong xin
+要重視	yao zhong shi
+要重點	yao zhong dian
+見不了	jian bu liao
+見不賢而內自省也	jian bu xian er nei zi xing ye
+見報率	jian bao lv
+見諸行動	jian zhu xing dong
+規範行爲	gui fan xing wei
+覓食行爲	mi shi xing wei
+視在功率	shi zai gong lv
+視覺上	shi jue shang
+視覺中心	shi jue zhong xin
+視覺中樞	shi jue zhong shu
+視覺享受	shi jue xiang shou
+視覺作用	shi jue zuo yong
+視覺傳達	shi jue chuan da
+視覺加工技巧	shi jue jia gong ji qiao
+視覺器官	shi jue qi guan
+視覺差	shi jue cha
+視覺性	shi jue xing
+視覺暫留	shi jue zan liu
+視覺模糊	shi jue mo hu
+視覺污染	shi jue wu ran
+視覺疲勞	shi jue pi lao
+視覺的	shi jue de
+視覺神經	shi jue shen jing
+視覺算法	shi jue suan fa
+視覺系	shi jue xi
+視覺系統	shi jue xi tong
+視覺細胞	shi jue xi bao
+視覺編碼	shi jue bian ma
+視覺處理	shi jue chu li
+視覺記憶	shi jue ji yi
+視覺設計	shi jue she ji
+視覺設計師	shi jue she ji shi
+視覺語言	shi jue yu yan
+視覺障礙	shi jue zhang ai
+視錯覺	shi cuo jue
+親社會行爲	qin she hui xing wei
+親自參加	qin zi can jia
+覺察出	jue cha chu
+覺察到	jue cha dao
+覺岸	jue an
+覺得你	jue de ni
+覺得像	jue de xiang
+覺得十分	jue de shi fen
+覺得奇怪	jue de qi guai
+覺得好	jue de hao
+覺得好奇	jue de hao qi
+覺得好笑	jue de hao xiao
+覺得很有	jue de hen you
+覺得很沒	jue de hen mei
+覺得很美	jue de hen mei
+覺得很難	jue de hen nan
+覺得應該	jue de ying gai
+覺得是	jue de shi
+覺得有	jue de you
+覺得比	jue de bi
+覺得癢	jue de yang
+覺得膩	jue de ni
+覺得苦	jue de ku
+覺得酷	jue de ku
+覺得非常	jue de fei chang
+覺得香	jue de xiang
+覺得驚奇	jue de jing qi
+覺民	jue min
+觀光旅行	guan guang lv xing
+角度上	jiao du shang
+角度來看	jiao du lai kan
+角度來說	jiao du lai shuo
+角落	jiao luo
+解不了	jie bu liao
+解決不了了	jie jue bu liao le
+解調	jie tiao
+解釋執行	jie shi zhi xing
+言行不一	yan xing bu yi
+言行不符	yan xing bu fu
+計劃執行	ji hua zhi xing
+計劃行動	ji hua xing dong
+計算機視覺	ji suan ji shi jue
+計算視覺	ji suan shi jue
+計算長度	ji suan chang du
+計都	ji du
+計量地理	ji liang di li
+計量地理學	ji liang di li xue
+討惡剪暴	tao e jian bao
+記憶卡	ji yi ka
+訪問不了	fang wen bu liao
+設備利用率	she bei li yong lv
+設備行業	she bei hang ye
+設計效率	she ji xiao lv
+許多地方	xu duo di fang
+許多行業	xu duo hang ye
+許昌地區	xu chang di qu
+訴訟參與人	su song can yu ren
+訴訟地位	su song di wei
+註冊不了	zhu ce bu liao
+註冊地址	zhu ce di zhi
+註冊會計師	zhu ce kuai ji shi
+註冊會計師協會	zhu ce kuai ji shi xie hui
+註冊會計師證書	zhu ce kuai ji shi zheng shu
+詐騙行爲	zha pian xing wei
+評不了	ping bu liao
+詞相似效應	ci xiang si xiao ying
+詞進行	ci jin xing
+詠歎調	yong tan diao
+試點地區	shi dian di qu
+試點高校	shi dian gao xiao
+詩行	shi hang
+詩調	shi diao
+話長	hua chang
+該地	gai di
+該校	gai xiao
+詳細地	xiang xi de
+詳細地址	xiang xi di zhi
+詳細地說	xiang xi de shuo
+詳細調查	xiang xi diao cha
+誇張地說	kua zhang de shuo
+認同卡	ren tong ka
+認真地	ren zhen de
+認真執行	ren zhen zhi xing
+認知行爲治療	ren zhi xing wei zhi liao
+誓死不降	shi si bu xiang
+誕生地	dan sheng di
+語言行爲	yu yan xing wei
+誠心地	cheng xin de
+說岳全傳	shuo yue quan chuan
+說岳全傳	shuo yue quan zhuan
+說明不了	shuo ming bu liao
+說明瞭	shuo ming le
+說明瞭	shuo ming liao
+說服不了	shuo fu bu liao
+誰都	shei dou
+誰都	shui dou
+調來	diao lai
+調停者	tiao ting zhe
+調兵山	diao bing shan
+調兵山市	diao bing shan shi
+調出來	diao chu lai
+調制解調器	tiao zhi jie tiao qi
+調動學生	diao dong xue sheng
+調動工作	diao dong gong zuo
+調協	tiao xie
+調取	diao qu
+調味劑	tiao wei ji
+調味汁	tiao wei zhi
+調味用	tiao wei yong
+調味肉汁	tiao wei rou zhi
+調味醬	tiao wei jiang
+調和級數	tiao he ji shu
+調和陰陽	tiao he yin yang
+調崗	diao gang
+調幹	diao gan
+調度員	diao du yuan
+調式	diao shi
+調往	diao wang
+調控手段	tiao kong shou duan
+調控能力	tiao kong neng li
+調整了	tiao zheng le
+調整佈局	tiao zheng bu ju
+調整價格	tiao zheng jia ge
+調整優化	tiao zheng you hua
+調整到	tiao zheng dao
+調整前	tiao zheng qian
+調整力度	tiao zheng li du
+調整功能	tiao zheng gong neng
+調整器	tiao zheng qi
+調整壓力	tiao zheng ya li
+調整大小	tiao zheng da xiao
+調整好	tiao zheng hao
+調整好心態	tiao zheng hao xin tai
+調整工作	tiao zheng gong zuo
+調整幅度	tiao zheng fu du
+調整後	tiao zheng hou
+調整心態	tiao zheng xin tai
+調整控制	tiao zheng kong zhi
+調整政策	tiao zheng zheng ce
+調整方向	tiao zheng fang xiang
+調整方案	tiao zheng fang an
+調整方法	tiao zheng fang fa
+調整時	tiao zheng shi
+調整期	tiao zheng qi
+調整機制	tiao zheng ji zhi
+調整步伐	tiao zheng bu fa
+調整爲	tiao zheng wei
+調整的	tiao zheng de
+調整範圍	tiao zheng fan wei
+調整結構	tiao zheng jie gou
+調整能力	tiao zheng neng li
+調整色彩	tiao zheng se cai
+調整計劃	tiao zheng ji hua
+調整過程	tiao zheng guo cheng
+調整階段	tiao zheng jie duan
+調整顏色	tiao zheng yan se
+調暗	tiao an
+調查一下	diao cha yi xia
+調查中	diao cha zhong
+調查之後	diao cha zhi hou
+調查人員	diao cha ren yuan
+調查公司	diao cha gong si
+調查出	diao cha chu
+調查分析	diao cha fen xi
+調查和	diao cha he
+調查團	diao cha tuan
+調查對象	diao cha dui xiang
+調查小組	diao cha xiao zu
+調查局	diao cha ju
+調查後	diao cha hou
+調查情況	diao cha qing kuang
+調查數據	diao cha shu ju
+調查會	diao cha hui
+調查案件	diao cha an jian
+調查機構	diao cha ji gou
+調查法	diao cha fa
+調查清楚	diao cha qing chu
+調查發現	diao cha fa xian
+調查的	diao cha de
+調查瞭解	diao cha liao jie
+調查程序	diao cha cheng xu
+調查範圍	diao cha fan wei
+調查者	diao cha zhe
+調查表明	diao cha biao ming
+調查覈實	diao cha he shi
+調查記錄	diao cha ji lu
+調查資料	diao cha zi liao
+調查過程	diao cha guo cheng
+調查部	diao cha bu
+調查隊	diao cha dui
+調正	tiao zheng
+調準	tiao zhun
+調琴	tiao qin
+調用函數	diao yong han shu
+調用方法	diao yong fang fa
+調用棧	diao yong zhan
+調用約定	diao yong yue ding
+調用者	diao yong zhe
+調研員	diao yan yuan
+調節人體	tiao jie ren ti
+調節作用	tiao jie zuo yong
+調節內分泌	tiao jie nei fen mi
+調節劑	tiao jie ji
+調節功能	tiao jie gong neng
+調節器	tiao jie qi
+調節市場	tiao jie shi chang
+調節性	tiao jie xing
+調節情緒	tiao jie qing xu
+調節手段	tiao jie shou duan
+調節機制	tiao jie ji zhi
+調節稅	tiao jie shui
+調節者	tiao jie zhe
+調節裝置	tiao jie zhuang zhi
+調節速度	tiao jie su du
+調節閥	tiao jie fa
+調級	tiao ji
+調虎離山之計	diao hu li shan zhi ji
+調虎離山計	diao hu li shan ji
+調試問題	tiao shi wen ti
+調試器	tiao shi qi
+調試工作	tiao shi gong zuo
+調試工具	tiao shi gong ju
+調試後	tiao shi hou
+調試程序	tiao shi cheng xu
+調試設備	tiao shi she bei
+調試過	tiao shi guo
+調調兒	diao diao er
+調貨	diao huo
+調走	diao zou
+調赴	diao fu
+調通	diao tong
+調過來	diao guo lai
+調配出	tiao pei chu
+調酒師	tiao jiu shi
+調門兒	diao men er
+請參加	qing can jia
+請調	qing diao
+請降	qing xiang
+諧振頻率	xie zhen pin lv
+諸惡莫作	zhu e mo zuo
+講不了	jiang bu liao
+講什麼	jiang shen me
+講效率	jiang xiao lv
+講究效率	jiang jiu xiao lv
+謝絕參觀	xie jue can guan
+證券發行	zheng quan fa xing
+證券發行註冊制	zheng quan fa xing zhu ce zhi
+證券行業	zheng quan hang ye
+識字率	shi zi lv
+警務局長	jing wu ju zhang
+警務處長	jing wu chu zhang
+警務部長	jing wu bu zhang
+警察局長	jing cha ju zhang
+警方調查	jing fang diao cha
+警校	jing xiao
+警覺到	jing jue dao
+警覺地	jing jue de
+警覺心	jing jue xin
+警覺性	jing jue xing
+譭譽參半	hui yu can ban
+護士學校	hu shi xue xiao
+護校	hu xiao
+護理助產職業學校	hu li zhu chan zhi ye xue xiao
+護理專科學校	hu li zhuan ke xue xiao
+護理職業學校	hu li zhi ye xue xiao
+讀不了	du bu liao
+讀卡	du ka
+讀卡器	du ka qi
+讀卡機	du ka ji
+變不了	bian bu liao
+變化率	bian hua lv
+變態行爲	bian tai xing wei
+變率	bian lv
+變頻空調	bian pin kong tiao
+讓你快樂	rang ni kuai le
+讓學校	rang xue xiao
+讓家長	rang jia zhang
+讓我快樂	rang wo kuai le
+讓音樂	rang yin yue
+谷歌地圖	gu ge di tu
+谷歌地球	gu ge di qiu
+谷歌衛星地圖	gu ge wei xing di tu
+豐都	feng du
+豐都縣	feng du xian
+負不了	fu bu liao
+負債比率	fu zhai bi lv
+負利率	fu li lv
+財務會計	cai wu kuai ji
+財務會計制度	cai wu kuai ji zhi du
+財會人員	cai kuai ren yuan
+財會專業	cai kuai zhuan ye
+財會部門	cai kuai bu men
+財校	cai xiao
+財經學校	cai jing xue xiao
+貢覺縣	gong jue xian
+貧嘴惡舌	pin zui e she
+貨幣供給	huo bi gong ji
+貨幣匯率	huo bi hui lv
+貨幣發行	huo bi fa xing
+貨幣銀行學	huo bi yin hang xue
+貨運卡車	huo yun ka che
+貪圖便宜	tan tu pian yi
+貪婪地	tan lan de
+貪小便宜喫大虧	tan xiao pian yi chi da kui
+貴不了	gui bu liao
+貴校	gui xiao
+貴賓卡	gui bin ka
+貴重金屬	gui zhong jin shu
+買不了	mai bu liao
+買不了上當	mai bu liao shang dang
+買不了了	mai bu liao le
+買不了喫虧	mai bu liao chi kui
+買不着	mai bu zhao
+買得便宜	mai de pian yi
+買賣行爲	mai mai xing wei
+貸款率	dai kuan lv
+貸款銀行	dai kuan yin hang
+貸記卡	dai ji ka
+費不了	fei bu liao
+貼不了	tie bu liao
+貼地	tie di
+貼現銀行	tie xian yin hang
+賀卡	he ka
+賀年卡	he nian ka
+資信調查	zi xin diao cha
+資料卡	zi liao ka
+資源調查	zi yuan diao cha
+資金供給	zi jin gong ji
+賞善罰惡	shang shan fa e
+賠不了	pei bu liao
+賣不了	mai bu liao
+賣惡	mai e
+賣空調	mai kong tiao
+質量和效率	zhi liang he xiao lv
+購買率	gou mai lv
+購買行爲	gou mai xing wei
+贏不了	ying bu liao
+贛州地區	gan zhou di qu
+赫伯斯翼龍	he bo si yi long
+赫伯特	he bo te
+走私行爲	zou si xing wei
+走訪調查	zou fang diao cha
+走進校園	zou jin xiao yuan
+起不了	qi bu liao
+起始地址	qi shi di zhi
+起調整	qi tiao zheng
+起重	qi zhong
+起重船	qi zhong chuan
+趁早行動	chen zao xing dong
+超對稱	chao dui chen
+超對稱	chao dui cheng
+超廣角	chao guang jiao
+超級嚴重	chao ji yan zhong
+超級快樂	chao ji kuai le
+超速行駛	chao su xing shi
+超重元素	chao zhong yuan su
+超重量級	chao zhong liang ji
+超音速飛行	chao yin su fei xing
+超額累進稅率	chao e lei jin shui lv
+越來越重要	yue lai yue zhong yao
+越便宜	yue pian yi
+越便宜的	yue pian yi de
+越多越便宜	yue duo yue pian yi
+越學越覺得	yue xue yue jue de
+越想越覺得	yue xiang yue jue de
+越看越覺得	yue kan yue jue de
+越聽越覺得	yue ting yue jue de
+越覺得	yue jue de
+越軌行爲	yue gui xing wei
+足夠重視	zu gou zhong shi
+跑調	pao diao
+跑馬地	pao ma di
+跟着感覺走	gen zhe gan jue zou
+跟蹤調查	gen zong diao cha
+跨國銀行	kua guo yin hang
+跨行業	kua hang ye
+跪地求饒	gui di qiu rao
+路上行人	lu shang xing ren
+路上行人慾斷魂	lu shang xing ren yu duan hun
+跳不了	tiao bu liao
+踢不了	ti bu liao
+蹭空調	ceng kong tiao
+身份地位	shen fen di wei
+身教重於言教	shen jiao zhong yu yan jiao
+身材勻稱	shen cai yun chen
+身材勻稱	shen cai yun cheng
+身負重任	shen fu zhong ren
+身負重傷	shen fu zhong shang
+躬身行禮	gong shen xing li
+車行道	che xing dao
+車身重量	che shen zhong liang
+車輛行駛	che liang xing shi
+車重	che zhong
+軍事地理	jun shi di li
+軍事院校	jun shi yuan xiao
+軍團長	jun tuan zhang
+軍地	jun di
+軍校生	jun xiao sheng
+軍樂團	jun yue tuan
+軍用卡車	jun yong ka che
+軍用地圖	jun yong di tu
+軟件行業	ruan jian hang ye
+軟件調試	ruan jian tiao shi
+軸功率	zhou gong lv
+軸對稱	zhou dui chen
+軸對稱	zhou dui cheng
+較爲重要	jiao wei zhong yao
+較重要	jiao zhong yao
+載人航天飛行	zai ren hang tian fei xing
+載人飛行	zai ren fei xing
+載客率	zai ke lv
+載彈量	zai dan liang
+載波頻率	zai bo pin lv
+載重汽車	zai zhong qi che
+輕利重義	qing li zhong yi
+輕快地	qing kuai de
+輕率地	qing shuai de
+輕蔑地笑	qing mie de xiao
+輕輕地	qing qing de
+輕輕地說	qing qing de shuo
+輕重量級	qing zhong liang ji
+輕鬆地	qing song de
+輕鬆快樂	qing song kuai le
+輪不着	lun bu zhao
+輪機長	lun ji zhang
+輪流進行	lun liu jin xing
+輸不了	shu bu liao
+輸入功率	shu ru gong lv
+輸出頻率	shu chu pin lv
+輻射功率	fu she gong lv
+輻射對稱	fu she dui chen
+輻射對稱	fu she dui cheng
+輿論調查	yu lun diao cha
+轉不了	zhuan bu liao
+轉入地下	zhuan ru di xia
+轉化率	zhuan hua lv
+轉差率	zhuan cha lv
+轉換效率	zhuan huan xiao lv
+轉校	zhuan xiao
+轉移陣地	zhuan yi zhen di
+轉讓行爲	zhuan rang xing wei
+辣椒仔	la jiao zai
+辦不了	ban bu liao
+辦事效率	ban shi xiao lv
+辦公地址	ban gong di zhi
+辦公效率	ban gong xiao lv
+辦學校	ban xue xiao
+農商銀行	nong shang yin hang
+農工職業學校	nong gong zhi ye xue xiao
+農村合作銀行	nong cun he zuo yin hang
+農村土地	nong cun tu di
+農村學校	nong cun xue xiao
+農業學校	nong ye xue xiao
+農業專科學校	nong ye zhuan ke xue xiao
+農業發展銀行	nong ye fa zhan yin hang
+農業職業學校	nong ye zhi ye xue xiao
+農業部長	nong ye bu zhang
+農業院校	nong ye yuan xiao
+農民銀行	nong min yin hang
+迅猛地	xun meng de
+迅速地	xun su de
+迅速增長	xun su zeng zhang
+迅速成長	xun su cheng zhang
+迅速行動	xun su xing dong
+近不了	jin bu liao
+近似於	jin si yu
+近似計算	jin si ji suan
+近地	jin di
+近地點	jin di dian
+近東地區	jin dong di qu
+近程導彈	jin cheng dao dan
+近郊地區	jin jiao di qu
+返回地球	fan hui di qiu
+返回地面	fan hui di mian
+返校	fan xiao
+返校日	fan xiao ri
+返還原物	fan huan yuan wu
+返還財產	fan huan cai chan
+迪士尼樂園	di shi ni le yuan
+迪慶藏族自治州	di qing zang zu zi zhi zhou
+迷惑行爲	mi huo xing wei
+追蹤調查	zhui zong diao cha
+退不了	tui bu liao
+退出運行	tui chu yun xing
+退朝	tui chao
+退稅率	tui shui lv
+退行	tui xing
+退還押金	tui huan ya jin
+送不了	song bu liao
+送行人	song xing ren
+逆向行駛	ni xiang xing shi
+逆風而行	ni feng er xing
+逐年增長	zhu nian zeng zhang
+逐漸增長	zhu jian zeng zhang
+逐漸成長	zhu jian cheng zhang
+逐行	zhu hang
+逐行掃描	zhu hang sao miao
+這一切都	zhe yi qie dou
+這不行	zhe bu xing
+這些行業	zhe xie hang ye
+這些都	zhe xie dou
+這些都是	zhe xie dou shi
+這似乎	zhe si hu
+這個地址	zhe ge di zhi
+這個學校	zhe ge xue xiao
+這個角度	zhe ge jiao du
+這地圖	zhe di tu
+這地方	zhe di fang
+這得	zhe de
+這得	zhe dei
+這是爲什麼	zhe shi wei shen me
+這的確	zhe di que
+這種調整	zhe zhong tiao zheng
+這行業	zhe hang ye
+這還了得	zhe hai liao de
+這都	zhe dou
+這都是	zhe dou shi
+這麼重要	zhe me zhong yao
+這麼長	zhe me chang
+通不了	tong bu liao
+通俗地講	tong su de jiang
+通信地址	tong xin di zhi
+通化地區	tong hua di qu
+通常都是	tong chang dou shi
+通用串行總線	tong yong chuan xing zong xian
+通用模板	tong yong mo ban
+通用模板	tong yong mu ban
+通知銀行	tong zhi yin hang
+通脹率	tong zhang lv
+通行稅	tong xing shui
+通訊卡	tong xun ka
+通訊地址	tong xun di zhi
+通訊行業	tong xun hang ye
+通貨膨脹率	tong huo peng zhang lv
+通過了解	tong guo liao jie
+通過調整	tong guo tiao zheng
+通過調查	tong guo diao cha
+通都	tong du
+逛校園	guang xiao yuan
+逞惡	cheng e
+速度調節	su du tiao jie
+速溶咖啡	su rong ka fei
+速調管	su tiao guan
+造不了	zao bu liao
+造成嚴重後果	zao cheng yan zhong hou guo
+造紙行業	zao zhi hang ye
+逢君之惡	feng jun zhi e
+連續參加	lian xu can jia
+連續運行	lian xu yun xing
+連續飛行	lian xu fei xing
+連連長	lian lian zhang
+逮個正着	dai ge zheng zhao
+週轉率	zhou zhuan lv
+週邊地區	zhou bian di qu
+週長	zhou chang
+進不了球	jin bu liao qiu
+進修學校	jin xiu xue xiao
+進出口銀行	jin chu kou yin hang
+進校園	jin xiao yuan
+進程地址空間	jin cheng di zhi kong jian
+進給量	jin ji liang
+進行一次	jin xing yi ci
+進行中	jin xing zhong
+進行了	jin xing le
+進行交換	jin xing jiao huan
+進行備份	jin xing bei fen
+進行分類	jin xing fen lei
+進行到	jin xing dao
+進行制裁	jin xing zhi cai
+進行協商	jin xing xie shang
+進行合作	jin xing he zuo
+進行回顧	jin xing hui gu
+進行報復	jin xing bao fu
+進行學習	jin xing xue xi
+進行安排	jin xing an pai
+進行定製	jin xing ding zhi
+進行宣傳	jin xing xuan chuan
+進行實驗	jin xing shi yan
+進行審計	jin xing shen ji
+進行干預	jin xing gan yu
+進行式	jin xing shi
+進行得	jin xing de
+進行復審	jin xing fu shen
+進行復查	jin xing fu cha
+進行性	jin xing xing
+進行性交	jin xing xing jiao
+進行性失語	jin xing xing shi yu
+進行手術	jin xing shou shu
+進行批評	jin xing pi ping
+進行投機	jin xing tou ji
+進行投票	jin xing tou piao
+進行拍賣	jin xing pai mai
+進行探索	jin xing tan suo
+進行改革	jin xing gai ge
+進行教育	jin xing jiao yu
+進行時	jin xing shi
+進行比賽	jin xing bi sai
+進行測試	jin xing ce shi
+進行測量	jin xing ce liang
+進行測驗	jin xing ce yan
+進行爭論	jin xing zheng lun
+進行爲期	jin xing wei qi
+進行生產	jin xing sheng chan
+進行登記	jin xing deng ji
+進行的	jin xing de
+進行着	jin xing zhe
+進行破壞	jin xing po huai
+進行競爭	jin xing jing zheng
+進行答辯	jin xing da bian
+進行管理	jin xing guan li
+進行索賠	jin xing suo pei
+進行經營	jin xing jing ying
+進行編程	jin xing bian cheng
+進行自我	jin xing zi wo
+進行表決	jin xing biao jue
+進行訴訟	jin xing su song
+進行評估	jin xing ping gu
+進行詢價	jin xing xun jia
+進行試驗	jin xing shi yan
+進行調控	jin xing tiao kong
+進行調節	jin xing tiao jie
+進行談判	jin xing tan pan
+進行變換	jin xing bian huan
+進行辯論	jin xing bian lun
+進行辯護	jin xing bian hu
+進行通信	jin xing tong xin
+進行過	jin xing guo
+進行錄音	jin xing lu yin
+進行鍛鍊	jin xing duan lian
+進行鬥爭	jin xing dou zheng
+遂行	sui xing
+遊戲卡	you xi ka
+遊戲地圖	you xi di tu
+遊戲音樂	you xi yin yue
+遊樂區	you le qu
+遊樂器	you le qi
+遊樂設施	you le she shi
+遊標卡尺	you biao ka chi
+遊行示威	you xing shi wei
+遊說團	you shui tuan
+遊說團體	you shui tuan ti
+遊說集團	you shui ji tuan
+運作效率	yun zuo xiao lv
+運動俱樂部	yun dong ju le bu
+運動覺	yun dong jue
+運城地區	yun cheng di qu
+運營效率	yun ying xiao lv
+運行中	yun xing zhong
+運行人員	yun xing ren yuan
+運行壓力	yun xing ya li
+運行工況	yun xing gong kuang
+運行平臺	yun xing ping tai
+運行庫	yun xing ku
+運行態	yun xing tai
+運行成本	yun xing cheng ben
+運行效率	yun xing xiao lv
+運行數據	yun xing shu ju
+運行方向	yun xing fang xiang
+運行方式	yun xing fang shi
+運行於	yun xing yu
+運行日誌	yun xing ri zhi
+運行時	yun xing shi
+運行時錯誤	yun xing shi cuo wu
+運行時間	yun xing shi jian
+運行期	yun xing qi
+運行模式	yun xing mo shi
+運行測試	yun xing ce shi
+運行狀態	yun xing zhuang tai
+運行狀況	yun xing zhuang kuang
+運行環境	yun xing huan jing
+運行的	yun xing de
+運行着	yun xing zhe
+運行程序	yun xing cheng xu
+運行管理	yun xing guan li
+運行系統	yun xing xi tong
+運行能力	yun xing neng li
+運行規律	yun xing gui lv
+運行費用	yun xing fei yong
+運行趨勢	yun xing qu shi
+運行軌跡	yun xing gui ji
+運行軌道	yun xing gui dao
+運行過程	yun xing guo cheng
+運行錯誤	yun xing cuo wu
+運行階段	yun xing jie duan
+運行頻率	yun xing pin lv
+運輸行業	yun shu hang ye
+過分強調	guo fen qiang diao
+過去完成進行時	guo qu wan cheng jin xing shi
+過去進行式	guo qu jin xing shi
+過失行爲	guo shi xing wei
+過往行人	guo wang xing ren
+過得快樂	guo de kuai le
+過快增長	guo kuai zeng zhang
+過早地	guo zao de
+過激行爲	guo ji xing wei
+過長江	guo chang jiang
+遏惡揚善	e e yang shan
+道卡斯族	dao ka si zu
+道德行爲	dao de xing wei
+達到目的	da dao mu di
+達卡	da ka
+達姆彈	da mu dan
+違法犯罪行爲	wei fa fan zui xing wei
+違章行爲	wei zhang xing wei
+違紀行爲	wei ji xing wei
+違約行爲	wei yue xing wei
+違警行爲	wei jing xing wei
+遞歸調用	di gui diao yong
+遠地	yuan di
+遠地點	yuan di dian
+遠惡	yuan e
+遠東地區	yuan dong di qu
+遠水解不了近渴	yuan shui jie bu liao jin ke
+遠洋航行	yuan yang hang xing
+遠涉重洋	yuan she chong yang
+遠程導彈	yuan cheng dao dan
+遠程調用	yuan cheng diao yong
+遠程調試	yuan cheng tiao shi
+遠程過程調用	yuan cheng guo cheng diao yong
+遠遠地	yuan yuan de
+適度地	shi du de
+適度調整	shi du tiao zheng
+適應不了	shi ying bu liao
+適時地	shi shi de
+適用地區	shi yong di qu
+適用稅率	shi yong shui lv
+適當地	shi dang de
+適當調整	shi dang tiao zheng
+遵照執行	zun zhao zhi xing
+遵義地區	zun yi di qu
+選學校	xuan xue xiao
+選擇率	xuan ze lv
+選校	xuan xiao
+遺囑執行人	yi zhu zhi xing ren
+遺憾地說	yi han de shuo
+避不了	bi bu liao
+避免不了	bi mian bu liao
+避免雙重徵稅	bi mian shuang chong zheng shui
+避惡	bi e
+避貓鼠兒似的	bi mao shu er si de
+邀請卡	yao qing ka
+還不行	hai bu xing
+還不覺得	hai bu jue de
+還不起債	huan bu qi zhai
+還不起錢	huan bu qi qian
+還了	hai le
+還了	huan le
+還原性	huan yuan xing
+還原染料	huan yuan ran liao
+還原糖	huan yuan tang
+還原酶	huan yuan mei
+還原點	huan yuan dian
+還在睡覺	hai zai shui jiao
+還完	hai wan
+還完	huan wan
+還家	hai jia
+還家	huan jia
+還得上班	hai de shang ban
+還得上班	hai dei shang ban
+還得像	hai de xiang
+還得像	hai dei xiang
+還得再	hai de zai
+還得再	hai dei zai
+還得問	hai de wen
+還得問	hai dei wen
+還是不行	hai shi bu xing
+還是得	hai shi de
+還是得	hai shi dei
+還是覺得	hai shi jue de
+還本付息	huan ben fu xi
+還款期	huan kuan qi
+還款額	huan kuan e
+還清貸款	huan qing dai kuan
+還用得着	hai yong de zhao
+還給他	hai gei ta
+還給他	huan gei ta
+還給你	hai gei ni
+還給你	huan gei ni
+還給她	hai gei ta
+還給她	huan gei ta
+還給我	hai gei wo
+還給我	huan gei wo
+還要了解	hai yao liao jie
+還要進行	hai yao jin xing
+還覺得	hai jue de
+還都在	hai dou zai
+還都是	hai dou shi
+還魂紙	huan hun zhi
+邊境地區	bian jing di qu
+邊界地區	bian jie di qu
+邊疆地區	bian jiang di qu
+邊緣地區	bian yuan di qu
+邊遠地區	bian yuan di qu
+邊長	bian chang
+邏輯地址	luo ji di zhi
+邏輯炸彈	luo ji zha dan
+邢臺地區	xing tai di qu
+那不行	na bu xing
+那也不行	na ye bu xing
+那也得	na ye de
+那也得	na ye dei
+那可不行	na ke bu xing
+那我也得	na wo ye de
+那我也得	na wo ye dei
+那曲地區	na qu di qu
+那爲什麼	na wei shen me
+那種地方	na zhong di fang
+那還了得	na hai liao de
+那都是	na dou shi
+那麼着急	na me zhao ji
+那麼重要	na me zhong yao
+邪惡	xie e
+邪惡勢力	xie e shi li
+邪惡的	xie e de
+邪惡軸心	xie e zhou xin
+邯鄲地區	han dan di qu
+邵陽地區	shao yang di qu
+部分地方	bu fen di fang
+部屬院校	bu shu yuan xiao
+部長助理	bu zhang zhu li
+部長在	bu zhang zai
+部長會	bu zhang hui
+部長會議	bu zhang hui yi
+部長級	bu zhang ji
+部長級會議	bu zhang ji hui yi
+郵政儲蓄銀行	you zheng chu xu yin hang
+郵政局長	you zheng ju zhang
+都一樣	dou yi yang
+都上	dou shang
+都上來	dou shang lai
+都上去	dou shang qu
+都下來	dou xia lai
+都下去	dou xia qu
+都不	dou bu
+都不到	dou bu dao
+都不同	dou bu tong
+都不在	dou bu zai
+都不夠	dou bu gou
+都不好	dou bu hao
+都不如	dou bu ru
+都不對	dou bu dui
+都不懂	dou bu dong
+都不敢	dou bu gan
+都不是	dou bu shi
+都不會	dou bu hui
+都不用	dou bu yong
+都不知道	dou bu zhi dao
+都不能	dou bu neng
+都不行	dou bu xing
+都不要	dou bu yao
+都不錯	dou bu cuo
+都不願意	dou bu yuan yi
+都以	dou yi
+都住	dou zhu
+都來自	dou lai zi
+都倒	dou dao
+都做	dou zuo
+都像	dou xiang
+都具有	dou ju you
+都出來	dou chu lai
+都出去	dou chu qu
+都到	dou dao
+都勻市	du yun shi
+都去	dou qu
+都受	dou shou
+都受了	dou shou le
+都受到	dou shou dao
+都只	dou zhi
+都只是	dou zhi shi
+都只能	dou zhi neng
+都叫	dou jiao
+都可	dou ke
+都可以	dou ke yi
+都可能	dou ke neng
+都司	du si
+都向	dou xiang
+都和	dou he
+都喜歡	dou xi huan
+都回	dou hui
+都回來	dou hui lai
+都回去	dou hui qu
+都因	dou yin
+都在	dou zai
+都坐	dou zuo
+都好	dou hao
+都安縣	du an xian
+都察院	du cha yuan
+都將	dou jiang
+都尉	du wei
+都對	dou dui
+都差不多	dou cha bu duo
+都已	dou yi
+都已經	dou yi jing
+都市人	du shi ren
+都市計劃	du shi ji hua
+都希望	dou xi wang
+都很	dou hen
+都很好	dou hen hao
+都得	dou de
+都得	dou dei
+都必須	dou bi xu
+都快	dou kuai
+都想	dou xiang
+都懂	dou dong
+都應	dou ying
+都應該	dou ying gai
+都找	dou zhao
+都把	dou ba
+都指揮使	du zhi hui shi
+都挺	dou ting
+都搬	dou ban
+都支持	dou zhi chi
+都放在	dou fang zai
+都昌縣	du chang xian
+都是些	dou shi xie
+都是以	dou shi yi
+都是可以	dou shi ke yi
+都是如此	dou shi ru ci
+都是很	dou shi hen
+都是爲了	dou shi wei le
+都是要	dou shi yao
+都是這樣	dou shi zhe yang
+都曾	dou ceng
+都會被	dou hui bei
+都有了	dou you le
+都有人	dou you ren
+都有哪些	dou you na xie
+都有着	dou you zhe
+都有自己	dou you zi ji
+都有點	dou you dian
+都比	dou bi
+都比較	dou bi jiao
+都沒	dou mei
+都沒了	dou mei le
+都沒有	dou mei you
+都沒有了	dou mei you le
+都無	dou wu
+都無法	dou wu fa
+都爲	dou wei
+都用	dou yong
+都由	dou you
+都看	dou kan
+都督府	du du fu
+都知道	dou zhi dao
+都算	dou suan
+都給	dou gei
+都給你	dou gei ni
+都統	du tong
+都美	dou mei
+都能	dou neng
+都能夠	dou neng gou
+都與	dou yu
+都蘭	du lan
+都蘭縣	du lan xian
+都被	dou bei
+都裝	dou zhuang
+都要求	dou yao qiu
+都覺得	dou jue de
+都認爲	dou ren wei
+都說	dou shuo
+都說了	dou shuo le
+都說在	dou shuo zai
+都說是	dou shuo shi
+都說有	dou shuo you
+都讓	dou rang
+都起來	dou qi lai
+都跟	dou gen
+都辦	dou ban
+都這樣	dou zhe yang
+都這麼	dou zhe me
+都逼	dou bi
+都還	dou hai
+都還不	dou hai bu
+都還沒	dou hai mei
+都長	dou chang
+都開始	dou kai shi
+都關	dou guan
+都離不開	dou li bu kai
+都難	dou nan
+都需要	dou xu yao
+都養	dou yang
+都龐嶺	du pang ling
+鄉下地方	xiang xia di fang
+鄉校	xiang xiao
+鄉鎮長	xiang zhen zhang
+鄭州校區	zheng zhou xiao qu
+鄭重地說	zheng zhong de shuo
+鄰近地區	lin jin di qu
+鄰近詞頻率效果	lin jin ci pin lv xiao guo
+酆都城	feng du cheng
+配不了	pei bu liao
+配合調查	pei he diao cha
+配接卡	pei jie ka
+配給制	pei ji zhi
+配置效率	pei zhi xiao lv
+配調	pei diao
+配送地址	pei song di zhi
+配重	pei zhong
+酒惡	jiu e
+酒泉地區	jiu quan di qu
+酷我音樂	ku wo yin yue
+酷我音樂盒	ku wo yin yue he
+酸度調節劑	suan du tiao jie ji
+醒不了	xing bu liao
+醜惡	chou e
+醜惡嘴臉	chou e zui lian
+醜惡現象	chou e xian xiang
+醜類惡物	chou lei e wu
+醫事職業學校	yi shi zhi ye xue xiao
+醫學院校	yi xue yuan xiao
+醫療垃圾	yi liao la ji
+醫療垃圾	yi liao le se
+醫療行業	yi liao hang ye
+醫科學校	yi ke xue xiao
+釁惡	xin e
+重低音	zhong di yin
+重刑	zhong xing
+重刑犯	zhong xing fan
+重判	zhong pan
+重刷	chong shua
+重劍	zhong jian
+重力場	zhong li chang
+重友誼	zhong you yi
+重口味	zhong kou wei
+重商主義	zhong shang zhu yi
+重圓	chong yuan
+重型坦克	zhong xing tan ke
+重塗	chong tu
+重大事故	zhong da shi gu
+重大新聞	zhong da xin wen
+重大的	zhong da de
+重如泰山	zhong ru tai shan
+重婚罪	chong hun zui
+重子	zhong zi
+重孫子	chong sun zi
+重審	chong shen
+重巒疊嶂	chong luan die zhang
+重建家園	chong jian jia yuan
+重彈	chong tan
+重彈老調	chong tan lao diao
+重彩	zhong cai
+重影	chong ying
+重心點	zhong xin dian
+重情義	zhong qing yi
+重慶人	chong qing ren
+重慶力帆	chong qing li fan
+重慶商報	chong qing shang bao
+重慶地區	chong qing di qu
+重慶大學	chong qing da xue
+重慶工商	chong qing gong shang
+重慶工商大學	chong qing gong shang da xue
+重慶師範大學	chong qing shi fan da xue
+重慶晚報	chong qing wan bao
+重慶森林	chong qing sen lin
+重慶火鍋	chong qing huo guo
+重慶科技學院	chong qing ke ji xue yuan
+重慶站	chong qing zhan
+重慶老火鍋	chong qing lao huo guo
+重慶萬州	chong qing wan zhou
+重慶談判	chong qing tan pan
+重慶醫科大學	chong qing yi ke da xue
+重慶醫科大學附屬	chong qing yi ke da xue fu shu
+重慶銀行	chong qing yin hang
+重抄	chong chao
+重排	chong pai
+重提	chong ti
+重提舊事	chong ti jiu shi
+重摔	zhong shuai
+重播節目	chong bo jie mu
+重數	chong shu
+重新上	chong xin shang
+重新上市	chong xin shang shi
+重新上架	chong xin shang jia
+重新佔領	chong xin zhan ling
+重新使用	chong xin shi yong
+重新來過	chong xin lai guo
+重新修改	chong xin xiu gai
+重新修訂	chong xin xiu ding
+重新出版	chong xin chu ban
+重新出發	chong xin chu fa
+重新分佈	chong xin fen bu
+重新分割	chong xin fen ge
+重新分析	chong xin fen xi
+重新分配	chong xin fen pei
+重新分類	chong xin fen lei
+重新制定	chong xin zhi ding
+重新創作	chong xin chuang zuo
+重新劃分	chong xin hua fen
+重新加入	chong xin jia ru
+重新加工	chong xin jia gong
+重新加熱	chong xin jia re
+重新包裝	chong xin bao zhuang
+重新命名	chong xin ming ming
+重新嘗試	chong xin chang shi
+重新奪回	chong xin duo hui
+重新學習	chong xin xue xi
+重新安排	chong xin an pai
+重新安置	chong xin an zhi
+重新定位	chong xin ding wei
+重新定向	chong xin ding xiang
+重新定義	chong xin ding yi
+重新審查	chong xin shen cha
+重新審理	chong xin shen li
+重新審覈	chong xin shen he
+重新審視	chong xin shen shi
+重新建立	chong xin jian li
+重新弄	chong xin nong
+重新引導	chong xin yin dao
+重新得到	chong xin de dao
+重新思考	chong xin si kao
+重新恢復	chong xin hui fu
+重新打包	chong xin da bao
+重新打印	chong xin da yin
+重新打造	chong xin da zao
+重新找到	chong xin zhao dao
+重新指定	chong xin zhi ding
+重新振作	chong xin zhen zuo
+重新排列	chong xin pai lie
+重新排序	chong xin pai xu
+重新排版	chong xin pai ban
+重新接納	chong xin jie na
+重新提起	chong xin ti qi
+重新播放	chong xin bo fang
+重新放	chong xin fang
+重新整合	chong xin zheng he
+重新整理	chong xin zheng li
+重新更換	chong xin geng huan
+重新樹立	chong xin shu li
+重新檢查	chong xin jian cha
+重新武裝	chong xin wu zhuang
+重新洗牌	chong xin xi pai
+重新激發	chong xin ji fa
+重新燃起	chong xin ran qi
+重新犯罪	chong xin fan zui
+重新獲得	chong xin huo de
+重新生活	chong xin sheng huo
+重新生長	chong xin sheng zhang
+重新發現	chong xin fa xian
+重新發行	chong xin fa xing
+重新研究	chong xin yan jiu
+重新確定	chong xin que ding
+重新確立	chong xin que li
+重新穿上	chong xin chuan shang
+重新站	chong xin zhan
+重新站起	chong xin zhan qi
+重新簽訂	chong xin qian ding
+重新籤	chong xin qian
+重新組合	chong xin zu he
+重新組建	chong xin zu jian
+重新組成	chong xin zu cheng
+重新組織	chong xin zu zhi
+重新組裝	chong xin zu zhuang
+重新統一	chong xin tong yi
+重新編曲	chong xin bian qu
+重新編譯	chong xin bian yi
+重新編輯	chong xin bian ji
+重新繪製	chong xin hui zhi
+重新考慮	chong xin kao lv
+重新聚合	chong xin ju he
+重新聚集	chong xin ju ji
+重新處理	chong xin chu li
+重新裝修	chong xin zhuang xiu
+重新規劃	chong xin gui hua
+重新解釋	chong xin jie shi
+重新計算	chong xin ji suan
+重新訓練	chong xin xun lian
+重新設定	chong xin she ding
+重新設立	chong xin she li
+重新設置	chong xin she zhi
+重新設計	chong xin she ji
+重新註冊	chong xin zhu ce
+重新評估	chong xin ping gu
+重新評價	chong xin ping jia
+重新調整	chong xin tiao zheng
+重新調查	chong xin diao cha
+重新談判	chong xin tan pan
+重新購買	chong xin gou mai
+重新路	chong xin lu
+重新載入	chong xin zai ru
+重新輸入	chong xin shu ru
+重新造林	chong xin zao lin
+重新連接	chong xin lian jie
+重新進行	chong xin jin xing
+重新運行	chong xin yun xing
+重新部署	chong xin bu shu
+重新配置	chong xin pei zhi
+重新鑄造	chong xin zhu zao
+重新鑑定	chong xin jian ding
+重新開張	chong xin kai zhang
+重新開機	chong xin kai ji
+重新顯示	chong xin xian shi
+重新體驗	chong xin ti yan
+重新點燃	chong xin dian ran
+重施故技	chong shi gu ji
+重映	chong ying
+重望	zhong wang
+重案	zhong an
+重樣	chong yang
+重機槍	zhong ji qiang
+重權	zhong quan
+重氮化	chong dan hua
+重活兒	zhong huo er
+重災	zhong zai
+重燃	chong ran
+重獲	chong huo
+重玩	chong wan
+重瓣	chong ban
+重甲	zhong jia
+重申立場	chong shen li chang
+重申觀點	chong shen guan dian
+重疾險	zhong ji xian
+重症監護	zhong zheng jian hu
+重症肌無力	zhong zheng ji wu li
+重的	zhong de
+重砲	zhong pao
+重碳酸鹽	chong tan suan yan
+重碼	chong ma
+重磅炸彈	zhong bang zha dan
+重稅	zhong shui
+重算	chong suan
+重約	zhong yue
+重組家庭	chong zu jia ting
+重編	chong bian
+重置成本	chong zhi cheng ben
+重罰	zhong fa
+重義	zhong yi
+重義氣	zhong yi qi
+重義輕利	zhong yi qing li
+重考生	chong kao sheng
+重者	zhong zhe
+重色	zhong se
+重荷	zhong he
+重裝備	zhong zhuang bei
+重製	chong zhi
+重複一遍	chong fu yi bian
+重複了	chong fu le
+重複使用	chong fu shi yong
+重複做	chong fu zuo
+重複元素	chong fu yuan su
+重複利用	chong fu li yong
+重複勞動	chong fu lao dong
+重複啓動效應	chong fu qi dong xiao ying
+重複工作	chong fu gong zuo
+重複序列	chong fu xu lie
+重複式	chong fu shi
+重複感染	chong fu gan ran
+重複排列	chong fu pai lie
+重複提交	chong fu ti jiao
+重複數據	chong fu shu ju
+重複本	chong fu ben
+重複法	chong fu fa
+重複的	chong fu de
+重複着	chong fu zhe
+重複節	chong fu jie
+重複計算	chong fu ji suan
+重複記錄	chong fu ji lu
+重複試驗	chong fu shi yan
+重複語境	chong fu yu jing
+重複說	chong fu shuo
+重複週期	chong fu zhou qi
+重複部分	chong fu bu fen
+重複頻率	chong fu pin lv
+重要一環	zhong yao yi huan
+重要事件	zhong yao shi jian
+重要人士	zhong yao ren shi
+重要人物	zhong yao ren wu
+重要位置	zhong yao wei zhi
+重要依據	zhong yao yi ju
+重要保障	zhong yao bao zhang
+重要信息	zhong yao xin xi
+重要制度	zhong yao zhi du
+重要力量	zhong yao li liang
+重要原材料	zhong yao yuan cai liao
+重要商品	zhong yao shang pin
+重要嗎	zhong yao ma
+重要器官	zhong yao qi guan
+重要基礎	zhong yao ji chu
+重要場所	zhong yao chang suo
+重要工作	zhong yao gong zuo
+重要情況	zhong yao qing kuang
+重要成員	zhong yao cheng yuan
+重要成果	zhong yao cheng guo
+重要戰略	zhong yao zhan lve
+重要指標	zhong yao zhi biao
+重要措施	zhong yao cuo shi
+重要支柱	zhong yao zhi zhu
+重要文件	zhong yao wen jian
+重要文獻	zhong yao wen xian
+重要新聞	zhong yao xin wen
+重要方向	zhong yao fang xiang
+重要方面	zhong yao fang mian
+重要時刻	zhong yao shi ke
+重要時期	zhong yao shi qi
+重要會議	zhong yao hui yi
+重要東西	zhong yao dong xi
+重要核心	zhong yao he xin
+重要條件	zhong yao tiao jian
+重要條款	zhong yao tiao kuan
+重要比賽	zhong yao bi sai
+重要消息	zhong yao xiao xi
+重要渠道	zhong yao qu dao
+重要特徵	zhong yao te zheng
+重要的	zhong yao de
+重要的事	zhong yao de shi
+重要的日子	zhong yao de ri zi
+重要的是	zhong yao de shi
+重要目標	zhong yao mu biao
+重要程度	zhong yao cheng du
+重要節日	zhong yao jie ri
+重要組成	zhong yao zu cheng
+重要經驗	zhong yao jing yan
+重要職責	zhong yao zhi ze
+重要表現	zhong yao biao xian
+重要設施	zhong yao she shi
+重要說明	zhong yao shuo ming
+重要課題	zhong yao ke ti
+重要貢獻	zhong yao gong xian
+重要資源	zhong yao zi yuan
+重要進展	zhong yao jin zhan
+重要部分	zhong yao bu fen
+重要關鍵	zhong yao guan jian
+重要關頭	zhong yao guan tou
+重要項目	zhong yao xiang mu
+重覆	chong fu
+重覆性	chong fu xing
+重見	chong jian
+重見光明	chong jian guang ming
+重視人才	zhong shi ren cai
+重視學生	zhong shi xue sheng
+重視安全	zhong shi an quan
+重視教育	zhong shi jiao yu
+重視知識	zhong shi zhi shi
+重視程度	zhong shi cheng du
+重託	zhong tuo
+重訪	chong fang
+重貨	zhong huo
+重質不重量	zhong zhi bu zhong liang
+重起爐竈	chong qi lu zao
+重輕	zhong qing
+重轟炸機	zhong hong zha ji
+重農	zhong nong
+重農抑商	zhong nong yi shang
+重述	chong shu
+重造	chong zao
+重遊	chong you
+重遊舊地	chong you jiu di
+重選	chong xuan
+重重包圍	chong chong bao wei
+重重困難	chong chong kun nan
+重重難關	chong chong nan guan
+重量不足	zhong liang bu zu
+重量單	zhong liang dan
+重量單位	zhong liang dan wei
+重量噸	zhong liang dun
+重量計	zhong liang ji
+重量超過	zhong liang chao guo
+重量輕	zhong liang qing
+重鉻酸鉀	chong ge suan jia
+重音節	zhong yin jie
+重點人羣	zhong dian ren qun
+重點任務	zhong dian ren wu
+重點保護	zhong dian bao hu
+重點內容	zhong dian nei rong
+重點分析	zhong dian fen xi
+重點區域	zhong dian qu yu
+重點問題	zhong dian wen ti
+重點單位	zhong dian dan wei
+重點在	zhong dian zai
+重點地區	zhong dian di qu
+重點城市	zhong dian cheng shi
+重點培養	zhong dian pei yang
+重點學校	zhong dian xue xiao
+重點學科	zhong dian xue ke
+重點實驗室	zhong dian shi yan shi
+重點對象	zhong dian dui xiang
+重點建設項目	zhong dian jian she xiang mu
+重點式	zhong dian shi
+重點強調	zhong dian qiang diao
+重點推薦	zhong dian tui jian
+重點是	zhong dian shi
+重點校	zhong dian xiao
+重點產業	zhong dian chan ye
+重點發展	zhong dian fa zhan
+重點目標	zhong dian mu biao
+重點突出	zhong dian tu chu
+重點線	zhong dian xian
+重點行業	zhong dian hang ye
+重點課題	zhong dian ke ti
+重點調查	zhong dian diao cha
+重點論	zhong dian lun
+重點部位	zhong dian bu wei
+重點關注	zhong dian guan zhu
+重點院校	zhong dian yuan xiao
+重點難點	zhong dian nan dian
+重點高中	zhong dian gao zhong
+重點高校	zhong dian gao xiao
+野營地	ye ying di
+量地	liang di
+量體重	liang ti zhong
+金伯利岩	jin bo li yan
+金卡	jin ka
+金華地區	jin hua di qu
+金馬地區	jin ma di qu
+鉛彈	qian dan
+銀行交易	yin hang jiao yi
+銀行保函	yin hang bao han
+銀行保險	yin hang bao xian
+銀行信用	yin hang xin yong
+銀行信用卡	yin hang xin yong ka
+銀行信貸	yin hang xin dai
+銀行倒閉	yin hang dao bi
+銀行借	yin hang jie
+銀行借款	yin hang jie kuan
+銀行債券	yin hang zhai quan
+銀行債權	yin hang zhai quan
+銀行內部	yin hang nei bu
+銀行利息	yin hang li xi
+銀行利率	yin hang li lv
+銀行劫案	yin hang jie an
+銀行匯款	yin hang hui kuan
+銀行匯票	yin hang hui piao
+銀行卡號	yin hang ka hao
+銀行危機	yin hang wei ji
+銀行存摺	yin hang cun zhe
+銀行存款利率	yin hang cun kuan li lv
+銀行學	yin hang xue
+銀行客戶	yin hang ke hu
+銀行工作	yin hang gong zuo
+銀行工作人員	yin hang gong zuo ren yuan
+銀行帳	yin hang zhang
+銀行帳號	yin hang zhang hao
+銀行戶頭	yin hang hu tou
+銀行承兌	yin hang cheng dui
+銀行承兌匯票	yin hang cheng dui hui piao
+銀行投資	yin hang tou zi
+銀行搶劫	yin hang qiang jie
+銀行搶劫案	yin hang qiang jie an
+銀行擔保	yin hang dan bao
+銀行放貸	yin hang fang dai
+銀行方	yin hang fang
+銀行服務	yin hang fu wu
+銀行本票	yin hang ben piao
+銀行業務	yin hang ye wu
+銀行機構	yin hang ji gou
+銀行法	yin hang fa
+銀行理財	yin hang li cai
+銀行界	yin hang jie
+銀行的	yin hang de
+銀行監管	yin hang jian guan
+銀行破產	yin hang po chan
+銀行票據	yin hang piao ju
+銀行系統	yin hang xi tong
+銀行結算	yin hang jie suan
+銀行網點	yin hang wang dian
+銀行職員	yin hang zhi yuan
+銀行行長	yin hang hang zhang
+銀行負債	yin hang fu zhai
+銀行貸款利率	yin hang dai kuan li lv
+銀行費用	yin hang fei yong
+銀行資本	yin hang zi ben
+銀行資產	yin hang zi chan
+銀行賬號	yin hang zhang hao
+銀行轉賬	yin hang zhuan zhang
+銀行部	yin hang bu
+銀行開戶	yin hang kai hu
+銀行間債券市場	yin hang jian zhai quan shi chang
+銀行間市場	yin hang jian shi chang
+銀行集團	yin hang ji tuan
+銀行電匯	yin hang dian hui
+銀行體系	yin hang ti xi
+銅仁地區	tong ren di qu
+銅管樂	tong guan yue
+銘傳女子商業專科學校	ming chuan nv zi shang ye zhuan ke xue xiao
+銷售地區	xiao shou di qu
+銷售增長	xiao shou zeng zhang
+銷售毛利率	xiao shou mao li lv
+鋪地	pu di
+鋪地毯	pu di tan
+鋪行	pu xing
+鋼彈	gang dan
+錄不了	lu bu liao
+錄取院校	lu qu yuan xiao
+錢塘湖春行	qian tang hu chun xing
+錫伯	xi bo
+錯峯出行	cuo feng chu xing
+錯覺作用	cuo jue zuo yong
+錯覺結合	cuo jue jie he
+錯覺結合的詞	cuo jue jie he de ci
+錯誤率	cuo wu lv
+錯誤行爲	cuo wu xing wei
+鎮江地區	zhen jiang di qu
+鐵嶺地區	tie ling di qu
+鐵路局長	tie lu ju zhang
+長久以來	chang jiu yi lai
+長信	chang xin
+長凳	chang deng
+長列	chang lie
+長卷	chang juan
+長嘆一聲	chang tan yi sheng
+長嘶	chang si
+長圖	chang tu
+長城站	chang cheng zhan
+長城飯店	chang cheng fan dian
+長壽區	chang shou qu
+長多	chang duo
+長夜漫漫	chang ye man man
+長女	zhang nv
+長子縣	zhang zi xian
+長安一片月	chang an yi pian yue
+長安不見使人愁	chang an bu jian shi ren chou
+長安人	chang an ren
+長安區	chang an qu
+長安城	chang an cheng
+長安大學	chang an da xue
+長安大學渭水校區	chang an da xue wei shui xiao qu
+長安大戲院	chang an da xi yuan
+長安寧	chang an ning
+長安市上酒家眠	chang an shi shang jiu jia mian
+長安汽車	chang an qi che
+長安福特福克斯	chang an fu te fu ke si
+長安縣	chang an xian
+長安街上	chang an jie shang
+長安道	chang an dao
+長安馬自達	chang an ma zi da
+長寧縣	chang ning xian
+長寬比	chang kuan bi
+長山	chang shan
+長島冰茶	chang dao bing cha
+長崎	chang qi
+長嶺	chang ling
+長嶺縣	chang ling xian
+長巷	chang xiang
+長平	chang ping
+長幼尊卑	zhang you zun bei
+長庚醫院	chang geng yi yuan
+長度單位	chang du dan wei
+長度增加	chang du zeng jia
+長度指示符	chang du zhi shi fu
+長度比	chang du bi
+長度爲	chang du wei
+長度限制	chang du xian zhi
+長弓	chang gong
+長徑	chang jing
+長得像	zhang de xiang
+長恨	chang hen
+長情	chang qing
+長憂	chang you
+長拳	chang quan
+長按	chang an
+長排	chang pai
+長文	chang wen
+長方臉	chang fang lian
+長春人	chang chun ren
+長時間的	chang shi jian de
+長期不用	chang qi bu yong
+長期保存	chang qi bao cun
+長期保持	chang qi bao chi
+長期借款	chang qi jie kuan
+長期債券	chang qi zhai quan
+長期價格	chang qi jia ge
+長期共存	chang qi gong cun
+長期利率	chang qi li lv
+長期化	chang qi hua
+長期合作	chang qi he zuo
+長期合同	chang qi he tong
+長期國債	chang qi guo zhai
+長期在	chang qi zai
+長期執政	chang qi zhi zheng
+長期堅持	chang qi jian chi
+長期失業	chang qi shi ye
+長期奮鬥	chang qi fen dou
+長期存在	chang qi cun zai
+長期客戶	chang qi ke hu
+長期實踐	chang qi shi jian
+長期居住	chang qi ju zhu
+長期得不到	chang qi de bu dao
+長期從事	chang qi cong shi
+長期成本	chang qi cheng ben
+長期打算	chang qi da suan
+長期抗戰	chang qi kang zhan
+長期有效	chang qi you xiao
+長期熬夜	chang qi ao ye
+長期用	chang qi yong
+長期的	chang qi de
+長期研究	chang qi yan jiu
+長期積累	chang qi ji lei
+長期穩定	chang qi wen ding
+長期穩定性	chang qi wen ding xing
+長期策略	chang qi ce lve
+長期繁榮	chang qi fan rong
+長期股權投資	chang qi gu quan tou zi
+長期規劃	chang qi gui hua
+長期觀察	chang qi guan cha
+長期負債	chang qi fu zhai
+長期貸款	chang qi dai kuan
+長期購買	chang qi gou mai
+長期鬥爭	chang qi dou zheng
+長板凳	chang ban deng
+長柄	chang bing
+長條形	chang tiao xing
+長棍	chang gun
+長榮	chang rong
+長樂公主	chang le gong zhu
+長橋	chang qiao
+長款	chang kuan
+長此下去	chang ci xia qu
+長武縣	chang wu xian
+長殘	zhang can
+長殤	chang shang
+長江七號	chang jiang qi hao
+長江上	chang jiang shang
+長江上游	chang jiang shang you
+長江下游	chang jiang xia you
+長江中下游	chang jiang zhong xia you
+長江中下游平原	chang jiang zhong xia you ping yuan
+長江中游	chang jiang zhong you
+長江以南	chang jiang yi nan
+長江刀魚	chang jiang dao yu
+長江口	chang jiang kou
+長江大學	chang jiang da xue
+長江天險	chang jiang tian xian
+長江實業	chang jiang shi ye
+長江後浪	chang jiang hou lang
+長江後浪催前浪一代新人換舊人	chang jiang hou lang cui qian lang yi dai xin ren huan jiu ren
+長江後浪推前浪	chang jiang hou lang tui qian lang
+長江文藝	chang jiang wen yi
+長江文藝出版社	chang jiang wen yi chu ban she
+長江日報	chang jiang ri bao
+長江水	chang jiang shui
+長江裏	chang jiang li
+長江路	chang jiang lu
+長江雨課堂	chang jiang yu ke tang
+長江黃河	chang jiang huang he
+長沙人	chang sha ren
+長沙縣	chang sha xian
+長治市	chang zhi shi
+長泰	chang tai
+長洲	chang zhou
+長洲區	chang zhou qu
+長活	chang huo
+長海	chang hai
+長海縣	chang hai xian
+長濱	chang bin
+長煙	chang yan
+長片	chang pian
+長白	chang bai
+長白朝鮮族自治縣	chang bai chao xian zu zi zhi xian
+長白縣	chang bai xian
+長眠不醒	chang mian bu xing
+長知識	zhang zhi shi
+長短不齊	chang duan bu qi
+長笑	chang xiao
+長筒襪	chang tong wa
+長筒靴	chang tong xue
+長絨棉	chang rong mian
+長統	chang tong
+長統靴	chang tong xue
+長絲	chang si
+長考	chang kao
+長耳	chang er
+長膘	zhang biao
+長興島	chang xing dao
+長興縣	chang xing xian
+長葛	chang ge
+長葛市	chang ge shi
+長虹貫日	chang hong guan ri
+長蛇	chang she
+長蛇陣	chang she zhen
+長街	chang jie
+長衣	chang yi
+長袍馬褂	chang pao ma gua
+長襪	chang wa
+長詞	chang ci
+長詩	chang shi
+長谷川	chang gu chuan
+長豐縣	chang feng xian
+長起來	zhang qi lai
+長途旅行	chang tu lv xing
+長途汽車	chang tu qi che
+長途車	chang tu che
+長途飛行	chang tu fei xing
+長遠利益	chang yuan li yi
+長遠性	chang yuan xing
+長醉	chang zui
+長野	chang ye
+長釘	chang ding
+長長久久	chang chang jiu jiu
+長開	zhang kai
+長陽土家族自治縣	chang yang tu jia zu zi zhi xian
+長雲	chang yun
+長靴	chang xue
+長鞭	chang bian
+長音	chang yin
+長順	chang shun
+長順縣	chang shun xian
+長頸瓶	chang jing ping
+長駐	chang zhu
+長鬚	chang xu
+長鬚鯨	chang xu jing
+門禁卡	men jin ka
+閃光彈	shan guang dan
+閃卡	shan ka
+閃長巖	shan chang yan
+開不了口	kai bu liao kou
+開卡車	kai ka che
+開咖啡店	kai ka fei dian
+開地	kai di
+開始流行	kai shi liu xing
+開始發行	kai shi fa xing
+開始着手	kai shi zhuo shou
+開始行動	kai shi xing dong
+開始進行	kai shi jin xing
+開始運行	kai shi yun xing
+開家長會	kai jia zhang hui
+開封地區	kai feng di qu
+開展調查	kai zhan diao cha
+開心地	kai xin de
+開戶銀行	kai hu yin hang
+開會地點	kai hui di dian
+開發效率	kai fa xiao lv
+開發調試	kai fa tiao shi
+開盤匯率	kai pan hui lv
+開着空調	kai zhe kong tiao
+開花彈	kai hua dan
+開銀行	kai yin hang
+開闊地	kai kuo di
+開除黨籍行政開除	kai chu dang ji xing zheng kai chu
+閒置土地	xian zhi tu di
+閩北地區	min bei di qu
+閩南地區	min nan di qu
+閩粵地區	min yue di qu
+閩臺地區	min tai di qu
+關不了	guan bu liao
+關中地區	guan zhong di qu
+關掉空調	guan diao kong tiao
+關於音樂	guan yu yin yue
+關東地區	guan dong di qu
+關東地震	guan dong di zhen
+關稅稅率	guan shui shui lv
+關空調	guan kong tiao
+關西地區	guan xi di qu
+關鍵地位	guan jian di wei
+防不了	fang bu liao
+防彈	fang dan
+防彈玻璃	fang dan bo li
+防彈背心	fang dan bei xin
+防禦率	fang yu lv
+阻擋不了	zu dang bu liao
+阿克塞	a ke sai
+阿克塞縣	a ke sai xian
+阿克蘇地區	a ke su di qu
+阿勒泰地區	a le tai di qu
+阿卡迪亞	a ka di ya
+阿圖什	a tu shi
+阿圖什市	a tu shi shi
+阿塞拜疆	a sai bai jiang
+阿壩藏族羌族自治州	a ba zang zu qiang zu zi zhi zhou
+阿彌	a mi
+阿彌	e mi
+阿彌陀如來	e mi tuo ru lai
+阿拉伯國家	a la bo guo jia
+阿拉伯帝國	a la bo di guo
+阿拉伯文	a la bo wen
+阿拉伯海	a la bo hai
+阿拉伯糖	a la bo tang
+阿爾卡特	a er ka te
+阿膠糕	e jiao gao
+阿里地區	a li di qu
+附屬學校	fu shu xue xiao
+附着在	fu zhuo zai
+附着性	fu zhuo xing
+附着物	fu zhuo wu
+附着點	fu zhuo dian
+附近地區	fu jin di qu
+降不了	jiang bu liao
+降低利率	jiang di li lv
+降低稅率	jiang di shui lv
+降妖除魔	xiang yao chu mo
+降水概率	jiang shui gai lv
+降落地點	jiang luo di dian
+降魔	xiang mo
+降龍	xiang long
+降龍十八掌	xiang long shi ba zhang
+限制出行	xian zhi chu xing
+限制民事行爲能力	xian zhi min shi xing wei neng li
+限制民事行爲能力人	xian zhi min shi xing wei neng li ren
+限制行爲能力人	xian zhi xing wei neng li ren
+限行	xian xing
+陝西大地震	shan xi da di zhen
+院校	yuan xiao
+院校代碼	yuan xiao dai ma
+院校招生	yuan xiao zhao sheng
+院校教育	yuan xiao jiao yu
+院校線	yuan xiao xian
+陣地戰	zhen di zhan
+除惡	chu e
+除惡務本	chu e wu ben
+除惡務盡	chu e wu jin
+陪不了	pei bu liao
+陰惡	yin e
+陳伯達	chen bo da
+陳詞濫調	chen ci lan diao
+陶行知	tao xing zhi
+陸小曼	lu xiao man
+陸遜	lu xun
+陽盛	yang sheng
+階地	jie di
+隔不了	ge bu liao
+隔行	ge hang
+隔行掃描	ge hang sao miao
+隨便地	sui bian de
+隨時調整	sui shi tiao zheng
+隨機地	sui ji de
+隨行人員	sui xing ren yuan
+隨身行李	sui shen xing li
+險惡	xian e
+隱含地	yin han de
+隱惡揚善	yin e yang shan
+隱瞞行程	yin man xing cheng
+隱藏了	yin cang le
+隱藏人物	yin cang ren wu
+隱藏任務	yin cang ren wu
+隱藏住	yin cang zhu
+隱藏劇情	yin cang ju qing
+隱藏在	yin cang zai
+隱藏地圖	yin cang di tu
+隱藏屬性	yin cang shu xing
+隱藏式	yin cang shi
+隱藏文件	yin cang wen jian
+隱藏檔	yin cang dang
+隱藏的	yin cang de
+隱藏着	yin cang zhe
+隱藏空間	yin cang kong jian
+隱藏處	yin cang chu
+隱藏起來	yin cang qi lai
+隴南地區	long nan di qu
+雀巢咖啡	que chao ka fei
+雁塔校區	yan ta xiao qu
+雅安地區	ya an di qu
+集中進行	ji zhong jin xing
+集合地點	ji he di dian
+集成顯卡	ji cheng xian ka
+集束炸彈	ji shu zha dan
+集體行動	ji ti xing dong
+集體行走	ji ti xing zou
+雙倍快樂	shuang bei kuai le
+雙擊運行	shuang ji yun xing
+雙方家長	shuang fang jia zhang
+雙方都	shuang fang dou
+雙目視覺	shuang mu shi jue
+雙眼視覺	shuang yan shi jue
+雙語學校	shuang yu xue xiao
+雙重否定	shuang chong fou ding
+雙重性	shuang chong xing
+雙重性格	shuang chong xing ge
+雙重打擊	shuang chong da ji
+雙重標準	shuang chong biao zhun
+雙重認證	shuang chong ren zheng
+雙重身份	shuang chong shen fen
+雙重間諜	shuang chong jian die
+雙重領導	shuang chong ling dao
+雙重驗證	shuang chong yan zheng
+雜居地區	za ju di qu
+離地面	li di mian
+離垢地	li gou di
+離岸銀行	li an yin hang
+離線地圖	li xian di tu
+離職率	li zhi lv
+離開地球	li kai di qiu
+離開地球表面	li kai di qiu biao mian
+離開學校	li kai xue xiao
+難過地	nan guo de
+雪藏	xue cang
+雪頂咖啡	xue ding ka fei
+雲南咖啡	yun nan ka fei
+雲音樂	yun yin yue
+零功率堆	ling gong lv dui
+零售行業	ling shou hang ye
+零增長	ling zeng zhang
+電子卡片	dian zi ka pian
+電子垃圾	dian zi la ji
+電子垃圾	dian zi le se
+電子樂器	dian zi yue qi
+電子行業	dian zi hang ye
+電子賀卡	dian zi he ka
+電導率	dian dao lv
+電影音樂	dian ying yin yue
+電機功率	dian ji gong lv
+電氣行業	dian qi hang ye
+電源功率	dian yuan gong lv
+電聲樂隊	dian sheng yue dui
+電腦不行	dian nao bu xing
+電話卡	dian hua ka
+電話銀行	dian hua yin hang
+電郵地址	dian you di zhi
+電阻率	dian zu lv
+需要了解	xu yao liao jie
+需要調整	xu yao tiao zheng
+需要重點	xu yao zhong dian
+需重新	xu chong xin
+霧都	wu du
+青春校園	qing chun xiao yuan
+青草地	qing cao di
+青藏公路	qing zang gong lu
+青藏線	qing zang xian
+靜樂縣	jing le xian
+靜靜地	jing jing de
+非學校	fei xue xiao
+非對稱	fei dui chen
+非對稱	fei dui cheng
+非對稱加密	fei dui chen jia mi
+非對稱加密	fei dui cheng jia mi
+非對稱密碼	fei dui chen mi ma
+非對稱密碼	fei dui cheng mi ma
+非常便宜	fei chang pian yi
+非常地	fei chang de
+非常快樂	fei chang kuai le
+非常流行	fei chang liu xing
+非常著名	fei chang zhu ming
+非惡意	fei e yi
+非法目的	fei fa mu di
+非洲地區	fei zhou di qu
+非洲開發銀行	fei zhou kai fa yin hang
+非著名	fei zhu ming
+非重點	fei zhong dian
+非銀行	fei yin hang
+非銀行金融機構	fei yin hang jin rong ji gou
+靠什麼	kao shen me
+面惡心善	mian e xin shan
+面朝黃土背朝天	mian chao huang tu bei chao tian
+革命根據地	ge ming gen ju di
+革命樂觀主義	ge ming le guan zhu yi
+革命行動	ge ming xing dong
+鞭辟入裏	bian pi ru li
+韓國流行	han guo liu xing
+韓國銀行	han guo yin hang
+音樂上	yin yue shang
+音樂下載	yin yue xia zai
+音樂世家	yin yue shi jia
+音樂世界	yin yue shi jie
+音樂之旅	yin yue zhi lv
+音樂之聲	yin yue zhi sheng
+音樂作品	yin yue zuo pin
+音樂元素	yin yue yuan su
+音樂光碟	yin yue guang die
+音樂創作	yin yue chuang zuo
+音樂史	yin yue shi
+音樂吧	yin yue ba
+音樂喜劇	yin yue xi ju
+音樂噴泉	yin yue pen quan
+音樂團	yin yue tuan
+音樂天堂	yin yue tian tang
+音樂天賦	yin yue tian fu
+音樂學	yin yue xue
+音樂學校	yin yue xue xiao
+音樂室	yin yue shi
+音樂專輯	yin yue zhuan ji
+音樂工作室	yin yue gong zuo shi
+音樂庫	yin yue ku
+音樂性	yin yue xing
+音樂才能	yin yue cai neng
+音樂教學	yin yue jiao xue
+音樂教室	yin yue jiao shi
+音樂教師	yin yue jiao shi
+音樂教育	yin yue jiao yu
+音樂文件	yin yue wen jian
+音樂書	yin yue shu
+音樂會票	yin yue hui piao
+音樂格式	yin yue ge shi
+音樂榜	yin yue bang
+音樂欣賞	yin yue xin shang
+音樂演奏	yin yue yan zou
+音樂營	yin yue ying
+音樂版權	yin yue ban quan
+音樂版權保護	yin yue ban quan bao hu
+音樂獎	yin yue jiang
+音樂生涯	yin yue sheng ya
+音樂界	yin yue jie
+音樂療法	yin yue liao fa
+音樂的	yin yue de
+音樂知識	yin yue zhi shi
+音樂節目	yin yue jie mu
+音樂系	yin yue xi
+音樂細胞	yin yue xi bao
+音樂網	yin yue wang
+音樂網站	yin yue wang zhan
+音樂總監	yin yue zong jian
+音樂聲	yin yue sheng
+音樂聽	yin yue ting
+音樂舞蹈	yin yue wu dao
+音樂表演	yin yue biao yan
+音樂製作	yin yue zhi zuo
+音樂製作人	yin yue zhi zuo ren
+音樂課	yin yue ke
+音樂迷	yin yue mi
+音樂院	yin yue yuan
+音樂電視	yin yue dian shi
+音樂頻道	yin yue pin dao
+音量調節	yin liang tiao jie
+韶關地區	shao guan di qu
+韻調	yun diao
+頂不了	ding bu liao
+頂級高校	ding ji gao xiao
+頂點着色器	ding dian zhuo se qi
+項目執行	xiang mu zhi xing
+順利地	shun li de
+預付卡	yu fu ka
+預備學校	yu bei xue xiao
+預定利率	yu ding li lv
+預期目的	yu qi mu di
+預算執行情況	yu suan zhi xing qing kuang
+頑固地	wan gu de
+頑強地	wan qiang de
+頑皮地	wan pi de
+頓時覺得	dun shi jue de
+頓覺	dun jue
+頗爲重要	po wei zhong yao
+頗覺	po jue
+頗重	po zhong
+領不了	ling bu liao
+領先地位	ling xian di wei
+領導地位	ling dao di wei
+領導重視	ling dao zhong shi
+頭朝下	tou chao xia
+頭等重要	tou deng zhong yao
+頭重	tou zhong
+頻率上限	pin lv shang xian
+頻率分佈	pin lv fen bu
+頻率合成	pin lv he cheng
+頻率特性	pin lv te xing
+頻率計	pin lv ji
+頻率調製	pin lv tiao zhi
+頻率變化	pin lv bian hua
+頻率響應	pin lv xiang ying
+額定功率	e ding gong lv
+額濟納地區	e ji na di qu
+顏面掃地	yan mian sao di
+類似之處	lei si zhi chu
+類似事件	lei si shi jian
+類似信息	lei si xin xi
+類似問題	lei si wen ti
+類似性	lei si xing
+類似情況	lei si qing kuang
+類似於	lei si yu
+類似物	lei si wu
+類似產品	lei si chan pin
+類似的	lei si de
+類似點	lei si dian
+類模板	lei mo ban
+類模板	lei mu ban
+顯卡	xian ka
+顯卡芯片	xian ka xin pian
+顯卡驅動	xian ka qu dong
+顯得重要	xian de zhong yao
+顯示卡	xian shi ka
+顯示隱藏	xian shi yin cang
+顯著位置	xian zhu wei zhi
+顯著性	xian zhu xing
+顯著性檢驗	xian zhu xing jian yan
+顯著性水平	xian zhu xing shui ping
+顯著提升	xian zhu ti sheng
+顯著提高	xian zhu ti gao
+顯著效果	xian zhu xiao guo
+顯著標誌	xian zhu biao zhi
+顯著特點	xian zhu te dian
+顯著的	xian zhu de
+顯赫地位	xian he di wei
+飛不了	fei bu liao
+飛兒樂團	fei er yue tuan
+飛狐外傳	fei hu wai chuan
+飛狐外傳	fei hu wai zhuan
+飛行中的	fei xing zhong de
+飛行中隊	fei xing zhong dui
+飛行事故	fei xing shi gu
+飛行任務	fei xing ren wu
+飛行兵	fei xing bing
+飛行執照	fei xing zhi zhao
+飛行士	fei xing shi
+飛行學校	fei xing xue xiao
+飛行學院	fei xing xue yuan
+飛行安全	fei xing an quan
+飛行官	fei xing guan
+飛行射擊	fei xing she ji
+飛行技術	fei xing ji shu
+飛行控制	fei xing kong zhi
+飛行數據	fei xing shu ju
+飛行日誌	fei xing ri zhi
+飛行時間	fei xing shi jian
+飛行棋	fei xing qi
+飛行物	fei xing wu
+飛行石	fei xing shi
+飛行者	fei xing zhe
+飛行船	fei xing chuan
+飛行艇	fei xing ting
+飛行表演	fei xing biao yan
+飛行計劃	fei xing ji hua
+飛行記錄	fei xing ji lu
+飛行記錄儀	fei xing ji lu yi
+飛行記錄器	fei xing ji lu qi
+飛行路線	fei xing lu xian
+飛行軌跡	fei xing gui ji
+飛行軌道	fei xing gui dao
+飛行速度	fei xing su du
+飛行鐘	fei xing zhong
+飛行隊	fei xing dui
+飛行高度	fei xing gao du
+食品行業	shi pin hang ye
+飯卡	fan ka
+飲彈自盡	yin dan zi jin
+飲料行業	yin liao hang ye
+飲食行業	yin shi hang ye
+養不了	yang bu liao
+養樂多	yang le duo
+餐飲行業	can yin hang ye
+餓不着	e bu zhao
+餘情未了	yu qing wei liao
+饒不了	rao bu liao
+饒舌音樂	rao she yin yue
+首地址	shou di zhi
+首席執行官	shou xi zhi xing guan
+首惡	shou e
+首要地位	shou yao di wei
+首都國際機場	shou du guo ji ji chang
+首都經濟貿易大學	shou du jing ji mao yi da xue
+首都經貿大學	shou du jing mao da xue
+香格里拉怡咖啡	xiang ge li la yi ka fei
+香港特別行政區	xiang gang te bie xing zheng qu
+香港著名	xiang gang zhu ming
+香港銀行公會	xiang gang yin hang gong hui
+馬仔	ma zai
+馬拉卡	ma la ka
+馬略卡	ma lve ka
+馬祖地區	ma zu di qu
+馬薩諸塞	ma sa zhu sai
+駐馬店地區	zhu ma dian di qu
+駕校	jia xiao
+騎不了	qi bu liao
+騙子行爲	pian zi xing wei
+騰出地方	teng chu di fang
+騰地	teng de
+騰訊地圖	teng xun di tu
+騷擾行爲	sao rao xing wei
+驕傲地	jiao ao de
+驕陽似火	jiao yang si huo
+驚人地	jing ren de
+驚天地泣鬼神	jing tian di qi gui shen
+驚覺到	jing jue dao
+髒彈	zang dan
+髒的地方	zang de di fang
+體校	ti xiao
+體育俱樂部	ti yu ju le bu
+體育專科學校	ti yu zhuan ke xue xiao
+體育院校	ti yu yuan xiao
+體長	ti chang
+高不了	gao bu liao
+高中地理	gao zhong di li
+高利率	gao li lv
+高功率	gao gong lv
+高匯率	gao hui lv
+高原地區	gao yuan di qu
+高參	gao can
+高句麗人	gao gou li ren
+高句麗政權	gao gou li zheng quan
+高句麗王	gao gou li wang
+高品質音樂	gao pin zhi yin yue
+高地位	gao di wei
+高寒地區	gao han di qu
+高屏地區	gao ping di qu
+高層執行員	gao ceng zhi xing yuan
+高德地圖	gao de di tu
+高成長	gao cheng zhang
+高校學生	gao xiao xue sheng
+高校學習	gao xiao xue xi
+高校招生	gao xiao zhao sheng
+高校教師	gao xiao jiao shi
+高校畢業生	gao xiao bi ye sheng
+高校錄取	gao xiao lu qu
+高空飛行	gao kong fei xing
+高等院校	gao deng yuan xiao
+高級會計師	gao ji kuai ji shi
+高考地理	gao kao di li
+高職院校	gao zhi yuan xiao
+高興地	gao xing de
+高興地說	gao xing de shuo
+高行健	gao xing jian
+高調的	gao diao de
+高速成長	gao su cheng zhang
+高速率	gao su lv
+高速行駛	gao su xing shi
+高頻率	gao pin lv
+高風險地區	gao feng xian di qu
+鬱林地區	yu lin di qu
+鬼地方	gui di fang
+鬼怕惡人	gui pa e ren
+魏都區	wei du qu
+魔法學校	mo fa xue xiao
+魔都	mo du
+魚乾	yu gan
+魯莽地	lu mang de
+鳳毛麟角	feng mao lin jiao
+鴻篇鉅著	hong pian ju zhu
+鷹擊長空	ying ji chang kong
+麗水地區	li shui di qu
+麗江地區	li jiang di qu
+麝香貓咖啡	she xiang mao ka fei
+麥卡錫	mai ka xi
+麥司卡林	mai si ka lin
+黃南藏族自治州	huang nan zang zu zi zhi zhou
+黃土地	huang tu di
+黃土地貌	huang tu di mao
+黃石地區	huang shi di qu
+黏着語	nian zhuo yu
+黑卡	hei ka
+黑咖啡	hei ka fei
+黑土地	hei tu di
+黑地	hei di
+黑幕重重	hei mu chong chong
+黑河地區	hei he di qu
+黑色素沉着	hei se su chen zhuo
+默默地	mo mo de
+點不了	dian bu liao
+點卡	dian ka
+點地	dian di
+黴乾菜	mei gan cai
+鼎盛時期	ding sheng shi qi
+鼎盛期	ding sheng qi
+鼻孔朝天	bi kong chao tian
+齊行	qi xing
+龍巖地區	long yan di qu

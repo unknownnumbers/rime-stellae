@@ -63,6 +63,7 @@ patch:
     - { when: always, accept: Control+Shift+F, toggle: simplification }
   probe/unified_memory: true
   translator/user_dict: cn_stellae
+  translator/reset_on_delete: true
 
   cn_decoder:
     dictionary: cn_stellae

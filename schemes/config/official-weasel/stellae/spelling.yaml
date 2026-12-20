@@ -1,8 +1,9 @@
 # Maintained ordered Chinese prism algebra. See schemes/sources/spelling/README.md.
 algebra:
+  - xform/^([bpmf])eng$/$1ong/
   - xform/([ei])ng$/$1n/
   - erase/^xx$/
-  - xform/^(a|ai|an|ang|ao|ba|bai|ban|bang|bao|bei|ben|bi|bian|biang|biao|bie|bin|bo|bu|ca|cai|can|cang|cao|ce|cei|cen|cha|chai|chan|chang|chao|che|chen|chi|chong|chou|chu|chua|chuai|chuan|chuang|chui|chun|chuo|ci|cong|cou|cu|cuan|cui|cun|cuo|da|dai|dan|dang|dao|de|dei|den|di|dia|dian|diao|die|din|diu|dong|dou|du|duan|dui|dun|duo|e|eh|ei|en|er|fa|fan|fang|fei|fen|fiao|fo|fong|fou|fu|ga|gai|gan|gang|gao|ge|gei|gen|gong|gou|gu|gua|guai|guan|guang|gui|gun|guo|ha|hai|han|hang|hao|he|hei|hen|hong|hou|hu|hua|huai|huan|huang|hui|hun|huo|ji|jia|jian|jiang|jiao|jie|jin|jiong|jiu|ju|juan|jue|jun|ka|kai|kan|kang|kao|ke|kei|ken|kong|kou|ku|kua|kuai|kuan|kuang|kui|kun|kuo|la|lai|lan|lang|lao|le|lei|len|li|lia|lian|liang|liao|lie|lin|liu|lo|long|lou|lu|luan|lun|luo|lv|lvan|lve|ma|mai|man|mang|mao|me|mei|men|mi|mian|miao|mie|min|miu|mo|mou|mu|na|nai|nan|nang|nao|ne|nei|nen|ni|nia|nian|niang|niao|nie|nin|niu|nong|nou|nu|nuan|nun|nuo|nv|nve|o|ou|pa|pai|pan|pang|pao|pei|pen|pi|pia|pian|piao|pie|pin|po|pou|pu|qi|qia|qian|qiang|qiao|qie|qin|qiong|qiu|qu|quan|que|qun|ran|rang|rao|re|ren|ri|rong|rou|ru|rua|ruan|rui|run|ruo|sa|sai|san|sang|sao|se|sei|sen|sha|shai|shan|shang|shao|she|shei|shen|shi|shou|shu|shua|shuai|shuan|shuang|shui|shun|shuo|si|song|sou|su|suan|sui|sun|suo|ta|tai|tan|tang|tao|te|tei|ten|ti|tian|tiao|tie|tin|tong|tou|tu|tuan|tui|tun|tuo|wa|wai|wan|wang|wei|wen|wo|wong|wu|xi|xia|xian|xiang|xiao|xie|xin|xiong|xiu|xu|xuan|xue|xun|ya|yai|yan|yang|yao|ye|yi|yin|yo|yong|you|yu|yuan|yue|yun|za|zai|zan|zang|zao|ze|zei|zen|zha|zhai|zhan|zhang|zhao|zhe|zhei|zhen|zhi|zhong|zhou|zhu|zhua|zhuai|zhuan|zhuang|zhui|zhun|zhuo|zi|zong|zou|zu|zuan|zui|zun|zuo)$/~$1~/
+  - xform/^(a|ai|an|ang|ao|ba|bai|ban|bang|bao|bei|ben|bi|bian|biang|biao|bie|bin|bo|bong|bu|ca|cai|can|cang|cao|ce|cei|cen|cha|chai|chan|chang|chao|che|chen|chi|chong|chou|chu|chua|chuai|chuan|chuang|chui|chun|chuo|ci|cong|cou|cu|cuan|cui|cun|cuo|da|dai|dan|dang|dao|de|dei|den|di|dia|dian|diao|die|din|diu|dong|dou|du|duan|dui|dun|duo|e|eh|ei|en|er|fa|fan|fang|fei|fen|fiao|fo|fong|fou|fu|ga|gai|gan|gang|gao|ge|gei|gen|gong|gou|gu|gua|guai|guan|guang|gui|gun|guo|ha|hai|han|hang|hao|he|hei|hen|hong|hou|hu|hua|huai|huan|huang|hui|hun|huo|ji|jia|jian|jiang|jiao|jie|jin|jiong|jiu|ju|juan|jue|jun|ka|kai|kan|kang|kao|ke|kei|ken|kong|kou|ku|kua|kuai|kuan|kuang|kui|kun|kuo|la|lai|lan|lang|lao|le|lei|len|li|lia|lian|liang|liao|lie|lin|liu|lo|long|lou|lu|luan|lun|luo|lv|lvan|lve|ma|mai|man|mang|mao|me|mei|men|mi|mian|miao|mie|min|miu|mo|mong|mou|mu|na|nai|nan|nang|nao|ne|nei|nen|ni|nia|nian|niang|niao|nie|nin|niu|nong|nou|nu|nuan|nun|nuo|nv|nve|o|ou|pa|pai|pan|pang|pao|pei|pen|pi|pia|pian|piao|pie|pin|po|pong|pou|pu|qi|qia|qian|qiang|qiao|qie|qin|qiong|qiu|qu|quan|que|qun|ran|rang|rao|re|ren|ri|rong|rou|ru|rua|ruan|rui|run|ruo|sa|sai|san|sang|sao|se|sei|sen|sha|shai|shan|shang|shao|she|shei|shen|shi|shou|shu|shua|shuai|shuan|shuang|shui|shun|shuo|si|song|sou|su|suan|sui|sun|suo|ta|tai|tan|tang|tao|te|tei|ten|ti|tian|tiao|tie|tin|tong|tou|tu|tuan|tui|tun|tuo|wa|wai|wan|wang|wei|wen|wo|wong|wu|xi|xia|xian|xiang|xiao|xie|xin|xiong|xiu|xu|xuan|xue|xun|ya|yai|yan|yang|yao|ye|yi|yin|yo|yong|you|yu|yuan|yue|yun|za|zai|zan|zang|zao|ze|zei|zen|zha|zhai|zhan|zhang|zhao|zhe|zhei|zhen|zhi|zhong|zhou|zhu|zhua|zhuai|zhuan|zhuang|zhui|zhun|zhuo|zi|zong|zou|zu|zuan|zui|zun|zuo)$/~$1~/
   # BEGIN exact syllable atomic internal channel
   # Prefix-free complete forms; byte length equals spelling plus quote.
   # @a: full=a, root=a, canonical=a
@@ -27,7 +28,7 @@ algebra:
   - "derive/^~bao~$/@BAo/"
   # @BEi: full=bei, root=bei, canonical=bei
   - "derive/^~bei~$/@BEi/"
-  # @BEn: full=ben, root=ben, canonical=ben,beng
+  # @BEn: full=ben, root=ben, canonical=ben
   - "derive/^~ben~$/@BEn/"
   # @Bi: full=bi, root=bi, canonical=bi
   - "derive/^~bi~$/@Bi/"
@@ -43,6 +44,8 @@ algebra:
   - "derive/^~bin~$/@BIn/"
   # @Bo: full=bo, root=bo, canonical=bo
   - "derive/^~bo~$/@Bo/"
+  # @BONg: full=bong, root=bong, canonical=beng
+  - "derive/^~bong~$/@BONg/"
   # @Bu: full=bu, root=bu, canonical=bu
   - "derive/^~bu~$/@Bu/"
   # @Ca: full=ca, root=ca, canonical=ca
@@ -189,13 +192,13 @@ algebra:
   - "derive/^~fang~$/@FANg/"
   # @FEi: full=fei, root=fei, canonical=fei
   - "derive/^~fei~$/@FEi/"
-  # @FEn: full=fen, root=fen, canonical=fen,feng
+  # @FEn: full=fen, root=fen, canonical=fen
   - "derive/^~fen~$/@FEn/"
   # @FIAo: full=fiao, root=fiao, canonical=fiao
   - "derive/^~fiao~$/@FIAo/"
   # @Fo: full=fo, root=fo, canonical=fo
   - "derive/^~fo~$/@Fo/"
-  # @FONg: full=fong, root=fong, canonical=fong
+  # @FONg: full=fong, root=fong, canonical=feng,fong
   - "derive/^~fong~$/@FONg/"
   # @FOu: full=fou, root=fou, canonical=fou
   - "derive/^~fou~$/@FOu/"
@@ -431,7 +434,7 @@ algebra:
   - "derive/^~me~$/@Me/"
   # @MEi: full=mei, root=mei, canonical=mei
   - "derive/^~mei~$/@MEi/"
-  # @MEn: full=men, root=men, canonical=men,meng
+  # @MEn: full=men, root=men, canonical=men
   - "derive/^~men~$/@MEn/"
   # @Mi: full=mi, root=mi, canonical=mi
   - "derive/^~mi~$/@Mi/"
@@ -449,6 +452,8 @@ algebra:
   - "derive/^~miu~$/@MIu/"
   # @Mo: full=mo, root=mo, canonical=mo
   - "derive/^~mo~$/@Mo/"
+  # @MONg: full=mong, root=mong, canonical=meng
+  - "derive/^~mong~$/@MONg/"
   # @MOu: full=mou, root=mou, canonical=mou
   - "derive/^~mou~$/@MOu/"
   # @Mu: full=mu, root=mu, canonical=mu
@@ -523,7 +528,7 @@ algebra:
   - "derive/^~pao~$/@PAo/"
   # @PEi: full=pei, root=pei, canonical=pei
   - "derive/^~pei~$/@PEi/"
-  # @PEn: full=pen, root=pen, canonical=pen,peng
+  # @PEn: full=pen, root=pen, canonical=pen
   - "derive/^~pen~$/@PEn/"
   # @Pi: full=pi, root=pi, canonical=pi
   - "derive/^~pi~$/@Pi/"
@@ -539,6 +544,8 @@ algebra:
   - "derive/^~pin~$/@PIn/"
   # @Po: full=po, root=po, canonical=po
   - "derive/^~po~$/@Po/"
+  # @PONg: full=pong, root=pong, canonical=peng
+  - "derive/^~pong~$/@PONg/"
   # @POu: full=pou, root=pou, canonical=pou
   - "derive/^~pou~$/@POu/"
   # @Pu: full=pu, root=pu, canonical=pu
@@ -928,6 +935,7 @@ algebra:
   - "derive/^~bie~$/#BIE#/"
   - "derive/^~bin~$/#BIN#/"
   - "derive/^~bo~$/#BO#/"
+  - "derive/^~bong~$/#BONG#/"
   - "derive/^~bu~$/#BU#/"
   - "derive/^~ca~$/#CA#/"
   - "derive/^~cai~$/#CAI#/"
@@ -1131,6 +1139,7 @@ algebra:
   - "derive/^~miu~$/#MIOU#/"
   - "derive/^~miu~$/#MIU#/"
   - "derive/^~mo~$/#MO#/"
+  - "derive/^~mong~$/#MONG#/"
   - "derive/^~mou~$/#MOU#/"
   - "derive/^~mu~$/#MU#/"
   - "derive/^~na~$/#NA#/"
@@ -1176,6 +1185,7 @@ algebra:
   - "derive/^~pie~$/#PIE#/"
   - "derive/^~pin~$/#PIN#/"
   - "derive/^~po~$/#PO#/"
+  - "derive/^~pong~$/#PONG#/"
   - "derive/^~pou~$/#POU#/"
   - "derive/^~pu~$/#PU#/"
   - "derive/^~qi~$/#QI#/"
@@ -2086,6 +2096,10 @@ algebra:
   - "derive/^~bin~$/18&/"
   - "fuzz/^~bo~$/1/"
   - "derive/^~bo~$/1(/"
+  - "fuzz/^~bong~$/1/"
+  - "fuzz/^~bong~$/1(/"
+  - "fuzz/^~bong~$/1(&/"
+  - "derive/^~bong~$/1(&6/"
   - "fuzz/^~bu~$/1/"
   - "derive/^~bu~$/1./"
   - "fuzz/^~ca~$/2/"
@@ -2700,6 +2714,10 @@ algebra:
   - "derive/^~miu~$/%8./"
   - "fuzz/^~mo~$/%/"
   - "derive/^~mo~$/%(/"
+  - "fuzz/^~mong~$/%/"
+  - "fuzz/^~mong~$/%(/"
+  - "fuzz/^~mong~$/%(&/"
+  - "derive/^~mong~$/%(&6/"
   - "fuzz/^~mou~$/%/"
   - "fuzz/^~mou~$/%(/"
   - "derive/^~mou~$/%(./"
@@ -2830,6 +2848,10 @@ algebra:
   - "derive/^~pin~$/)8&/"
   - "fuzz/^~po~$/)/"
   - "derive/^~po~$/)(/"
+  - "fuzz/^~pong~$/)/"
+  - "fuzz/^~pong~$/)(/"
+  - "fuzz/^~pong~$/)(&/"
+  - "derive/^~pong~$/)(&6/"
   - "fuzz/^~pou~$/)/"
   - "fuzz/^~pou~$/)(/"
   - "derive/^~pou~$/)(./"
@@ -3565,6 +3587,20 @@ algebra:
   - derive/^~bo~$/BO/
   - fuzz/^~bo~$/@bo@/
   - fuzz/^~bo~$/ob/
+  - fuzz/^~bong~$/b/
+  - fuzz/^~bong~$/@b@/
+  - fuzz/^~bong~$/bno/
+  - fuzz/^~bong~$/bnog/
+  - fuzz/^~bong~$/bo/
+  - fuzz/^~bong~$/@bo@/
+  - fuzz/^~bong~$/bogn/
+  - fuzz/^~bong~$/bon/
+  - fuzz/^~bong~$/@bon@/
+  - derive/^~bong~$/BONG/
+  - fuzz/^~bong~$/@bong@/
+  - fuzz/^~bong~$/ob/
+  - fuzz/^~bong~$/obn/
+  - fuzz/^~bong~$/obng/
   - fuzz/^~bu~$/b/
   - fuzz/^~bu~$/@b@/
   - derive/^~bu~$/BU/
@@ -5603,6 +5639,20 @@ algebra:
   - derive/^~mo~$/MO/
   - fuzz/^~mo~$/@mo@/
   - fuzz/^~mo~$/om/
+  - fuzz/^~mong~$/m/
+  - fuzz/^~mong~$/@m@/
+  - fuzz/^~mong~$/mno/
+  - fuzz/^~mong~$/mnog/
+  - fuzz/^~mong~$/mo/
+  - fuzz/^~mong~$/@mo@/
+  - fuzz/^~mong~$/mogn/
+  - fuzz/^~mong~$/mon/
+  - fuzz/^~mong~$/@mon@/
+  - derive/^~mong~$/MONG/
+  - fuzz/^~mong~$/@mong@/
+  - fuzz/^~mong~$/om/
+  - fuzz/^~mong~$/omn/
+  - fuzz/^~mong~$/omng/
   - fuzz/^~mou~$/m/
   - fuzz/^~mou~$/@m@/
   - fuzz/^~mou~$/mo/
@@ -6013,6 +6063,20 @@ algebra:
   - fuzz/^~po~$/@p@/
   - derive/^~po~$/PO/
   - fuzz/^~po~$/@po@/
+  - fuzz/^~pong~$/op/
+  - fuzz/^~pong~$/opn/
+  - fuzz/^~pong~$/opng/
+  - fuzz/^~pong~$/p/
+  - fuzz/^~pong~$/@p@/
+  - fuzz/^~pong~$/pno/
+  - fuzz/^~pong~$/pnog/
+  - fuzz/^~pong~$/po/
+  - fuzz/^~pong~$/@po@/
+  - fuzz/^~pong~$/pogn/
+  - fuzz/^~pong~$/pon/
+  - fuzz/^~pong~$/@pon@/
+  - derive/^~pong~$/PONG/
+  - fuzz/^~pong~$/@pong@/
   - fuzz/^~pou~$/op/
   - fuzz/^~pou~$/opu/
   - fuzz/^~pou~$/p/

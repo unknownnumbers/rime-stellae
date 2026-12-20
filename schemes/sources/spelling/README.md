@@ -7,7 +7,11 @@ generator checks this inventory against that independent source. It also matches
 the previously distributed classifier keys. No learning records are inputs.
 
 `config/pc/stellae/spelling.yaml` is the maintained, ordered prism algebra. Its
-8,513 rules include exact, reliable, normal-only, abbreviation and error channels.
+rules include exact, reliable, normal-only, abbreviation and error channels.
+For the initials b, p, m and f, canonical `-eng` uses `-ong` in the input.
+This rule runs before the general `-eng` to `-en` and `-ing` to `-in` rules.
+For example, `fen` and `fong` are distinct. In `feng`, the final `g` starts
+the next syllable. Dictionary and learning codes keep their original spellings.
 The rule order is part of the input behavior. This file is a fixed source input,
 not an output reconstructed from the Lua tables. Edit it deliberately when
 changing spelling behavior and verify the resulting prism and candidates.

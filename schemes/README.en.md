@@ -9,7 +9,8 @@ Stellae provides Chinese, English and Japanese input schemes for the Stellae fro
 ## Available features
 
 - Chinese full spelling, abbreviations, existing correction rules, composition and local learning, with TC/SC output switching. Use `/` to lock the preceding complete syllable and `;` to confirm complete spelling across the preceding draft. Examples include `xiao/sr`, `woxiang;` and `wenti;s`.
-- At the end of a Chinese draft, press `Tab` once to go to the start. Press it again to reach the end of your selection or the first syllable. At the selection boundary, `Backspace` restores the pinyin for the last selection.
+- At the end of a Chinese draft, press `Tab` once to go to the start. Press it again to reach the end of your selection or the first syllable. At the selection boundary, `Backspace` restores the pinyin for the last selection. After inserting pinyin in the middle of a draft, press `Tab` to move one syllable into the remaining text.
+- With learning on, `Shift+Del` and `Ctrl+Del` both act on the highlighted Chinese word at its current reading. **Stellae** resets that reading. Selecting it again counts as the first use. **Official Weasel** disables the learned entry and restores its previous count plus one on reselection.
 - Use `tT` for one draft without saving new learning, or `fF` to also ignore previous learning. Press `Ctrl+Grave` to change the mode for future drafts.
 - From key 8, both profiles use ordinary sentence composition when the caret is at the end of a draft that can only be split into single-letter initials.
 - English words, completion, correction, case handling and existing acronym expansions.
