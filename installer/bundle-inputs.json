@@ -1,6 +1,6 @@
 {
   "format": "stellae-bundle-inputs-v2",
-  "bundleVersion": "2026.12.21.1",
+  "bundleVersion": "2026.12.24.1",
   "frontendVersion": "0.17.4.61052",
   "frontendInstaller": {
     "url": "https://github.com/unknownnumbers/rime-stellae/releases/download/v0.17.4.61052/stellae-0.17.4.61052-installer.exe",
@@ -17,7 +17,7 @@
   "schemes": {
     "sourceDirectory": "schemes",
     "profile": "stellae",
-    "version": "2026.12.21.1"
+    "version": "2026.12.24.1"
   },
   "nativeEngines": {
     "x64": "engine-n01"
@@ -35,7 +35,7 @@
       "x86"
     ],
     "sourceFiles": {
-      "RimeWithWeasel/RimeWithWeasel.cpp": "c53a91468458fe740cc52cd57e11efdf14236c02cdcbb60490a6d5b8a1ce1ec4",
+      "RimeWithWeasel/RimeWithWeasel.cpp": "2eb5cec7a98d48a473f9a560722a2ffb783238a5459190a5adca07100f2a840d",
       "WeaselDeployer/Configurator.cpp": "8e3f505bc3262fb3daf41dadfc4444edb806d0916f3a94d33f189f42636a8a7e",
       "WeaselDeployer/Configurator.h": "9ba9f1fb5e2b9adb3aa32ab6f347c3bb4f30c2a34e01abf11aaacbdf2d290d5b",
       "WeaselDeployer/DictManagementDialog.cpp": "d0617730eca11bc891a52aa02d2e98dd35b9faf3145a341782044c20fd5e1227",
@@ -55,7 +55,7 @@
       "WeaselServer/WeaselTrayIcon.cpp": "e0affb183665473ede76a2ea073d0871648ab5063c2b35d9dcf311e762f455f4",
       "WeaselServer/WeaselTrayIcon.h": "47f8e592001130744c08c6d02dbc5d1b25d792ba6bd9258cbb67a091cb8bbd71",
       "WeaselTSF/Compartment.cpp": "b26ac7542825d0c0981500f1db32f5e9901baa20b59fb0bda66aca53ea300492",
-      "WeaselTSF/Composition.cpp": "4530b58b0067bd81a0197f4aa394fb9427d1a1872d572235e965534cb84fdd32",
+      "WeaselTSF/Composition.cpp": "ff1c86d454663f618e05713648569c9e053f443d85c180b23d64fd594c2e6c66",
       "WeaselTSF/EditSession.cpp": "ea6ed02711bd25b406caa3f9c3f50441300caf7d0961f67f7e41238f65f99e24",
       "WeaselTSF/KeyEventSink.cpp": "2ed035baa99c0baf5697dc688a8d7dc60883a7db6f961d039fd3a7e052f86415",
       "WeaselTSF/LanguageBar.cpp": "d1562a7f47461deccdccd5c2d2f9b765b4dd2b58737b89480f2342879b346eab",
@@ -65,17 +65,26 @@
       "WeaselTSF/WeaselTSF.cpp": "806eb94b2ff4b85afe2441519cbd9187054facd572436d73c20303771d287d37",
       "WeaselTSF/WeaselTSF.h": "76ea869817848e456534ec565a4279bfb2d100883c29c2c88df4bc9bde01f975",
       "WeaselTSF/WeaselTSF.vcxproj": "b7fb90fdddd338e1681ac29e5c54d1097e594620ea1749f7a44c93ccc93640b8",
+      "WeaselUI/DirectWriteResources.cpp": "d99509feb34254443d53158c9753de4c6236b276095523be400108db6ba88527",
+      "WeaselUI/HorizontalLayout.cpp": "7ed7bc92a3d0bacb037bacbec9ef35e6d904e238edaa70a198701c14658ebd45",
       "WeaselUI/JpCommentStyle.h": "fc9593fb6cc305bf2387611913eb5096219fedb1742b5276dd47cfaf2b393f30",
-      "WeaselUI/WeaselPanel.cpp": "20c5938d1371742cce7068c2ac16cb60ae4d2647098e0d3e226ba1c036998f0d",
-      "WeaselUI/WeaselPanel.h": "1a6ea9a0f6a91204c872a13940939e55f0df151c08f4ea2017ef4ddae6571e4d",
-      "WeaselUI/WeaselUI.cpp": "0147debd7bbf4b2a5fa8bf623063cedb7700c4b4887fe9aedb1f86fbfbbc0c80",
+      "WeaselUI/Layout.cpp": "6bee427c0c3f1dfba058668eda261b7ff772ccca4e0a9fe4dc13ef63c21dba5a",
+      "WeaselUI/Layout.h": "666b7bcb7dc89362ab34dc8a69df9c916c068b3c23ba645b0c9857800e0f9033",
+      "WeaselUI/PanelGeometry.h": "bbdddd4471a38541ee33f11df1e1896ef28f4586da3859e31a77fcad48f8d3c4",
+      "WeaselUI/StandardLayout.cpp": "4ec1f454d3f51e5c12f8f60b55293b7aea25b6fa0a73d699e69d942ef6d89931",
+      "WeaselUI/StandardLayout.h": "c5cfd953ef4b8305c7c96d0a8ad12ddf00e6d32eaddb79deaf4b38a37d3b4fab",
+      "WeaselUI/VHorizontalLayout.cpp": "129c559e86e1e835e3207b6b340a9107a40449d0748a2a007007c4277749bff6",
+      "WeaselUI/VerticalLayout.cpp": "ed4e3010b12003fd96140323355f40203eb304a9a22cd8adef8683bda5baa601",
+      "WeaselUI/WeaselPanel.cpp": "8600e7bf824fbde75313c40985d3202870bf2c876b2ddf79fd6a1b59f9ea74d3",
+      "WeaselUI/WeaselPanel.h": "4ca731909f5e4d1977c11c21ff9cbe2adac8cb52497c41f5565f9b672716b1d0",
+      "WeaselUI/WeaselUI.cpp": "0f5bd9f1ea0a2ccba2ca6a21285b249641273e69b8141c8b3764fe71ccd8bfb0",
       "include/PipeChannel.h": "ac7b53f292d9e9f6b080d375ad25912b4c48a36686f93c734917154111851db3",
       "include/RimeWithWeasel.h": "2c8d61f290a6d525b4912e1b2f8ff2a8d45ce9efb71d7a7e2eb18f0532f9c7c9",
       "include/ShiftKeySnapshotWin.h": "827ba6411731876d4d6f28a6724aae55243ed989ef93dce9a000a76d09369a9e",
       "include/StellaeIdentity.h": "665df00b74dfa51219d3d9b53b8fc749e6377ef6185bd27a750fb81aa841a2ab",
       "include/WeaselIPC.h": "dc36aa75f73b5dddc6769ad3c1b8f3082df4f9aedbeeb36a08ce49ce86856d5e",
-      "include/WeaselUI.h": "13662010d99f7204e5d484882fc5ecaa81624b01359512a5c5fcdaa219d8a7d7",
-      "include/WeaselIPCData.h": "c5e9553e0fcd251eb04bf7561d971281442b92264024810b0472deb2966705da"
+      "include/WeaselIPCData.h": "7ab8853fae2f33c879b2e61aa009196651ecd3e01bafdc4912483d43320d0e1d",
+      "include/WeaselUI.h": "13662010d99f7204e5d484882fc5ecaa81624b01359512a5c5fcdaa219d8a7d7"
     }
   },
   "indexedMath": {

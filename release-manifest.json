@@ -3,7 +3,7 @@
   "date": "2026-12-24",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
-  "bundleVersion": "2026.12.21.1",
+  "bundleVersion": "2026.12.24.1",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
   "productionInputSchemesIncluded": true,
@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 36624,
-      "sha256": "b3037cb7ca59d8c977857edddb04a6312ec54f14964057295930c7c0ca700888"
+      "bytes": 36921,
+      "sha256": "4d34e1b4044c26fd96dbd3945e55c04e38aa787654cddf22a3d4954b3f030626"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -52,18 +52,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 4569,
-      "sha256": "647fcac7964d2eee3edc77b1af359d157d55667773e20b7b656778d02f573238"
+      "bytes": 4599,
+      "sha256": "1c3ac22c58eb3b964f63a1173f202bd3843bebe78e607b98290477fc3cc47453"
     },
     {
       "path": "README.md",
-      "bytes": 4004,
-      "sha256": "71eb46beeceababa146e79fe199d9d11f9d700cab784a0aacdba55174129ffe9"
+      "bytes": 4019,
+      "sha256": "29b60a260b2065851bc65300410e114e7d2abb5ea19a09ac5996ccc2635e29b0"
     },
     {
       "path": "README.zh-SC.md",
-      "bytes": 4019,
-      "sha256": "c800551fa2531787ec1e0d74ca8d780a04a063f567051a048d92fcc72b864d6b"
+      "bytes": 4034,
+      "sha256": "49fa41f3075a13b2e73d6b747c35b96c412c11b0fafb83cf73b89fab149ffc6b"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -112,8 +112,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 9029,
-      "sha256": "72d213f666cdc28aa3350bfa8bce1bf85d236113d26ed270b5a73b72a2c481a3"
+      "bytes": 9556,
+      "sha256": "de72d32f7d5018df9bb18764f0cd486b5be16a3ec4449e6b44e61eeaaf204f9c"
     },
     {
       "path": "docs/PC.md",
@@ -127,18 +127,18 @@
     },
     {
       "path": "docs/manual/Manual.en.md",
-      "bytes": 27164,
-      "sha256": "9f72bbe233cbc93c7d84354d5bbb47dff16305425c2db2e05386a82cc81883c0"
+      "bytes": 27157,
+      "sha256": "bd20b54db9eb8c208c57e73549961284a048749b273113d63a4da1ab91005c94"
     },
     {
       "path": "docs/manual/Manual.zh-SC.md",
-      "bytes": 24386,
-      "sha256": "d11c0942045190adca350fcff31a6e124f9794bc23ec084c33aba5d9fd3d45b8"
+      "bytes": 24379,
+      "sha256": "66c9772b5f936d57c13de9892b54bf9118bb31e265b7943c71f206dfafc8359f"
     },
     {
       "path": "docs/manual/Manual.zh-TC.md",
-      "bytes": 24274,
-      "sha256": "5378d300286953f0873e9f8cc23bf128fdf65c923d12abd023aee998c9326442"
+      "bytes": 24267,
+      "sha256": "cdd2dd00e53b98c1055290fab0db1d978f2259d9b29308b2312b30b873403f71"
     },
     {
       "path": "docs/rebuild/v0.17.4.61052.patch",
@@ -232,8 +232,8 @@
     },
     {
       "path": "installer/bundle-inputs.json",
-      "bytes": 6053,
-      "sha256": "ad0d0d25af98d3fed2de78a57244a1ec5461856b581ff3fa47582342fbeec573"
+      "bytes": 6986,
+      "sha256": "e5460fca00065efb215e8ec6f3d26ecbda67353cd75e9dd8104b36f6d610b4ff"
     },
     {
       "path": "installer/bundle.nsi",
@@ -307,8 +307,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 347186,
-      "sha256": "3b6286099d267614d0ac9108487cb420cff12a7c1ac10d7a2a7021063d3ab71e"
+      "bytes": 347539,
+      "sha256": "32eb353234a4a5aa98471866cff4121acabb2e8c15ca3c9ccbfa41e90b03a4ae"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -602,8 +602,8 @@
     },
     {
       "path": "native/frontend-source-files.json",
-      "bytes": 23226,
-      "sha256": "7726b8eb74e89641dddddf51a079743d56f6c0ee22867cbc8602175b1dcce6ef"
+      "bytes": 23609,
+      "sha256": "709061426810477a432bafa4cf1244192c3905322c79e4d67a4ceb7d68a55309"
     },
     {
       "path": "native/notification-inputs.json",
@@ -612,8 +612,8 @@
     },
     {
       "path": "native/source-manifest.json",
-      "bytes": 14730,
-      "sha256": "989eeb578c271a3dd09566885604af288cd7850b2fff2bd854dbd7c4fc424d58"
+      "bytes": 15426,
+      "sha256": "24403dfa1d171ae0eebf4deeb734fa511d1daf355123e3d4f84d3431977119df"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -641,9 +641,19 @@
       "sha256": "109b4d083d6bcd948f8fd13054500f929b1d474af715d365314a2b87458a8275"
     },
     {
+      "path": "native/tests/input-position/PanelTests.cpp",
+      "bytes": 10862,
+      "sha256": "6cb1b9923996578fef30137b5d946120aa7debda6df283ef565bd3cf4ae2ecfc"
+    },
+    {
       "path": "native/tests/input-position/Run-InputPositionTests.py",
       "bytes": 2254,
       "sha256": "e257a7876b861b95cfef788e2e9bbffd9148d78ec79af428a2995b063b8f0754"
+    },
+    {
+      "path": "native/tests/input-position/Run-PanelTests.py",
+      "bytes": 2860,
+      "sha256": "0f47fac115c70811e9c36ea3a341ea5aa1a00f7527a7db6ebac49457a15a9a4c"
     },
     {
       "path": "native/tests/installer/Export-SyntheticLearning.py",
@@ -737,8 +747,8 @@
     },
     {
       "path": "native/tests/installer/Test-PublicUpgrade.ps1",
-      "bytes": 14691,
-      "sha256": "aadb5c19773017ee265aa1cee0314718cd9896c8cf6d0810e86e52021e5f653c"
+      "bytes": 14850,
+      "sha256": "2a350ebc371de533f829aa08c2257e74954dfceaebce84d0ecf075f48cfdef38"
     },
     {
       "path": "native/tests/installer/Test-PublicUpgradeLearning.ps1",
@@ -922,8 +932,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1015435,
-      "sha256": "6030a769786e167ca0da83bc032d2865eba9c7e76a7fe93592b8ae06dcf72ec8"
+      "bytes": 1074886,
+      "sha256": "36ec24ceccd689fd685b994a2b6d2603a17718b27017b4c22fbe73c447a661e8"
     },
     {
       "path": "schemes/.gitattributes",

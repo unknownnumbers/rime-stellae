@@ -1,6 +1,6 @@
 {
   "schema": "stellae-native-sources/1",
-  "date": "2026-12-02",
+  "date": "2026-12-24",
   "status": "source-inputs-pinned; validation is recorded in docs/BUILD.md",
   "productComposition": {
     "frontend": "0.17.4.61052; x64 Server/Deployer with x64/x86 TSF and legacy IME application clients",
@@ -53,7 +53,7 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "6030a769786e167ca0da83bc032d2865eba9c7e76a7fe93592b8ae06dcf72ec8",
+      "sha256": "36ec24ceccd689fd685b994a2b6d2603a17718b27017b4c22fbe73c447a661e8",
       "source": "weasel"
     },
     {
@@ -216,8 +216,18 @@
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
+      "path": "native/tests/input-position/PanelTests.cpp",
+      "sha256": "6cb1b9923996578fef30137b5d946120aa7debda6df283ef565bd3cf4ae2ecfc",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
       "path": "native/tests/input-position/Run-InputPositionTests.py",
       "sha256": "e257a7876b861b95cfef788e2e9bbffd9148d78ec79af428a2995b063b8f0754",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
+      "path": "native/tests/input-position/Run-PanelTests.py",
+      "sha256": "0f47fac115c70811e9c36ea3a341ea5aa1a00f7527a7db6ebac49457a15a9a4c",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -248,6 +258,11 @@
     {
       "path": "native/tests/installer/Test-InstallerPolicy.ps1",
       "sha256": "39997a074be1bc79aa83b183a8ad32fe32a8d333153965e3463977f42dd3715e",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
+      "path": "native/tests/installer/Test-PublicUpgrade.ps1",
+      "sha256": "2a350ebc371de533f829aa08c2257e74954dfceaebce84d0ecf075f48cfdef38",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {

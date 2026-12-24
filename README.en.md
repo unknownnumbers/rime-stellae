@@ -10,12 +10,12 @@ Stellae provides a Windows Rime frontend and input schemes. The frontend handles
 
 ## Installation and use
 
-- [Stellae frontend and complete scheme installer](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.21.1/stellae-2026.12.21.1-installer.exe).
-- [Complete Stellae scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.21.1/stellae-2026.12.21.1-schemes.zip), for version `2026.12.21.1` of the Stellae frontend.
-- [Official Weasel 0.18.0 scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/weasel-v2026.12.24.1/stellae-2026.12.24.1-official-weasel-schemes.zip), with [installation and merge instructions](schemes/docs/official-weasel.md).
+- [Stellae frontend and complete scheme installer](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.24.1/stellae-2026.12.24.1-installer.exe).
+- [Complete Stellae scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.24.1/stellae-2026.12.24.1-schemes.zip), for an existing Stellae installation. To update the candidate window, run the installer.
+- [Official Weasel 0.18.0 scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.24.1/stellae-2026.12.24.1-official-weasel-schemes.zip), with [installation and merge instructions](schemes/docs/official-weasel.md).
 - Poetry DLC downloads. [poetry_mini (Selected and frequently quoted verse)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | [poetry_standard (Full historical verse catalog)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip)
 - Supports 64-bit Windows, with compatibility clients for 32-bit applications.
-- The frontend is version `0.17.4.61052`. The installer is version `2026.12.21.1` and includes the `2026.12.21.1` base scheme.
+- The frontend is version `0.17.4.61052`. The installer is version `2026.12.24.1` and includes the `2026.12.21.1` base scheme.
 - A fresh profile defaults to SC output, five horizontal Chinese candidates and six vertical English candidates, with TC/SC switching.
 - The installer includes the Noto Sans CJK Regular collection. The SC or TC selection sets the initial candidate font. Use Stellae's appearance settings to switch among TC, HK and SC. Upgrades retain your font choice. [Candidate font guide](docs/PC.md#候選窗字體)
 - The bundled scheme uses a blue En status icon for English mode.

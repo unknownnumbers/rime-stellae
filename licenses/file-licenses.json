@@ -1731,7 +1731,25 @@
       ]
     },
     {
+      "path": "native/tests/input-position/PanelTests.cpp",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "native/tests/input-position/Run-InputPositionTests.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "native/tests/input-position/Run-PanelTests.py",
       "source_ids": [
         "project-code"
       ],
