@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 36921,
-      "sha256": "4d34e1b4044c26fd96dbd3945e55c04e38aa787654cddf22a3d4954b3f030626"
+      "bytes": 37984,
+      "sha256": "b40f9ee53f64ce15a1e89f8eb95fd4e191c5e69fe1f29f4a2a0c164b16e8c90a"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -112,8 +112,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 9556,
-      "sha256": "de72d32f7d5018df9bb18764f0cd486b5be16a3ec4449e6b44e61eeaaf204f9c"
+      "bytes": 10078,
+      "sha256": "3f583fc52e2c855b773dc816223d3970b674e3a3187cef63f2a8e06a05e638e2"
     },
     {
       "path": "docs/PC.md",
@@ -307,8 +307,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 347539,
-      "sha256": "32eb353234a4a5aa98471866cff4121acabb2e8c15ca3c9ccbfa41e90b03a4ae"
+      "bytes": 347897,
+      "sha256": "7392ed8bb86755cb4a803dcc17a0b854a211de6c802c8680c5e517af4d214fac"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -612,8 +612,8 @@
     },
     {
       "path": "native/source-manifest.json",
-      "bytes": 15426,
-      "sha256": "24403dfa1d171ae0eebf4deeb734fa511d1daf355123e3d4f84d3431977119df"
+      "bytes": 16123,
+      "sha256": "2b5743e5e8b6e716d5ccd6c4808ed6056df74f2632dc1ea42bb6bfab858d3a84"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -627,8 +627,8 @@
     },
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
-      "bytes": 54446,
-      "sha256": "12dba41f77d0000223dd37db80490940296e73cf82647191487ef8d7b2b9239e"
+      "bytes": 54804,
+      "sha256": "7a787c3a1e9d71da0452c30f3c3ea54a6b917ab135160cadedd0ce30998cb0b5"
     },
     {
       "path": "native/tests/appearance/Test-LiveFont.ps1",
@@ -674,6 +674,11 @@
       "path": "native/tests/installer/Probe-InstalledEngine.py",
       "bytes": 5204,
       "sha256": "f1e77d90461836b54d314d4c1fd31244c6567ed739db47f6f7a2e087ab0936b4"
+    },
+    {
+      "path": "native/tests/installer/Probe-OfficialWeasel.py",
+      "bytes": 3911,
+      "sha256": "e03488d6edac5f445d62caadf2f0a4c0a39f0c71cd22fb0a3265fb1b52aa0733"
     },
     {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
@@ -744,6 +749,11 @@
       "path": "native/tests/installer/Test-LearningStore.ps1",
       "bytes": 11508,
       "sha256": "7cdd974787dbabd8dd2412ab0bc872fa65cf4cd64937bce5aed08e6697eae5f3"
+    },
+    {
+      "path": "native/tests/installer/Test-OfficialWeasel.ps1",
+      "bytes": 4758,
+      "sha256": "798d4d4b758d946c1fe06a5a3a3af2af6ec08cf90c5b87fd9b3d85151f3a5e38"
     },
     {
       "path": "native/tests/installer/Test-PublicUpgrade.ps1",

@@ -53,7 +53,8 @@ def win_function(library, name, result, *arguments):
 class ProbeClient:
     """Use the same message framing as ClientImpl, with fixture-only input."""
 
-    def __init__(self, expected_pid):
+    def __init__(self, expected_pid, *, official=False):
+        self.official = official
         kernel = c.WinDLL('kernel32', use_last_error=True)
         api = lambda name, result, *arguments: win_function(kernel, name, result, *arguments)
         create = api('CreateFileW', w.HANDLE, w.LPCWSTR, w.DWORD, w.DWORD, c.c_void_p,
@@ -63,7 +64,8 @@ class ProbeClient:
                              c.POINTER(w.DWORD), c.c_void_p)
         self.write_file = api('WriteFile', w.BOOL, w.HANDLE, c.c_void_p, w.DWORD,
                               c.POINTER(w.DWORD), c.c_void_p)
-        pipe_name = fr'\\.\pipe\{os.environ["USERNAME"]}\RimeStellaeNamedPipe'
+        endpoint = 'WeaselNamedPipe' if official else 'RimeStellaeNamedPipe'
+        pipe_name = fr'\\.\pipe\{os.environ["USERNAME"]}\{endpoint}'
         invalid_handle = c.c_void_p(-1).value
         stop = time.monotonic() + 20
         while True:
@@ -99,7 +101,9 @@ class ProbeClient:
     def request(self, message, parameter=0, session=0, body=''):
         payload = struct.pack('<III', message, parameter, session)
         if body:
-            payload = (payload + body.encode('utf-16-le')).ljust(FRAME_BYTES, b'\0')
+            payload += body.encode('utf-16-le')
+            if not self.official:
+                payload = payload.ljust(FRAME_BYTES, b'\0')
         size = w.DWORD()
         if not self.write_file(self.handle, payload, len(payload), c.byref(size), None):
             raise c.WinError(c.get_last_error())
@@ -108,7 +112,11 @@ class ProbeClient:
         buffer = c.create_string_buffer(FRAME_BYTES)
         if not self.read_file(self.handle, buffer, FRAME_BYTES, c.byref(size), None):
             raise c.WinError(c.get_last_error())
-        require(size.value in {4, FRAME_BYTES}, 'Unexpected fixture response length')
+        if self.official:
+            require(4 <= size.value <= FRAME_BYTES and size.value % 2 == 0,
+                    'Unexpected Weasel 0.18 response length')
+        else:
+            require(size.value in {4, FRAME_BYTES}, 'Unexpected fixture response length')
         reply, = struct.unpack_from('<I', buffer)
         text = buffer.raw[4:size.value].decode('utf-16-le').split('\0', 1)[0]
         return reply, text

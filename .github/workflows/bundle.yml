@@ -214,6 +214,20 @@ jobs:
           if(-not $proof.Passed -or @($proof.Checks).Count -ne 177){throw 'Official engine evidence is incomplete'}
           & $hostExe -NoProfile -File schemes/tests/schemes/Test-EnglishDlc.ps1 -Profile official-weasel -EngineDll (Join-Path $runtime 'official-x64/rime.dll') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'official-english-dlc')
           if($LASTEXITCODE){throw 'Official English DLC checks failed'}
+      - name: Install stock Weasel 0.18 and check the first session after one adapter deployment
+        run: |
+          python -m pip install PyYAML==6.0.2
+          if ($LASTEXITCODE) { throw 'Unable to install the YAML reader' }
+          $version = (Get-Content installer/bundle-inputs.json -Raw | ConvertFrom-Json).bundleVersion
+          $package = Join-Path $env:RUNNER_TEMP 'official-adapter'
+          python schemes/scripts/build_scheme_packages.py --profile official-weasel --version $version --source-ref $env:GITHUB_SHA --output-dir $package
+          if ($LASTEXITCODE) { throw 'Official scheme ZIP build failed' }
+          $arguments = @{
+            Installer = Join-Path $env:RUNNER_TEMP 'official-validation-engines/official.exe'
+            Archive = Join-Path $package "stellae-$version-official-weasel-schemes.zip"
+            ReportDirectory = Join-Path $env:RUNNER_TEMP 'official-installed'
+          }
+          ./native/tests/installer/Test-OfficialWeasel.ps1 @arguments
       - name: Retain the official scheme checks
         if: always()
         uses: actions/upload-artifact@v4
@@ -224,6 +238,7 @@ jobs:
             ${{ runner.temp }}/official-profile-tests/rebuilt-binaries.json
             ${{ runner.temp }}/official-english-dlc/results.json
             ${{ runner.temp }}/official-validation-engines/runtimes.json
+            ${{ runner.temp }}/official-installed/installed.json
           if-no-files-found: warn
           retention-days: 14
 

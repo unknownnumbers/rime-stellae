@@ -1794,6 +1794,15 @@
       ]
     },
     {
+      "path": "native/tests/installer/Probe-OfficialWeasel.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
       "source_ids": [
         "project-code"
@@ -1912,6 +1921,15 @@
     },
     {
       "path": "native/tests/installer/Test-LearningStore.ps1",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "native/tests/installer/Test-OfficialWeasel.ps1",
       "source_ids": [
         "project-code"
       ],

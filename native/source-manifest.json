@@ -211,6 +211,11 @@
   ],
   "tests": [
     {
+      "path": "native/tests/appearance/Probe-LiveFont.py",
+      "sha256": "7a787c3a1e9d71da0452c30f3c3ea54a6b917ab135160cadedd0ce30998cb0b5",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
       "path": "native/tests/input-position/InputPositionTests.cpp",
       "sha256": "109b4d083d6bcd948f8fd13054500f929b1d474af715d365314a2b87458a8275",
       "scope": "Fixed synthetic native and installer regression fixture"
@@ -246,6 +251,11 @@
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
+      "path": "native/tests/installer/Probe-OfficialWeasel.py",
+      "sha256": "e03488d6edac5f445d62caadf2f0a4c0a39f0c71cd22fb0a3265fb1b52aa0733",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
       "path": "native/tests/installer/Test-BundleNotices.ps1",
       "sha256": "512c52c06294545536f0652b499350b779bed914a2edabc1eb1cc45c98c8c649",
       "scope": "Current scheme notice ownership and bare-package upgrade regression fixture"
@@ -258,6 +268,11 @@
     {
       "path": "native/tests/installer/Test-InstallerPolicy.ps1",
       "sha256": "39997a074be1bc79aa83b183a8ad32fe32a8d333153965e3463977f42dd3715e",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
+      "path": "native/tests/installer/Test-OfficialWeasel.ps1",
+      "sha256": "798d4d4b758d946c1fe06a5a3a3af2af6ec08cf90c5b87fd9b3d85151f3a5e38",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
