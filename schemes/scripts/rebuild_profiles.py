@@ -218,11 +218,116 @@ def official_weasel_palette(text):
     return ''.join(lines[:start] + replacement + lines[end:])
 
 
+def use_weasel_shared_data(result):
+    # The host updates versioned files and resolves key binding presets together.
+    # A 0.17 copy in the user directory can shadow a newer host dependency.
+    for path in ('default.yaml', 'key_bindings.yaml', 'luna_pinyin.schema.yaml', 'stroke.schema.yaml'):
+        del result[path]
+    dependencies = json.loads(result['source-dependencies.json'])
+    dependencies['files'] = [item for item in dependencies['files'] if item['path'] in result]
+    result['source-dependencies.json'] = edit_text(result['source-dependencies.json'],
+        lambda _: json_bytes(dependencies).decode('utf-8'))
+    result['default.custom.yaml'] = (
+        b'# Keep this include when adding personal overrides below it.\n'
+        b'patch:\n  __include: stellae/defaults:/patch\n')
+
+    # Preserve the priority of MDX entries over the bundled OpenCC dictionaries.
+    t2s = json.loads(result['opencc/mdx_t2s.json'])
+    for stage in (t2s['segmentation'], *t2s['conversion_chain']):
+        group = stage['dict']
+        if group['type'] == 'group':
+            group.setdefault('match_policy', 'short_circuit')
+    result['opencc/mdx_t2s.json'] = json_bytes(t2s)
+
+
+def official_switcher(result):
+    # librime 1.18 sends key_binder redirects through ProcessSyntheticKey.
+    # The switcher does not implement it. Keep draft redirects in the schemas
+    # and let the selector and switcher handle their own keys directly.
+    defaults = result['stellae/defaults.yaml'].decode('utf-8')
+    actions = {'Up': 'previous_candidate', 'Down': 'next_candidate',
+               'Page_Up': 'previous_page', 'Page_Down': 'next_page',
+               'Home': 'home', 'End': 'end'}
+    redirects = []
+    for key in (*actions, 'space', 'Return', 'Escape'):
+        line = f'    - {{when: composing, accept: Lock+{key}, send: {key}}}\n'
+        defaults = replace_once(defaults, line, '')
+        redirects.append(line)
+    bindings = ''.join(f'  selector/bindings/Lock+{key}: {action}\n'
+                       for key, action in actions.items())
+    anchor = '  key_binder/bindings:\n'
+    defaults = replace_once(defaults, anchor, bindings + anchor)
+    result['stellae/defaults.yaml'] = defaults.encode('utf-8')
+    for language in ('chinese', 'japanese'):
+        path = f'stellae/{language}.yaml'
+        key = '  key_binder/bindings' + ('/__append' if language == 'japanese' else '') + ':\n'
+        result[path] = edit_text(result[path], lambda text: replace_once(text, key, key + ''.join(redirects)))
+
+
+def official_symbol_scores(text):
+    # A symbol is looked up by its full canonical spelling even for a prefix.
+    # The 1.18 spelling-length bonus would otherwise depend on that hidden query.
+    return replace_once(text, '        items[#items + 1] = {candidate=candidate, kind=kind,\n'
+                        '                             score=candidate.quality - edits * 0.05 - prefix_penalty}',
+                        '''        local score = candidate.quality
+        if env.unified then
+          score = math.exp(genuine:to_phrase().entry.weight)
+                + (genuine.type == 'user_phrase' and 0.5 or 0)
+        end
+        items[#items + 1] = {candidate=candidate, kind=kind,
+                             score=score - edits * 0.05 - prefix_penalty}''')
+
+
+def official_chinese_scores(text):
+    # Compare the internal spellings by native weights. The 1.18 coverage
+    # bonus depends on which spelling was submitted to the internal query.
+    text = replace_once(text, "        if kind == 0 and not completion then candidate.type = 'cn_full' end",
+                        """        if not completion then
+          local genuine = candidate:get_genuine()
+          if genuine.type == 'phrase' or genuine.type == 'user_phrase' then
+            candidate.quality = math.exp(genuine:to_phrase().entry.weight)
+                              + (genuine.type == 'user_phrase' and 0.5 or 0)
+          end
+          if kind == 0 then candidate.type = 'cn_full' end
+        end""")
+    text = replace_once(text, "          if kind==0 then candidate.type='cn_full' end\n          yield(candidate)",
+                        """          if kind==0 then candidate.type='cn_full' end
+          -- In 1.18 TableQuery::Access applies the final syllable's fuzzy
+          -- factor (0.5) too. Restore the original scale for one-edit final
+          -- syllables only. Keep learned phrases and span boundaries intact.
+          if span ~= candidate._end or user then
+            while #heap > 0 do pop(heap) end
+            span = candidate._end
+          end
+          if user then
+            yield(candidate)
+          else
+            local score = candidate.quality
+            -- No later static entry can gain more than a factor of two.
+            -- Use the same lookahead limit as complete_heads for ties.
+            while #heap > 0 and (heap[1].score >= score * 2 or #heap >= 48) do pop(heap) end
+            if aligned and edits == 1 then
+              local tail = code:match('%S+$')
+              local raw = input:sub(1, span - seg.start):gsub("[ '/;]+$", '')
+              local matched = false
+              for _, form in ipairs(env.full_forms[tail] or {}) do
+                if raw:sub(-#form) == form then matched = true; break end
+              end
+              if not matched then score = score * 2 end
+            end
+            order = order + 1
+            push(heap, {candidate=candidate, order=order, score=score})
+          end""")
+    return replace_once(text, '        canonical_score = entry.quality',
+                        '        canonical_score = math.exp(entry:to_phrase().entry.weight) + 0.5')
+
+
 def adapt_profile(inputs, name, specification):
     result = dict(inputs)
     if name == 'official-weasel':
         if specification['stock_word_completion'] is not True or specification['ctrl_space_owner'] != 'official-client':
             raise ValueError('Unexpected official capability specification.')
+        use_weasel_shared_data(result)
         # The official host retains its native frontend configuration ID.
         if 'weasel.custom.yaml' in result:
             raise ValueError('The common profile must have one appearance override entrypoint.')
@@ -236,6 +341,10 @@ def adapt_profile(inputs, name, specification):
         result['stellae/appearance.yaml'] = edit_text(result['stellae/appearance.yaml'], official_appearance)
         result['stellae/defaults.yaml'] = edit_text(result['stellae/defaults.yaml'],
             lambda text: replace_once(text, CTRL_SPACE_LINE, ''))
+        official_switcher(result)
+        for path, adapter in (('lua/shared/pc_probe_greek_proxy.lua', official_symbol_scores),
+                              ('lua/cn/cn_translator.lua', official_chinese_scores)):
+            result[path] = edit_text(result[path], adapter)
         style = result['stellae/appearance.yaml'].decode('utf-8')
         for setting in ('"style/inline_preedit": false', '"style/horizontal": false'):
             if setting not in style:

@@ -178,6 +178,9 @@ def package(profile, output_dir, version, source_ref):
         scope = 'UserProfile/'
     else:
         inventory = distributed_manifest['files']
+        # An official adapter update can ship independently of the common schemes.
+        distributed_manifest['base_scheme_version'] = distributed_manifest['version']
+        distributed_manifest['version'] = version
         source_dir = 'config/official-weasel/'
         original_location = f'{SOURCE_REPOSITORY}/blob/{source_ref}/{SOURCE_PREFIX}/{source_dir}profile-manifest.json'
         scope = 'payload/ and samples/ (also assembled under FreshUserProfile/)'

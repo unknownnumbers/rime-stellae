@@ -12,7 +12,7 @@
 
 - [墨芯前端與完整方案安裝器](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.21.1/stellae-2026.12.21.1-installer.exe).
 - [墨芯完整方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.21.1/stellae-2026.12.21.1-schemes.zip), 用於已安裝 `2026.12.21.1` 墨芯前端的環境.
-- [官方 Weasel 方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.21.1/stellae-2026.12.21.1-official-weasel-schemes.zip), 依[安裝與合併說明](schemes/docs/official-weasel.md)使用.
+- [官方 Weasel 0.18.0 方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/weasel-v2026.12.24.1/stellae-2026.12.24.1-official-weasel-schemes.zip), 依[安裝與合併說明](schemes/docs/official-weasel.md)使用.
 - 詩詞 DLC 下載. [poetry_mini (經典選本與常見引句)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | [poetry_standard (歷代詩詞完整詞庫)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip)
 - 支援 64-bit Windows, 並附 32-bit 應用相容元件.
 - 前端版本為 `0.17.4.61052`. 整合包版本為 `2026.12.21.1`, 內含 `2026.12.21.1` 版方案基底.

@@ -1,6 +1,6 @@
 # Official Weasel profile sources
 
-`config/official-weasel` is generated from `config/pc` and `config/profiles.json`, adapting the shared Chinese, English and Japanese sources to official Weasel 0.17.4 and its x64 librime 1.13.1 runtime.
+`config/official-weasel` is generated from `config/pc` and `config/profiles.json` for [Weasel 0.18.0](https://github.com/rime/weasel/releases/tag/0.18.0) and its x64 librime 1.18.0 runtime. Weasel supplies the default configuration, key presets, Luna Pinyin schema and stroke schema. The user patch loads the Stellae defaults. Both MDX dictionary groups use OpenCC's `short_circuit` policy.
 
 The profile retains character lookup and native word completion. The profile retains existing Chinese spelling, correction, composition and native learning, and the English recall index, completion, case handling and native word learning. Candidate layout and installation samples use the official frontend interfaces.
 

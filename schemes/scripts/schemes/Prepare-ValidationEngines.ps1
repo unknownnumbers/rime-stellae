@@ -15,7 +15,7 @@ $archiveCommand = Get-Command 7z.exe -ErrorAction SilentlyContinue
 $archiveTool = if ($archiveCommand) { $archiveCommand.Source } else { Join-Path $env:ProgramFiles '7-Zip/7z.exe' }
 if (-not (Test-Path -LiteralPath $archiveTool)) { throw '7-Zip is required for installer extraction.' }
 $assets = @(
-    @{Id='official';Url='https://github.com/rime/weasel/releases/download/0.17.4/weasel-0.17.4.0-installer.exe';Hash='cf509534a8f5f8af9c98ed7cbb8f135439f145a8cbe7e50ede42bb5b5ab45c29';Runtime=@{x64='2d8f1bc3737635a11d9fb1bfca4dc9e70533633930a8a0142a81ca879c39c45b'}},
+    @{Id='official';Url='https://github.com/rime/weasel/releases/download/0.18.0/weasel-0.18.0.0-installer.exe';Hash='f2eebdc008df4516a3392fb581885974a1af4a66aef8609bbdc9f7910b9943a8';Runtime=@{x64='61f5793a3dffd532b06cd9aef4db0314c4abcbf75d007e4b4da813bd910c7e62'}},
     @{Id='stellae';Url='https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.11.20/stellae-rymcp-2026.11.20-installer.exe';Hash='692684d2102c85cd7c6714da21006a97b312d039cd4658f45de9877c6f4ade60';Runtime=@{x64='7c2d5d5a922d0d8fbd07c6a9f4d8f9be56a4e2f9b3a50e54cfabede09f509f21';Win32='a1c6fb6b92844ee6365b4f576583a0aca10d7bf2146f158c37d1cade7d12252c'}}
 )
 function Machine([string]$path) {
@@ -59,7 +59,7 @@ foreach ($asset in $assets) {
 }
 $officialShared = Join-Path $out 'official-extracted/data'
 if ($Source -cne 'stellae') {
-    foreach ($required in @('default.yaml','pinyin.yaml','stroke.schema.yaml','stroke.dict.yaml','key_bindings.yaml','punctuation.yaml','symbols.yaml')) {
+    foreach ($required in @('default.yaml','luna_pinyin.schema.yaml','weasel.yaml','pinyin.yaml','stroke.schema.yaml','stroke.dict.yaml','key_bindings.yaml','punctuation.yaml','symbols.yaml')) {
         if (-not (Test-Path -LiteralPath (Join-Path $officialShared $required))) { throw ('Missing shared data: ' + $required) }
     }
 }

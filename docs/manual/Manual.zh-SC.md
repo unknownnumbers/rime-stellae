@@ -20,7 +20,7 @@ Windows 版 `2026.12.21.1`
 
 | 项目 | 墨芯前端 | 官方小狼毫搭配墨芯方案 |
 | --- | --- | --- |
-| 安装 | 运行 `stellae-2026.12.21.1-installer.exe`, 一次安装前端和方案. | 先安装小狼毫, 再使用 `stellae-2026.12.21.1-official-weasel-schemes.zip`. [设置步骤](#setup) |
+| 安装 | 运行 `stellae-2026.12.21.1-installer.exe`, 一次安装前端和方案. | 先安装小狼毫, 再使用 `stellae-2026.12.24.1-official-weasel-schemes.zip`. [设置步骤](#setup) |
 | 默认候选框 | 中文横排 5 项, 英文竖排 6 项, 日语竖排. | 各模式均为竖排 6 项. |
 | 对完整中文词按括号 | 可以先看取字范围, 再加宽、移动或续拼. | `[` 立即送出高亮词的首个汉字, `]` 立即送出末个汉字. |
 
@@ -284,9 +284,9 @@ patch:
 
 升级原生 Stellae 时, 运行与所用版本对应的集成安装程序. 已学习的词语、原来的候选字体和自定义设置都会保留. 建议先备份用户文件夹, 并合并安装程序提示冲突的自定义文件. 仅含方案的 ZIP 也可以刷新现有的原生安装. 方括号预览需要对应的前端, 两个前端请分别使用各自的用户文件夹. 本版墨芯的方案压缩包是 `stellae-2026.12.21.1-schemes.zip`.
 
-**首次在小狼毫使用墨芯.** 装好官方小狼毫后, 打开 `stellae-2026.12.21.1-official-weasel-schemes.zip`, 把 `FreshUserProfile/` 中的内容复制到小狼毫全新的用户文件夹. 运行小狼毫的重新部署, 然后按 `Ctrl+Grave` (键盘上通常在 `Tab` 上方的重音符键), 选择 **墨芯基底** (`cn_stellae`). 输入 `nihao`, 看看是否出现 **你好**.
+**首次在小狼毫使用墨芯.** 安装官方小狼毫 0.18.0 后, 打开 `stellae-2026.12.24.1-official-weasel-schemes.zip`, 将 `FreshUserProfile/` 中的内容复制到空的用户文件夹. 重新部署一次, 默认进入 **墨芯基底** (`cn_stellae`). 输入 `nihao`, 首选应为 **你好**.
 
-**更新已有的小狼毫.** 先备份用户文件夹, 保留已学习的词典, 然后用 `payload/` 中的文件更新. 从 `samples/` 里的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合并需要的条目, 再重新部署. 如果配置非常旧, 请参照 `tools/upgrade/` 中的离线迁移说明. [小狼毫安装与迁移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.21.1/schemes/docs/official-weasel.md)
+**更新已有的小狼毫.** 先备份用户文件夹, 保留已学习的词典, 然后用 `payload/` 中的文件更新. 从 `samples/` 里的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合并需要的条目, 再重新部署. 如果配置非常旧, 请参照 `tools/upgrade/` 中的离线迁移说明. [小狼毫安装与迁移](https://github.com/unknownnumbers/rime-stellae/blob/weasel-v2026.12.24.1/schemes/docs/official-weasel.md)
 
 **用户词典管理.** 在原生 Stellae 中, 从开始菜单打开用户词典管理, 选择要处理的词典, 中文选 `cn_stellae`, 英文选 `en_intelligence`, 日文汉字选 `jp_kanji`. 可以用备份功能保存词典快照, 也可以导出或导入词语列表.
 

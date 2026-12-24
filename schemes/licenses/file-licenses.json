@@ -609,26 +609,6 @@
       ]
     },
     {
-      "kind": "program-or-configuration",
-      "source_ids": [
-        "prelude",
-        "project"
-      ],
-      "retained_upstream_terms": [
-        "LGPL-3.0",
-        "rime-prelude AUTHORS"
-      ],
-      "license_scope": "Upstream prelude defaults with project schema selection and native product/personal patch wiring; original upstream terms and attribution retained.",
-      "references": [
-        "LICENSE",
-        "licenses/shared-config/prelude-LICENSE.txt",
-        "licenses/shared-config/prelude-AUTHORS.txt",
-        "docs/sources/shared-config-sources.md",
-        "docs/sources/official-weasel-sources.md"
-      ],
-      "path": "config/official-weasel/default.yaml"
-    },
-    {
       "path": "config/official-weasel/english_extensions/build-report.json",
       "kind": "data-or-generated-data",
       "source_ids": [
@@ -994,25 +974,6 @@
         "docs/sources/jp-v-sources.md",
         "docs/sources/official-weasel-sources.md"
       ]
-    },
-    {
-      "kind": "program-or-configuration",
-      "source_ids": [
-        "prelude"
-      ],
-      "retained_upstream_terms": [
-        "LGPL-3.0",
-        "rime-prelude AUTHORS"
-      ],
-      "license_scope": "Unmodified upstream default configuration under LGPL-3.0; original attribution retained.",
-      "references": [
-        "LICENSE",
-        "licenses/shared-config/prelude-LICENSE.txt",
-        "licenses/shared-config/prelude-AUTHORS.txt",
-        "docs/sources/shared-config-sources.md",
-        "docs/sources/official-weasel-sources.md"
-      ],
-      "path": "config/official-weasel/key_bindings.yaml"
     },
     {
       "path": "config/official-weasel/licenses/CC-BY-SA-4.0.txt",
@@ -1946,24 +1907,6 @@
       ]
     },
     {
-      "path": "config/official-weasel/luna_pinyin.schema.yaml",
-      "kind": "program-or-configuration",
-      "source_ids": [
-        "luna_config"
-      ],
-      "retained_upstream_terms": [
-        "LGPL-3.0",
-        "original author and description"
-      ],
-      "license_scope": "Upstream Luna schema under LGPL-3.0; only schema/name omitted for internal lookup use, with original authorship and behavior retained.",
-      "references": [
-        "LICENSE",
-        "licenses/luna-pinyin-LGPL-3.0.txt",
-        "docs/sources/shared-config-sources.md",
-        "docs/sources/official-weasel-sources.md"
-      ]
-    },
-    {
       "path": "config/official-weasel/opencc/mdx_t2s.json",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -2831,25 +2774,6 @@
         "docs/sources/official-weasel-sources.md"
       ],
       "path": "config/official-weasel/stroke.dict.yaml"
-    },
-    {
-      "kind": "program-or-configuration",
-      "source_ids": [
-        "stroke"
-      ],
-      "retained_upstream_terms": [
-        "LGPL-3.0",
-        "CNS11643 and original AUTHORS attribution"
-      ],
-      "license_scope": "Unmodified upstream stroke configuration/data under LGPL-3.0; original CNS11643 and supplementary-table attribution retained.",
-      "references": [
-        "LICENSE",
-        "licenses/radical-stroke/stroke-LGPL-3.0.txt",
-        "licenses/radical-stroke/stroke-AUTHORS",
-        "docs/sources/shared-config-sources.md",
-        "docs/sources/official-weasel-sources.md"
-      ],
-      "path": "config/official-weasel/stroke.schema.yaml"
     },
     {
       "kind": "program-or-configuration",

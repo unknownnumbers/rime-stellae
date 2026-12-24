@@ -39,11 +39,6 @@
       "sha256": "f9e965ff1454ef3e34cce2e8ba71ed4c0b9b3846bcedc682908fd25924103c78"
     },
     {
-      "path": "default.yaml",
-      "bytes": 1345,
-      "sha256": "bd48cf09d5b53597825e52535d011c5d9d86b5cd3589c465e3f4c3ccb34703ba"
-    },
-    {
       "path": "english_extensions.dict.yaml",
       "bytes": 42497,
       "sha256": "46f5b1f58a71fbf4408d6bfeb1d2a292c88b60aae30792f415ef411cea96b4b7"
@@ -177,11 +172,6 @@
       "path": "jp_v_words.tsv",
       "bytes": 3938968,
       "sha256": "b49f13ff98a5ff30e9719b9bac66c8ce65e80c044d6c9d4efaf4f7b8480245c5"
-    },
-    {
-      "path": "key_bindings.yaml",
-      "bytes": 3021,
-      "sha256": "19c52d80a4bf043c16c49fdfeb58cfa4d7a9f2b94bd18c79ff2485bd7627db5f"
     },
     {
       "path": "licenses/CC-BY-SA-4.0.txt",
@@ -355,8 +345,8 @@
     },
     {
       "path": "lua/cn/cn_translator.lua",
-      "bytes": 41088,
-      "sha256": "825a247b7d6bc2545488fda1dcae8b09c92de8d022fbc30ffecadaa9f8741981"
+      "bytes": 42683,
+      "sha256": "71df3cc950c732375beb700cfc16d0e1860a85e42b67a31280a0c18e85601e8b"
     },
     {
       "path": "lua/data/cn_extra_forms.lua",
@@ -485,8 +475,8 @@
     },
     {
       "path": "lua/shared/pc_probe_greek_proxy.lua",
-      "bytes": 7939,
-      "sha256": "b042c0537b696d243131b48f234b688733b0c2e15590e281127263d61bc344be"
+      "bytes": 8136,
+      "sha256": "d524101cadf5c5583c330592b0a92ef711d911515d4c3ed58d68b9bd91702fdc"
     },
     {
       "path": "lua/shared/privacy.lua",
@@ -569,11 +559,6 @@
       "sha256": "6b41615b48852b51144be1c5d4a0c97494ca79f9b8250fd90b13ed3c36695569"
     },
     {
-      "path": "luna_pinyin.schema.yaml",
-      "bytes": 2162,
-      "sha256": "53f844938fe5d65e2bcbff12fcc864c9fea83655cf48e66441e2f21349caadea"
-    },
-    {
       "path": "opencc/STCharacters.ocd2",
       "bytes": 45310,
       "sha256": "4c7398b4ceedf9b58b5ea77cdd911bc7807c50c7491111dc9b4073c68ad5a2bb"
@@ -595,8 +580,8 @@
     },
     {
       "path": "opencc/mdx_t2s.json",
-      "bytes": 720,
-      "sha256": "fc5a5727f65eb56652e44af8d4c01d63f4062f9b6437e9024018d0dd4ad69c87"
+      "bytes": 800,
+      "sha256": "ffac64a93253d685979227bf2d3cd753daceb12b71e6f74d82fca00f236d3141"
     },
     {
       "path": "opencc/mdx_words.txt",
@@ -710,8 +695,8 @@
     },
     {
       "path": "samples/default.custom.yaml",
-      "bytes": 138,
-      "sha256": "9ddaa3c67afe36a753d6c7a65b64b70842e43a69cc065d511d2480fec876fe63"
+      "bytes": 105,
+      "sha256": "2d4f4928482addfe10ebf8c2afb3b84080a12da1290f1373c354bafb6ff1c79f"
     },
     {
       "path": "samples/jp_stellae.custom.yaml",
@@ -730,8 +715,8 @@
     },
     {
       "path": "source-dependencies.json",
-      "bytes": 3889,
-      "sha256": "cd834c85a83878313e052fa41e58eadae6addaf1bb08ba4a2a03cf7ba61699a6"
+      "bytes": 2564,
+      "sha256": "7ec6ccde20d06564188c3c605f1a81934ea76699a65d92344e735ddee68e6f1e"
     },
     {
       "path": "stellae/appearance.yaml",
@@ -740,13 +725,13 @@
     },
     {
       "path": "stellae/chinese.yaml",
-      "bytes": 3663,
-      "sha256": "70fd8aa7b971ac9c6566ae6d467704cddde1ee0dbf7d99653b53e019070a4a64"
+      "bytes": 4178,
+      "sha256": "56bc73ad1837cd03a23c0beb7a5cde98e3a7d7d6e999f37ce7c01569f738a874"
     },
     {
       "path": "stellae/defaults.yaml",
-      "bytes": 3917,
-      "sha256": "3a5515604f09f963d90c5691f077d4db5773a6846a2aae52ee736f47cd57d3f0"
+      "bytes": 3660,
+      "sha256": "2b4fe9d168b1e6a56303edd0c3e1067fc651e9337ac25e5190039fc5e8721249"
     },
     {
       "path": "stellae/english.yaml",
@@ -755,8 +740,8 @@
     },
     {
       "path": "stellae/japanese.yaml",
-      "bytes": 4132,
-      "sha256": "27333c62c12ff68388ffd8fcc56e8958d1a3f48a741c61d214b61e046006c577"
+      "bytes": 4647,
+      "sha256": "0cc8d60ee1da78240a5ecb9a3d7c798e11e48d3a8ff99a2ca43d354f93724fc9"
     },
     {
       "path": "stellae/spelling.yaml",
@@ -957,11 +942,6 @@
       "path": "stroke.dict.yaml",
       "bytes": 2330785,
       "sha256": "0fe1c1c0673f3564f16deb1f659a75f3ad6a43e5308165dccfb63fd94864f631"
-    },
-    {
-      "path": "stroke.schema.yaml",
-      "bytes": 3135,
-      "sha256": "6201af057277c4353c1d199bb6ee4b8d7e8623fff91f84a41c93010240ce1a50"
     },
     {
       "path": "symbols.yaml",

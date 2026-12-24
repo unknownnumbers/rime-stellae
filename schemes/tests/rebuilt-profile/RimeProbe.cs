@@ -36,6 +36,7 @@ public static class RimeProbe {
     [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)] public static extern void RimeDeployerInitialize(ref Traits traits);
     [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)] public static extern void RimeFinalize();
     [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)] public static extern int RimeDeployWorkspace();
+    [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)] public static extern int RimeDeployConfigFile([MarshalAs(UnmanagedType.LPStr)]string file,[MarshalAs(UnmanagedType.LPStr)]string version);
     [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)] public static extern int RimeDeploySchema([MarshalAs(UnmanagedType.LPStr)]string file);
     [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)] public static extern UIntPtr RimeCreateSession();
     [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)] public static extern int RimeDestroySession(UIntPtr session);

@@ -51,8 +51,11 @@ Install PyYAML 6.0.2 for the YAML checks. `tests/rebuilt-profile/Test-RebuiltPro
 
 ```powershell
 pwsh -NoProfile -File tests/rebuilt-profile/Test-RebuiltProfile.ps1 -Kind pc -GeneratedProfile out/profiles/config/pc -EnginePath ENGINE_DIR/rime.dll -OutputPath out/proofs/pc
-pwsh -NoProfile -File tests/rebuilt-profile/Test-RebuiltProfile.ps1 -Kind official-weasel -GeneratedProfile out/official-fresh -EnginePath OFFICIAL_ENGINE_DIR/rime.dll -OutputPath out/proofs/official-weasel
+pwsh -NoProfile -File scripts/schemes/Prepare-ValidationEngines.ps1 -Source official -OutputDirectory out/engines
+pwsh -NoProfile -File tests/rebuilt-profile/Test-RebuiltProfile.ps1 -Kind official-weasel -GeneratedProfile out/official-fresh -EnginePath out/engines/official-x64/rime.dll -OutputPath out/proofs/official-weasel
 ```
+
+The official test uses Weasel 0.18.0's extracted `official-extracted/data` and the matching x64 engine. It deploys the workspace and the frontend configuration, then checks the first session before selecting a schema or setting options. To test a release ZIP, use its newly extracted `FreshUserProfile` as `-GeneratedProfile` and choose a new report directory.
 
 The runner writes native binaries and fixed synthetic learning only inside the supplied fresh output profile. Engine-only tests do not replace frontend Ctrl+Space, display or physical-key acceptance. Current native regression coverage targets Stellae N01 x64 and official Weasel x64. The Stellae installer targets 64-bit Windows; compatibility clients connect 32-bit applications to the same x64 backend. Complete historical dual-runtime recipes require explicit opt-in.
 

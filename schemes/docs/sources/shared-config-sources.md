@@ -1,6 +1,8 @@
 # 共用配置與筆畫依賴
 
-兩套方案共用以下配置與資料, 來自官方 [Weasel 0.17.4](https://github.com/rime/weasel/releases/tag/0.17.4) 資料包. 它們支援預設配置、拼音規則、筆畫反查及字形轉換, 原始署名保留. `default.yaml` 的方案清單使用墨芯基底與日語, 並依序套用產品預設及個人覆寫. `luna_pinyin.schema.yaml` 和 `stroke.schema.yaml` 保留為內部查字依賴, 僅省略 `schema/name` 顯示欄位.
+墨芯本體的以下配置與資料來自官方 [Weasel 0.17.4](https://github.com/rime/weasel/releases/tag/0.17.4) 資料包. 它們支援預設配置、拼音規則、筆畫反查及字形轉換, 原始署名保留. `default.yaml` 的方案清單使用墨芯基底與日語, 並依序套用產品預設及個人覆寫. `luna_pinyin.schema.yaml` 和 `stroke.schema.yaml` 保留為內部查字依賴, 僅省略 `schema/name` 顯示欄位.
+
+官方小狼毫適配包沿用下表中的詞典與轉換資料. 其中 default.yaml, key_bindings.yaml, luna_pinyin.schema.yaml, stroke.schema.yaml 這四個檔案由小狼毫 0.18.0 提供, 此處的舊版雜湊只適用於墨芯本體.
 
 | 檔案 | SHA256 |
 | --- | --- |

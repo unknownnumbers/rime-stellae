@@ -93,6 +93,15 @@ patch:
     strict_spelling: true
   schema/name: 日
   key_binder/bindings/__append:
+    - {when: composing, accept: Lock+Up, send: Up}
+    - {when: composing, accept: Lock+Down, send: Down}
+    - {when: composing, accept: Lock+Page_Up, send: Page_Up}
+    - {when: composing, accept: Lock+Page_Down, send: Page_Down}
+    - {when: composing, accept: Lock+Home, send: Home}
+    - {when: composing, accept: Lock+End, send: End}
+    - {when: composing, accept: Lock+space, send: space}
+    - {when: composing, accept: Lock+Return, send: Return}
+    - {when: composing, accept: Lock+Escape, send: Escape}
     - { when: always, accept: Control+e, select: cn_stellae }
     - { when: has_menu, accept: comma, send: Up }
     - { when: has_menu, accept: period, send: Down }

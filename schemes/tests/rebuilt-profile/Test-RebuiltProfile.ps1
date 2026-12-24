@@ -25,7 +25,24 @@ foreach($privateRoot in @($env:APPDATA,$env:LOCALAPPDATA)|Where-Object {$_}){
 if((Contains-Path $user $out) -or (Contains-Path $out $user)){
   throw 'The generated profile and report directory must be separate trees.'
 }
-foreach($required in @('cn_stellae.schema.yaml','cn_stellae.custom.yaml','jp_stellae.schema.yaml','default.yaml','default.custom.yaml','rime.lua')){
+$shared=$user
+$requiredFiles=@('cn_stellae.schema.yaml','cn_stellae.custom.yaml','jp_stellae.schema.yaml','default.custom.yaml','rime.lua')
+if($Kind -eq 'official-weasel'){
+  # Prepare-ValidationEngines extracts the matching installer next to official-x64.
+  $shared=(Resolve-Path -LiteralPath (Join-Path (Split-Path (Split-Path $dll -Parent) -Parent) 'official-extracted/data')).ProviderPath
+  if((Contains-Path $user $shared) -or (Contains-Path $shared $user)){throw 'The official shared data must be separate.'}
+  foreach($hostFile in 'default.yaml','key_bindings.yaml','luna_pinyin.schema.yaml','stroke.schema.yaml','weasel.yaml'){
+    if((Test-Path -LiteralPath (Join-Path $user $hostFile)) -or !(Test-Path -LiteralPath (Join-Path $shared $hostFile) -PathType Leaf)){
+      throw ('Expected an unshadowed official host file: '+$hostFile)
+    }
+  }
+  $requiredFiles+='weasel.custom.yaml'
+  $converter=Get-Content -LiteralPath (Join-Path $user 'opencc/mdx_t2s.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+  foreach($stage in @($converter.segmentation)+$converter.conversion_chain){
+    if($stage.dict.type -eq 'group' -and $stage.dict.match_policy -cne 'short_circuit'){throw 'Missing MDX dictionary group policy.'}
+  }
+}else{$requiredFiles+='default.yaml'}
+foreach($required in $requiredFiles){
   if(-not (Test-Path -LiteralPath (Join-Path $user $required) -PathType Leaf)){
     throw ('The fresh generated profile is missing '+$required)
   }
@@ -105,14 +122,13 @@ Add-Type -TypeDefinition (($probe+"`n"+$extra).Replace('__RIME_ENGINE_DLL__',$dl
 $traits=[RimeProbe+Traits]::new()
 $traits.data_size=[Runtime.InteropServices.Marshal]::SizeOf($traits)-4
 $traits.min_log_level=1
-# All resource lookups use this source-generated profile. Installed data and
-# existing native indexes are deliberately absent from the traits paths.
-$values=@{shared_data_dir=$user;user_data_dir=$user;log_dir=$out;prebuilt_data_dir=$emptyPrebuilt;app_name='rime.synthetic_maintained_rebuild'}
+# Exclude live profiles and prebuilt indexes even when using stock Weasel data.
+$values=@{shared_data_dir=$shared;user_data_dir=$user;log_dir=$out;prebuilt_data_dir=$emptyPrebuilt;app_name='rime.synthetic_maintained_rebuild'}
 foreach($item in $values.GetEnumerator()){$traits.($item.Key)=[Runtime.InteropServices.Marshal]::StringToHGlobalAnsi($item.Value)}
 $checks=[Collections.Generic.List[object]]::new()
 $session=[UIntPtr]::Zero
 $initialized=$false
-$report=[ordered]@{Kind=$Kind;Passed=$false;SourcePath=$user;EngineSha256=(Get-FileHash -LiteralPath $dll).Hash.ToLowerInvariant();SourceFiles=$sourceRows.Count;InitialBuildAbsent=$true;InitialUserDataAbsent=$true;PrebuiltEmpty=$true;SharedDataIsGeneratedSource=$true;DeployPassed=$false;Checks=$checks}
+$report=[ordered]@{Kind=$Kind;Passed=$false;SourcePath=$user;EngineSha256=(Get-FileHash -LiteralPath $dll).Hash.ToLowerInvariant();SourceFiles=$sourceRows.Count;InitialBuildAbsent=$true;InitialUserDataAbsent=$true;PrebuiltEmpty=$true;SharedDataIsGeneratedSource=($shared -eq $user);DeployPassed=$false;Checks=$checks}
 function Record([string]$name,[bool]$passed,$evidence){
   $checks.Add([pscustomobject]@{Case=$name;Passed=$passed;Evidence=$evidence})
 }
@@ -332,6 +348,9 @@ try{
   Write-Host ('Starting fresh '+$Kind+' native workspace deployment from source.')
   $timer=[Diagnostics.Stopwatch]::StartNew()
   $report.DeployPassed=[bool][RimeProbe]::RimeDeployWorkspace()
+  if($Kind -eq 'official-weasel' -and ![RimeProbe]::RimeDeployConfigFile('weasel.yaml','config_version')){
+    throw 'Weasel frontend configuration failed to deploy.'
+  }
   $timer.Stop();$report.DeployMs=$timer.ElapsedMilliseconds
   Write-Host ('Fresh native deployment completed in '+$report.DeployMs+' ms. Running behavioral checks.')
   [RimeProbe]::RimeFinalize();$initialized=$false
@@ -356,6 +375,25 @@ try{
   Record 'main schema display name' ([regex]::IsMatch($compiled,'(?m)^  name: "?墨芯基底"?\r?$')) '墨芯基底'
   Record 'removed mixed schema dependency and configuration' (-not $compiled.Contains('mixed_full') -and -not $compiled.Contains('mixed_native:')) $null
   [RimeProbe]::RimeInitialize([ref]$traits);$initialized=$true
+  if($Kind -eq 'official-weasel'){
+    # Open-PC selects a scheme and sets options. Verify first launch before either action.
+    $frontend=[IO.File]::ReadAllText((Join-Path $build 'weasel.yaml'))
+    $session=[RimeProbe]::RimeCreateSession()
+    if($session -eq [UIntPtr]::Zero){throw 'No first session.'}
+    $report.FirstLaunch=[ordered]@{
+      Schema=(Current-Schema)
+      Simplified=[bool][RimeProbe]::RimeGetOption($session,'simplification')
+      Theme=([regex]::Match($frontend,'(?m)^  color_scheme: "?([^"\s]+)')).Groups[1].Value
+    }
+    Compose 'nihao'
+    $report.FirstLaunch.FirstCandidate=(Snapshot).Candidates[0]
+    $report.FirstLaunch.PageSize=[RebuildProbe]::PageSize($session)
+    $first=$report.FirstLaunch
+    if($first.Schema -cne 'cn_stellae' -or !$first.Simplified -or $first.Theme -cne 'reference_gray' -or
+       $first.FirstCandidate -cne '你好' -or $first.PageSize -ne 6){throw 'Incorrect Weasel first session. See proof.json.'}
+    [void][RimeProbe]::RimeDestroySession($session)
+    $session=[UIntPtr]::Zero
+  }
   Open-PC
   if($Kind -eq 'pc'){
     $japanese=[RimeProbe]::RimeCreateSession()

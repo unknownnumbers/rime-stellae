@@ -36,11 +36,22 @@
 
 ## 新裝
 
-下載官方方案 ZIP. 將 `FreshUserProfile/` 中的檔案放入專用的用戶資料夾, 使用官方前端重新部署並選擇 `cn_stellae`.
+安裝[官方小狼毫 0.18.0](https://github.com/rime/weasel/releases/tag/0.18.0). 打開小狼毫的空用戶資料夾, 將方案 ZIP 中 `FreshUserProfile/` 裡的全部內容複製進去. 確認 `default.custom.yaml` 直接位於用戶資料夾下, 然後執行一次重新部署.
+
+首次輸入預設使用墨芯基底 (`cn_stellae`), 簡體輸出, 灰色直排候選窗, 每頁 6 項. 輸入 `nihao`, 首選應為你好. 輸入 `zhongguo`, 首選應為中国. 按 `Ctrl+Shift+F` 可切換繁簡.
 
 ## 已有配置
 
 `payload/` 為方案檔案, `samples/` 為新裝範例. 先備份同名配置. 合併範例中的方案清單、Lua 入口及外觀設定, 保留既有其他方案與用戶詞庫. 不直接以範例覆蓋整個用戶資料夾.
+
+若曾安裝舊版適配包, 請檢查用戶資料夾下的 `default.yaml`、`key_bindings.yaml`、`luna_pinyin.schema.yaml` 和 `stroke.schema.yaml`. 只移除舊包原樣附帶的副本. 自訂內容先合併到相應的 `*.custom.yaml` 中. 保留小狼毫安裝目錄 `data/` 裡的原檔.
+
+將以下設定合併到 `default.custom.yaml`. 若已有 `patch:`, 將 `__include` 放在該節開頭, 其餘個人設定接在後面. 若已有自訂方案清單, 保留要用的方案並將 `cn_stellae` 排在首位.
+
+```yaml
+patch:
+  __include: stellae/defaults:/patch
+```
 
 保留既有的 `cn_stellae.custom.yaml` 和 `jp_stellae.custom.yaml`. 更新 `payload/` 後, 可對照 `samples/` 手動合併 `default.custom.yaml`、`weasel.custom.yaml` 的設定與 `rime.lua` 的查字及工具入口, 再重新部署. 編譯結果及既有學習資料由本機 Rime 管理.
 
