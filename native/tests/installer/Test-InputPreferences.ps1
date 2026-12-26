@@ -64,10 +64,15 @@ function Confirm-Preferences([string]$Label,[int]$Id,[string]$Script,[string]$Gl
 $baseline=Get-Snapshot 'before'
 Invoke-Tool $Installer @('/S','/group:fr-FR','/t','/glyph:HK') @(0,3010)
 Confirm-Preferences 'french' 0x040c TC HK
+# A subsequent silent update must reuse all three independent preferences.
+Invoke-Tool $Installer @('/S') @(0,3010)
+Confirm-Preferences 'upgrade' 0x040c TC HK
 Invoke-Tool $setup @('/s')
 Confirm-Preferences 'script' 0x040c SC HK
-Invoke-Tool $setup @('/glyph:TC')
-Confirm-Preferences 'glyph' 0x040c SC TC
+foreach($region in 'JP','KR','SC','TC'){
+  Invoke-Tool $setup @("/glyph:$region")
+  Confirm-Preferences "glyph-$region" 0x040c SC $region
+}
 Invoke-Tool $setup @('/group:zh-HK')
 Confirm-Preferences 'group' 0x0c04 SC TC
 Invoke-Tool $setup @('/group:no-such-locale') @(2)

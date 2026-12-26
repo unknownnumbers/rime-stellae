@@ -74,6 +74,8 @@ try{
   $old=Fetch 'previous-installer.exe' "$releaseBase/v$PreviousVersion/stellae-$PreviousVersion-installer.exe" $previous[0] $previous[1]
   Run $old @('/S') 'published predecessor installation'
   Stop-Frontend
+  $key='HKCU:/Software/RimeStellae'
+  $previousHant=Get-ItemPropertyValue -LiteralPath $key -Name Hant -ErrorAction SilentlyContinue
   $shared=Join-Path $program 'data'
   $oldPackage=Get-Content -LiteralPath (Join-Path $program 'package-manifest.json') -Raw|ConvertFrom-Json
   Check 'The actual published bundle is installed' ($oldPackage.bundleVersion -ceq $PreviousVersion)
@@ -140,6 +142,15 @@ out.write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8')
   Run $shell $beforeLearning 'predecessor genuine learning'
   Run $new @('/S') 'published bundle coverage upgrade'
   Stop-Frontend
+  $prefs=Get-ItemProperty -LiteralPath $key
+  if($null -ne $previousHant){
+    $group=if($previousHant){0x0c04}else{0x0804}
+    Check 'The original Windows group survives migration' ($prefs.InputLanguageId -eq $group)
+  }
+  Check 'Legacy Windows grouping does not request traditional output' ($prefs.OutputScript -ceq 'SC')
+  foreach($folder in @($program,"$env:WINDIR/System32","$env:WINDIR/SysWOW64")){
+    Check "TSF upgrade removes the legacy client in $folder" (@(Get-ChildItem -LiteralPath $folder -File -Filter 'stellae*.ime').Count -eq 0)
+  }
   Check 'Personal appearance bytes migrate exactly' ((Get-FileHash -LiteralPath (Join-Path $user 'stellae.custom.yaml')).Hash -ceq $appearanceBefore)
   Check 'The former appearance filename is archived' (-not (Test-Path -LiteralPath (Join-Path $user 'weasel.custom.yaml')))
   if($Configuration -ceq 'Personal'){

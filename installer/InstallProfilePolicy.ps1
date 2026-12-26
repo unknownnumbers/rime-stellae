@@ -29,11 +29,19 @@ function Get-DefaultTip {
   if($override){return [string]$override.InputMethodTip}
   return ''
 }
+# Windows NLS returns zh-HK, but the user language list expands the script
+# when a new group is saved. Use the list's spelling for the new entry and
+# compare both forms identically without changing any other input settings.
+function Get-ProfileLanguageTag([string]$Name) {
+  if($Name -match '^zh-(CN|SG)$'){return 'zh-Hans-'+$Matches[1]}
+  if($Name -match '^zh-(HK|TW|MO)$'){return 'zh-Hant-'+$Matches[1]}
+  return $Name
+}
 function Test-SameLanguageList($Wanted,$Actual) {
   if($Wanted.Count -ne $Actual.Count){return $false}
   for($index=0;$index -lt $Wanted.Count;$index++){
     $entry=$Wanted[$index];$other=$Actual[$index]
-    if($entry.LanguageTag -ne $other.LanguageTag -or
+    if((Get-ProfileLanguageTag $entry.LanguageTag) -ne (Get-ProfileLanguageTag $other.LanguageTag) -or
        ($entry.InputMethodTips -join ';') -ne ($other.InputMethodTips -join ';') -or
        $entry.Spellchecking -ne $other.Spellchecking -or $entry.Handwriting -ne $other.Handwriting){return $false}
   }
@@ -78,12 +86,7 @@ if($Group){
 }
 if(-not $Group -or $id -in @(0,127,4096)){throw 'Select a Windows language with a distinct LANGID'}
 $lang=$id.ToString('X4')
-# Windows may expand a language tag (zh-HK -> zh-Hant-HK) for the list.
-$requested=New-WinUserLanguageList $Group
-$tag=$requested[0].LanguageTag
-$aliases=@($Group,$tag)
-if($Group -match '^zh-(CN|SG)$'){$aliases+='zh-Hans-'+$Matches[1]}
-if($Group -match '^zh-(HK|TW|MO)$'){$aliases+='zh-Hant-'+$Matches[1]}
+$tag=Get-ProfileLanguageTag $Group
 $selected=$lang+':'+$ownClass+$ownProfile
 $before=$state.Before
 $desired=New-WinUserLanguageList 'en-US'
@@ -93,7 +96,7 @@ foreach($row in @($before.Languages)) {
   $entryList=New-WinUserLanguageList $row.LanguageTag
   $entry=$entryList[0]
   $entry.InputMethodTips.Clear()
-  $targetGroup=$entry.LanguageTag -in $aliases -and $null -eq $target
+  $targetGroup=(Get-ProfileLanguageTag $entry.LanguageTag) -eq $tag -and $null -eq $target
   if($targetGroup){$target=$entry}
   foreach($tip in $row.Tips){
     if($tip -notmatch [regex]::Escape($ownClass) -and $tip -notin $state.LegacyTips){$entry.InputMethodTips.Add([string]$tip)}
@@ -195,5 +198,13 @@ $actual=@($after.Enabled.Id)
 $missing=@($expected|Where-Object {$_ -notin $actual})
 $extra=@($actual|Where-Object {$_ -notin $expected})
 if($missing.Count -or $extra.Count){throw "Input profiles differ. Missing=[$($missing -join ', ')] Extra=[$($extra -join ', ')]"}
-if(-not (Test-SameLanguageList $desired (Get-WinUserLanguageList))){throw 'Windows language options or input group placement were not retained'}
+$saved=Get-WinUserLanguageList
+if(-not (Test-SameLanguageList $desired $saved)){
+  if($env:GITHUB_ACTIONS -eq 'true' -and $env:STELLAE_INSTALLER_POLICY_TRACE -eq '1'){
+    $folder=Join-Path $env:GITHUB_WORKSPACE 'policy-diagnostics'
+    $null=New-Item -ItemType Directory -Path $folder -Force
+    [ordered]@{Wanted=$desired;Actual=$saved}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $folder 'language-lists.json') -Encoding UTF8
+  }
+  throw 'Windows language options or input group placement were not retained'
+}
 [ordered]@{Passed=$true;SelectedTip=$selected;DisabledNewLayouts=$disabled;After=$after}|ConvertTo-Json -Depth 12|Set-Content -LiteralPath ($StateFile+'.result.json') -Encoding UTF8

@@ -526,7 +526,8 @@ def preview_and_cancel(installation, profile, initial_font, report, evidence):
                         f'Font size {control} did not repaint both samples')
                 last = current
             for family in ('Microsoft YaHei', 'Noto Sans CJK SC',
-                           'Noto Sans CJK TC', 'Noto Sans CJK HK'):
+                           'Noto Sans CJK TC', 'Noto Sans CJK JP',
+                           'Noto Sans CJK KR', 'Noto Sans CJK HK'):
                 settings.select_font_by_keyboard(appearance, combo, font_item(items, family))
             settings.edit_color(appearance, (43, 75, 109))
             customized = settings.capture(appearance)
@@ -618,8 +619,8 @@ def apply_through_settings(installation, profile, initial_font, replacement_font
             report['nativeSettingsFontControlVisible'] = True
             report['nativeSettingsFontControlEnabled'] = True
             items = settings.combo_items(combo)
-            require(all(f'Noto Sans CJK {style}' in items for style in ('SC', 'TC', 'HK')),
-                    'The native appearance settings did not offer all three installed families')
+            require(all(f'Noto Sans CJK {style}' in items for style in ('SC', 'TC', 'HK', 'JP', 'KR')),
+                    'The native appearance settings did not offer all five regional families')
             current = settings.send(combo, CB_GETCURSEL)
             require(0 <= current < len(items) and current == font_item(items, initial_font),
                     'The native appearance settings did not display the current candidate font')

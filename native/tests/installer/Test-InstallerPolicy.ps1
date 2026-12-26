@@ -41,8 +41,7 @@ function Run([string]$File,[string]$Arguments,[string]$Stage){
     if($p.ExitCode -notin @(0,3010)){throw "Process failed: $Stage / $($p.ExitCode)"}
     if($isStellae){
       $after=Read-ProfileSnapshot "$Stage-after"
-      $hant=[int](Reg CurrentUser Registry32 $stellaeKey 'Hant')
-      $policy=Compare-ProfileSnapshot $before $after $hant $Stage
+      $policy=Compare-ProfileSnapshot $before $after $Stage
       $report.ProfileSnapshots.Add($policy)
       if(-not $policy.Passed){$report.ProfilePolicyPassed=$false}
       if(-not $ObserveOnly){Check "$Stage profile additions and preservation" $policy.Passed $policy}
@@ -58,8 +57,9 @@ function Read-ProfileSnapshot([string]$Stage){
   if($LASTEXITCODE){throw "Native Windows profile snapshot failed: $Stage"}
   return Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
 }
-function Compare-ProfileSnapshot($Before,$After,[int]$Hant,[string]$Stage){
-  $selected=('{0}:{1}{2}' -f $(if($Hant){'0C04'}else{'0804'}),$clsid,$profile).ToUpperInvariant()
+function Compare-ProfileSnapshot($Before,$After,[string]$Stage){
+  # This scenario changes output only. Every step must keep the default HK group.
+  $selected=('0C04:{0}{1}' -f $clsid,$profile).ToUpperInvariant()
   $foreignNative=@($Before.Enabled | Where-Object {$_.Id -notmatch [regex]::Escape($clsid)} | ForEach-Object {$_.Id.ToUpperInvariant()} | Sort-Object -Unique)
   $expected=@($foreignNative)+@($selected)
   $native=@($After.Enabled | ForEach-Object {$_.Id.ToUpperInvariant()} | Sort-Object -Unique)
@@ -76,7 +76,7 @@ function Compare-ProfileSnapshot($Before,$After,[int]$Hant,[string]$Stage){
       }
     }
   })
-  $targetTags=if($Hant){@('zh-Hant-HK','zh-HK')}else{@('zh-Hans-CN','zh-CN')}
+  $targetTags=@('zh-Hant-HK','zh-HK')
   $group=@($After.Languages | Where-Object {$_.LanguageTag -in $targetTags -and $selected -in $_.Tips})
   return [ordered]@{
     Stage=$Stage;SelectedTip=$selected

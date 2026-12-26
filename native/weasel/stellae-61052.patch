@@ -1657,7 +1657,7 @@ index 9a07343..76c3f16 100644
  }
  
 diff --git a/WeaselDeployer/Configurator.cpp b/WeaselDeployer/Configurator.cpp
-index 15023226746b715a55935d8d043762348b3acc42..c881020c092f167f795db04024b4bf58e371bfb8 100644
+index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032c96a6993 100644
 --- a/WeaselDeployer/Configurator.cpp
 +++ b/WeaselDeployer/Configurator.cpp
 @@ -1,4 +1,5 @@
@@ -1738,7 +1738,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c881020c092f167f795db04024b4bf58
      return 1;
    }
    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-@@ -134,17 +146,18 @@ int Configurator::UpdateWorkspace(bool report_errors) {
+@@ -134,17 +146,23 @@ int Configurator::UpdateWorkspace(bool report_errors) {
  
    weasel::Client client;
    if (client.Connect()) {
@@ -1753,19 +1753,23 @@ index 15023226746b715a55935d8d043762348b3acc42..c881020c092f167f795db04024b4bf58
 -    rime->deploy();
 -    // initialize weasel config
 -    rime->deploy_config_file("weasel.yaml", "config_version");
--  }
 +  RimeApi* rime = rime_get_api();
 +  // A script switch changes only the compiled Chinese config. Leave
 +  // dictionary indexes and Japanese input resources untouched.
-+  const bool ready = preferences_only
-+      ? rime->deploy_config_file("cn_stellae.schema.yaml", "schema/version")
-+      : rime->deploy();
++  bool ready = true;
++  if (!preferences_only) {
++    ready = rime->deploy();
++  } else if (std::filesystem::exists(WeaselSharedDataPath() / L"cn_stellae.schema.yaml") ||
++             std::filesystem::exists(WeaselUserDataPath() / L"cn_stellae.schema.yaml")) {
++    // A standalone frontend may not have the Chinese scheme installed yet.
++    ready = rime->deploy_config_file("cn_stellae.schema.yaml", "schema/version");
+   }
 +  const bool deployed = ready &&
 +      rime->deploy_config_file("stellae.yaml", "config_version");
  
    CloseHandle(hMutex);  // should be closed before resuming service.
  
-@@ -152,13 +165,90 @@ int Configurator::UpdateWorkspace(bool report_errors) {
+@@ -152,13 +170,90 @@ int Configurator::UpdateWorkspace(bool report_errors) {
      LOG(INFO) << "Resuming service.";
      client.EndMaintenance();
    }
@@ -1859,7 +1863,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c881020c092f167f795db04024b4bf58
      return 1;
    }
    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-@@ -166,6 +256,7 @@ int Configurator::DictManagement() {
+@@ -166,6 +261,7 @@ int Configurator::DictManagement() {
      CloseHandle(hMutex);
      // MessageBox(NULL, L"正在執行另一項部署任務，請稍候再試。", L"【小狼毫】",
      // MB_OK | MB_ICONINFORMATION);
@@ -1867,7 +1871,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c881020c092f167f795db04024b4bf58
      MSG_BY_IDS(IDS_STR_DEPLOYING_WAIT, IDS_STR_WEASEL,
                 MB_OK | MB_ICONINFORMATION);
      return 1;
-@@ -173,7 +264,7 @@ int Configurator::DictManagement() {
+@@ -173,7 +269,7 @@ int Configurator::DictManagement() {
  
    weasel::Client client;
    if (client.Connect()) {
@@ -1876,7 +1880,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c881020c092f167f795db04024b4bf58
      client.StartMaintenance();
    }
  
-@@ -182,8 +273,13 @@ int Configurator::DictManagement() {
+@@ -182,8 +278,13 @@ int Configurator::DictManagement() {
      if (RIME_API_AVAILABLE(rime, run_task)) {
        rime->run_task("installation_update");  // setup user data sync dir
      }
@@ -1892,7 +1896,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c881020c092f167f795db04024b4bf58
    }
  
    CloseHandle(hMutex);  // should be closed before resuming service.
-@@ -192,13 +288,13 @@ int Configurator::DictManagement() {
+@@ -192,13 +293,13 @@ int Configurator::DictManagement() {
      LOG(INFO) << "Resuming service.";
      client.EndMaintenance();
    }
@@ -1909,7 +1913,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c881020c092f167f795db04024b4bf58
      return 1;
    }
    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-@@ -213,7 +309,7 @@ int Configurator::SyncUserData() {
+@@ -213,7 +314,7 @@ int Configurator::SyncUserData() {
  
    weasel::Client client;
    if (client.Connect()) {
@@ -2275,10 +2279,10 @@ index 587cbc714149302897dfebe179804fba7131f1bc..ce9aebe5c66575dc26ae28ecb9e3fcda
    if (ret == ERROR_SUCCESS) {
      WCHAR value[MAX_PATH];
 diff --git a/WeaselDeployer/UIStyleSettings.cpp b/WeaselDeployer/UIStyleSettings.cpp
-index 22e7380a70240b15fbf0406243d8daa5fc5b0064..8785fa4dc135f6441d9a32ac79109ea659942b81 100644
+index 22e7380a70240b15fbf0406243d8daa5fc5b0064..cb0ee8ada9feec145b65d1d870336b2c7319085e 100644
 --- a/WeaselDeployer/UIStyleSettings.cpp
 +++ b/WeaselDeployer/UIStyleSettings.cpp
-@@ -1,10 +1,47 @@
+@@ -1,10 +1,48 @@
  #include "stdafx.h"
  #include <WeaselUtility.h>
 +#include <StellaeStyle.h>
@@ -2292,7 +2296,8 @@ index 22e7380a70240b15fbf0406243d8daa5fc5b0064..8785fa4dc135f6441d9a32ac79109ea6
 +namespace {
 +
 +constexpr const char* kCandidateFontFamilies[] = {
-+    "Noto Sans CJK TC", "Noto Sans CJK HK", "Noto Sans CJK SC"};
++    "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK HK",
++    "Noto Sans CJK JP", "Noto Sans CJK KR"};
 +constexpr const char* kFaces[] = {
 +    "style/font_face", "style/label_font_face", "style/comment_font_face"};
 +constexpr const char* kPoints[] = {
@@ -2327,7 +2332,7 @@ index 22e7380a70240b15fbf0406243d8daa5fc5b0064..8785fa4dc135f6441d9a32ac79109ea6
  }
  
  bool UIStyleSettings::GetPresetColorSchemes(
-@@ -35,27 +72,12 @@ bool UIStyleSettings::GetPresetColorSchemes(
+@@ -35,27 +73,12 @@ bool UIStyleSettings::GetPresetColorSchemes(
        info.author = author;
      result->push_back(info);
    }
@@ -2358,7 +2363,7 @@ index 22e7380a70240b15fbf0406243d8daa5fc5b0064..8785fa4dc135f6441d9a32ac79109ea6
  }
  
  std::string UIStyleSettings::GetActiveColorScheme() {
-@@ -69,7 +91,139 @@ std::string UIStyleSettings::GetActiveColorScheme() {
+@@ -69,7 +92,139 @@ std::string UIStyleSettings::GetActiveColorScheme() {
  }
  
  bool UIStyleSettings::SelectColorScheme(const std::string& color_scheme_id) {

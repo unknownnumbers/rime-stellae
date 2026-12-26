@@ -143,7 +143,7 @@ try {
   Invoke-Installer $legacyPath $legacyArgs 'legacy-install'
   $expectedHant = if ($Profile -ceq 'SC') { 0 } else { 1 }
   Assert-Result ((Get-ItemPropertyValue -LiteralPath $productKey -Name Hant) -eq $expectedHant) `
-    'legacy installer created the expected output profile'
+    'legacy installer created the expected language and font preset'
   $legacyFonts = Get-RegisteredFonts
   Assert-Result ($legacyFonts.ContainsKey($legacyRegistryName) -and
     -not $legacyFonts.ContainsKey($registryName)) 'legacy installer registered the selected OTF'
@@ -177,8 +177,10 @@ patch:
   Assert-Collection $newFonts $manifest
   Assert-ProgramCleanup
   Assert-Preserved $preserved (Get-PreservedHashes $preservedPaths) 'upgrade'
-  Assert-Result ((Get-ItemPropertyValue -LiteralPath $productKey -Name Hant) -eq $expectedHant) `
-    'existing output profile retained on upgrade'
+  $settings = Get-ItemProperty -LiteralPath $productKey
+  $language = if ($expectedHant) { 0x0c04 } else { 0x0804 }
+  Assert-Result ($settings.InputLanguageId -eq $language -and $settings.GlyphRegion -ceq $Profile -and
+    $settings.OutputScript -ceq 'SC') 'legacy group and font retained independently from simplified output'
   Assert-Result ((Get-FileHash -LiteralPath (Join-Path $user 'stellae.custom.yaml') -Algorithm SHA256).Hash -ceq $appearanceHash -and -not (Test-Path -LiteralPath (Join-Path $user 'weasel.custom.yaml'))) 'legacy appearance file migrated byte-exactly'
   $preservedPaths+=@('stellae.custom.yaml')
   $preserved=Get-PreservedHashes $preservedPaths

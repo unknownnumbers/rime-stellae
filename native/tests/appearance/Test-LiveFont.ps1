@@ -122,7 +122,7 @@ try {
     throw 'Script and font must be selectable without changing the HK language group.'
   }
   $fonts = Get-Content -LiteralPath (Join-Path $program 'font-notices/font-manifest.json') -Raw | ConvertFrom-Json
-  $faceNames = @('Noto Sans CJK SC', 'Noto Sans CJK TC', 'Noto Sans CJK HK')
+  $faceNames = @('Noto Sans CJK SC', 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'Noto Sans CJK JP', 'Noto Sans CJK KR')
   if ($fonts.schemaVersion -ne 2 -or $fonts.files.Count -ne 1 -or
       $fonts.files[0].file -cne 'NotoSansCJK-Regular.ttc' -or
       @($faceNames | Where-Object { $_ -cnotin $fonts.files[0].families }).Count) {
