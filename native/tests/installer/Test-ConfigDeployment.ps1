@@ -72,6 +72,17 @@ try {
   Check ((Deploy-Appearance) -eq 1) 'corrected customization deployed'
   Check ([IO.File]::ReadAllText($file).Contains('theme: blue')) 'corrected customization applied'
 
+  # A user can save several preferences inside a single timestamp tick.
+  # Keep the same mtime on purpose, including the fractional second.
+  $custom=Join-Path $user 'stellae.custom.yaml'
+  $sameTime=[IO.File]::GetLastWriteTimeUtc($custom)
+  foreach($region in 'JP','KR','SC','TC','HK'){
+    [IO.File]::WriteAllText($custom,"patch:`n  style/font_face: Noto Sans CJK $region`n",[Text.UTF8Encoding]::new($false))
+    [IO.File]::SetLastWriteTimeUtc($custom,$sameTime)
+    Check ((Deploy-Appearance) -eq 1) "same timestamp deploy $region"
+    Check ([IO.File]::ReadAllText($file).Contains("Noto Sans CJK $region")) "last saved glyph $region"
+  }
+
   Write-Source $shared 'default.yaml' "config_version: '1'`nschema_list: []`n"
   Check ([RimeProbe]::RimeDeployWorkspace() -eq 1) 'valid empty workspace'
   $default = Join-Path $build 'default.yaml'

@@ -386,29 +386,6 @@ def configuration_snapshot(profile):
             for path in paths if path.is_file()}
 
 
-def next_configuration_second(profile, report, operation):
-    # Pinned librime's ConfigNeedsUpdate compares whole-second source mtimes.
-    # Keep this rapid synthetic sequence distinct under that upstream contract.
-    custom = profile / 'stellae.custom.yaml'
-    previous = custom.stat().st_mtime_ns // 1_000_000_000
-    delay = previous + 1.05 - time.time()
-    require(delay < 5, 'The fixture configuration timestamp is ahead of the runner clock')
-    if delay > 0:
-        time.sleep(delay)
-    ready = time.time_ns() // 1_000_000_000
-    require(ready > previous, 'The fixture did not cross the upstream timestamp boundary')
-    event = {'operation': operation, 'previousSourceSecond': previous, 'readySecond': ready}
-    report.setdefault('configurationClock', []).append(event)
-    return event
-
-
-def record_configuration_write(profile, event):
-    actual = (profile / 'stellae.custom.yaml').stat().st_mtime_ns // 1_000_000_000
-    event['writtenSourceSecond'] = actual
-    require(actual >= event['readySecond'] and actual > event['previousSourceSecond'],
-            'The fixture configuration write reused its previous cached timestamp')
-
-
 def compiled_themes(profile):
     import yaml
     config = yaml.safe_load((profile / 'build/stellae.yaml').read_text(encoding='utf-8-sig'))
@@ -582,11 +559,8 @@ def apply_independent_fonts(installation, profile, report, reset=False):
                 for control, value in ((FONT_SIZE, 17), (LABEL_SIZE, 11), (COMMENT_SIZE, 19)):
                     settings.set_size(appearance, control, value)
                 settings.edit_color(appearance, (43, 75, 109))
-            clock = next_configuration_second(profile, report, 'automatic size' if reset
-                                                else 'three independent faces and sizes')
             settings.accept(appearance)
             require(process.wait(timeout=90) == 0, 'Font settings did not apply')
-            record_configuration_write(profile, clock)
             cfg = yaml.safe_load((profile / 'build/stellae.yaml').read_text('utf-8-sig'))
             style = cfg['style']
             faces = [style[name + 'font_face'].split(',')[0] for name in ('', 'label_', 'comment_')]
@@ -628,11 +602,9 @@ def apply_through_settings(installation, profile, initial_font, replacement_font
             replacement = font_item(items, replacement_font)
             settings.select_font_by_keyboard(appearance, combo, replacement)
             report['nativeSettingsSelectionMethod'] = 'keyboard-home-down'
-            clock = next_configuration_second(profile, report, 'native font OK: ' + replacement_font)
             start = time.monotonic()
             settings.accept(appearance)
             require(process.wait(timeout=90) == 0, 'Native settings did not apply the replacement font')
-            record_configuration_write(profile, clock)
             report['applyMilliseconds'] = round((time.monotonic() - start) * 1000)
             report['nativeSettingsReplacementFont'] = replacement_font
         finally:
@@ -662,11 +634,9 @@ def apply_theme_through_settings(installation, profile, theme, report, preceding
             require(settings.send(combo, CB_GETCURSEL) == font_index,
                     'A theme-only selection changed the independent font choice')
             settings.verify_preview_layout(appearance, report)
-            clock = next_configuration_second(profile, report, 'native theme OK: ' + theme)
             start = time.monotonic()
             settings.accept(appearance)
             require(process.wait(timeout=90) == 0, 'The native theme selection did not apply')
-            record_configuration_write(profile, clock)
             report['applyMilliseconds'] = round((time.monotonic() - start) * 1000)
             compiled = yaml.safe_load((profile / 'build/stellae.yaml').read_text('utf-8-sig'))
             require(compiled['style']['color_scheme'] == theme,
@@ -699,15 +669,6 @@ def verify_custom_font_defaults(installation, profile, report):
     def style():
         return yaml.safe_load((profile / 'build/stellae.yaml').read_text(encoding='utf-8-sig'))['style']
 
-    def write_custom(content, operation):
-        clock = next_configuration_second(profile, report, operation)
-        custom.write_bytes(content)
-        atime = custom.stat().st_atime_ns
-        # Stay in the middle of the synthetic timestamp second. Conversion
-        # between filesystem/system clocks can straddle an exact boundary.
-        os.utime(custom, ns=(atime, clock['readySecond'] * 1_000_000_000 + 500_000_000))
-        record_configuration_write(profile, clock)
-
     def remove_baseline_dark():
         changed = []
         for directory in (installation / 'data', profile):
@@ -734,11 +695,8 @@ def verify_custom_font_defaults(installation, profile, report):
                         removed = True
                 if removed:
                     baseline_saved.append((path, raw, stat))
-                    clock = next_configuration_second(profile, report, 'remove fixture baseline dark: ' + filename)
                     path.write_text(yaml.safe_dump(baseline, allow_unicode=True, sort_keys=False),
                                     encoding='utf-8')
-                    os.utime(path, ns=(stat.st_atime_ns,
-                                      clock['readySecond'] * 1_000_000_000 + 500_000_000))
                     changed.append(('shared/' if directory == installation / 'data' else 'user/') + filename)
         require(changed, 'The absent dark-theme fixture removed no inherited baseline')
         report['absentDarkFixtureBaselineSources'] = changed
@@ -767,11 +725,8 @@ def verify_custom_font_defaults(installation, profile, report):
                     if selected == current:
                         selected = names.index(palettes['stellae_sakura']['name'])
                     settings.select_theme(appearance, themes, selected)
-                clock = next_configuration_second(
-                    profile, report, 'custom fixture Default OK' if default else 'unrelated theme OK')
                 settings.accept(appearance)
                 require(process.wait(timeout=90) == 0, 'The custom-font settings did not apply')
-                record_configuration_write(profile, clock)
             finally:
                 if process.poll() is None:
                     process.kill()
@@ -782,8 +737,7 @@ def verify_custom_font_defaults(installation, profile, report):
         patch['style/font_face'] = custom_stack
         patch['style/label_font_face'] = custom_stack
         patch['style/comment_font_face'] = 'Consolas'
-        write_custom(yaml.safe_dump(data, allow_unicode=True, sort_keys=False).encode('utf-8'),
-                     'write inherited fallback fixture')
+        custom.write_bytes(yaml.safe_dump(data, allow_unicode=True, sort_keys=False).encode('utf-8'))
         compile_appearance()
         require(style()['font_face'] == custom_stack, 'The synthetic fallback fixture did not load')
         configure(False)
@@ -802,8 +756,7 @@ def verify_custom_font_defaults(installation, profile, report):
         report['defaultClearedInheritedStackOnly'] = True
         distinct_label = 'Microsoft YaHei, Segoe UI'
         patch['style/label_font_face'] = distinct_label
-        write_custom(yaml.safe_dump(data, allow_unicode=True, sort_keys=False).encode('utf-8'),
-                     'write distinct fallback fixture')
+        custom.write_bytes(yaml.safe_dump(data, allow_unicode=True, sort_keys=False).encode('utf-8'))
         compile_appearance()
         configure(True)
         distinct = style()
@@ -813,8 +766,7 @@ def verify_custom_font_defaults(installation, profile, report):
                 'Default removed a distinct fallback stack sharing the same primary font')
         report['defaultPreservedDistinctSamePrimaryFallback'] = True
         patch['style/color_scheme_dark'] = CUSTOM_THEME
-        write_custom(yaml.safe_dump(data, allow_unicode=True, sort_keys=False).encode('utf-8'),
-                     'write distinct custom dark-theme fixture')
+        custom.write_bytes(yaml.safe_dump(data, allow_unicode=True, sort_keys=False).encode('utf-8'))
         compile_appearance()
         configure(False)
         require(style()['color_scheme_dark'] == CUSTOM_THEME,
@@ -825,8 +777,7 @@ def verify_custom_font_defaults(installation, profile, report):
         # persistent absence over a baseline that still defines this key.
         patch.pop('style/color_scheme_dark', None)
         remove_baseline_dark()
-        write_custom(yaml.safe_dump(data, allow_unicode=True, sort_keys=False).encode('utf-8'),
-                     'write absent dark-theme fixture')
+        custom.write_bytes(yaml.safe_dump(data, allow_unicode=True, sort_keys=False).encode('utf-8'))
         compile_appearance()
         require('color_scheme_dark' not in style(),
                 'The absent dark-theme fixture still has a compiled dark selection')
@@ -845,7 +796,7 @@ def verify_custom_font_defaults(installation, profile, report):
             os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
             require(path.read_bytes() == raw and path.stat().st_mtime_ns == stat.st_mtime_ns,
                     'A disposable fixture baseline did not restore exactly')
-        write_custom(original, 'restore original fixture configuration')
+        custom.write_bytes(original)
         compile_appearance()
 
 

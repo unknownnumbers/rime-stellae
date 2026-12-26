@@ -249,7 +249,7 @@ index 15cc513..eb849ba 100644
            size_t next_pos) { vertices.push_back(start_ + next_pos); },
        [&](SyllabifyTask* /*task*/, size_t /*depth*/) { vertices.pop_back(); }};
 diff --git a/src/rime/lever/deployment_tasks.cc b/src/rime/lever/deployment_tasks.cc
-index 4fe5bfd..76ad336 100644
+index 4fe5bfd..a0edf93 100644
 --- a/src/rime/lever/deployment_tasks.cc
 +++ b/src/rime/lever/deployment_tasks.cc
 @@ -174,7 +174,8 @@ bool WorkspaceUpdate::Run(Deployer* deployer) {
@@ -262,14 +262,54 @@ index 4fe5bfd..76ad336 100644
      // Deprecated: symbols.yaml is only used as source file
      // t.reset(new ConfigFileUpdate("symbols.yaml", "config_version"));
      // t->Run(deployer);
-@@ -495,6 +496,7 @@ bool ConfigFileUpdate::Run(Deployer* deployer) {
-       return false;
-     }
-     config.reset(Config::Require("config_builder")->Create(file_name_));
-+    return config != nullptr;
-   }
-   return true;
+@@ -428,7 +429,7 @@ bool SchemaUpdate::Run(Deployer* deployer) {
+   return result->failure == 0;
  }
+ 
+-ConfigFileUpdate::ConfigFileUpdate(TaskInitializer arg) {
++ConfigFileUpdate::ConfigFileUpdate(TaskInitializer arg) : explicit_request_(true) {
+   try {
+     auto p = std::any_cast<pair<string, string>>(arg);
+     file_name_ = p.first;
+@@ -488,15 +489,18 @@ bool ConfigFileUpdate::Run(Deployer* deployer) {
+     LOG(WARNING) << "deprecated user copy of '" << file_name_
+                  << "' is moved to " << trash;
+   }
+-  // build the config file if needs update
+-  the<Config> config(Config::Require("config")->Create(file_name_));
+-  if (ConfigNeedsUpdate(config.get())) {
+-    if (!MaybeCreateDirectory(deployer->staging_dir)) {
+-      return false;
+-    }
+-    config.reset(Config::Require("config_builder")->Create(file_name_));
++  // RimeDeployConfigFile explicitly asks us to rebuild one file. Two
++  // saves can have the same whole-second timestamp. Keep the timestamp
++  // shortcut for automatic workspace and schema scans only.
++  if (!explicit_request_) {
++    the<Config> config(Config::Require("config")->Create(file_name_));
++    if (!ConfigNeedsUpdate(config.get()))
++      return true;
+   }
+-  return true;
++  if (!MaybeCreateDirectory(deployer->staging_dir))
++    return false;
++  the<Config> result(Config::Require("config_builder")->Create(file_name_));
++  return result != nullptr;
+ }
+ 
+ bool PrebuildAllSchemas::Run(Deployer* deployer) {
+diff --git a/src/rime/lever/deployment_tasks.h b/src/rime/lever/deployment_tasks.h
+index 8a8785c..a784d1e 100644
+--- a/src/rime/lever/deployment_tasks.h
++++ b/src/rime/lever/deployment_tasks.h
+@@ -67,6 +67,7 @@ class ConfigFileUpdate : public DeploymentTask {
+  protected:
+   string file_name_;
+   string version_key_;
++  bool explicit_request_ = false;
+ };
+ 
+ // for installer
 diff --git a/src/rime/preedit_spacing.h b/src/rime/preedit_spacing.h
 new file mode 100644
 index 0000000..c3fbbe9

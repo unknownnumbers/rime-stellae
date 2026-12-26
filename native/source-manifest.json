@@ -83,7 +83,7 @@
     {
       "id": "coreN01",
       "path": "native/engine/librime-n01.patch",
-      "sha256": "a12812c7d70afbe8bd79a4843ab78b3c5a7df6a38fe6387f5b821777dd287609",
+      "sha256": "9879a2e449acf9186ebaa288c515944f258e8d5c2ae8084ab161330d48a3b07c",
       "source": "librime119"
     },
     {
@@ -268,7 +268,7 @@
   "tests": [
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
-      "sha256": "ea22e29c8efd6b72cbfc0831cd874deb3bb5c41ed58fc2d5d37d60086477a509",
+      "sha256": "799ced243f7b8ed0d4b7224e5d2c85bd08e54bd39e66cbe37832d1bc972eb600",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {

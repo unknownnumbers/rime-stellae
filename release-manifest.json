@@ -607,8 +607,8 @@
     },
     {
       "path": "native/engine/librime-n01.patch",
-      "bytes": 22175,
-      "sha256": "a12812c7d70afbe8bd79a4843ab78b3c5a7df6a38fe6387f5b821777dd287609"
+      "bytes": 23794,
+      "sha256": "9879a2e449acf9186ebaa288c515944f258e8d5c2ae8084ab161330d48a3b07c"
     },
     {
       "path": "native/engine/librime-r5-sdk.patch",
@@ -628,7 +628,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 19278,
-      "sha256": "a1fb6d848cee315feaee50ac3fe53cd7609053abf65a63ca05d3d8604671b90a"
+      "sha256": "087ffa64febd561b8d635c3c626753e11a306e75e7858e202e521f1abfb4f13d"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -642,8 +642,8 @@
     },
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
-      "bytes": 55481,
-      "sha256": "ea22e29c8efd6b72cbfc0831cd874deb3bb5c41ed58fc2d5d37d60086477a509"
+      "bytes": 52587,
+      "sha256": "799ced243f7b8ed0d4b7224e5d2c85bd08e54bd39e66cbe37832d1bc972eb600"
     },
     {
       "path": "native/tests/appearance/Test-LiveFont.ps1",
@@ -747,8 +747,8 @@
     },
     {
       "path": "native/tests/installer/Test-ConfigDeployment.ps1",
-      "bytes": 4521,
-      "sha256": "5be726642a6caceba9cb68ec37ff4e3703ea77548cd3a6f525762487c15e9ff1"
+      "bytes": 5165,
+      "sha256": "2008dce9472b89688806986dc4cf0272903ac0fa58952b42d2be5645bf5de8fd"
     },
     {
       "path": "native/tests/installer/Test-DlcNamespace.ps1",
