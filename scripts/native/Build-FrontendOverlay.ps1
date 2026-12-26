@@ -83,8 +83,11 @@ $library = Join-Path $source $configuration.libraryDirectory
 $null = New-Item -ItemType Directory -Path $library -Force
 Run 'lib.exe' @('/nologo',('/def:'+$definition),('/machine:'+$Architecture),('/out:'+(Join-Path $library 'rime.lib'))) $source 'import-library.log'
 }
+# Prepare-Sources already checks out the pinned librime submodule.
 foreach ($header in $inputs.apiHeaders) {
-    Copy-Item -LiteralPath (Download $header (Join-Path $cache 'api-headers')) -Destination (Join-Path $source ('include/'+$header.name))
+    $path = Join-Path $source ('librime/src/'+$header.name)
+    $null = Assert-NativeHash $path $header.sha256
+    Copy-Item -LiteralPath $path -Destination (Join-Path $source ('include/'+$header.name))
 }
 
 $boost = Get-NativeAsset 'boost' $cache

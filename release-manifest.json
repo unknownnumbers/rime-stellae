@@ -4317,8 +4317,8 @@
     },
     {
       "path": "scripts/native/Build-FrontendOverlay.ps1",
-      "bytes": 9021,
-      "sha256": "de7c911b4a3843424ed7efc77add771e98f660f14e481a16e9dcb3d367f3c1de"
+      "bytes": 9153,
+      "sha256": "fba1f0179c83173657d31e7348a08162733f7fe4c0c9b8b76fba121d923c3746"
     },
     {
       "path": "scripts/native/Build-ServerNotification.ps1",
