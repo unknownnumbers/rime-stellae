@@ -17,7 +17,7 @@ $hostExe = (Get-Process -Id $PID).Path
 if ($LASTEXITCODE) { throw 'N01 scheme checks failed' }
 $proof = Get-Content -LiteralPath (Join-Path $reports 'proof.json') -Raw | ConvertFrom-Json
 $count = @($proof.Checks).Count
-if (-not $proof.Passed -or $count -ne 192) { throw "Incomplete N01 scheme evidence ($count checks)" }
+if (-not $proof.Passed -or $count -lt 193) { throw "Incomplete N01 scheme evidence ($count checks)" }
 if ($env:GITHUB_ENV) { "STELLAE_N01_CHECKS=$count" >> $env:GITHUB_ENV }
 & $hostExe -NoProfile -File schemes/tests/schemes/Test-EnglishDlc.ps1 -Profile pc -EngineDll $Engine -OutputDirectory (Join-Path $WorkDirectory 'stellae-english-dlc')
 if ($LASTEXITCODE) { throw 'Stellae English DLC checks failed' }

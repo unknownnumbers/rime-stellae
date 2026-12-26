@@ -326,7 +326,8 @@ jobs:
           & $hostExe -NoProfile -ExecutionPolicy Bypass -File schemes/tests/rebuilt-profile/Test-RebuiltProfile.ps1 -Kind official-weasel -GeneratedProfile $official -EnginePath (Join-Path $runtime 'official-x64/rime.dll') -OutputPath (Join-Path $env:RUNNER_TEMP 'official-profile-tests')
           if($LASTEXITCODE){throw 'Official engine scheme checks failed'}
           $proof=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'official-profile-tests/proof.json') -Raw|ConvertFrom-Json
-          if(-not $proof.Passed -or @($proof.Checks).Count -ne 185){throw 'Official engine evidence is incomplete'}
+          $count = @($proof.Checks).Count
+          if (-not $proof.Passed -or $count -lt 186) { throw "Incomplete official scheme evidence ($count checks)" }
           & $hostExe -NoProfile -File schemes/tests/schemes/Test-EnglishDlc.ps1 -Profile official-weasel -EngineDll (Join-Path $runtime 'official-x64/rime.dll') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'official-english-dlc')
           if($LASTEXITCODE){throw 'Official English DLC checks failed'}
       - name: Install stock Weasel 0.18 and check the first session after one adapter deployment

@@ -14,7 +14,7 @@ Readings were checked against whole words and shorter expressions in context. Th
 
 The English core uses [SymSpell v6.7.3](https://github.com/wolfgarbe/SymSpell/blob/2ac2df1d01c99711162c4c38a191e522ed4b29c7/SymSpell/frequency_dictionary_en_82_765.txt), commit `2ac2df1d01c99711162c4c38a191e522ed4b29c7`. Its 82,834 input rows retain their original counts, apart from the recorded malformed source-spelling exclusion. The source combines Google Books Ngram and SCOWL. Exact historical corpus slices and the full upstream filtering pipeline are not reconstructed by this repository.
 
-Both profiles include the project names `墨芯` (`mo xin`) in the Chinese dictionary and `stellae` in the English vocabulary. Both entries have weight 1 and use the usual ranking and learning rules.
+Both profiles give `墨芯` (`mo xin`) an initial weight of 800 so it appears on the first page for `moxin` with an empty user dictionary. The English entry `stellae` keeps its initial weight of 1. Both entries follow the usual ranking and learning rules.
 
 English canonical forms and aliases are generated systematically from the complete fixed [Ice extension source](https://github.com/iDvel/rime-ice/blob/da1fbe602e38f26db846fa10120ee64c2b0324c0/en_dicts/en_ext.dict.yaml). The existing spelling algebra handles digits and symbols. Native word identities remain shared between aliases and core words when applicable.
 
