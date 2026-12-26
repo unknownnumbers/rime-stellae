@@ -51,19 +51,36 @@ end
 
 -- Stock librime puts the caret at the end of a whole-segment preedit.
 -- Show the right-hand spelling as a prompt without changing commit spans.
-local function stock_caret(ctx, seg, candidate, raw)
-  local caret = ctx.caret_pos
-  if candidate._end ~= #raw then return end
+local function stock_caret(ctx, seg, candidate, env)
+  local raw, caret, last = ctx.input, ctx.caret_pos, candidate._end
   if seg.prompt ~= '' and raw:sub(-#seg.prompt) ~= seg.prompt then return end
-  local split = caret > seg.start and caret or #raw
+  local split = caret > seg.start and math.min(caret, last) or last
   candidate:get_genuine().preedit = raw:sub(seg.start + 1, split)
-  seg.prompt = raw:sub(split + 1)
+  seg.prompt = raw:sub(split + 1, last)
+  -- A partial Japanese match leaves a literal tail. Let Rime append it
+  -- after the caret, then restore the full spelling before commit or edit.
+  local active = math.max(caret, last)
+  if active < #raw and env.query_info_jp then
+    env.whole_query = raw
+    seg._end = active
+    ctx.composition:toSegmentation().input = raw:sub(1, active)
+  end
+end
+
+local function restore_query(ctx, env)
+  local raw = env.whole_query
+  env.whole_query = nil
+  if not raw or ctx.composition:empty() then return end
+  ctx.composition:toSegmentation().input = raw
+  local seg = ctx.composition:back()
+  seg._end, seg.prompt = #raw, ''
 end
 
 -- A grouped slot runs before Rime recomposes. At this point the menu
 -- already has the newly highlighted row, even for a mouse/page action.
 local function before_lookup(ctx, env)
   env.row = nil
+  if env.whole_query then restore_query(ctx, env) end
   if ctx.composition:empty() then return end
   local seg = ctx.composition:back()
   if seg.selected_index == 0 or seg:has_tag('stellae_bracket') then return end
@@ -83,7 +100,7 @@ local function after_lookup(ctx, env)
     local candidate = seg.menu:get_candidate_at(row.index)
     if candidate and candidate.text == row.text then seg.selected_index = row.index end
   end
-  if M.stock_preedit then stock_caret(ctx, seg, seg:get_selected_candidate(), ctx.input) end
+  if M.stock_preedit then stock_caret(ctx, seg, seg:get_selected_candidate(), env) end
 end
 
 function M.init(env)
@@ -93,6 +110,11 @@ function M.init(env)
   if schema.schema_id == 'jp_stellae' or schema.config:get_bool('query_info/japanese_v') then
     env.query_info_jp = require('jp.jp_v')
   end
+  if M.stock_preedit and env.query_info_jp then
+    local function restore(ctx) restore_query(ctx, env) end
+    env.before_select = env.engine.context.select_notifier:connect(restore, 0)
+    env.before_commit = env.engine.context.commit_notifier:connect(restore, 0)
+  end
   local updates = env.engine.context.update_notifier
   env.before_lookup = updates:connect(function(ctx) before_lookup(ctx, env) end, 0)
   env.after_lookup = updates:connect(function(ctx) after_lookup(ctx, env) end)
@@ -101,6 +123,8 @@ end
 function M.fini(env)
   env.before_lookup:disconnect()
   env.after_lookup:disconnect()
+  if env.before_select then env.before_select:disconnect() end
+  if env.before_commit then env.before_commit:disconnect() end
   env.query_info_jp = nil
 end
 

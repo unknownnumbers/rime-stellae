@@ -77,7 +77,7 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "b9b776ddd6dca7112561c46b6e1cbd3e8b669a8c1214c3363d0147d2702eb79a",
+      "sha256": "757d8868554365cd1498889544f560f753906c4c2599f46b6d00eb22815b2988",
       "source": "weasel"
     },
     {
@@ -271,7 +271,7 @@
   "tests": [
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
-      "sha256": "c445a6c500a98e79c5652359bfdce44560a1ddc780f3a166472a8c37a73ce17b",
+      "sha256": "9ab92709ace34ed93fedc86043867ce06b40741b89d7f6ac8faaaf9cde94e5cc",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -341,7 +341,7 @@
     },
     {
       "path": "native/tests/installer/Test-PublicUpgrade.ps1",
-      "sha256": "2a350ebc371de533f829aa08c2257e74954dfceaebce84d0ecf075f48cfdef38",
+      "sha256": "f7ad881a3740269e7bf06a38fc195ede07d82a82626a22999303991bb42a2cbf",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {

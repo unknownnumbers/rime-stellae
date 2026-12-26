@@ -153,7 +153,7 @@ function Snapshot {
 }
 # Exercise real navigation and the public caret API. Compare the ordered menu
 # as well as the absolute index because the frontends use different page sizes.
-function Test-LookupNavigation([string]$raw,[string]$marker,[string]$target=''){
+function Test-LookupNavigation([string]$raw,[string]$marker,[string]$target='',[int]$leftStop=($raw.Length+$marker.Length-1)){
   Compose $raw
   $size=[RebuildProbe]::PageSize($session)
   $initial=[RimeProbe]::Snapshot($session,32)
@@ -181,11 +181,11 @@ function Test-LookupNavigation([string]$raw,[string]$marker,[string]$target=''){
   $reading=Check-Position $shown $index $shown.Length
   if($marker -and ($plain -ceq $reading -or !$reading)){throw "Missing reading toggle for $shown"}
   [void](Press 0xff51)
-  if((Check-Position $shown $index ($shown.Length-1)) -cne $reading){throw "Lost reading before $marker"}
+  if((Check-Position $shown $index $leftStop) -cne $reading){throw "Lost reading before $marker"}
   [void](Press 0xff56)
-  [void](Check-Position $shown ($index+$size) ($shown.Length-1))
+  [void](Check-Position $shown ($index+$size) $leftStop)
   [void](Press 0xff55)
-  [void](Check-Position $shown $index ($shown.Length-1))
+  [void](Check-Position $shown $index $leftStop)
   foreach($position in 0,1,3,$shown.Length){
     [RimeProbe]::SetCaret($session,$position)
     if((Check-Position $shown $index $position) -cne $reading){throw "Caret changed reading for $shown"}
@@ -816,6 +816,27 @@ try{
   Test-LookupNavigation 'vVshi' 'v'
   Test-LookupNavigation 'vVshi' 'V'
   foreach($spelling in 'vshi','qkan','qQkan'){Test-LookupNavigation $spelling ''}
+  # Left returns to the last matched syllable before the unmatched ZZ.
+  Test-LookupNavigation 'qQkanZZ' '' -leftStop 5
+  $partialCommits=foreach($mode in 'select','direct'){
+    Compose 'qQtaberuZZ'
+    foreach($position in 9,3){
+      [RimeProbe]::SetCaret($session,$position)
+      $view=[RimeProbe]::Snapshot($session,1)
+      if($view.Cursor -ne $position -or $view.Preedit -cne 'qQtaberuZZ' -or $view.Candidates[0] -cne '食べる'){
+        throw 'The partial Japanese lookup moved the caret or dropped its tail.'
+      }
+    }
+    if($mode -eq 'select'){
+      [void](Press 0x20)
+      if([RimeProbe]::ReadCommit($session)){throw 'The partial match was committed too early.'}
+      [void](Press 0xff0d)
+    }else{
+      [void][RimeProbe]::RimeCommitComposition($session)
+    }
+    [RimeProbe]::ReadCommit($session)
+  }
+  Record 'Partial Japanese selections preserve the unmatched tail' (($partialCommits -join '|') -ceq '食べるZZ|食べるZZ') $partialCommits
   Test-CapsDraft 'Japanese' 'KA'
   Compose 'vwo'
   $pageSize=[RebuildProbe]::PageSize($session)

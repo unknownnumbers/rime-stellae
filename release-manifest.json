@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 38372,
-      "sha256": "05a486b0b62b134522f29f21b5cafbdab82b73552322da32f53946bab90c627b"
+      "bytes": 38436,
+      "sha256": "07a1e18e0cb762cf15192b31351533d3e31a0a253c11ebd7c9a933e4f7d79792"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 7310,
-      "sha256": "a9fadec8839835e2d4a5bb2af0b6f1ae7618f85819194a4e5c60d63d0833f7c1"
+      "sha256": "2d6590d1209e9475aef9557b5311200340ad32539322a4aab4877b5636559c7e"
     },
     {
       "path": "installer/bundle.nsi",
@@ -618,7 +618,7 @@
     {
       "path": "native/frontend-source-files.json",
       "bytes": 24005,
-      "sha256": "cdff871412fc054a8d256b642ef4b6ba624e1973f72e0c4353fff1ef1a76f0fe"
+      "sha256": "02c74061fef2e57ae0b51376eab9c087ae30c476a6242e538222256d08d49fb7"
     },
     {
       "path": "native/notification-inputs.json",
@@ -628,7 +628,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 18652,
-      "sha256": "d50e7f4b95d26f642c9e4813f314b026b278c57bcf9985a48af4082341828186"
+      "sha256": "26f84dd71132c01d0ad0e7a0dd7ed1786b7132e7fca0c2e5122fed53f951c53b"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -642,8 +642,8 @@
     },
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
-      "bytes": 54510,
-      "sha256": "c445a6c500a98e79c5652359bfdce44560a1ddc780f3a166472a8c37a73ce17b"
+      "bytes": 55204,
+      "sha256": "9ab92709ace34ed93fedc86043867ce06b40741b89d7f6ac8faaaf9cde94e5cc"
     },
     {
       "path": "native/tests/appearance/Test-LiveFont.ps1",
@@ -777,8 +777,8 @@
     },
     {
       "path": "native/tests/installer/Test-PublicUpgrade.ps1",
-      "bytes": 14850,
-      "sha256": "2a350ebc371de533f829aa08c2257e74954dfceaebce84d0ecf075f48cfdef38"
+      "bytes": 15009,
+      "sha256": "f7ad881a3740269e7bf06a38fc195ede07d82a82626a22999303991bb42a2cbf"
     },
     {
       "path": "native/tests/installer/Test-PublicUpgradeLearning.ps1",
@@ -962,8 +962,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1154238,
-      "sha256": "b9b776ddd6dca7112561c46b6e1cbd3e8b669a8c1214c3363d0147d2702eb79a"
+      "bytes": 1154846,
+      "sha256": "757d8868554365cd1498889544f560f753906c4c2599f46b6d00eb22815b2988"
     },
     {
       "path": "schemes/.gitattributes",
@@ -1492,8 +1492,8 @@
     },
     {
       "path": "schemes/config/official-weasel/lua/tools/query_info_submit.lua",
-      "bytes": 8288,
-      "sha256": "754019848bac7902b8c292d2f02709cd5f6634bbe5e588217126082f1a53af78"
+      "bytes": 9373,
+      "sha256": "256ffdbd116d98081c5753d590128454626c8b391e424c87233db4f6cde18ba8"
     },
     {
       "path": "schemes/config/official-weasel/lua/tools/tool_calculator.lua",
@@ -1658,7 +1658,7 @@
     {
       "path": "schemes/config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "8cead93981ab1bee4dbe921e0e4209a53053e9effda26a1bc6d74cd39b52a88b"
+      "sha256": "6ec0d6cd54388a7a17207e8cd3e543138133ea240a1817c38c975d8d5560f3db"
     },
     {
       "path": "schemes/config/official-weasel/project_radical.dict.yaml",
@@ -2028,7 +2028,7 @@
     {
       "path": "schemes/config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "e7fb7cdd7b39f1d15a05d2293f265aa7f37b8d1e05bff66c72ee77d9a011dbea"
+      "sha256": "d3b2425abab844664296ed8a40c7847e9f1709d27771aceaaf06e7a42d44bf8f"
     },
     {
       "path": "schemes/config/pc/default.custom.yaml",
@@ -2502,8 +2502,8 @@
     },
     {
       "path": "schemes/config/pc/lua/tools/query_info_submit.lua",
-      "bytes": 8288,
-      "sha256": "754019848bac7902b8c292d2f02709cd5f6634bbe5e588217126082f1a53af78"
+      "bytes": 9373,
+      "sha256": "256ffdbd116d98081c5753d590128454626c8b391e424c87233db4f6cde18ba8"
     },
     {
       "path": "schemes/config/pc/lua/tools/tool_calculator.lua",
@@ -3908,7 +3908,7 @@
     {
       "path": "schemes/release-manifest.json",
       "bytes": 116495,
-      "sha256": "263dde2c6c8ebe1ae8e7d6a8fb84e79606c2c3d3ba2a9dff200a4be7600b9055"
+      "sha256": "c90c30f1eaf9e38dcb78058e2dde895a5c7f3a7e0ef9a4a3625139feb99071ca"
     },
     {
       "path": "schemes/scripts/build_dlc.py",
@@ -4172,8 +4172,8 @@
     },
     {
       "path": "schemes/tests/rebuilt-profile/Test-RebuiltProfile.ps1",
-      "bytes": 54470,
-      "sha256": "73ae5d12c1019c7702ef10fdc4738b6b020d73cbac7120b5f02ecafb8f4a9ee9"
+      "bytes": 55463,
+      "sha256": "d76e9f846e7c2160b893166f667773054262c79af724b2151da1544199013972"
     },
     {
       "path": "schemes/tests/schemes/Check-ChineseDlcTables.py",

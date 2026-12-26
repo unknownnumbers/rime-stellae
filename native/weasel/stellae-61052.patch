@@ -2378,10 +2378,10 @@ index f229eecb3e03de91bca682f82aa4c7ac25d8258a..862e9f39c6ebe9cdae638096dde71808
 +  std::array<std::string, 3> stacks_;
  };
 diff --git a/WeaselDeployer/UIStyleSettingsDialog.cpp b/WeaselDeployer/UIStyleSettingsDialog.cpp
-index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bce0bd2b6c 100644
+index b00e82de96f97cabeecd35e9f2c7e03a84c46503..73c96066575c74fb37b137fc034f5445a199e5ed 100644
 --- a/WeaselDeployer/UIStyleSettingsDialog.cpp
 +++ b/WeaselDeployer/UIStyleSettingsDialog.cpp
-@@ -1,79 +1,300 @@
+@@ -1,79 +1,312 @@
  #include "stdafx.h"
  #include "UIStyleSettingsDialog.h"
 -#include "UIStyleSettings.h"
@@ -2469,7 +2469,10 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bc
 +  } else {
 +    add(L"\u896c", L" (bai3/4 / bei1)");
 +    add(L"\u889a", L" (bo1 / fu2)");
-+  }
+   }
+-  if (active_index >= 0) {
+-    color_schemes_.SetCurSel(active_index);
+-    Preview(active_index);
 +}
 +
 +}  // namespace
@@ -2481,10 +2484,7 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bc
 +    if (!face.empty() &&
 +        std::find(families_.begin(), families_.end(), face) == families_.end())
 +      families_.insert(families_.begin(), face);
-   }
--  if (active_index >= 0) {
--    color_schemes_.SetCurSel(active_index);
--    Preview(active_index);
++  }
 +  families_.insert(families_.begin(), "");
 +  const int ids[] = {IDC_SELECT_FONT, IDC_LABEL_FONT, IDC_COMMENT_FONT};
 +  for (int i = 0; i < 3; ++i) {
@@ -2547,6 +2547,18 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bc
 +  const auto active = settings_->GetActiveColorScheme();
 +  settings_->LoadBaseStyle(samples_[0]);
 +  base_ = samples_[0].style();
++  // The compiled global style still contains the old manual size until OK.
++  // Resolve Auto from the two schemas once, independently of that override.
++  auto api = rime_get_api();
++  for (int i = 0; i < 2; ++i) {
++    RimeConfig schema = {};
++    if (api->schema_open(i ? "jp_stellae" : "cn_stellae", &schema)) {
++      api->config_get_int(&schema, i ? "style/comment_font_point"
++                                     : "style/mode_layout/off/comment_font_point",
++                          &auto_comment_size_[i]);
++      api->config_close(&schema);
++    }
++  }
 +  for (const auto& preset : presets_) {
 +    int index = schemes_.AddString(u8tow(preset.name).c_str());
 +    if (preset.color_scheme_id == active) initial_theme_ = index;
@@ -2589,7 +2601,7 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bc
 +                          : weasel::UIStyle::LAYOUT_HORIZONTAL;
 +    style.candidate_spacing = i ? base_.candidate_spacing : 16;
 +    style.comment_font_point = fonts.point[2] < 0
-+        ? (i ? base_.comment_font_point : 12) : fonts.point[2];
++        ? auto_comment_size_[i] : fonts.point[2];
 +    samples_[i].style() = style;
 +    CWindow(GetDlgItem(i ? IDC_FONT_PREVIEW : IDC_PREVIEW)).Invalidate(FALSE);
 +  }
@@ -2682,6 +2694,11 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bc
 -  }
 +LRESULT UIStyleSettingsDialog::OnFont(WORD, WORD, HWND, BOOL&) {
 +  UpdatePreview();
++  return 0;
++}
++
++LRESULT UIStyleSettingsDialog::OnRevert(WORD, WORD, HWND, BOOL&) {
++  SelectInitialValues();
    return 0;
  }
  
@@ -2697,11 +2714,6 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bc
 -  image_.Load(acptow(file_path).c_str());
 -  if (!image_.IsNull()) {
 -    preview_.SetBitmap(image_);
-+LRESULT UIStyleSettingsDialog::OnRevert(WORD, WORD, HWND, BOOL&) {
-+  SelectInitialValues();
-+  return 0;
-+}
-+
 +bool UIStyleSettingsDialog::Save() {
 +  if (!settings_->SaveFonts(SelectedFonts())) return false;
 +  const int index = schemes_.GetCurSel();
@@ -2715,7 +2727,7 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bc
 +                                kSwatches[j].key, colors_[i][j]))
 +        return false;
 +    }
-   }
++  }
 +  return true;
 +}
 +
@@ -2723,7 +2735,7 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bc
 +  if (!Save()) {
 +    MSG_BY_IDS(IDS_STR_ERR_UNKNOWN, IDS_STR_WEASEL, MB_OK | MB_ICONEXCLAMATION);
 +    return 0;
-+  }
+   }
 +  EndDialog(IDOK);
 +  return 0;
 +}
@@ -2738,10 +2750,10 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bc
 +  return 0;
  }
 diff --git a/WeaselDeployer/UIStyleSettingsDialog.h b/WeaselDeployer/UIStyleSettingsDialog.h
-index e81aad77b5e2fdd662a7281e9bcf4a8677a0b9c8..e56c0cac6db4ad4f9c35030821f2228ef0e96013 100644
+index e81aad77b5e2fdd662a7281e9bcf4a8677a0b9c8..404f0f597d73f3d3350f57d773641d564b1506ae 100644
 --- a/WeaselDeployer/UIStyleSettingsDialog.h
 +++ b/WeaselDeployer/UIStyleSettingsDialog.h
-@@ -6,32 +6,54 @@
+@@ -6,32 +6,55 @@
  class UIStyleSettingsDialog : public CDialogImpl<UIStyleSettingsDialog> {
   public:
    enum { IDD = IDD_STYLE_SETTING };
@@ -2809,6 +2821,7 @@ index e81aad77b5e2fdd662a7281e9bcf4a8677a0b9c8..e56c0cac6db4ad4f9c35030821f2228e
 +  COLORREF custom_[16] = {};
 +  weasel::UI samples_[2];
 +  weasel::UIStyle base_;
++  int auto_comment_size_[2] = {12, 14};
 +  int initial_theme_ = -1;
 +  bool theme_changed_ = false;
  };

@@ -1,7 +1,7 @@
 {
   "format": "rymcp-official-profile-v2",
   "version": "2026.12.26.1",
-  "maintenance_source_manifest_sha256": "e7fb7cdd7b39f1d15a05d2293f265aa7f37b8d1e05bff66c72ee77d9a011dbea",
+  "maintenance_source_manifest_sha256": "d3b2425abab844664296ed8a40c7847e9f1709d27771aceaaf06e7a42d44bf8f",
   "files": [
     {
       "path": "JAPANESE.md",
@@ -490,8 +490,8 @@
     },
     {
       "path": "lua/tools/query_info_submit.lua",
-      "bytes": 8288,
-      "sha256": "754019848bac7902b8c292d2f02709cd5f6634bbe5e588217126082f1a53af78"
+      "bytes": 9373,
+      "sha256": "256ffdbd116d98081c5753d590128454626c8b391e424c87233db4f6cde18ba8"
     },
     {
       "path": "lua/tools/tool_calculator.lua",

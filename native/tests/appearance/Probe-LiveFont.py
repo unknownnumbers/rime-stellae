@@ -559,7 +559,17 @@ def apply_independent_fonts(installation, profile, report, reset=False):
             settings.accept(switcher)
             appearance, _ = settings.wait_for(FONT_COMBO)
             if reset:
+                bounds = settings.verify_preview_layout(appearance, report)
+                expected = {}
+                for control, size in ((PREVIEW, 12), (FONT_PREVIEW, 14)):
+                    settings.set_size(appearance, COMMENT_SIZE, size)
+                    expected[control] = settings.capture(appearance).crop(bounds[control]).tobytes()
                 settings.set_size(appearance, COMMENT_SIZE, 'auto')
+                automatic = settings.capture(appearance)
+                for control, pixels in expected.items():
+                    require(automatic.crop(bounds[control]).tobytes() == pixels,
+                            f'Auto size does not match the mode preview for {control}')
+                report['automaticPreviewPoints'] = [12, 14]
             else:
                 for control, family in ((LABEL_COMBO, 'Noto Sans CJK TC'),
                                         (COMMENT_COMBO, 'Noto Sans CJK SC')):
