@@ -402,6 +402,13 @@ jobs:
           Copy-Item -LiteralPath (Join-Path $release "stellae-$($spec.bundleVersion)-installer.exe") -Destination (Join-Path $out 'stellae-installer.exe')
           Copy-Item -LiteralPath (Join-Path $release 'payload-verification.json') -Destination $out
           Copy-Item -LiteralPath $testServer,(Join-Path $testRoot 'appearance-test-server-proof.json') -Destination $out
+          # Reuse the API headers already compiled into this frontend.
+          $archive=[IO.Compression.ZipFile]::OpenRead($sourceArchive)
+          try {
+            foreach($name in 'rime_api.h','rime_levers_api.h'){
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry("librime/src/$name"),(Join-Path $out $name))
+            }
+          } finally { $archive.Dispose() }
           $files=@(Get-ChildItem -LiteralPath $out -Recurse -File | Sort-Object FullName | ForEach-Object {
             @{path=[IO.Path]::GetRelativePath($out,$_.FullName).Replace('\','/'); sha256=(Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant()}
           })
@@ -641,14 +648,7 @@ jobs:
           ./native/tests/appearance/Test-LiveFont.ps1 -Installer (Join-Path $inputRoot 'stellae-installer.exe') -Profile $env:STELLAE_TEST_PROFILE -InstrumentedServer (Join-Path $inputRoot 'StellaeServer.AppearanceTrace.exe') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'appearance-evidence')
       - name: Verify dictionary labels and snapshot identity
         run: |
-          $headers=Join-Path $env:RUNNER_TEMP 'dictionary-api-headers'
-          $null=New-Item -ItemType Directory -Path $headers
-          $inputs=Get-Content -LiteralPath native/notification-inputs.json -Raw|ConvertFrom-Json
-          foreach($header in $inputs.apiHeaders){
-            $file=Join-Path $headers $header.name
-            Invoke-WebRequest -Uri $header.url -OutFile $file -TimeoutSec 60
-            if((Get-FileHash -LiteralPath $file).Hash -ine $header.sha256){throw 'Dictionary API header differs'}
-          }
+          $headers=Join-Path $env:RUNNER_TEMP 'appearance-test-input'
           $program=Join-Path $env:ProgramFiles 'RimeStellae'
           python native/tests/settings/Probe-DictionaryManager.py --engine (Join-Path $program 'rime.dll') --header (Join-Path $headers 'rime_api.h') --shared (Join-Path $program 'data') --user (Join-Path $env:RUNNER_TEMP 'dictionary-user') --deployer (Join-Path $program 'StellaeDeployer.exe') --report (Join-Path $env:RUNNER_TEMP 'appearance-evidence/dictionaries.json')
           if($LASTEXITCODE){throw 'Native dictionary manager checks failed'}

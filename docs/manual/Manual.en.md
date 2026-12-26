@@ -229,9 +229,9 @@ Choose the vocabulary you use. Poetry comes in two editions, and all four vocabu
 
 **Stellae Settings > Dictionary packs**
 
-1. Save the ZIPs locally and leave them compressed. Use **Choose ZIPs** to select one or more files. The center does not look for or download updates.
+1. Save the ZIPs locally and leave them compressed. Use **Choose ZIPs** to select one or more files.
 2. Check the packs you want. Poetry Mini and Standard share `stellae_dlc/poetry`. Choose one edition and compare its revision and entry count.
-3. Select **Apply changes**. To update, choose **Update via ZIP** and select a local file. To remove a pack, clear its checkbox. Stellae deploys the batch once after confirmation.
+3. Select **Apply changes**. To update, choose **Update...** and select a local file. To remove a pack, clear its checkbox. Stellae deploys the batch once after confirmation.
 
 The center preserves hand-edited files. If deployment fails, it tries to restore the previous packs and deploy them again. Use **User dictionaries** to import, export or restore learned entries separately.
 

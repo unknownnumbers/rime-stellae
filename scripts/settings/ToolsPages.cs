@@ -87,7 +87,8 @@ namespace Stellae.Settings
             });
             Card().Children.Add(Row(Description(T("详细外观", "詳細外觀", "Detailed appearance"),
                 T("在实际候选窗中预览中文和日文.", "在實際候選窗中預覽中文和日文.", "Preview Chinese and Japanese in the native candidate window.")), editor));
-            Report(T("预览使用本机配色", "預覽使用本機配色", "Showing local palette colors"));
+            var current = themes.FirstOrDefault(t => t[0] == active);
+            if (current != null) Report(current[1]);
         }
 
         private void NativeDialog(string command)
@@ -124,7 +125,7 @@ namespace Stellae.Settings
             var restore = Button("Restore", T("恢复...", "還原...", "Restore..."), () => DictionaryFile("restore", null));
             restore.Margin = new Thickness(9, 0, 0, 0);
             snapshots.Children.Add(backup); snapshots.Children.Add(restore);
-            copies.Children.Add(Row(Description(T("本地快照", "本機快照", "Local snapshots"),
+            copies.Children.Add(Row(Description(T("词典快照", "詞典快照", "Dictionary snapshots"),
                 T("从快照恢复时, 使用文件中的词典名称.", "從快照還原時, 依照檔案中的詞典名稱.", "Restore uses the dictionary name in the snapshot.")), snapshots));
             Action refresh = () => {
                 string name = selection.Text.Trim();
@@ -175,7 +176,7 @@ namespace Stellae.Settings
         {
             var initial = platform.Read();
             Card().Children.Add(Row(Description(T("输入方案", "輸入方案", "Input schemes"),
-                T("选择要启用的输入方案并调整顺序.", "選擇要啟用的輸入方案並調整順序.", "Choose and order the enabled input schemes.")),
+                T("勾选要启用的输入方案.", "勾選要啟用的輸入方案.", "Choose which input schemes to enable.")),
                 Button("Schemes", T("选择方案...", "選擇方案...", "Choose schemes..."), () => NativeDialog("/schemes"))));
 
             var folder = Card();
@@ -211,9 +212,7 @@ namespace Stellae.Settings
                         Report(T("部署完成", "部署完成", "Deployment complete"));
                     });
                 })));
-            body.Children.Add(Note(T("墨芯不会检查新版本或自动联网升级.", "墨芯不會檢查新版本或自動連線升級.",
-                "Stellae does not check online for updates or upgrade itself.")));
-            Footer("Manual", T("本地说明", "本機說明", "Local help"), () => {
+            Footer("Manual", T("使用说明", "使用說明", "Help"), () => {
                 Work("", delegate { Process.Start(new ProcessStartInfo(Path.Combine(Platform.Home, "README.txt")) { UseShellExecute = true }); return Task.FromResult(0); });
             });
             Report("");

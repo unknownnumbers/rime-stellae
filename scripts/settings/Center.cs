@@ -64,8 +64,7 @@ namespace Stellae.Settings
             status = Find<TextBlock>("Status");
             Find<TextBlock>("Brand").Text = T("墨芯", "墨芯", "Stellae");
             Find<TextBlock>("BrandNote").Text = T("设置中心", "設定中心", "Settings");
-            Find<TextBlock>("Privacy").Text = T("仅在本机处理", "僅在本機處理", "Local processing");
-            Find<TextBlock>("Version").Text = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            Find<TextBlock>("Version").Text = "Stellae " + Assembly.GetExecutingAssembly().GetName().Version;
             titles = new[] {
                 T("输入偏好", "輸入偏好", "Input preferences"),
                 T("外观与字体", "外觀與字型", "Appearance"),
@@ -76,9 +75,9 @@ namespace Stellae.Settings
             intros = new[] {
                 T("Windows 分组、默认输出和候选字形可以分别选择.", "Windows 分組、預設輸出和候選字形可以分別選擇.", "Choose the Windows language, default output and glyphs independently."),
                 T("选择主题预览候选窗. 可单独调整候选、序号和注释的字体.", "選擇主題預覽候選窗. 可分別調整候選、序號和註釋的字型.", "Preview a theme or fine-tune fonts for candidates, labels and comments."),
-                T("从本机 ZIP 安装或更新. 取消勾选可卸载, 不影响个人词典.", "從本機 ZIP 安裝或更新. 取消勾選可移除, 不影響個人詞典.", "Install or update from local ZIPs. Uncheck to remove a pack. Learned words stay intact."),
-                T("管理自己学过的词. 导入、导出和快照都在本机完成.", "管理自己學過的詞. 匯入、匯出和快照都在本機完成.", "Import, export or take a local snapshot of your learned vocabulary."),
-                T("管理输入方案、用户文件夹和本机部署.", "管理輸入方案、使用者資料夾和本機部署.", "Manage input schemes, the user folder and local deployment.")
+                T("勾选要安装的词库, 取消勾选可卸载.", "勾選要安裝的詞庫, 取消勾選可移除.", "Check a pack to install it or clear the checkbox to remove it."),
+                T("导入、导出学过的词, 或从快照恢复词典.", "匯入、匯出學過的詞, 或從快照還原詞典.", "Import or export learned words, or restore a snapshot."),
+                T("选择输入方案、切换用户文件夹或重新部署.", "選擇輸入方案、切換使用者資料夾或重新部署.", "Choose schemes, change the user folder or redeploy.")
             };
             var icons = new[] { "\uE765", "\uE790", "\uE8F1", "\uE736", "\uE713" };
             for (int i = 0; i < pages.Length; ++i)
@@ -239,7 +238,7 @@ namespace Stellae.Settings
 
         private void LoadPage()
         {
-            Work(T("正在读取本机设置...", "正在讀取本機設定...", "Reading local settings..."), LoadContent);
+            Work(T("正在读取设置...", "正在讀取設定...", "Reading settings..."), LoadContent);
         }
 
         private async Task LoadContent()

@@ -56,6 +56,14 @@ internal static class SettingsPacks
         Pack.Apply(user, new[] {new Pack.Change(standard, mini)}, deploy);
         Check(Pack.Installed(user, "poetry").Rows == 30023, "Mini replaces standard poetry");
 
+        if (args.Length == 3)
+        {
+            var legacy = Pack.Open(Path.GetFullPath(args[2]));
+            Pack.Apply(user, new[] {new Pack.Change(math, legacy)}, deploy);
+            Check(legacy.Same(Pack.Installed(user, "math")), "previously published math pack");
+            Pack.Apply(user, new[] {new Pack.Change(legacy, math)}, deploy);
+            Check(math.Same(Pack.Installed(user, "math")), "update from the previous math ZIP");
+        }
         var prior = Path.Combine(root, "computer", "manifest.tsv");
         File.WriteAllText(prior, File.ReadAllText(prior).Replace(computer.Revision, "2026.11.01.1"));
         var old = Pack.Installed(user, "computer");

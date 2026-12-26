@@ -1,7 +1,7 @@
 {
   "schema": "stellae-frontend-source-files/1",
   "upstreamCommit": "9cc96e20dc71b80876b12f689bb5863c76c2a7ed",
-  "patchSha256": "fd2857872128e192a8619c7617929096c9633d265fc4fc15a72475317d27d024",
+  "patchSha256": "c12b253f31240ff47e95913bf1e709e5b1bf0166b19bb031251b20c907ffb0aa",
   "files": [
     {
       "path": "RimeWithWeasel/RimeWithWeasel.cpp",
@@ -41,8 +41,8 @@
     },
     {
       "path": "WeaselDeployer/SwitcherSettingsDialog.cpp",
-      "sha256": "f2e11a8aed131b2f983e2bdbfba9db08c1a8ac10b8ac5833dd772d2b0c5c270b",
-      "bytes": 6806,
+      "sha256": "5e2360cb8efc2d1ca58aa301b98585fca7f2b385326277427ec2a15a38f87331",
+      "bytes": 5093,
       "replayMatchesFrozen": true
     },
     {
@@ -77,8 +77,8 @@
     },
     {
       "path": "WeaselDeployer/WeaselDeployer.rc",
-      "sha256": "99ea8223d931e4f31fb61885d08f620c19558808ff00217d2b84dd9fe5aa6db9",
-      "bytes": 57922,
+      "sha256": "b128b1e5fffebd35a17c142b8dcfd50e4a8217c497fc09d45853fc0db112a505",
+      "bytes": 58456,
       "replayMatchesFrozen": true
     },
     {
@@ -89,7 +89,7 @@
     },
     {
       "path": "WeaselDeployer/resource.h",
-      "sha256": "d33be7647ca3195952441e90fd7951059696adb9527bda87551dc29680d0c58b",
+      "sha256": "dc566d2cd1d42784085ac6a8741a6e472faf44a896ef5f112b46deda5041516a",
       "bytes": 4054,
       "replayMatchesFrozen": true
     },
@@ -187,8 +187,8 @@
     },
     {
       "path": "WeaselServer/WeaselServer.rc",
-      "sha256": "10b39b44ac4b3834183f4b322e5910df8518b3296a6b7d56e624a8c44a2a1524",
-      "bytes": 21438,
+      "sha256": "a2a7c214cb39ce0e603c16ffa622dd90fc984c80ce46ac18b24434fb5258b5db",
+      "bytes": 21492,
       "replayMatchesFrozen": true
     },
     {
@@ -235,8 +235,8 @@
     },
     {
       "path": "WeaselSetup/WeaselSetup.cpp",
-      "sha256": "ef4132de05b6659d73b0a731b5dec85b7b9b8efe03ffccee82fb5c8d25860155",
-      "bytes": 19807,
+      "sha256": "a4684a32a4347b540359fe2e8a2beb1230074d43989e01848e1054940b3e1946",
+      "bytes": 20083,
       "replayMatchesFrozen": true
     },
     {
@@ -247,8 +247,8 @@
     },
     {
       "path": "WeaselSetup/WeaselSetup.rc",
-      "sha256": "2bc21494fa83d8c919e2ddf689b5b0e9f469d0a6fd49c612ed7153d957f5125b",
-      "bytes": 25918,
+      "sha256": "a514018d1ff796b8c96f29598fb9198021c0317d5ad7a8dc6fecb0f57390053c",
+      "bytes": 26118,
       "replayMatchesFrozen": true
     },
     {
@@ -337,8 +337,8 @@
     },
     {
       "path": "WeaselTSF/LanguageBar.cpp",
-      "sha256": "d1562a7f47461deccdccd5c2d2f9b765b4dd2b58737b89480f2342879b346eab",
-      "bytes": 15885,
+      "sha256": "b04a8e01a2566875d2c554c9ecdc2b5e8f2fe4932a5065e440f27d0b2457d816",
+      "bytes": 15904,
       "replayMatchesFrozen": true
     },
     {
@@ -391,8 +391,8 @@
     },
     {
       "path": "WeaselTSF/WeaselTSF.rc",
-      "sha256": "370df65d584e318e279b04d418884caba5e005ab430c7f759d8cfb0335288ec4",
-      "bytes": 16020,
+      "sha256": "96e26953d33e554e6a988b8e4b066de4576a520e26a824837caa2b933bdb612e",
+      "bytes": 16074,
       "replayMatchesFrozen": true
     },
     {
@@ -731,8 +731,8 @@
     },
     {
       "path": "WeaselDeployer/SwitcherSettingsDialog.h",
-      "sha256": "bfe2d894e60169cafa9b64bbffb5057639ee193471b3db0b4d465aa4680d24b0",
-      "bytes": 1247,
+      "sha256": "0efde81fdc2790db5190245f068cf808311b838732fbedc68fc31706ec3e31bd",
+      "bytes": 1231,
       "replayMatchesFrozen": true
     },
     {

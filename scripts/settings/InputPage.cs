@@ -65,7 +65,8 @@ namespace Stellae.Settings
 
             var first = Card();
             var groupLabel = T("Windows 语言分组", "Windows 語言分組", "Windows language");
-            var languages = new ComboBox { Style = StyleOf("GroupList"), Width = 306, IsTextSearchEnabled = true };
+            var languages = new ComboBox { Style = StyleOf("GroupList"), IsTextSearchEnabled = true,
+                VerticalAlignment = VerticalAlignment.Center };
             foreach (var entry in groups)
             {
                 int index = languages.Items.Add(entry[0] + "   " + entry[1]);
@@ -76,7 +77,13 @@ namespace Stellae.Settings
             languages.SelectionChanged += delegate {
                 if (languages.SelectedIndex >= 0) { draft.Group = groups[languages.SelectedIndex][0]; refresh(); }
             };
-            first.Children.Add(Row(Description(groupLabel, T("决定墨芯在 Win+Space 中的位置.", "決定墨芯在 Win+Space 中的位置.", "Position in Win+Space.")), languages));
+            var row = new Grid();
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4, GridUnitType.Star) });
+            row.Children.Add(Description(groupLabel, T("决定墨芯在 Win+Space 中的位置.", "決定墨芯在 Win+Space 中的位置.", "Position in Win+Space.")));
+            Grid.SetColumn(languages, 1);
+            row.Children.Add(languages);
+            first.Children.Add(row);
 
             var output = Card();
             output.Children.Add(Description(T("默认输出", "預設輸出", "Default output"),

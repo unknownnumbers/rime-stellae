@@ -47,7 +47,7 @@ namespace Stellae.Settings
             AddPack("poetry", "poetry_mini", T("诗词 Mini", "詩詞 Mini", "Poetry Mini"), T("经典选本与常见引句", "經典選本與常見引句", "Selected poems and quotations"));
             AddPack("poetry", "poetry_standard", T("诗词标准版", "詩詞標準版", "Poetry Standard"), T("历代诗词完整词库", "歷代詩詞完整詞庫", "Full historical poetry collection"));
             body.Children.Add(Note(T("两种诗词版本共用一个位置, 只能启用其中一种.", "兩種詩詞版本共用一個位置, 只能啟用其中一種.", "The two poetry editions share a folder. Choose one."), 0));
-            Footer("PickPacks", T("选择本地 ZIP", "選擇本機 ZIP", "Choose ZIPs"), () => Browse(null));
+            Footer("PickPacks", T("选择 ZIP", "選擇 ZIP", "Choose ZIPs"), () => Browse(null));
             undoPacks = Footer("UndoPacks", T("还原", "還原", "Revert"), LoadPage);
             applyPacks = Footer("ApplyPacks", T("应用更改", "套用變更", "Apply changes"), ApplyPacks, true);
             RefreshPacks();
@@ -83,7 +83,7 @@ namespace Stellae.Settings
         {
             var picker = new OpenFileDialog {
                 Filter = "Stellae ZIP (*.zip)|*.zip", Multiselect = row == null, CheckFileExists = true,
-                Title = row == null ? T("选择本地词库包", "選擇本機詞庫包", "Select local packs") : row.Label
+                Title = row == null ? T("选择词库包", "選擇詞庫包", "Select packs") : row.Label
             };
             bool picked = picker.ShowDialog(Window) == true;
             RefreshPacks();
@@ -140,14 +140,14 @@ namespace Stellae.Settings
 
         private string Operation(Pack before, Pack after)
         {
-            if (before == null) return T("安装", "安裝", "Install");
-            if (after == null) return T("卸载", "移除", "Remove");
-            if (before.Edition != after.Edition) return T("切换版本", "切換版本", "Switch edition");
+            if (before == null) return T("待安装", "待安裝", "To install");
+            if (after == null) return T("待卸载", "待移除", "To remove");
+            if (before.Edition != after.Edition) return T("待切换", "待切換", "To switch");
             Version previous, next;
             if (Version.TryParse(before.Revision.Split('-')[0], out previous) &&
                 Version.TryParse(after.Revision.Split('-')[0], out next) && next < previous)
-                return T("换回旧版", "換回舊版", "Downgrade");
-            return T("更新", "更新", "Update");
+                return T("待换回旧版", "待換回舊版", "To downgrade");
+            return T("待更新", "待更新", "To update");
         }
 
         private void RefreshPacks()
@@ -156,8 +156,8 @@ namespace Stellae.Settings
             {
                 if (row.Locked)
                 {
-                    row.State.Text = T("保留原文件", "保留原檔案", "Protected");
-                    row.Info.Text = T("未识别的本地目录, 请在用户文件夹中检查.", "無法辨識的本機目錄, 請檢查使用者資料夾.", "Check the unrecognized folder in your user directory.");
+                    row.State.Text = T("无法识别", "無法辨識", "Unrecognized");
+                    row.Info.Text = T("请在用户文件夹中检查词库目录.", "請在使用者資料夾中檢查詞庫目錄.", "Check the pack in your user folder.");
                     continue;
                 }
                 Pack before = installed[row.Id], after = wanted[row.Id], candidate;
@@ -175,13 +175,16 @@ namespace Stellae.Settings
                 row.Info.Text = info == null ? row.About :
                     (active && selected && pending ? before.Revision + "  ->  " : "") + info.Revision +
                     (info.Rows > 0 ? "   " + info.Rows.ToString("N0", CultureInfo.CurrentCulture) + T(" 条", " 條", " entries") : "");
-                row.Pick.Content = active ? T("从 ZIP 更新", "從 ZIP 更新", "Update via ZIP") : T("选择 ZIP", "選擇 ZIP", "Select ZIP");
+                row.Pick.Content = candidate != null ? T("改选 ZIP", "改選 ZIP", "Change ZIP") :
+                    active ? T("更新...", "更新...", "Update...") : T("安装...", "安裝...", "Install...");
+                Identify(row.Pick, "Zip_" + row.Edition, row.Pick.Content + " " + row.Label);
                 row.Pick.ToolTip = candidate == null ? null : Path.GetFileName(candidate.Archive);
             }
             int count = Plan().Count;
             dirty = applyPacks.IsEnabled = undoPacks.IsEnabled = count > 0;
-            Report(count > 0 ? count + T(" 项更改, 应用后部署一次", " 項變更, 套用後部署一次", " changes, one deployment") :
-                   installed.Values.Count(p => p != null) + T(" 个词库已安装", " 個詞庫已安裝", " packs installed"));
+            int total = installed.Values.Count(p => p != null);
+            Report(count > 0 ? count + T(" 项更改待应用", " 項變更待套用", count == 1 ? " pending change" : " pending changes") :
+                   total + T(" 个词库已安装", " 個詞庫已安裝", total == 1 ? " pack installed" : " packs installed"));
         }
 
         private void ApplyPacks()
@@ -193,7 +196,7 @@ namespace Stellae.Settings
                 (c.After == null ? "" : Describe(c.After))));
             if (plan.Any(c => c.Before != null) && !Confirm(summary + "\n\n" +
                 T("应用以上更改并重新部署?", "套用以上變更並重新部署?", "Apply these changes and redeploy?"))) return;
-            Work(T("正在处理本地词库并部署...", "正在處理本機詞庫並部署...", "Applying local packs and redeploying..."), async delegate {
+            Work(T("正在部署词库...", "正在部署詞庫...", "Deploying packs..."), async delegate {
                 await Task.Run(() => {
                     if (platform.Read().Folder != packFolder) throw new PackException(PackError.Changed);
                     Pack.Apply(packFolder, plan, () => platform.Run(Platform.Deployer, "/deploy").Exit == 0);

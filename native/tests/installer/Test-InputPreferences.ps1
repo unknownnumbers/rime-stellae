@@ -67,7 +67,12 @@ Confirm-Preferences 'french' 0x040c TC HK
 # A subsequent silent update must reuse all three independent preferences.
 Invoke-Tool $Installer @('/S') @(0,3010)
 Confirm-Preferences 'upgrade' 0x040c TC HK
+$glyphPath=Join-Path $user 'stellae_glyph.yaml'
+$outputPath=Join-Path $user 'stellae_output.yaml'
+[IO.File]::AppendAllText($glyphPath,"`n# local glyph note`n")
 Invoke-Tool $setup @('/s')
+Confirm-Result ([IO.File]::ReadAllText($glyphPath).Contains('# local glyph note')) 'Changing output preserves glyph edits'
+[IO.File]::AppendAllText($outputPath,"`n# local output note`n")
 Confirm-Preferences 'script' 0x040c SC HK
 foreach($region in 'JP','KR','SC','TC'){
   Invoke-Tool $setup @("/glyph:$region")
@@ -75,6 +80,7 @@ foreach($region in 'JP','KR','SC','TC'){
 }
 Invoke-Tool $setup @('/group:zh-HK')
 Confirm-Preferences 'group' 0x0c04 SC TC
+Confirm-Result ([IO.File]::ReadAllText($outputPath).Contains('# local output note')) 'Changing glyph and group preserves output edits'
 Invoke-Tool $setup @('/group:no-such-locale') @(2)
 Invoke-Tool $setup @('/glyph:invalid') @(2)
 Invoke-Tool $setup @('/hk') @(2)
@@ -83,8 +89,6 @@ foreach($removed in '/eu','/du','/testing','/release'){Invoke-Tool $setup @($rem
 Confirm-Result (-not (Test-Path -LiteralPath "$key/Updates")) 'No updater registration'
 $groups=Invoke-Tool $setup @('/languages') -ReadOutput
 Confirm-Result ($groups -match '(?m)^fr-FR\t' -and $groups -match '(?m)^zh-(Hant-)?HK\t') 'Settings center reads native Windows groups'
-$glyphPath=Join-Path $user 'stellae_glyph.yaml'
-$outputPath=Join-Path $user 'stellae_output.yaml'
 $oldOutput=[IO.File]::ReadAllText($outputPath)
 $oldGlyph=[IO.File]::ReadAllText($glyphPath)
 function Confirm-Rollback([string]$Label){

@@ -120,17 +120,14 @@ namespace Stellae.Settings
             Require(entry.Length <= ManifestLimit);
             Pack pack;
             using (var stream = entry.Open()) pack = ReadManifest(stream, id);
-            var names = new HashSet<string>(StringComparer.Ordinal);
+            var expected = new HashSet<string>(pack.files.Keys.Select(name => root + name), StringComparer.Ordinal);
             foreach (var item in zip.Entries)
             {
                 string name = item.FullName;
-                Require(names.Add(name));
                 if (name == "stellae_dlc/" || name == root || name == root + "english_index/" || item == entry) continue;
-                Require(name.StartsWith(root, StringComparison.Ordinal));
-                name = name.Substring(root.Length);
-                Require(Allowed(id, name) && pack.files.ContainsKey(name) && item.Length == pack.files[name].Size);
+                Require(expected.Remove(name));
             }
-            Require(pack.files.Keys.All(name => names.Contains(root + name)));
+            Require(expected.Count == 0);
             return pack;
         }
 
@@ -195,13 +192,16 @@ namespace Stellae.Settings
         {
             using (var zip = ZipFile.OpenRead(Archive))
             {
-                if (!Same(ReadArchive(zip))) throw new PackException(PackError.Changed);
+                // Copy only the members selected earlier. Their recorded length
+                // and checksum are checked in the same pass as extraction.
                 Directory.CreateDirectory(dir);
                 foreach (var name in files.Keys)
                 {
                     string target = Path.Combine(dir, name);
                     Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    using (var src = zip.GetEntry(Prefix(Id) + name).Open())
+                    var entry = zip.GetEntry(Prefix(Id) + name);
+                    if (entry == null || entry.Length != files[name].Size) throw new PackException(PackError.Changed);
+                    using (var src = entry.Open())
                     using (var dst = new FileStream(target, FileMode.CreateNew, FileAccess.Write))
                         CopyMember(name, src, dst);
                     if (name.EndsWith(".dict.yaml", StringComparison.Ordinal))

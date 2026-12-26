@@ -76,7 +76,7 @@ try{
   Run $old @('/S') 'published predecessor installation'
   Stop-Frontend
   $key='HKCU:/Software/RimeStellae'
-  $previousHant=Get-ItemPropertyValue -LiteralPath $key -Name Hant -ErrorAction SilentlyContinue
+  $beforePrefs=Get-ItemProperty -LiteralPath $key
   $shared=Join-Path $program 'data'
   $oldPackage=Get-Content -LiteralPath (Join-Path $program 'package-manifest.json') -Raw|ConvertFrom-Json
   Check 'The actual published bundle is installed' ($oldPackage.bundleVersion -ceq $PreviousVersion)
@@ -146,14 +146,15 @@ out.write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8')
   $prefs=Get-ItemProperty -LiteralPath $key
   Check 'Settings center is installed' (Test-Path -LiteralPath (Join-Path $program 'StellaeSettings.exe'))
   Check 'Removed legacy download helpers' (-not (Test-Path -LiteralPath (Join-Path $program 'rime-install.bat')) -and -not (Test-Path -LiteralPath (Join-Path $program 'curl.exe')))
-  if($PreviousVersion -eq '2026.12.26.2'){
-    Check 'Current defaults survive the settings upgrade' ($prefs.InputLanguageId -eq 0x0c04 -and $prefs.GlyphRegion -ceq 'SC')
-  }
-  if($null -ne $previousHant){
-    $group=if($previousHant){0x0c04}else{0x0804}
+  if($beforePrefs.PSObject.Properties['InputLanguageId']){
+    Check 'The original Windows group survives the settings upgrade' ($prefs.InputLanguageId -eq $beforePrefs.InputLanguageId -and $prefs.InputLanguage -ceq $beforePrefs.InputLanguage)
+    Check 'The original output survives the settings upgrade' ($prefs.OutputScript -ceq $beforePrefs.OutputScript)
+    Check 'The original glyphs survive the settings upgrade' ($prefs.GlyphRegion -ceq $beforePrefs.GlyphRegion)
+  }else{
+    $group=if($beforePrefs.Hant){0x0c04}else{0x0804}
     Check 'The original Windows group survives migration' ($prefs.InputLanguageId -eq $group)
+    Check 'Legacy Windows grouping does not request traditional output' ($prefs.OutputScript -ceq 'SC')
   }
-  Check 'Legacy Windows grouping does not request traditional output' ($prefs.OutputScript -ceq 'SC')
   foreach($folder in @($program,"$env:WINDIR/System32","$env:WINDIR/SysWOW64")){
     Check "TSF upgrade removes the legacy client in $folder" (@(Get-ChildItem -LiteralPath $folder -File -Filter 'stellae*.ime').Count -eq 0)
   }

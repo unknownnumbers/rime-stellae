@@ -38,7 +38,8 @@ internal class DemoPlatform : Platform
     {
         LastArgs = args;
         if (args[0] == "/languages")
-            return new Result { Output = "fr-FR\tFrench (France)\nzh-CN\t中文 (简体)\nzh-HK\t中文 (香港)" };
+            return new Result { Output = "fr-FR\tFrench (France)\nzh-CN\t中文 (简体)\nzh-HK\t" +
+                (Data.Language == "eng" ? "Chinese (Traditional, Hong Kong SAR)" : "中文 (香港)") };
         if (args[0] == "/themes")
             return new Result { Output = File.ReadAllText(Path.Combine(Fixture, "themes.tsv")) };
         if (args[0] == "/dict" && args[1] == "list")

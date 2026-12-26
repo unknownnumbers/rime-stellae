@@ -77,7 +77,7 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "fd2857872128e192a8619c7617929096c9633d265fc4fc15a72475317d27d024",
+      "sha256": "c12b253f31240ff47e95913bf1e709e5b1bf0166b19bb031251b20c907ffb0aa",
       "source": "weasel"
     },
     {
@@ -328,12 +328,12 @@
     },
     {
       "path": "native/tests/installer/SettingsPacks.cs",
-      "sha256": "52a3b013e639d893c4e95477609dcfc7f96732759e79ee345514b686f9ba1321",
+      "sha256": "da5e96649225ff92d9410aa3a1d6e6b49e451d3f230b2d260def335a1e068bed",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "sha256": "f91e82ab84b10e7fb7903de91270d01b78676525112486b10924c322321754db",
+      "sha256": "9112a4d3871de04c401154dd60ef79df1a4f7486313762e1cddc161b338de77a",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -348,7 +348,7 @@
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
-      "sha256": "ed60902f82fc88380a0967ad5ee5d0bf729025a35d08e4f9aaa8ca74bf9fc5e8",
+      "sha256": "5ace9585c0a105c4a72b1c91ac9a8e0f91a88f660402cb7c990cfc0f243081a5",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -363,7 +363,7 @@
     },
     {
       "path": "native/tests/installer/Test-PublicUpgrade.ps1",
-      "sha256": "45744c2a749d93925274fa840f3b8279fe8e2cdb67c5b520e7db18e429377267",
+      "sha256": "e0350a4e0f15280d2faa5e7e3718cc93503c321b1fe047ac942f432e77411387",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
