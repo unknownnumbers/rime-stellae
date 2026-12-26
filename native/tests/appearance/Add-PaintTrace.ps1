@@ -18,10 +18,17 @@ $text = Replace-Anchor $text 'void WeaselPanel::DoPaint(CDCHandle dc, const RECT
 void WeaselPanel::DoPaint(CDCHandle dc, const RECT* preview) {
   AppearancePaintTrace appearance_trace;
 '@
-$text = Replace-Anchor $text '      if (FAILED(pDWR->pRenderTarget->EndDraw())) {' @'
-      const HRESULT drawing_result = pDWR->pRenderTarget->EndDraw();
-      appearance_trace.submitted = SUCCEEDED(drawing_result);
-      if (FAILED(drawing_result)) {
+$text = Replace-Anchor $text '    return SUCCEEDED(pDWR->pRenderTarget->EndDraw());' @'
+    const HRESULT drawing_result = pDWR->pRenderTarget->EndDraw();
+    appearance_trace.submitted = SUCCEEDED(drawing_result);
+    return appearance_trace.submitted;
+'@
+# Simulate a failed presentation on a composing frame in the TC test.
+$text = Replace-Anchor $text '        m_presenter->Present() == S_OK) {' @'
+        !(m_status.composing && m_candidateCount &&
+          ::GetEnvironmentVariableW(L"STELLAE_TEST_DEVICE_LOSS", nullptr, 0)) &&
+        m_presenter->Present() == S_OK) {
+      appearance_trace.Append(m_hWnd, m_ctx, m_style, true);
 '@
 $text = Replace-Anchor $text @'
   UpdateLayeredWindow(m_hWnd, ScreenDC, &WindowPosAtScreen, &sz, dc,
@@ -31,7 +38,7 @@ $text = Replace-Anchor $text @'
       UpdateLayeredWindow(m_hWnd, ScreenDC, &WindowPosAtScreen, &sz, dc,
                           &PointOriginal, RGB(0, 0, 0), &bf, ULW_ALPHA);
   if (visible_frame && AppearancePaintTrace::active)
-    AppearancePaintTrace::active->Append(m_hWnd, m_ctx, m_style);
+    AppearancePaintTrace::active->Append(m_hWnd, m_ctx, m_style, false);
 '@
 $text = Replace-Anchor $text '    pDWR->DrawTextLayoutAt({offsetx, offsety});' @'
     pDWR->DrawTextLayoutAt({offsetx, offsety});

@@ -266,6 +266,8 @@ void TestGdi() {
   std::cout << "PASS 1000 GDI cycles, handles " << before << " -> " << after << "\n";
 }
 
+void TestCompositionPresenter();
+
 int main() {
   try {
     candidates::Compare();
@@ -277,6 +279,7 @@ int main() {
     TestPresentation();
     TestGeometry();
     TestGdi();
+    TestCompositionPresenter();
     return 0;
   } catch (const std::exception& error) {
     std::cerr << "FAIL " << error.what() << "\n";

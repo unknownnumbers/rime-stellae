@@ -4,6 +4,8 @@ Use Python 3.12. The common maintained scheme source is `config/pc`; `config/off
 
 ## Maintain and derive profiles
 
+The two profiles share Chinese and symbol scores, Caps Lock menu navigation and OpenCC dictionary priority. Complete word and symbol matches use native entry weights so a longer internal lookup cannot outrank an exact match just because it covers more letters. The official profile still uses the host's own shared YAML files, word completion API and bracket handler.
+
 `config/pc/config-source-manifest.json` explicitly lists the common inputs. After reviewing source changes, refresh its paths, byte counts and SHA-256 records with the command below. Add a new file only after its source and license have been recorded. `config/pc/source-dependencies.json` pins the shared prelude and OpenCC resources separately. See [STRUCTURE.md](STRUCTURE.md) for module responsibilities and personal overrides.
 
 ```sh

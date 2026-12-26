@@ -360,8 +360,8 @@
     },
     {
       "path": "lua/cn/cn_translator.lua",
-      "bytes": 41088,
-      "sha256": "825a247b7d6bc2545488fda1dcae8b09c92de8d022fbc30ffecadaa9f8741981"
+      "bytes": 42683,
+      "sha256": "71df3cc950c732375beb700cfc16d0e1860a85e42b67a31280a0c18e85601e8b"
     },
     {
       "path": "lua/data/jp_family_data.lua",
@@ -480,8 +480,8 @@
     },
     {
       "path": "lua/shared/pc_probe_greek_proxy.lua",
-      "bytes": 7939,
-      "sha256": "b042c0537b696d243131b48f234b688733b0c2e15590e281127263d61bc344be"
+      "bytes": 8136,
+      "sha256": "d524101cadf5c5583c330592b0a92ef711d911515d4c3ed58d68b9bd91702fdc"
     },
     {
       "path": "lua/shared/privacy.lua",
@@ -575,8 +575,8 @@
     },
     {
       "path": "opencc/mdx_t2s.json",
-      "bytes": 720,
-      "sha256": "fc5a5727f65eb56652e44af8d4c01d63f4062f9b6437e9024018d0dd4ad69c87"
+      "bytes": 800,
+      "sha256": "ffac64a93253d685979227bf2d3cd753daceb12b71e6f74d82fca00f236d3141"
     },
     {
       "path": "opencc/mdx_words.txt",
@@ -725,13 +725,13 @@
     },
     {
       "path": "stellae/chinese.yaml",
-      "bytes": 3807,
-      "sha256": "edbc7254b0cc2bf470fb0ea46b3749b9f01a19d7f3421806d6363f69789efccd"
+      "bytes": 4322,
+      "sha256": "d8b66fff17a49f45d1e7be530162dfea1fd61f8ce674aa6d3da05661fc34f7dd"
     },
     {
       "path": "stellae/defaults.yaml",
-      "bytes": 3981,
-      "sha256": "722e30c50366a8e0647fa51bc808e13251c2c9ddc760d3db655e687a547c66a9"
+      "bytes": 3724,
+      "sha256": "b41eaa19ef2b7d13731ab8573722953f6b35f0f5dc1be6eca31bea78f9d9d512"
     },
     {
       "path": "stellae/english.yaml",
@@ -740,8 +740,8 @@
     },
     {
       "path": "stellae/japanese.yaml",
-      "bytes": 4240,
-      "sha256": "a5b2414895a333ab1d51573fe91839cf1ae0d1f27491f5de4382187c8c42843f"
+      "bytes": 4755,
+      "sha256": "ce695502a268e88cf762bae3b49478f28309f204c92a9f41f9337e4e6c51b4f1"
     },
     {
       "path": "stellae/spelling.yaml",

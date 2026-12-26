@@ -6407,10 +6407,10 @@ index 8e3cc1f..24b699d 100644
        <GenerateDebugInformation>false</GenerateDebugInformation>
        <SubSystem>Windows</SubSystem>
 diff --git a/WeaselServer/WeaselServerApp.cpp b/WeaselServer/WeaselServerApp.cpp
-index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..27f999298b16838bf3bc37ec3670c226db08f14a 100644
+index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..62dc15dc396b294380b969dc3c71f6511dbc10c3 100644
 --- a/WeaselServer/WeaselServerApp.cpp
 +++ b/WeaselServer/WeaselServerApp.cpp
-@@ -1,76 +1,67 @@
+@@ -1,76 +1,69 @@
 -#include "stdafx.h"
 -#include "WeaselServerApp.h"
 -#include <filesystem>
@@ -6506,7 +6506,9 @@ index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..27f999298b16838bf3bc37ec3670c226
 +    return -1;
 +
 +  // Update delivery stays disabled until this product has its own feed.
-+  m_ui.Create(m_server.GetHWnd());
++  // The service owns a long-lived popup. TSF popups inside applications
++  // keep a software DC and do not initialize a DXGI device in the host.
++  m_ui.Create(m_server.GetHWnd(), true);
 +
 +  m_handler->Initialize();
 +  m_handler->OnUpdateUI([this]() { tray_icon.RequestRefresh(); });
@@ -18516,10 +18518,10 @@ index e13d9be..bda3522 100644
 +    os.cp(path.join(target:targetdir(), "stellae*.pdb"), "$(projectdir)/output")
 +  end)
 diff --git a/WeaselUI/DirectWriteResources.cpp b/WeaselUI/DirectWriteResources.cpp
-index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..cebe11df487cb724f2a6e90d8166a6d4d0c572d8 100644
+index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..187cd23396a524d390cfafdc7efc0e9fc1a91e2c 100644
 --- a/WeaselUI/DirectWriteResources.cpp
 +++ b/WeaselUI/DirectWriteResources.cpp
-@@ -1,278 +1,326 @@
+@@ -1,278 +1,332 @@
 -#include "stdafx.h"
 -#include <string>
 -#include <algorithm>
@@ -18830,11 +18832,6 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..cebe11df487cb724f2a6e90d8166a6d4
 +      pTextFormat(NULL),
 +      pLabelTextFormat(NULL),
 +      pCommentTextFormat(NULL) {
-+  D2D1_TEXT_ANTIALIAS_MODE mode =
-+      _style.antialias_mode <= 3
-+          ? (D2D1_TEXT_ANTIALIAS_MODE)(_style.antialias_mode)
-+          : D2D1_TEXT_ANTIALIAS_MODE_FORCE_DWORD;  // prepare d2d1 resources
-+                                                   // create factory
 +  HR(::D2D1CreateFactory(D2D1_FACTORY_TYPE_MULTI_THREADED,
 +                         pD2d1Factory.ReleaseAndGetAddressOf()));
 +  // create IDWriteFactory
@@ -18845,13 +18842,10 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..cebe11df487cb724f2a6e90d8166a6d4
 +  const D2D1_PIXEL_FORMAT format = D2D1::PixelFormat(
 +      DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED);
 +  const D2D1_RENDER_TARGET_PROPERTIES properties =
-+      D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT, format,
++      D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_SOFTWARE, format,
 +                                   96.0f, 96.0f);
-+  HR(pD2d1Factory->CreateDCRenderTarget(&properties, &pRenderTarget));
-+  pRenderTarget->SetTextAntialiasMode(mode);
-+  pRenderTarget->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
-+  HR(pRenderTarget->CreateSolidColorBrush(D2D1::ColorF(1.0f, 1.0f, 1.0f, 1.0f),
-+                                          pBrush.ReleaseAndGetAddressOf()));
++  HR(pD2d1Factory->CreateDCRenderTarget(&properties, &pDC));
++  HR(SelectTarget(pDC.Get()));
 +  // get the dpi information
 +  dpiScaleFontPoint = dpiScaleLayout = (float)dpi;
 +  dpiScaleFontPoint /= 72.0f;
@@ -18861,6 +18855,20 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..cebe11df487cb724f2a6e90d8166a6d4
 +}
 +
 +DirectWriteResources::~DirectWriteResources() {}
++
++HRESULT DirectWriteResources::SelectTarget(ID2D1RenderTarget* target) {
++  if (pRenderTarget.Get() == target) return S_OK;
++  ComPtr<ID2D1SolidColorBrush> brush;
++  HRESULT hr = target->CreateSolidColorBrush(D2D1::ColorF(0xffffff), &brush);
++  if (FAILED(hr)) return hr;
++  target->SetTextAntialiasMode(_style.antialias_mode <= 3
++      ? static_cast<D2D1_TEXT_ANTIALIAS_MODE>(_style.antialias_mode)
++      : D2D1_TEXT_ANTIALIAS_MODE_DEFAULT);
++  target->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
++  pBrush = std::move(brush);
++  pRenderTarget = target;
++  return S_OK;
++}
 +
 +HRESULT DirectWriteResources::CreateCommentTextLayout(
 +    const std::wstring& text, const int& nCount,
@@ -20365,10 +20373,17 @@ index fee38f6c3f939a75ceb931859e49058ba976eef6..f1b0d9cdf7971436cc9910083b75e54a
    }
    // calc roundings start
 diff --git a/WeaselUI/WeaselPanel.cpp b/WeaselUI/WeaselPanel.cpp
-index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c664d8da951 100644
+index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d68b5f197 100644
 --- a/WeaselUI/WeaselPanel.cpp
 +++ b/WeaselUI/WeaselPanel.cpp
-@@ -23,17 +23,24 @@
+@@ -1,5 +1,6 @@
+ #include "stdafx.h"
+ #include "WeaselPanel.h"
++#include "CompositionPresenter.h"
+ 
+ #include <utility>
+ #include <ShellScalingApi.h>
+@@ -23,17 +24,24 @@
    ((((color & 0xff000000) >> 25) & 0xff) << 24) | (color & 0x00ffffff)
  
  #pragma comment(lib, "Shcore.lib")
@@ -20404,7 +20419,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
  }
  
  static inline void ReconfigRoundInfo(IsToRoundStruct& rd,
-@@ -56,57 +63,51 @@ WeaselPanel::WeaselPanel(weasel::UI& ui)
+@@ -56,57 +64,51 @@ WeaselPanel::WeaselPanel(weasel::UI& ui)
        m_status(ui.status()),
        m_style(ui.style()),
        m_ostyle(ui.ostyle()),
@@ -20492,7 +20507,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
  
    Layout* layout = NULL;
    if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT) {
-@@ -130,9 +131,29 @@ void WeaselPanel::_CreateLayout() {
+@@ -130,9 +132,29 @@ void WeaselPanel::_CreateLayout() {
  
  // 更新界面
  void WeaselPanel::Refresh() {
@@ -20523,7 +20538,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
    // check if to hide candidates window
    // show tips status, two kind of situation: 1) only aux strings, don't care
    // icon status; 2)only icon(ascii mode switching)
-@@ -155,82 +176,125 @@ void WeaselPanel::Refresh() {
+@@ -155,82 +177,138 @@ void WeaselPanel::Refresh() {
    // only RedrawWindow if no need to hide candidates window, or
    // inline_no_candidates
    if (!hide_candidates || inline_no_candidates) {
@@ -20592,7 +20607,10 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 +    UINT x = 96, y = 96;
 +    if (SUCCEEDED(GetDpiForMonitor(target, MDT_EFFECTIVE_DPI, &x, &y)) && x)
 +      next = x;
-+  }
+   }
+-  m_ostyle = m_style;
+-  dpi = dpiX;
+-  dpiScaleLayout = (float)dpi / 96.0f;
 +  const bool style_changed = m_ostyle != m_style;
 +  if (forced || !pDWR || style_changed || dpi != next) {
 +    try {
@@ -20601,10 +20619,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 +    } catch (const ComException&) {
 +      return false;
 +    }
-   }
--  m_ostyle = m_style;
--  dpi = dpiX;
--  dpiScaleLayout = (float)dpi / 96.0f;
++  }
 +  if (style_changed) m_ostyle = m_style;
 +  m_hMonitor = target;
 +  m_pending_dpi = 0;
@@ -20618,11 +20633,22 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 +// A bitmap must be deselected before it can be released or transferred.
 +class PanelBitmap {
 + public:
-+  PanelBitmap(HDC source, int width, int height) {
++  PanelBitmap(HDC source, int width, int height, bool mapped = false) {
 +    if (!source || width <= 0 || height <= 0) return;
 +    dc = ::CreateCompatibleDC(source);
 +    if (!dc) return;
-+    bitmap = ::CreateCompatibleBitmap(source, width, height);
++    if (mapped) {
++      BITMAPINFO info = {};
++      info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
++      info.bmiHeader.biWidth = width;
++      info.bmiHeader.biHeight = -height;
++      info.bmiHeader.biPlanes = 1;
++      info.bmiHeader.biBitCount = 32;
++      info.bmiHeader.biCompression = BI_RGB;
++      bitmap = ::CreateDIBSection(source, &info, DIB_RGB_COLORS, &bits, NULL, 0);
++    } else {
++      bitmap = ::CreateCompatibleBitmap(source, width, height);
++    }
 +    if (!bitmap) return;
 +    previous = ::SelectObject(dc, bitmap);
 +    if (previous == HGDI_ERROR) previous = NULL;
@@ -20635,6 +20661,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 +    if (bitmap) ::DeleteObject(bitmap);
 +  }
 +  HDC GetDC() const { return previous ? dc : NULL; }
++  const void* Pixels() const { return bits; }
 +  HBITMAP Detach() {
 +    if (!previous || !::SelectObject(dc, previous)) return NULL;
 +    previous = NULL;
@@ -20647,6 +20674,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 +  HDC dc = NULL;
 +  HBITMAP bitmap = NULL;
 +  HGDIOBJ previous = NULL;
++  void* bits = nullptr;
 +};
 +
 +static HBITMAP CopyDCToBitmap(HDC source, const CRect& rect) {
@@ -20712,7 +20740,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
  }
  
  LRESULT WeaselPanel::OnMouseActivate(UINT uMsg,
-@@ -258,7 +322,7 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
+@@ -258,7 +336,7 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
                                       WPARAM wParam,
                                       LPARAM lParam,
                                       BOOL& bHandled) {
@@ -20721,7 +20749,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
      bHandled = true;
      return 0;
    }
-@@ -268,19 +332,19 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
+@@ -268,19 +346,19 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
  
    ::KillTimer(m_hWnd, AUTOREV_TIMER);
    bar_scale_ = 1.0;
@@ -20745,7 +20773,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
          if (!m_status.composing)
            DestroyWindow();
        }
-@@ -296,7 +360,7 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -296,7 +374,7 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
                                         WPARAM wParam,
                                         LPARAM lParam,
                                         BOOL& bHandled) {
@@ -20754,7 +20782,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
      bHandled = true;
      return 0;
    }
-@@ -306,13 +370,13 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -306,13 +384,13 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
  
    // capture
    if (m_style.click_to_capture) {
@@ -20771,7 +20799,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
        _CaptureRect(recth);
      else {
        // if shadow_color transparent, decrease the capture rectangle size
-@@ -388,14 +452,15 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -388,14 +466,15 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
        if (rect.PtInRect(point)) {
          bar_scale_ = 0.8f;
          // modify highlighted
@@ -20790,7 +20818,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
          bHandled = true;
          return 0;
        }
-@@ -405,72 +470,60 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -405,72 +484,60 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
    return 0;
  }
  
@@ -20900,7 +20928,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
    return 0;
  }
  
-@@ -582,18 +635,22 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -582,18 +649,22 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
                                 const CRect& rc) {
    bool drawn = false;
    std::wstring const& t = text.str;
@@ -20931,7 +20959,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
  
        int x = rc.left;
        int y = rc.top;
-@@ -606,8 +663,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -606,8 +677,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
            rc_before = CRect(rc.left, y, rc.right, y + beforeSz.cy);
          else
            rc_before = CRect(x, rc.top, rc.left + beforeSz.cx, rc.bottom);
@@ -20942,7 +20970,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
          if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT)
            y += beforeSz.cy + DPI_SCALE(m_style.hilite_spacing);
          else
-@@ -623,8 +680,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -623,8 +694,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
            rc_hi = CRect(rc.left, y, rc.right, y + hilitedSz.cy);
          else
            rc_hi = CRect(x, rc.top, x + hilitedSz.cx, rc.bottom);
@@ -20953,7 +20981,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
          if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT)
            y += rc_hi.Height() + DPI_SCALE(m_style.hilite_spacing);
          else
-@@ -638,15 +695,15 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -638,15 +709,15 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
            rc_after = CRect(rc.left, y, rc.right, y + afterSz.cy);
          else
            rc_after = CRect(x, rc.top, x + afterSz.cx, rc.bottom);
@@ -20973,7 +21001,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
          COLORNOTTRANSPARENT(m_style.prevpage_color) &&
          COLORNOTTRANSPARENT(m_style.nextpage_color)) {
        const std::wstring pre = L"<";
-@@ -654,18 +711,18 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -654,18 +725,18 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
        CRect prc = m_layout->GetPrepageRect();
        // clickable color / disabled color
        int color =
@@ -20996,7 +21024,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
      }
      drawn = true;
    }
-@@ -681,11 +738,12 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
+@@ -681,11 +752,12 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
    IDWriteTextFormat1* txtFormat = pDWR->pPreeditTextFormat.Get();
  
    if (!t.empty()) {
@@ -21012,7 +21040,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
  
        int x = rc.left;
        int y = rc.top;
-@@ -702,16 +760,16 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
+@@ -702,16 +774,16 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
            rc_hi = CRect(rc.left, y, rc.right, y + hilitedSz.cy);
          else
            rc_hi = CRect(x, rc.top, x + hilitedSz.cx, rc.bottom);
@@ -21035,7 +21063,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
          }
  
          rc_hi.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
-@@ -736,15 +794,9 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -736,15 +808,9 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
    const std::vector<Text>& candidates(m_ctx.cinfo.candies);
    const std::vector<Text>& comments(m_ctx.cinfo.comments);
    const std::vector<Text>& labels(m_ctx.cinfo.labels);
@@ -21054,7 +21082,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
    BackType bkType = BackType::CAND;
  
    CRect rect;
-@@ -753,7 +805,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -753,7 +819,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      // if candidate_shadow_color not transparent, draw candidate shadow first
      if (COLORNOTTRANSPARENT(m_style.candidate_shadow_color)) {
        for (auto i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
@@ -21063,7 +21091,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
            continue;  // draw non hilited candidates only
          rect = m_layout->GetCandidateRect((int)i);
          IsToRoundStruct rd = m_layout->GetRoundInfo(i);
-@@ -772,7 +824,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -772,7 +838,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      if ((COLORNOTTRANSPARENT(m_style.candidate_back_color) ||
           COLORNOTTRANSPARENT(m_style.candidate_border_color))) {
        for (auto i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
@@ -21072,7 +21100,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
            continue;
          rect = m_layout->GetCandidateRect((int)i);
          IsToRoundStruct rd = m_layout->GetRoundInfo(i);
-@@ -808,10 +860,10 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -808,10 +874,10 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      {
        rect = m_layout->GetHighlightRect();
        bool markSt = bar_scale_ == 1.0 || (!m_style.mark_text.empty());
@@ -21086,7 +21114,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
        }
        rect.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
                         DPI_SCALE(m_style.hilite_padding_y));
-@@ -859,7 +911,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -859,7 +925,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      // begin draw candidate texts
      int label_text_color, candidate_text_color, comment_text_color;
      for (auto i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
@@ -21095,7 +21123,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
          label_text_color = m_style.hilited_label_text_color;
          candidate_text_color = m_style.hilited_candidate_text_color;
          comment_text_color = m_style.hilited_comment_text_color;
-@@ -875,25 +927,25 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -875,25 +941,25 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
          rect = m_layout->GetCandidateLabelRect((int)i);
          if (m_istorepos)
            rect.OffsetRect(0, m_offsetys[i]);
@@ -21127,7 +21155,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
                   commenttxtFormat.Get());
        }
        drawn = true;
-@@ -904,7 +956,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -904,7 +970,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
            COLORNOTTRANSPARENT(m_style.hilited_mark_color)) {
          CRect rc = m_layout->GetHighlightRect();
          if (m_istorepos)
@@ -21136,7 +21164,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
          rc.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
                         DPI_SCALE(m_style.hilite_padding_y));
          int vgap = m_layout->mark_height
-@@ -925,7 +977,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -925,7 +991,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
                         rc.left + DPI_SCALE(m_style.hilite_padding_x) +
                             m_layout->mark_width,
                         rc.bottom - vgap);
@@ -21145,7 +21173,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
                   m_style.hilited_mark_color, pDWR->pTextFormat.Get());
        }
      }
-@@ -933,55 +985,58 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -933,55 +999,58 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
    return drawn;
  }
  
@@ -21183,14 +21211,16 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 +  if (!dc || !m_layout || !pDWR || (!preview && !GetClientRect(&rcw)) ||
 +      rcw.IsRectEmpty())
 +    return;
-+  if (!preview) ModifyStyleEx(WS_EX_TRANSPARENT, WS_EX_LAYERED);
-+  PanelBitmap frame(dc, rcw.Width(), rcw.Height());
++  PanelBitmap frame(dc, rcw.Width(), rcw.Height(), m_presenter != nullptr);
 +  if (!frame.GetDC()) return;
 +  CDCHandle memDC = frame.GetDC();
    bool drawn = false;
++  CRect auxrc, preeditrc;
    if (!hide_candidates) {
-     CRect auxrc = m_layout->GetAuxiliaryRect();
-     CRect preeditrc = m_layout->GetPreeditRect();
+-    CRect auxrc = m_layout->GetAuxiliaryRect();
+-    CRect preeditrc = m_layout->GetPreeditRect();
++    auxrc = m_layout->GetAuxiliaryRect();
++    preeditrc = m_layout->GetPreeditRect();
      if (m_istorepos) {
 -      CRect* rects = new CRect[m_candidateCount];
 -      int* btmys = new int[m_candidateCount];
@@ -21246,7 +21276,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
      }
      // background and candidates back, hilite back drawing start
      if ((!m_ctx.empty() && !m_style.inline_preedit) ||
-@@ -1005,39 +1060,37 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
+@@ -1005,39 +1074,8 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
        drawn |= _DrawCandidates(memDC, true);
      // background and candidates back, hilite back drawing end
  
@@ -21269,36 +21299,9 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 -    if (FAILED(pDWR->pRenderTarget->EndDraw())) {
 -      _InitFontRes(true);
 -      Refresh();
-+    // A GDI-only status icon has no DirectWrite work to submit.
-+    const bool draw_text = !m_ctx.aux.str.empty() ||
-+        (!m_layout->IsInlinePreedit() && !m_ctx.preedit.str.empty()) ||
-+        m_candidateCount;
-+    if (draw_text) {
-+      if (FAILED(pDWR->pRenderTarget->BindDC(memDC, &rcw))) {
-+        _RetryPaint();
-+        return;
-+      }
-+      pDWR->pRenderTarget->BeginDraw();
-+      try {
-+        if (!m_ctx.aux.str.empty())
-+          drawn |= _DrawPreedit(m_ctx.aux, memDC, auxrc);
-+        if (!m_layout->IsInlinePreedit() && !m_ctx.preedit.str.empty())
-+          drawn |= _DrawPreedit(m_ctx.preedit, memDC, preeditrc);
-+        if (m_candidateCount)
-+          drawn |= _DrawCandidates(memDC);
-+      } catch (const ComException&) {
-+        pDWR->pRenderTarget->EndDraw();
-+        _RetryPaint();
-+        return;
-+      }
-+      if (FAILED(pDWR->pRenderTarget->EndDraw())) {
-+        _RetryPaint();
-+        return;
-+      }
-+      // end texts drawing
-     }
+-    }
 -    // end texts drawing
- 
+-
      // status icon (I guess Metro IME stole my idea :)
      if (m_layout->ShouldDisplayStatusIcon()) {
 -      // decide if custom schema zhung icon to show
@@ -21313,7 +21316,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
        CRect iconRect(m_layout->GetStatusIconRect());
        if (m_istorepos && !m_ctx.aux.str.empty())
          iconRect.OffsetRect(0, m_offsety_aux);
-@@ -1045,31 +1098,54 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
+@@ -1045,31 +1083,96 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
                 !m_ctx.preedit.str.empty())
          iconRect.OffsetRect(0, m_offsety_preedit);
  
@@ -21341,14 +21344,56 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 +      if (icon && memDC.DrawIconEx(iconRect.left, iconRect.top, icon, size, size))
 +        drawn = true;
      }
-     /* Nothing drawn, hide candidate window */
+-    /* Nothing drawn, hide candidate window */
 -    if (!drawn)
-+    if (!drawn && !preview)
-       ShowWindow(SW_HIDE);
+-      ShowWindow(SW_HIDE);
    }
 -  _LayerUpdate(rcw, memDC);
+ 
+-  // clean objs
+-  ::DeleteDC(memDC);
+-  ::DeleteObject(memBitmap);
++  const bool has_text = !hide_candidates && (!m_ctx.aux.str.empty() ||
++      (!m_layout->IsInlinePreedit() && !m_ctx.preedit.str.empty()) ||
++      m_candidateCount);
++  auto paint_text = [&]() {
++    if (!has_text) return true;
++    pDWR->pRenderTarget->BeginDraw();
++    try {
++      if (!m_ctx.aux.str.empty())
++        drawn |= _DrawPreedit(m_ctx.aux, memDC, auxrc);
++      if (!m_layout->IsInlinePreedit() && !m_ctx.preedit.str.empty())
++        drawn |= _DrawPreedit(m_ctx.preedit, memDC, preeditrc);
++      if (m_candidateCount)
++        drawn |= _DrawCandidates(memDC);
++    } catch (const ComException&) {
++      pDWR->pRenderTarget->EndDraw();
++      return false;
++    }
++    return SUCCEEDED(pDWR->pRenderTarget->EndDraw());
++  };
++
++  if (m_presenter) {
++    if (SUCCEEDED(m_presenter->BeginFrame(rcw.Width(), rcw.Height(), frame.Pixels())) &&
++        SUCCEEDED(pDWR->SelectTarget(m_presenter->Context())) && paint_text() &&
++        m_presenter->Present() == S_OK) {
++      m_paint_retry = false;
++      if (!drawn) ShowWindow(SW_HIDE);
++      return;
++    }
++    // Device loss can happen after drawing. Submit this very same draft
++    // through the DC path without another lookup or an extra keystroke.
++    _UseLayeredWindow();
++  }
++
++  if (has_text && (FAILED(pDWR->SelectTarget(pDWR->pDC.Get())) ||
++                   FAILED(pDWR->pDC->BindDC(memDC, &rcw)) || !paint_text())) {
++    _RetryPaint();
++    return;
++  }
 +  m_paint_retry = false;
 +  if (!preview) {
++    if (!drawn) ShowWindow(SW_HIDE);
 +    _LayerUpdate(rcw, memDC);
 +    return;
 +  }
@@ -21363,10 +21408,12 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 +               box.top + (box.Height() - h) / 2, w, h, memDC, 0, 0,
 +               rcw.Width(), rcw.Height(), blend);
 +}
- 
--  // clean objs
--  ::DeleteDC(memDC);
--  ::DeleteObject(memBitmap);
++
++void WeaselPanel::_UseLayeredWindow() {
++  m_presenter.reset();
++  ModifyStyleEx(WS_EX_NOREDIRECTIONBITMAP, WS_EX_LAYERED, SWP_FRAMECHANGED);
++}
++
 +void WeaselPanel::_RetryPaint() {
 +  // Discard this frame. A persistent failure must not recurse or spin.
 +  if (!m_hWnd || m_paint_retry) return;
@@ -21382,7 +21429,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
    DoPaint(hdc);
    ReleaseDC(hdc);
  }
-@@ -1085,7 +1161,7 @@ void WeaselPanel::_LayerUpdate(const CRect& rc, CDCHandle dc) {
+@@ -1085,7 +1188,7 @@ void WeaselPanel::_LayerUpdate(const CRect& rc, CDCHandle dc) {
    BLENDFUNCTION bf = {AC_SRC_OVER, 0, 0XFF, AC_SRC_ALPHA};
    UpdateLayeredWindow(m_hWnd, ScreenDC, &WindowPosAtScreen, &sz, dc,
                        &PointOriginal, RGB(0, 0, 0), &bf, ULW_ALPHA);
@@ -21391,7 +21438,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
  }
  
  LRESULT WeaselPanel::OnCreate(UINT uMsg,
-@@ -1094,6 +1170,12 @@ LRESULT WeaselPanel::OnCreate(UINT uMsg,
+@@ -1094,6 +1197,16 @@ LRESULT WeaselPanel::OnCreate(UINT uMsg,
                                BOOL& bHandled) {
    m_mouse_entry = false;
    m_hoverIndex = -1;
@@ -21400,16 +21447,21 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
 +  m_follow_cursor = false;
 +  m_pending_dpi = 0;
 +  m_paint_retry = false;
++  if (GetExStyle() & WS_EX_NOREDIRECTIONBITMAP) {
++    m_presenter = std::make_unique<CompositionPresenter>();
++    if (FAILED(m_presenter->Initialize(m_hWnd))) _UseLayeredWindow();
++  }
 +  _RememberCursor();
    Refresh();
    return TRUE;
  }
-@@ -1104,129 +1186,138 @@ LRESULT WeaselPanel::OnDestroy(UINT uMsg,
+@@ -1104,129 +1217,139 @@ LRESULT WeaselPanel::OnDestroy(UINT uMsg,
                                 BOOL& bHandled) {
    m_hoverIndex = -1;
    m_sticky = false;
 -  delete m_layout;
 -  m_layout = NULL;
++  m_presenter.reset();
 +  // An owned UI caller may still resume above this WindowProc. Its one layout
 +  // is replaced by _CreateLayout or released by the eventual panel destructor.
 +  if (!_windowDispatch) {
@@ -21644,7 +21696,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
    if (pTextFormat == NULL)
      return;
    float r = (float)(GetRValue(inColor)) / 255.0f;
-@@ -1239,8 +1330,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1239,8 +1362,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
    } else
      pDWR->SetBrushColor(D2D1::ColorF(r, g, b, alpha));
  
@@ -21664,7 +21716,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
    if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT) {
      DWRITE_FLOW_DIRECTION flow = m_style.vertical_text_left_to_right
                                       ? DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT
-@@ -1261,6 +1361,22 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1261,6 +1393,22 @@ void WeaselPanel::_TextOut(const CRect& rc,
      offsety += omt.top;
  
    if (pDWR->pTextLayout != NULL) {
@@ -21688,10 +21740,19 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c66
  #if 0
      D2D1_RECT_F rectf =  D2D1::RectF(offsetx, offsety, offsetx + rc.Width(), offsety + rc.Height());
 diff --git a/WeaselUI/WeaselPanel.h b/WeaselUI/WeaselPanel.h
-index 478e79863ae4f1752a53b54715841b106f0ecf61..8d36f8d7db27fd9b5a114208a4fb99b2795fd5db 100644
+index 478e79863ae4f1752a53b54715841b106f0ecf61..6d2c6eaa53f790a9d57fa0474f9e06e3aab21439 100644
 --- a/WeaselUI/WeaselPanel.h
 +++ b/WeaselUI/WeaselPanel.h
-@@ -29,18 +29,21 @@ class WeaselPanel
+@@ -8,6 +8,8 @@
+ #pragma comment(lib, "d2d1.lib")
+ #pragma comment(lib, "dwrite.lib")
+ 
++namespace weasel { class CompositionPresenter; }
++
+ using namespace weasel;
+ 
+ typedef CWinTraits<WS_POPUP | WS_CLIPSIBLINGS | WS_DISABLED,
+@@ -29,18 +31,21 @@ class WeaselPanel
    MESSAGE_HANDLER(WM_CREATE, OnCreate)
    MESSAGE_HANDLER(WM_DESTROY, OnDestroy)
    MESSAGE_HANDLER(WM_DPICHANGED, OnDpiChanged)
@@ -21713,7 +21774,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..8d36f8d7db27fd9b5a114208a4fb99b2
    LRESULT OnMouseActivate(UINT uMsg,
                            WPARAM wParam,
                            LPARAM lParam,
-@@ -59,31 +62,32 @@ class WeaselPanel
+@@ -59,31 +64,32 @@ class WeaselPanel
  
    WeaselPanel(weasel::UI& ui);
    ~WeaselPanel();
@@ -21756,7 +21817,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..8d36f8d7db27fd9b5a114208a4fb99b2
    bool _DrawPreedit(const Text& text, CDCHandle dc, const CRect& rc);
    bool _DrawPreeditBack(const Text& text, CDCHandle dc, const CRect& rc);
    bool _DrawCandidates(CDCHandle& dc, bool back = false);
-@@ -99,7 +103,9 @@ class WeaselPanel
+@@ -99,7 +105,9 @@ class WeaselPanel
                  const std::wstring& psz,
                  const size_t& cch,
                  const int& inColor,
@@ -21767,7 +21828,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..8d36f8d7db27fd9b5a114208a4fb99b2
  
    void _LayerUpdate(const CRect& rc, CDCHandle dc);
  
-@@ -107,25 +113,30 @@ class WeaselPanel
+@@ -107,25 +115,30 @@ class WeaselPanel
    weasel::Context& m_ctx;
    weasel::Context& m_octx;
    weasel::Status& m_status;
@@ -21813,7 +21874,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..8d36f8d7db27fd9b5a114208a4fb99b2
    // for gdiplus drawings
    Gdiplus::GdiplusStartupInput _m_gdiplusStartupInput;
    ULONG_PTR _m_gdiplusToken;
-@@ -133,7 +144,8 @@ class WeaselPanel
+@@ -133,17 +146,20 @@ class WeaselPanel
    UINT dpi;
  
    CRect rcw;
@@ -21823,8 +21884,10 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..8d36f8d7db27fd9b5a114208a4fb99b2
  
    bool hide_candidates;
    bool m_sticky;
-@@ -141,9 +153,9 @@ class WeaselPanel
+   // for multi font_face & font_point
    PDWR pDWR;
++  std::unique_ptr<CompositionPresenter> m_presenter;
++  void _UseLayeredWindow();
    std::function<void(size_t* const, size_t* const, bool* const, bool* const)>&
        _UICallback;
 +  std::function<void(bool)>& _windowDispatch;
@@ -21835,10 +21898,10 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..8d36f8d7db27fd9b5a114208a4fb99b2
 -  bool m_redraw_by_monitor_change = false;
  };
 diff --git a/WeaselUI/WeaselUI.cpp b/WeaselUI/WeaselUI.cpp
-index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..9b0972491ab7a8915b8d8be684e2a8c8a3ad98a4 100644
+index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..1c1ea5464fa10431722d71b5af268bf739aa89a9 100644
 --- a/WeaselUI/WeaselUI.cpp
 +++ b/WeaselUI/WeaselUI.cpp
-@@ -8,102 +8,112 @@ class weasel::UIImpl {
+@@ -8,102 +8,101 @@ class weasel::UIImpl {
   public:
    WeaselPanel panel;
  
@@ -21956,28 +22019,29 @@ index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..9b0972491ab7a8915b8d8be684e2a8c8
 +  self->Hide();
  }
  
- bool UI::Create(HWND parent) {
-   if (pimpl_) {
+-bool UI::Create(HWND parent) {
+-  if (pimpl_) {
 -    pimpl_->panel.Create(
-+    return pimpl_->panel.Create(
-         parent, 0, 0, WS_POPUP,
-         WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT,
+-        parent, 0, 0, WS_POPUP,
+-        WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT,
 -        0U, 0);
 -    return true;
-+        0U, 0) != nullptr;
-   }
- 
-   pimpl_ = new UIImpl(*this);
-   if (!pimpl_)
-     return false;
- 
+-  }
+-
+-  pimpl_ = new UIImpl(*this);
+-  if (!pimpl_)
+-    return false;
+-
 -  pimpl_->panel.Create(
-+  return pimpl_->panel.Create(
-       parent, 0, 0, WS_POPUP,
-       WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT,
+-      parent, 0, 0, WS_POPUP,
+-      WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT,
 -      0U, 0);
 -  return true;
-+      0U, 0) != nullptr;
++bool UI::Create(HWND parent, bool composition) {
++  if (!pimpl_) pimpl_ = new UIImpl(*this);
++  DWORD flags = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE;
++  flags |= composition ? WS_EX_NOREDIRECTIONBITMAP : WS_EX_LAYERED;
++  return pimpl_->panel.Create(parent, 0, 0, WS_POPUP, flags, 0U, 0) != nullptr;
  }
  
  void UI::Destroy(bool full) {
@@ -21986,7 +22050,7 @@ index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..9b0972491ab7a8915b8d8be684e2a8c8
      // destroy panel
      if (pimpl_->panel.IsWindow()) {
        pimpl_->panel.DestroyWindow();
-@@ -149,12 +159,21 @@ bool UI::IsShown() const {
+@@ -149,12 +148,21 @@ bool UI::IsShown() const {
    return pimpl_ && pimpl_->IsShown();
  }
  
@@ -22008,7 +22072,7 @@ index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..9b0972491ab7a8915b8d8be684e2a8c8
  void UI::UpdateInputPosition(RECT const& rc) {
    if (pimpl_ && pimpl_->panel.IsWindow()) {
      pimpl_->panel.MoveTo(rc);
-@@ -162,10 +181,14 @@ void UI::UpdateInputPosition(RECT const& rc) {
+@@ -162,10 +170,14 @@ void UI::UpdateInputPosition(RECT const& rc) {
  }
  
  void UI::Update(const Context& ctx, const Status& status) {
@@ -24080,7 +24144,7 @@ index 09f22f91cc066f24a0a9a7648d1dc2e999f28e17..1f013efd76b890b2e023b8dc9700b817
    int candidate_shadow_color;
    int candidate_border_color;
 diff --git a/include/WeaselUI.h b/include/WeaselUI.h
-index da17956a275d73a1c67d3a6e070403b007376b94..418327d142ee154630bb11f058e1bc872f0dc82f 100755
+index da17956a275d73a1c67d3a6e070403b007376b94..60a4439dc67b801283647ae698d31c8f8f0fa021 100755
 --- a/include/WeaselUI.h
 +++ b/include/WeaselUI.h
 @@ -1,4 +1,4 @@
@@ -24089,6 +24153,15 @@ index da17956a275d73a1c67d3a6e070403b007376b94..418327d142ee154630bb11f058e1bc87
  
  #include <WeaselIPCData.h>
  #include <vector>
+@@ -38,7 +38,7 @@ class UI {
+   }
+ 
+   // 创建输入法界面
+-  bool Create(HWND parent);
++  bool Create(HWND parent, bool composition = false);
+ 
+   // 销毁界面
+   void Destroy(bool full = false);
 @@ -49,10 +49,14 @@ class UI {
    void ShowWithTimeout(size_t millisec);
    bool IsCountingDown() const;
@@ -24152,9 +24225,14 @@ index da17956a275d73a1c67d3a6e070403b007376b94..418327d142ee154630bb11f058e1bc87
    void DrawRect(D2D1_RECT_F* const rect,
                  const float& strokeWidth = 1.0f,
                  ID2D1StrokeStyle* const sstyle = (ID2D1StrokeStyle*)0) {
-@@ -149,6 +176,7 @@ class DirectWriteResources {
+@@ -147,8 +174,11 @@ class DirectWriteResources {
+   float dpiScaleFontPoint, dpiScaleLayout;
+   ComPtr<ID2D1Factory> pD2d1Factory;
    ComPtr<IDWriteFactory2> pDWFactory;
-   ComPtr<ID2D1DCRenderTarget> pRenderTarget;
+-  ComPtr<ID2D1DCRenderTarget> pRenderTarget;
++  HRESULT SelectTarget(ID2D1RenderTarget* target);
++  ComPtr<ID2D1DCRenderTarget> pDC;
++  ComPtr<ID2D1RenderTarget> pRenderTarget;
    ComPtr<IDWriteTextFormat1> pPreeditTextFormat;
 +  ComPtr<IDWriteTextFormat1> pAuxiliaryTextFormat;
    ComPtr<IDWriteTextFormat1> pTextFormat;
@@ -27535,3 +27613,135 @@ index 0000000000000000000000000000000000000000..d10b19c66511786a40fc2c4aebd79bde
 +#undef TRIMHEAD_REGEX
 +
 +}  // namespace weasel::style_settings
+diff --git a/WeaselUI/CompositionPresenter.h b/WeaselUI/CompositionPresenter.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2be952b6c48336fcce3fd1873a714d6165e86fa
+--- /dev/null
++++ b/WeaselUI/CompositionPresenter.h
+@@ -0,0 +1,126 @@
++// SPDX-License-Identifier: GPL-3.0-only
++#pragma once
++
++#include <utility>
++#include <windows.h>
++#include <d3d11.h>
++#include <dxgi1_2.h>
++#include <dcomp.h>
++#include <d2d1_1.h>
++#include <wrl/client.h>
++
++#pragma comment(lib, "d3d11.lib")
++#pragma comment(lib, "dcomp.lib")
++#pragma comment(lib, "dxgi.lib")
++
++namespace weasel {
++
++// A popup owns its composition target. Keep graphics devices out of global
++// constructors and release the swap chain with this window.
++class CompositionPresenter {
++ public:
++  ID2D1DeviceContext* Context() const { return context_.Get(); }
++
++  HRESULT Initialize(HWND window) {
++    using Microsoft::WRL::ComPtr;
++    // Match the upstream WARP path. The compositor presents the resulting
++    // surface without a readback through a layered-window DC.
++    ComPtr<ID3D11Device> device;
++    HRESULT hr = D3D11CreateDevice(
++        nullptr, D3D_DRIVER_TYPE_WARP, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
++        nullptr, 0, D3D11_SDK_VERSION, &device, nullptr, nullptr);
++    if (FAILED(hr)) return hr;
++    ComPtr<IDXGIDevice> dxgi;
++    if (FAILED(hr = device.As(&dxgi))) return hr;
++    ComPtr<ID2D1Factory1> factory;
++    if (FAILED(hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED,
++                                       factory.GetAddressOf())))
++      return hr;
++    ComPtr<ID2D1Device> d2d;
++    if (FAILED(hr = factory->CreateDevice(dxgi.Get(), &d2d))) return hr;
++    if (FAILED(hr = d2d->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE,
++                                               &context_))) return hr;
++    context_->SetDpi(96, 96);
++    if (FAILED(hr = DCompositionCreateDevice(dxgi.Get(), IID_PPV_ARGS(&composition_))))
++      return hr;
++    if (FAILED(hr = composition_->CreateTargetForHwnd(window, TRUE, &target_)))
++      return hr;
++    if (FAILED(hr = composition_->CreateVisual(&visual_))) return hr;
++    ComPtr<IDXGIAdapter> adapter;
++    if (FAILED(hr = dxgi->GetAdapter(&adapter))) return hr;
++    if (FAILED(hr = adapter->GetParent(IID_PPV_ARGS(&factory_)))) return hr;
++    device_ = std::move(device);
++    return S_OK;
++  }
++
++  HRESULT BeginFrame(int width, int height, const void* pixels) {
++    const UINT w = static_cast<UINT>(width), h = static_cast<UINT>(height);
++    if (width_ != w || height_ != h) {
++      HRESULT hr = Resize(w, h);
++      if (FAILED(hr)) return hr;
++    }
++    // GDI+ has already drawn the rounded borders, per-corner highlights
++    // and shadows into this premultiplied BGRA surface. Keep those pixels
++    // identical across presenters and draw DirectWrite glyphs on top.
++    ::GdiFlush();
++    return bitmap_->CopyFromMemory(nullptr, pixels, 4 * w);
++  }
++
++  HRESULT Present() {
++    return swap_->Present(0, 0);
++  }
++
++ private:
++  HRESULT Resize(UINT width, UINT height) {
++    HRESULT hr;
++    constexpr auto format = DXGI_FORMAT_B8G8R8A8_UNORM;
++    if (!swap_) {
++      DXGI_SWAP_CHAIN_DESC1 desc = {};
++      desc.Width = width;
++      desc.Height = height;
++      desc.Format = format;
++      desc.BufferCount = 2;
++      desc.SampleDesc.Count = 1;
++      desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
++      desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
++      desc.Scaling = DXGI_SCALING_STRETCH;
++      desc.AlphaMode = DXGI_ALPHA_MODE_PREMULTIPLIED;
++      if (FAILED(hr = factory_->CreateSwapChainForComposition(
++                     device_.Get(), &desc, nullptr, &swap_)))
++        return hr;
++      if (FAILED(hr = visual_->SetContent(swap_.Get()))) return hr;
++      if (FAILED(hr = target_->SetRoot(visual_.Get()))) return hr;
++      if (FAILED(hr = composition_->Commit())) return hr;
++    } else {
++      context_->SetTarget(nullptr);
++      bitmap_.Reset();
++      if (FAILED(hr = swap_->ResizeBuffers(2, width, height, format, 0)))
++        return hr;
++    }
++    Microsoft::WRL::ComPtr<IDXGISurface> surface;
++    if (FAILED(hr = swap_->GetBuffer(0, IID_PPV_ARGS(&surface)))) return hr;
++    D2D1_BITMAP_PROPERTIES1 props = {};
++    props.bitmapOptions = D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW;
++    props.pixelFormat = D2D1::PixelFormat(format, D2D1_ALPHA_MODE_PREMULTIPLIED);
++    props.dpiX = props.dpiY = 96;
++    if (FAILED(hr = context_->CreateBitmapFromDxgiSurface(
++                   surface.Get(), &props, &bitmap_)))
++      return hr;
++    context_->SetTarget(bitmap_.Get());
++    width_ = width;
++    height_ = height;
++    return S_OK;
++  }
++
++  UINT width_ = 0, height_ = 0;
++  Microsoft::WRL::ComPtr<ID3D11Device> device_;
++  Microsoft::WRL::ComPtr<IDXGIFactory2> factory_;
++  Microsoft::WRL::ComPtr<IDCompositionDevice> composition_;
++  Microsoft::WRL::ComPtr<IDCompositionTarget> target_;
++  Microsoft::WRL::ComPtr<IDCompositionVisual> visual_;
++  Microsoft::WRL::ComPtr<IDXGISwapChain1> swap_;
++  Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap_;
++  Microsoft::WRL::ComPtr<ID2D1DeviceContext> context_;
++};
++
++}  // namespace weasel

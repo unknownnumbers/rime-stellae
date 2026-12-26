@@ -121,7 +121,7 @@ class AppearancePaintTrace {
 
   void Append(HWND window,
               const weasel::Context& context,
-              const weasel::UIStyle& style) const {
+              const weasel::UIStyle& style, bool composition) const {
     if (!submitted || family_.empty() || context.preedit.str.empty() ||
         context.cinfo.candies.empty() ||
         context.cinfo.highlighted >= context.cinfo.candies.size())
@@ -145,7 +145,8 @@ class AppearancePaintTrace {
         std::to_wstring(style.label_font_point) + L"\t" +
         std::to_wstring(style.comment_font_point) + L"\t" +
         style.label_font_face.substr(0, style.label_font_face.find_first_of(L",:")) + L"\t" +
-        style.comment_font_face.substr(0, style.comment_font_face.find_first_of(L",:")) + L"\n";
+        style.comment_font_face.substr(0, style.comment_font_face.find_first_of(L",:")) + L"\t" +
+        (composition ? L"composition" : L"layered") + L"\n";
     const int bytes = WideCharToMultiByte(CP_UTF8, 0, line.data(),
         static_cast<int>(line.size()), nullptr, 0, nullptr, nullptr);
     if (bytes <= 0)

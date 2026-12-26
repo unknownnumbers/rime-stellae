@@ -95,8 +95,13 @@ function M.func(input, seg, env)
         local genuine = candidate:get_genuine()
         local prefix_penalty = env.unified and query ~= input and edits == 0
             and genuine.type ~= 'user_phrase' and 1 or 0
+        local score = candidate.quality
+        if env.unified then
+          score = math.exp(genuine:to_phrase().entry.weight)
+                + (genuine.type == 'user_phrase' and 0.5 or 0)
+        end
         items[#items + 1] = {candidate=candidate, kind=kind,
-                             score=candidate.quality - edits * 0.05 - prefix_penalty}
+                             score=score - edits * 0.05 - prefix_penalty}
       end
     end
   end

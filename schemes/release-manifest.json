@@ -700,7 +700,7 @@
     {
       "path": "config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "b38d92258a54969e6e859dd6d0b9813f177a6c0ecdc5edaa9368f31ebb2fadb1"
+      "sha256": "8cead93981ab1bee4dbe921e0e4209a53053e9effda26a1bc6d74cd39b52a88b"
     },
     {
       "path": "config/official-weasel/project_radical.dict.yaml",
@@ -1070,7 +1070,7 @@
     {
       "path": "config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "79a04c304ea8419b791fab090994a36726dfbd7da724cabe5dcf597e676b868a"
+      "sha256": "e7fb7cdd7b39f1d15a05d2293f265aa7f37b8d1e05bff66c72ee77d9a011dbea"
     },
     {
       "path": "config/pc/default.custom.yaml",
@@ -1399,8 +1399,8 @@
     },
     {
       "path": "config/pc/lua/cn/cn_translator.lua",
-      "bytes": 41088,
-      "sha256": "825a247b7d6bc2545488fda1dcae8b09c92de8d022fbc30ffecadaa9f8741981"
+      "bytes": 42683,
+      "sha256": "71df3cc950c732375beb700cfc16d0e1860a85e42b67a31280a0c18e85601e8b"
     },
     {
       "path": "config/pc/lua/data/cn_extra_forms.lua",
@@ -1529,8 +1529,8 @@
     },
     {
       "path": "config/pc/lua/shared/pc_probe_greek_proxy.lua",
-      "bytes": 7939,
-      "sha256": "b042c0537b696d243131b48f234b688733b0c2e15590e281127263d61bc344be"
+      "bytes": 8136,
+      "sha256": "d524101cadf5c5583c330592b0a92ef711d911515d4c3ed58d68b9bd91702fdc"
     },
     {
       "path": "config/pc/lua/shared/privacy.lua",
@@ -1644,8 +1644,8 @@
     },
     {
       "path": "config/pc/opencc/mdx_t2s.json",
-      "bytes": 720,
-      "sha256": "fc5a5727f65eb56652e44af8d4c01d63f4062f9b6437e9024018d0dd4ad69c87"
+      "bytes": 800,
+      "sha256": "ffac64a93253d685979227bf2d3cd753daceb12b71e6f74d82fca00f236d3141"
     },
     {
       "path": "config/pc/opencc/mdx_words.txt",
@@ -1774,13 +1774,13 @@
     },
     {
       "path": "config/pc/stellae/chinese.yaml",
-      "bytes": 3807,
-      "sha256": "edbc7254b0cc2bf470fb0ea46b3749b9f01a19d7f3421806d6363f69789efccd"
+      "bytes": 4322,
+      "sha256": "d8b66fff17a49f45d1e7be530162dfea1fd61f8ce674aa6d3da05661fc34f7dd"
     },
     {
       "path": "config/pc/stellae/defaults.yaml",
-      "bytes": 3981,
-      "sha256": "722e30c50366a8e0647fa51bc808e13251c2c9ddc760d3db655e687a547c66a9"
+      "bytes": 3724,
+      "sha256": "b41eaa19ef2b7d13731ab8573722953f6b35f0f5dc1be6eca31bea78f9d9d512"
     },
     {
       "path": "config/pc/stellae/english.yaml",
@@ -1789,8 +1789,8 @@
     },
     {
       "path": "config/pc/stellae/japanese.yaml",
-      "bytes": 4240,
-      "sha256": "a5b2414895a333ab1d51573fe91839cf1ae0d1f27491f5de4382187c8c42843f"
+      "bytes": 4755,
+      "sha256": "ce695502a268e88cf762bae3b49478f28309f204c92a9f41f9337e4e6c51b4f1"
     },
     {
       "path": "config/pc/stellae/spelling.yaml",
@@ -2329,8 +2329,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 7372,
-      "sha256": "7a6eaf9c1d09669b808c0f7d8adacd60f57459025ccc8678005ae3e9844ff0aa"
+      "bytes": 7741,
+      "sha256": "b0b516721cdf49883df1fe5317ee3201421e0b6e551ad529d3fabfd964d9dae9"
     },
     {
       "path": "docs/PC.md",
@@ -3064,8 +3064,8 @@
     },
     {
       "path": "scripts/rebuild_profiles.py",
-      "bytes": 27914,
-      "sha256": "098f48a9a6bf5d9df239916767af2e678fe7373457b9d32cca3ae2bc9ee5d603"
+      "bytes": 22786,
+      "sha256": "6662f0e1021c63b82b3b2fff44b91bcce3744ce7c91689408105c78a6b17f45f"
     },
     {
       "path": "scripts/schemes/Prepare-ValidationEngines.ps1",

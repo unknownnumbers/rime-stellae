@@ -139,6 +139,7 @@ class Frame:
     comment_point: int
     label_face: str
     comment_face: str
+    presenter: str
 
 
 def read_frames(trace):
@@ -147,7 +148,7 @@ def read_frames(trace):
     frames = []
     for line in trace.read_text(encoding='utf-8').splitlines():
         fields = line.split('\t')
-        if len(fields) == 14:
+        if len(fields) == 15:
             frames.append(Frame(*(int(value) for value in fields[:4]), fields[4],
                                 *(int(value) for value in fields[5:12]), *fields[12:]))
     return frames
@@ -884,6 +885,9 @@ def validate(args, report):
                 'The actual server did not return a composition and candidates')
         before, _ = wait_for_frame(trace, args.server_pid)
         report['before'] = asdict(before)
+        expected_presenter = 'layered' if args.default_font == 'TC' else 'composition'
+        require(before.presenter == expected_presenter,
+                f'Expected {expected_presenter} presentation, received {before.presenter}')
         require(before.family == initial_font,
                 'Initial candidate glyphs did not use the selected installer default font')
         initial_palette = compiled_themes(profile)['reference_gray']
@@ -963,6 +967,8 @@ def validate(args, report):
             require((frame.window, frame.composition, frame.selected, frame.count) ==
                     (before.window, before.composition, before.selected, before.count),
                     'An independent font change disturbed the live candidate selection')
+            require(frame.presenter == expected_presenter,
+                    'Changing fonts lost the current presentation path')
             report['automaticFrame' if reset else 'independentFrame'] = asdict(frame)
         files_after = scheme_snapshot(installation, profile)
         changed = sorted(name for name in set(files_before) | set(files_after)

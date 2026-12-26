@@ -49,7 +49,10 @@ function Start-FixtureProcess([string]$File, [string[]]$Arguments,
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true
   }
-  if ($Name -eq 'paint server') { $start.Environment['STELLAE_TEST_PAINT_TRACE'] = $trace }
+  if ($Name -eq 'paint server') {
+    $start.Environment['STELLAE_TEST_PAINT_TRACE'] = $trace
+    if ($Profile -eq 'TC') { $start.Environment['STELLAE_TEST_DEVICE_LOSS'] = '1' }
+  }
   $process = [Diagnostics.Process]::Start($start)
   if (-not $process) { throw "Could not start $Name." }
   return $process

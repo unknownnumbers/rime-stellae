@@ -335,7 +335,14 @@ local function normal_query(input, seg, env, cache)
           end
           candidate.preedit = env.preedit_format:apply(table.concat(preedit, ' '), true)
         end
-        if kind == 0 and not completion then candidate.type = 'cn_full' end
+        if not completion then
+          local genuine = candidate:get_genuine()
+          if genuine.type == 'phrase' or genuine.type == 'user_phrase' then
+            candidate.quality = math.exp(genuine:to_phrase().entry.weight)
+                              + (genuine.type == 'user_phrase' and 0.5 or 0)
+          end
+          if kind == 0 then candidate.type = 'cn_full' end
+        end
         yield(candidate)
       end
     end
@@ -407,7 +414,32 @@ local function chinese_query(input, seg, env, exact, cache, normal_only)
           candidate.quality=math.exp(genuine:to_phrase().entry.weight)
             + (user and 0.5 * (aligned and 0.5^edits or 1) or 0)
           if kind==0 then candidate.type='cn_full' end
-          yield(candidate)
+          -- In 1.18 TableQuery::Access applies the final syllable's fuzzy
+          -- factor (0.5) too. Restore the original scale for one-edit final
+          -- syllables only. Keep learned phrases and span boundaries intact.
+          if span ~= candidate._end or user then
+            while #heap > 0 do pop(heap) end
+            span = candidate._end
+          end
+          if user then
+            yield(candidate)
+          else
+            local score = candidate.quality
+            -- No later static entry can gain more than a factor of two.
+            -- Use the same lookahead limit as complete_heads for ties.
+            while #heap > 0 and (heap[1].score >= score * 2 or #heap >= 48) do pop(heap) end
+            if aligned and edits == 1 then
+              local tail = code:match('%S+$')
+              local raw = input:sub(1, span - seg.start):gsub("[ '/;]+$", '')
+              local matched = false
+              for _, form in ipairs(env.full_forms[tail] or {}) do
+                if raw:sub(-#form) == form then matched = true; break end
+              end
+              if not matched then score = score * 2 end
+            end
+            order = order + 1
+            push(heap, {candidate=candidate, order=order, score=score})
+          end
         elseif normal_only then
           if not completion then
             candidate.quality = candidate.quality - (kind == 2 and 0.05 * edits or 0)
@@ -535,7 +567,7 @@ local function learned_score(candidate, input, seg, env, cache)
     for entry in native:iter() do
       if entry.text == candidate.text and entry.type == 'user_phrase'
             and table.concat(env.decoder:decode(entry:to_phrase().code),' ')==code then
-        canonical_score = entry.quality
+        canonical_score = math.exp(entry:to_phrase().entry.weight) + 0.5
         break
       end
     end

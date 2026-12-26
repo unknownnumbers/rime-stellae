@@ -77,7 +77,7 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "2ff1c64fb4af21aeaf4b7085d682fee70992606dc71d8e72f420957bfc467e7b",
+      "sha256": "b9b776ddd6dca7112561c46b6e1cbd3e8b669a8c1214c3363d0147d2702eb79a",
       "source": "weasel"
     },
     {
@@ -271,7 +271,7 @@
   "tests": [
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
-      "sha256": "d2e957855c08b1e6f5134464e211fec98afa9519e43e10dc4b35620fbe8bc13f",
+      "sha256": "c445a6c500a98e79c5652359bfdce44560a1ddc780f3a166472a8c37a73ce17b",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -281,7 +281,12 @@
     },
     {
       "path": "native/tests/input-position/PanelTests.cpp",
-      "sha256": "6cb1b9923996578fef30137b5d946120aa7debda6df283ef565bd3cf4ae2ecfc",
+      "sha256": "c3add755213777998baa615f65dd431682ac5be31bf73e0a205d7be5210a3708",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
+      "path": "native/tests/input-position/PresenterTests.cpp",
+      "sha256": "cf0ef1e7bf435e727db7959c5e5b0c9f08abdc98331fdddc0e5bd2a690a04822",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -291,7 +296,7 @@
     },
     {
       "path": "native/tests/input-position/Run-PanelTests.py",
-      "sha256": "0f47fac115c70811e9c36ea3a341ea5aa1a00f7527a7db6ebac49457a15a9a4c",
+      "sha256": "68918e5ba98983887059903fec11942b87f6d0bdd7ab59cd1f584a96f0afbc62",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {

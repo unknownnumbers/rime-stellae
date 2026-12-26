@@ -44,16 +44,19 @@ def main():
         encoding="utf-8")
 
     fixture = Path(__file__).with_name("PanelTests.cpp").resolve()
+    presenter = fixture.with_name("PresenterTests.cpp")
     exe = work / "panel-tests.exe"
     includes = [work, root / "WeaselUI"]
     if Path(args.compiler).stem.lower() in ("cl", "clang-cl"):
         command = [args.compiler, "/nologo", "/EHsc", "/std:c++17", "/utf-8"]
         command += ["/I" + str(path) for path in includes]
-        command += [str(fixture), "/Fe" + str(exe), "user32.lib", "gdi32.lib"]
+        command += [str(fixture), str(presenter), "/Fe" + str(exe),
+                    "user32.lib", "gdi32.lib", "ole32.lib", "d2d1.lib"]
     else:
         command = [args.compiler] + (["c++"] if Path(args.compiler).stem.lower() == "zig" else [])
         command += ["-std=c++17"] + ["-I" + str(path) for path in includes]
-        command += [str(fixture), "-o", str(exe), "-luser32", "-lgdi32"]
+        command += [str(fixture), str(presenter), "-o", str(exe), "-luser32", "-lgdi32",
+                    "-lole32", "-ld2d1", "-ld3d11", "-ldxgi", "-ldcomp"]
     subprocess.run(command, cwd=work, check=True)
     subprocess.run([str(exe)], cwd=work, check=True, timeout=30)
 

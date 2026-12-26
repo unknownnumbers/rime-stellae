@@ -13,7 +13,8 @@
           "type": "ocd2",
           "file": "TSPhrases.ocd2"
         }
-      ]
+      ],
+      "match_policy": "short_circuit"
     }
   },
   "conversion_chain": [
@@ -33,7 +34,8 @@
             "type": "ocd2",
             "file": "TSCharacters.ocd2"
           }
-        ]
+        ],
+        "match_policy": "short_circuit"
       }
     }
   ]

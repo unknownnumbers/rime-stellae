@@ -1,7 +1,7 @@
 {
   "schema": "stellae-frontend-source-files/1",
   "upstreamCommit": "9cc96e20dc71b80876b12f689bb5863c76c2a7ed",
-  "patchSha256": "2ff1c64fb4af21aeaf4b7085d682fee70992606dc71d8e72f420957bfc467e7b",
+  "patchSha256": "b9b776ddd6dca7112561c46b6e1cbd3e8b669a8c1214c3363d0147d2702eb79a",
   "files": [
     {
       "path": "RimeWithWeasel/RimeWithWeasel.cpp",
@@ -203,8 +203,8 @@
     },
     {
       "path": "WeaselServer/WeaselServerApp.cpp",
-      "sha256": "a70384ef442cee1db4ed30a1d7bba6ea9c6292f5a308e4eaba4824ad5583a509",
-      "bytes": 2521,
+      "sha256": "d7843ddccb4a20311fb437c6b6b6cc506f7d33a50e055c96aaa78db77c131455",
+      "bytes": 2675,
       "replayMatchesFrozen": true
     },
     {
@@ -419,8 +419,8 @@
     },
     {
       "path": "WeaselUI/DirectWriteResources.cpp",
-      "sha256": "d99509feb34254443d53158c9753de4c6236b276095523be400108db6ba88527",
-      "bytes": 14801,
+      "sha256": "252d9855a189be40403f3e62dcf64de4c53d2edc7a7ff7db8155afbca7ee8b53",
+      "bytes": 14855,
       "replayMatchesFrozen": true
     },
     {
@@ -479,20 +479,20 @@
     },
     {
       "path": "WeaselUI/WeaselPanel.cpp",
-      "sha256": "5f0e63a7a907f56279b40bf3d8e1de7e53b0b665a76b19379fa4ef58ca601d7b",
-      "bytes": 54918,
+      "sha256": "5a653821fad76df0f3fd36146e75cf90525455103ed77edd05ecab138c9ab498",
+      "bytes": 56179,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselUI/WeaselPanel.h",
-      "sha256": "13454532debad879dda4a1a96f0c34c2401b280ee59454e64dde6b1f2ec9d234",
-      "bytes": 5624,
+      "sha256": "e2c8f3672798e6b5d431d30b17b3abd9863b6b68028aefe85a7ac4b5269afb39",
+      "bytes": 5759,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselUI/WeaselUI.cpp",
-      "sha256": "2218a1695af277faf9c566d282ad9f4d555593c9e30a7c67a132a884f8e800ce",
-      "bytes": 5167,
+      "sha256": "ccc177e3cd388fb42e396a830f9c5ac43a1c8adf470299f7df45396a4eb1574a",
+      "bytes": 5011,
       "replayMatchesFrozen": true
     },
     {
@@ -599,8 +599,8 @@
     },
     {
       "path": "include/WeaselUI.h",
-      "sha256": "0c877da99c7dd4e5a9051c79042470d53a1ee5f5b6fbb33802ce1868b64fd373",
-      "bytes": 6483,
+      "sha256": "83565b3b73c0e5f0794d3d005853e50eb78a45f37ca62dafe5c3a6fe5d128c06",
+      "bytes": 6595,
       "replayMatchesFrozen": true
     },
     {
@@ -721,6 +721,12 @@
       "path": "include/StellaeStyle.h",
       "sha256": "fbdc568f75e979b0780db8efb3daf728c5195c1f66aea4f23ca16ce136ce07df",
       "bytes": 21632,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselUI/CompositionPresenter.h",
+      "sha256": "fce6212f08b1ea84123d5a49c5b662eb414d37d77cd0bf8ed1936b2b21627bf6",
+      "bytes": 4941,
       "replayMatchesFrozen": true
     }
   ],
