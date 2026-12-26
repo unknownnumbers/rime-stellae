@@ -349,6 +349,19 @@ local function normal_query(input, seg, env, cache)
   end
 end
 
+-- If the whole spelling is neither an abbreviation nor divisible into
+-- normal syllables, the extended lane can only add corrections at full
+-- length. Exact forms belong to the full and normal lanes.
+local function only_corrections(input, env, cache)
+  if env.cn_spelling_tables.abbreviations[input] then return false end
+  local tail = normal_tail_cost(input, env, cache)
+  for i = 1, #input - 1 do
+    if tail[i + 1] and env.normal_spellings[input:sub(1, i)] then return false end
+  end
+  return true
+end
+
+local edit_penalty = 0.05
 local function chinese_query(input, seg, env, exact, cache, normal_only)
   if not input:match("^[a-z' ]+$")
       and not (cache.exact_plan and input:match('^[a-z\'/; ]+$')) then return end
@@ -371,6 +384,8 @@ local function chinese_query(input, seg, env, exact, cache, normal_only)
     translation = candidate_iterator(boundary_query,input,seg,env,cache,query)
   elseif normal_only then translation = candidate_iterator(normal_query, input, seg, env, cache)
   else translation = candidate_iterator(boundary_query, input, seg, env, cache) end
+  local corrections = not exact and not normal_only and single_full_input
+      and input == ordinary and not cache.exact_plan and only_corrections(input, env, cache)
   local heap, span, base, order = {}, nil, math.huge, 0
   for candidate in translation do
     if not is_greek(candidate.text)
@@ -442,7 +457,7 @@ local function chinese_query(input, seg, env, exact, cache, normal_only)
           end
         elseif normal_only then
           if not completion then
-            candidate.quality = candidate.quality - (kind == 2 and 0.05 * edits or 0)
+            candidate.quality = candidate.quality - (kind == 2 and edit_penalty * edits or 0)
           end
           yield(candidate)
         else
@@ -454,10 +469,13 @@ local function chinese_query(input, seg, env, exact, cache, normal_only)
           -- Native order includes user-dictionary priority and is not strictly
           -- quality-sorted. Its decreasing envelope gives a safe lazy bound.
           base = math.min(base, candidate.quality)
-          while #heap > 0 and heap[1].score >= base do pop(heap) end
+          -- Each correction pays at least one edit. Once this bound is
+          -- reached, later ties stay behind the earlier native entry.
+          local ceiling = corrections and span == seg.start + #input and base - edit_penalty or base
+          while #heap > 0 and heap[1].score >= ceiling do pop(heap) end
           order = order + 1
           push(heap, {candidate=candidate, order=order,
-                      score=base - (kind == 2 and 0.05 * edits or 0)})
+                      score=base - (kind == 2 and edit_penalty * edits or 0)})
         end
       end
     end
@@ -476,7 +494,7 @@ local function initialize_spellings(env, schema)
   env.missing_letter = schema.config:get_bool('cn_tolerance/missing_letter') ~= false
   local shared = spelling_tables[1]
   if not shared then
-    shared = {full_forms={}, normal_spellings={}, normal_max_length=0, full_spellings={}}
+    shared = {full_forms={}, normal_spellings={}, abbreviations={}, normal_max_length=0, full_spellings={}}
     for syllable, spellings in pairs(forms) do
       local complete = {}
       shared.full_forms[syllable] = complete
@@ -485,6 +503,7 @@ local function initialize_spellings(env, schema)
           shared.full_spellings[syllable] = raw
           complete[#complete + 1] = raw
         end
+        if kind == 1 then shared.abbreviations[raw] = true end
         if kind < 2 then
           shared.normal_spellings[raw] = math.min(shared.normal_spellings[raw] or 2, kind)
           shared.normal_max_length = math.max(shared.normal_max_length, #raw)
@@ -554,7 +573,7 @@ local function learned_score(candidate, input, seg, env, cache)
   local key = code .. '\t' .. candidate.text
   local cached = cache[key]
   if cached ~= nil then
-    return cached and (cached - (kind == 2 and 0.05 * edits or 0)) or candidate.quality
+    return cached and (cached - (kind == 2 and edit_penalty * edits or 0)) or candidate.quality
   end
   local spelling = {}
   for syllable in code:gmatch('%S+') do spelling[#spelling + 1] = env.full_spellings[syllable] end
@@ -574,7 +593,7 @@ local function learned_score(candidate, input, seg, env, cache)
   end
   -- Cache the word's native score, not this particular path's edit penalty.
   cache[key] = canonical_score or false
-  return canonical_score and (canonical_score - (kind == 2 and 0.05 * edits or 0))
+  return canonical_score and (canonical_score - (kind == 2 and edit_penalty * edits or 0))
                          or candidate.quality
 end
 

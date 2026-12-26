@@ -360,8 +360,8 @@
     },
     {
       "path": "lua/cn/cn_translator.lua",
-      "bytes": 42683,
-      "sha256": "71df3cc950c732375beb700cfc16d0e1860a85e42b67a31280a0c18e85601e8b"
+      "bytes": 43747,
+      "sha256": "b91686633bf12e066ed67eb4f26e1c181f1ffcece18a313f65b6bddf4a536dea"
     },
     {
       "path": "lua/data/jp_family_data.lua",

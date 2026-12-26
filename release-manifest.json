@@ -1347,8 +1347,8 @@
     },
     {
       "path": "schemes/config/official-weasel/lua/cn/cn_translator.lua",
-      "bytes": 42683,
-      "sha256": "71df3cc950c732375beb700cfc16d0e1860a85e42b67a31280a0c18e85601e8b"
+      "bytes": 43747,
+      "sha256": "b91686633bf12e066ed67eb4f26e1c181f1ffcece18a313f65b6bddf4a536dea"
     },
     {
       "path": "schemes/config/official-weasel/lua/data/cn_extra_forms.lua",
@@ -1658,7 +1658,7 @@
     {
       "path": "schemes/config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "6ec0d6cd54388a7a17207e8cd3e543138133ea240a1817c38c975d8d5560f3db"
+      "sha256": "26aeb48d47d828f68b5d162818c15d2c55a342c4f163bfad60e44eda01522293"
     },
     {
       "path": "schemes/config/official-weasel/project_radical.dict.yaml",
@@ -2028,7 +2028,7 @@
     {
       "path": "schemes/config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "d3b2425abab844664296ed8a40c7847e9f1709d27771aceaaf06e7a42d44bf8f"
+      "sha256": "f6eef042ff1bb320d60c17b406fa815631aaffcfd7602e3ee7a4b9e1f754d71b"
     },
     {
       "path": "schemes/config/pc/default.custom.yaml",
@@ -2357,8 +2357,8 @@
     },
     {
       "path": "schemes/config/pc/lua/cn/cn_translator.lua",
-      "bytes": 42683,
-      "sha256": "71df3cc950c732375beb700cfc16d0e1860a85e42b67a31280a0c18e85601e8b"
+      "bytes": 43747,
+      "sha256": "b91686633bf12e066ed67eb4f26e1c181f1ffcece18a313f65b6bddf4a536dea"
     },
     {
       "path": "schemes/config/pc/lua/data/cn_extra_forms.lua",
@@ -3908,7 +3908,7 @@
     {
       "path": "schemes/release-manifest.json",
       "bytes": 116495,
-      "sha256": "c90c30f1eaf9e38dcb78058e2dde895a5c7f3a7e0ef9a4a3625139feb99071ca"
+      "sha256": "b5ccba69a8cf7bdf0fd4a08475885549d907dd0210e005a95f38a59a7fae4427"
     },
     {
       "path": "schemes/scripts/build_dlc.py",
