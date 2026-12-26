@@ -80,6 +80,10 @@ Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 public static class InputDialog {
+  [StructLayout(LayoutKind.Sequential)]
+  public struct Rect { public int left,top,right,bottom; }
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr window, IntPtr dc, uint flags);
   [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr window, int id);
   [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr window);
   [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr window, uint code, IntPtr w, IntPtr l);
@@ -104,9 +108,28 @@ try {
   Confirm-Result ([InputDialog]::SendMessageW($controls[1006],0x146,0,0).ToInt32() -eq 5) 'All five regional glyph choices'
   Confirm-Result ([InputDialog]::SendMessageW($controls[1006],0x147,0,0).ToInt32() -eq 1) 'Reopened glyph is TC'
   Confirm-Result ([InputDialog]::SendMessageW($controls[1000],0xF0,0,0).ToInt32() -eq 1) 'Reopened output is SC'
+  # Select French by the language ID stored in the combo box, independent
+  # of the localized display name and the OS sort order.
+  $fr=-1
+  for($n=0;$n -lt $count;$n++){
+    if([InputDialog]::SendMessageW($controls[1005],0x150,$n,0).ToInt32() -eq 0x040C){$fr=$n;break}
+  }
+  Confirm-Result ($fr -ge 0) 'fr-FR is offered by the group selector'
+  $null=[InputDialog]::SendMessageW($controls[1005],0x14E,$fr,0)
   $null=[InputDialog]::SendMessageW($controls[1001],0xF5,0,0)
   $null=[InputDialog]::SendMessageW($controls[1006],0x14E,2,0)
   $null=[InputDialog]::SendMessageW($window,0x111,(65536+1006),$controls[1006])
+  # Only the synthetic setup dialog is captured, never the entire desktop.
+  Add-Type -AssemblyName System.Drawing
+  $bounds=[InputDialog+Rect]::new()
+  $null=[InputDialog]::GetWindowRect($window,[ref]$bounds)
+  $image=[Drawing.Bitmap]::new(($bounds.right-$bounds.left),($bounds.bottom-$bounds.top))
+  $graphics=[Drawing.Graphics]::FromImage($image)
+  $dc=$graphics.GetHdc()
+  try{$rendered=[InputDialog]::PrintWindow($window,$dc,2)}
+  finally{$graphics.ReleaseHdc($dc);$graphics.Dispose()}
+  if($rendered){$image.Save((Join-Path $out 'input-preferences.png'),[Drawing.Imaging.ImageFormat]::Png)}
+  $image.Dispose()
   $null=[InputDialog]::PostMessageW($window,0x111,1,0)
   for($i=0;$i -lt 900 -and -not $dialog.HasExited;$i++){
     Start-Sleep -Milliseconds 200
@@ -118,9 +141,15 @@ try {
   }
   Confirm-Result ($dialog.HasExited -and $dialog.ExitCode -eq 0) 'Preferences saved using the installed dialog'
 }finally{if(-not $dialog.HasExited){$dialog.Kill()}}
-Confirm-Preferences 'dialog' 0x0c04 TC HK
+Confirm-Preferences 'dialog' 0x040c TC HK
 
 $dict='stellae_test_words'
+# Exercise the backup location as well as the word-list filenames.
+$sync=Join-Path $out '临时 同步'
+$installation=Join-Path $user 'installation.yaml'
+$info=Get-Content -Raw -LiteralPath $installation
+$info=$info -replace '(?m)^sync_dir:.*$',('sync_dir: "'+$sync.Replace('\','/')+'"')
+[IO.File]::WriteAllText($installation,$info,[Text.UTF8Encoding]::new($false))
 $incoming=Join-Path $out '临时 词条.txt'
 $exported=Join-Path $out '词库 导出.txt'
 $restored=Join-Path $out '词库 还原.txt'
@@ -133,7 +162,7 @@ Confirm-Result ($dict -in ($list -split '\r?\n')) 'Listed the imported dictionar
 $count=Invoke-Tool $deployer @('/dict','export',$dict,$exported) -ReadOutput
 Confirm-Result ($count -eq '2' -and (Get-Content -Raw -LiteralPath $exported) -match '墨芯测试') 'Exported both entries'
 $snapshot=Invoke-Tool $deployer @('/dict','backup',$dict) -ReadOutput
-Confirm-Result (Test-Path -LiteralPath $snapshot -PathType Leaf) 'Backup returned its snapshot path'
+Confirm-Result ((Test-Path -LiteralPath $snapshot -PathType Leaf) -and [IO.Path]::GetFullPath($snapshot).StartsWith($sync+'\')) 'Backup returned its Unicode snapshot path'
 # Move the synthetic store aside to ensure restore recreates it from disk.
 Move-Item -LiteralPath (Join-Path $user ($dict+'.userdb')) -Destination (Join-Path $out 'before-restore.userdb')
 Invoke-Tool $deployer @('/dict','restore',$snapshot)

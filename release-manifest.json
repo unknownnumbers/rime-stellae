@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 39555,
-      "sha256": "5a0f7eaa1f23edb4fbe7a563d63ab38e16f7ec0fa84d651850262f1e4a4bc883"
+      "bytes": 39610,
+      "sha256": "9651495ec6ba25d2e3ff8f1a104d1666529f8bacf1638414985682a3ccbe06ce"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 10342,
-      "sha256": "49e01678572e81ac4d57c9a35a0cd7b4e42f97d30b4c70d9c34cceec700ef438"
+      "sha256": "5a9bf7fadc7d0f31094ec4834537699f26c41df2c301a54693d983e74e4d03a8"
     },
     {
       "path": "installer/bundle.nsi",
@@ -618,7 +618,7 @@
     {
       "path": "native/frontend-source-files.json",
       "bytes": 27313,
-      "sha256": "3ee9187202ed52bbeb3d2f2dea61f22676e7d98f1da0884896b71637031dc0a3"
+      "sha256": "098517c70a1b533b03c30f5842fa3216881872bd0a72c43537dbacfe6f19913d"
     },
     {
       "path": "native/notification-inputs.json",
@@ -628,7 +628,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 19278,
-      "sha256": "5790bf4142ab526cd729b0c2554dac0031955a37f0e4b6e81a2c7fdab9f90058"
+      "sha256": "7093a64267a22cdf3493ba2d1a0bc86d4dde11c9b056a928bac7c0d45b4a93d1"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -767,8 +767,8 @@
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
-      "bytes": 9243,
-      "sha256": "a593f24278f68965622897a9b22d3e33fcc90e5daa173c5b21eb047ef3dd440a"
+      "bytes": 11009,
+      "sha256": "11036790c29bdc39bd8739c601f4c7a95719615cc97310516eadc0b4ed6ca03c"
     },
     {
       "path": "native/tests/installer/Test-InstalledBundleReady.ps1",
@@ -977,8 +977,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1261344,
-      "sha256": "0152bc6c5572a8a91d36cef36cde09ddc94e576960c59ab2beaae6179784c1c3"
+      "bytes": 1265059,
+      "sha256": "2adabdabbb10774b7dee478308a5f2ed60877b9873d5a0f3642eb985466fb913"
     },
     {
       "path": "schemes/.gitattributes",

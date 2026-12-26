@@ -560,6 +560,7 @@ jobs:
           path: |
             ${{ runner.temp }}/input-preferences/**/*.json
             ${{ runner.temp }}/input-preferences/*.log
+            ${{ runner.temp }}/input-preferences/*.png
             ${{ github.workspace }}/policy-diagnostics/*.json
           retention-days: 14
 
