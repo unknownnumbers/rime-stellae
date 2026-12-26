@@ -17,12 +17,15 @@ foreach ($tool in @('7z','cl','cmake','ninja')) { $null = Get-Command $tool -Err
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
 $sourceArchive = Export-NativeAssemblySource $source $Variant (Join-Path $OutputDirectory 'assembled-source.zip')
 $cache = [IO.Path]::GetFullPath($CacheDirectory)
-$boostArchive = Get-NativeAsset 'boost' $cache
-if (-not (Test-Path -LiteralPath (Join-Path $cache 'boost_1_84_0/boost/version.hpp'))) {
+$spec = $manifest.variants[$Variant]
+$boostId = if ($spec.ContainsKey('boost')) { $spec.boost } else { 'boost' }
+$depsId = if ($spec.ContainsKey('dependencies')) { $spec.dependencies } else { "deps-$Architecture" }
+$boostArchive = Get-NativeAsset $boostId $cache
+$env:BOOST_ROOT = Join-Path $cache ([IO.Path]::GetFileNameWithoutExtension($boostArchive))
+if (-not (Test-Path -LiteralPath (Join-Path $env:BOOST_ROOT 'boost/version.hpp'))) {
     Expand-NativeArchive $boostArchive $cache
 }
-$env:BOOST_ROOT = Join-Path $cache 'boost_1_84_0'
-$dependencyArchive = Get-NativeAsset "deps-$Architecture" $cache
+$dependencyArchive = Get-NativeAsset $depsId $cache
 Expand-NativeArchive $dependencyArchive $source
 $logs = Join-Path $source 'ci-logs'
 New-Item -ItemType Directory -Path $logs -Force | Out-Null

@@ -27,8 +27,9 @@ function New-PinnedCheckout([string]$Id, [string]$Path) {
 $variantSpec = $manifest.variants[$Variant]
 New-PinnedCheckout $variantSpec.rootSource $destinationPath
 $assembledSources = @([ordered]@{path='.'; source=$variantSpec.rootSource; commit=$manifest.sources[$variantSpec.rootSource].commit})
-if ($variantSpec.rootSource -ceq 'librime') {
-    foreach ($plugin in $manifest.enginePlugins) {
+if ($Variant -like 'engine-*') {
+    $plugins = if ($variantSpec.ContainsKey('plugins')) { $variantSpec.plugins } else { $manifest.enginePlugins }
+    foreach ($plugin in $plugins) {
         New-PinnedCheckout $plugin.source (Join-Path $destinationPath $plugin.path)
         $assembledSources += [ordered]@{path=$plugin.path; source=$plugin.source; commit=$manifest.sources[$plugin.source].commit}
     }

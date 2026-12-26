@@ -51,7 +51,7 @@
       "evidence": [
         "docs/SOURCES.md"
       ],
-      "url": "https://github.com/rime/librime/tree/1c23358157934bd6e6d6981f0c0164f05393b497"
+      "url": "https://github.com/rime/librime/tree/49c36d6d1b637962900ac0be4e9fc78b5c09ef33"
     },
     "librime-lua": {
       "origin": "librime-lua Developers",
@@ -61,26 +61,30 @@
       "notices": [
         "licenses/supplement/librime-lua-LICENSE.txt",
         "licenses/supplement/Lua-5.4-MIT-NOTICE.txt",
-        "licenses/supplement/Lua-5.3-MIT-NOTICE.txt"
+        "licenses/supplement/Lua-5.3-MIT-NOTICE.txt",
+        "licenses/supplement/Lua-5.4.9-MIT-NOTICE.txt",
+        "licenses/supplement/Lua-5.5-MIT-NOTICE.txt"
       ],
       "evidence": [
         "docs/SOURCES.md"
       ],
-      "caveat": "The build selects in-tree Lua5.4; Lua5.3 notice remains for source completeness.",
-      "url": "https://github.com/hchunhui/librime-lua/tree/e3912a4b3ac2c202d89face3fef3d41eb1d7fcd6"
+      "caveat": "N01 uses Lua 5.4.9. Additional Lua notices accompany the other source trees and the historical R5 recipe.",
+      "url": "https://github.com/hchunhui/librime-lua/tree/6e3b5e22b4629d5df0a1b2707c631e8c760f9b88"
     },
     "octagram": {
       "origin": "lotem/librime-octagram",
       "retained_terms": [
-        "GPLv3"
+        "BSD-3-Clause",
+        "GPLv3 (historical R5 source)"
       ],
       "notices": [
-        "licenses/supplement/librime-octagram-LICENSE.txt"
+        "licenses/supplement/librime-octagram-LICENSE.txt",
+        "licenses/supplement/librime-octagram-BSD.txt"
       ],
       "evidence": [
         "docs/SOURCES.md"
       ],
-      "url": "https://github.com/lotem/librime-octagram/tree/dfcc15115788c828d9dd7b4bff68067d3ce2ffb8"
+      "url": "https://github.com/lotem/librime-octagram/tree/57d18b9f58e5284bd891d559f6bdd16cf60341e9"
     },
     "predict": {
       "origin": "RIME Developers / librime-predict",

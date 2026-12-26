@@ -1,28 +1,29 @@
 diff --git a/src/rime/composition.cc b/src/rime/composition.cc
-index ac057e8..248cb4e 100644
+index 9bcac28..cbf8c97 100644
 --- a/src/rime/composition.cc
 +++ b/src/rime/composition.cc
-@@ -47,7 +47,14 @@ Preedit Composition::GetPreedit(const string& full_input,
-     } else {  // highlighted
-       preedit.sel_start = preedit.text.length();
+@@ -50,8 +50,14 @@ Preedit Composition::GetPreedit(const string& full_input,
        preedit.sel_end = string::npos;
--      if (cand && !cand->preedit().empty()) {
-+      if (at(i).HasTag("raw_preedit")) {
-+        // Whole-input tools keep one segment across the editing caret.
-+        // The raw span supplies an exact byte-to-display caret mapping.
+       // Fetch the candidate preedit once: it is returned by value and would
+       // otherwise be built again for every use below.
+-      const string cand_preedit = cand ? cand->preedit() : string();
+-      if (!cand_preedit.empty()) {
++      const bool raw = at(i).HasTag("raw_preedit");
++      const string cand_preedit = cand && !raw ? cand->preedit() : string();
++      if (raw) {
 +        end = at(i).end;
-+        preedit.text += input_.substr(start, end - start);
++        preedit.text.append(input_, start, end - start);
 +        if (caret_pos >= start && caret_pos <= end)
 +          preedit.caret_pos = preedit.sel_start + caret_pos - start;
-+      } else if (cand && !cand->preedit().empty()) {
++      } else if (!cand_preedit.empty()) {
          end = cand->end();
-         auto caret_placeholder = cand->preedit().find('\t');
+         auto caret_placeholder = cand_preedit.find('\t');
          if (caret_placeholder != string::npos) {
 diff --git a/src/rime/config/build_info_plugin.cc b/src/rime/config/build_info_plugin.cc
-index ead851cd85c0a385a2fc842b212ae5c8f3fa8a44..53d765711a3b22c08c3411c624f6d77ef32ff771 100644
+index 9caf3f2..ee1f433 100644
 --- a/src/rime/config/build_info_plugin.cc
 +++ b/src/rime/config/build_info_plugin.cc
-@@ -22,13 +22,18 @@ bool BuildInfoPlugin::ReviewLinkOutput(ConfigCompiler* compiler,
+@@ -23,13 +23,18 @@ bool BuildInfoPlugin::ReviewLinkOutput(ConfigCompiler* compiler,
    build_info["rime_version"] = RIME_VERSION;
  #ifndef RIME_NO_TIMESTAMP
    auto timestamps = build_info["timestamps"];
@@ -42,7 +43,7 @@ index ead851cd85c0a385a2fc842b212ae5c8f3fa8a44..53d765711a3b22c08c3411c624f6d77e
      if (file_path.empty()) {
        LOG(WARNING) << "resource '" << resource->resource_id
                     << "' is not persisted.";
-@@ -38,9 +43,9 @@ bool BuildInfoPlugin::ReviewLinkOutput(ConfigCompiler* compiler,
+@@ -39,9 +44,9 @@ bool BuildInfoPlugin::ReviewLinkOutput(ConfigCompiler* compiler,
      // TODO: store as 64-bit number to avoid the year 2038 problem
      timestamps[resource->resource_id] =
          (int)filesystem::to_time_t(std::filesystem::last_write_time(file_path));
@@ -55,11 +56,11 @@ index ead851cd85c0a385a2fc842b212ae5c8f3fa8a44..53d765711a3b22c08c3411c624f6d77e
  
  }  // namespace rime
 diff --git a/src/rime/config/config_component.cc b/src/rime/config/config_component.cc
-index 60c1107844b8487dd3261b059e50d6dea906e281..96de20e4b090236bb3ae8d8e05f69f134c72a1e0 100644
+index 36362ce..b35c24e 100644
 --- a/src/rime/config/config_component.cc
 +++ b/src/rime/config/config_component.cc
 @@ -176,7 +176,8 @@ ConfigComponentBase::ConfigComponentBase(ResourceResolver* resource_resolver)
- ConfigComponentBase::~ConfigComponentBase() {}
+ ConfigComponentBase::~ConfigComponentBase() = default;
  
  Config* ConfigComponentBase::Create(const string& file_name) {
 -  return new Config(GetConfigData(file_name));
@@ -80,10 +81,10 @@ index 60c1107844b8487dd3261b059e50d6dea906e281..96de20e4b090236bb3ae8d8e05f69f13
    return resource->data;
  }
 diff --git a/src/rime/context.cc b/src/rime/context.cc
-index 43f0b41..acc074d 100644
+index cb69a35..a54acd3 100644
 --- a/src/rime/context.cc
 +++ b/src/rime/context.cc
-@@ -9,6 +9,7 @@
+@@ -10,6 +10,7 @@
  #include <rime/candidate.h>
  #include <rime/context.h>
  #include <rime/menu.h>
@@ -91,7 +92,7 @@ index 43f0b41..acc074d 100644
  #include <rime/segmentation.h>
  
  namespace rime {
-@@ -42,7 +43,20 @@ string Context::GetSoftCursor() const {
+@@ -43,7 +44,20 @@ string Context::GetSoftCursor() const {
  }
  
  Preedit Context::GetPreedit() const {
@@ -102,8 +103,8 @@ index 43f0b41..acc074d 100644
 +  if (!spacing.empty() && !composition_.empty() &&
 +      !composition_.back().HasTag("raw_preedit")) {
 +    auto candidate = composition_.back().GetSelectedCandidate();
-+    if (candidate && !candidate->preedit().empty() &&
-+        candidate->preedit().find('\t') == string::npos) {
++    const auto spelling = candidate ? candidate->preedit() : string();
++    if (!spelling.empty() && spelling.find('\t') == string::npos) {
 +      preedit_spacing::Apply(&preedit, input_, candidate->start(),
 +                             candidate->end(), caret_pos_,
 +                             cursor + composition_.GetPrompt(), spacing);
@@ -114,27 +115,26 @@ index 43f0b41..acc074d 100644
  
  bool Context::IsComposing() const {
 diff --git a/src/rime/dict/user_dictionary.cc b/src/rime/dict/user_dictionary.cc
-index b5f0acaeb88d458157f8840027adc0f6e9a28792..caf84d715a2171bf988695c9266474f99e04606b 100644
+index bf82d93..d77aad8 100644
 --- a/src/rime/dict/user_dictionary.cc
 +++ b/src/rime/dict/user_dictionary.cc
-@@ -420,6 +420,16 @@ bool UserDictionary::UpdateEntry(const DictEntry& entry,
-   if (code_str.empty() && !TranslateCodeToString(entry.code, &code_str))
-     return false;
+@@ -447,6 +447,15 @@ bool UserDictionary::UpdateEntry(const DictEntry& entry,
+     code_str += ' ';  // user db codes end with a space
+   }
    string key(code_str + '\t' + entry.text);
 +  if (commits < 0 && reset_on_delete_) {
-+    // Forget only this text and reading. A negative count would revive
-+    // the old frequency and recency when the phrase is selected again.
-+    if (!db_->Erase(key))
-+      return false;
-+    // A queued deletion must be visible when Memory refreshes the menu.
++    // A reset forgets exactly this reading. Flush the pending write batch
++    // so it cannot restore the old score when the menu is refreshed.
 +    auto transaction = As<Transactional>(db_);
-+    return !transaction || !transaction->in_transaction() ||
-+           transaction->CommitTransaction();
++    if (transaction && transaction->in_transaction() &&
++        !transaction->CommitTransaction())
++      return false;
++    return db_->Erase(key);
 +  }
-   string value;
+   FetchTickCount();
+   string old_value;
    UserDbValue v;
-   if (db_->Fetch(key, &value)) {
-@@ -597,7 +607,11 @@ UserDictionary* UserDictionaryComponent::Create(const Ticket& ticket) {
+@@ -696,7 +705,11 @@ UserDictionary* UserDictionaryComponent::Create(const Ticket& ticket) {
      // user specified db class
    }
    // obtain userdb object
@@ -148,10 +148,10 @@ index b5f0acaeb88d458157f8840027adc0f6e9a28792..caf84d715a2171bf988695c9266474f9
  
  }  // namespace rime
 diff --git a/src/rime/dict/user_dictionary.h b/src/rime/dict/user_dictionary.h
-index ba9ec9f2c8295209e7ce6afbefd07cd945c4b5e2..c45f6aa12f5108d8cbf473a41d460fe13eb1d0ae 100644
+index a9499b3..b5e8c67 100644
 --- a/src/rime/dict/user_dictionary.h
 +++ b/src/rime/dict/user_dictionary.h
-@@ -78,6 +78,7 @@ class UserDictionary : public Class<UserDictionary, const Ticket&> {
+@@ -85,6 +85,7 @@ class RIME_DLL UserDictionary : public Class<UserDictionary, const Ticket&> {
  
    const string& name() const { return name_; }
    TickCount tick() const { return tick_; }
@@ -159,66 +159,68 @@ index ba9ec9f2c8295209e7ce6afbefd07cd945c4b5e2..c45f6aa12f5108d8cbf473a41d460fe1
  
    static an<DictEntry> CreateDictEntry(const string& key,
                                         const string& value,
-@@ -103,6 +104,7 @@ class UserDictionary : public Class<UserDictionary, const Ticket&> {
+@@ -113,6 +114,7 @@ class RIME_DLL UserDictionary : public Class<UserDictionary, const Ticket&> {
+   an<Prism> prism_;
+   hash_map<string, SyllableId> syllabary_;
    hash_map<SyllableId, string> rev_syllabary_;
-   TickCount tick_ = 0;
-   time_t transaction_time_ = 0;
 +  bool reset_on_delete_ = false;
- };
- 
- class UserDictionaryComponent : public UserDictionary::Component {
+   TickCount tick_ = 0;
+   // the transaction this dictionary opened last, and when
+   size_t transaction_id_ = 0;
 diff --git a/src/rime/engine.cc b/src/rime/engine.cc
-index 07aa6b7d76b9..8334efda2731 100644
+index 07b7064..eb954d9 100644
 --- a/src/rime/engine.cc
 +++ b/src/rime/engine.cc
-@@ -284,13 +284,17 @@
- void ConcreteEngine::ApplySchema(Schema* schema) {
+@@ -368,6 +368,7 @@ void ConcreteEngine::ApplySchema(Schema* schema) {
    if (!schema)
      return;
-+  // A lookup session may use a different dictionary from the last user selection.
+   // 支持 this->schema() 原位重新加載
 +  const bool transient = context_->get_option("_transient_schema");
-   schema_.reset(schema);
-   context_->Clear();
+   if (schema != schema_.get()) {
+     schema_.reset(schema);
+   }
+@@ -375,8 +376,11 @@ void ConcreteEngine::ApplySchema(Schema* schema) {
    context_->ClearTransientOptions();
    InitializeComponents();
    InitializeOptions();
 -  switcher_->SetActiveSchema(schema_->schema_id());
 -  message_sink_("schema", schema_->schema_id() + "/" + schema_->schema_name());
++  // A bracket lookup must not change the schema of the next application.
 +  if (!transient) {
 +    switcher_->SetActiveSchema(schema_->schema_id());
 +    message_sink_("schema", schema_->schema_id() + "/" + schema_->schema_name());
 +  }
  }
  
- void ConcreteEngine::InitializeComponents() {
+ // Helper template function to create components
 diff --git a/src/rime/gear/script_translator.cc b/src/rime/gear/script_translator.cc
-index d128fb0..a54071e 100644
+index 15cc513..eb849ba 100644
 --- a/src/rime/gear/script_translator.cc
 +++ b/src/rime/gear/script_translator.cc
-@@ -269,7 +269,7 @@ Spans ScriptSyllabifier::Syllabify(const Phrase* phrase) {
+@@ -363,7 +363,7 @@ Spans ScriptSyllabifier::Syllabify(const Phrase* phrase) {
    vector<size_t> vertices;
    vertices.push_back(start_);
    SyllabifyTask task{
 -      phrase->code(), syllable_graph_, phrase->end() - start_,
 +      phrase->matching_code(), syllable_graph_, phrase->end() - start_,
-       [&](SyllabifyTask* task, size_t depth, size_t current_pos,
+       [&](SyllabifyTask* /*task*/, size_t /*depth*/, size_t /*current_pos*/,
            size_t next_pos) { vertices.push_back(start_ + next_pos); },
-       [&](SyllabifyTask* task, size_t depth) { vertices.pop_back(); }};
+       [&](SyllabifyTask* /*task*/, size_t /*depth*/) { vertices.pop_back(); }};
 diff --git a/src/rime/lever/deployment_tasks.cc b/src/rime/lever/deployment_tasks.cc
-index 5dbb0dcab662bba3ae4c4b584f2517e744e30d9f..1d55e32653cadc3bbcd88109c289895e7e8718f2 100644
+index 4fe5bfd..76ad336 100644
 --- a/src/rime/lever/deployment_tasks.cc
 +++ b/src/rime/lever/deployment_tasks.cc
-@@ -164,7 +164,8 @@ bool WorkspaceUpdate::Run(Deployer* deployer) {
+@@ -174,7 +174,8 @@ bool WorkspaceUpdate::Run(Deployer* deployer) {
    {
      the<DeploymentTask> t;
-     t.reset(new ConfigFileUpdate("default.yaml", "config_version"));
+     t = std::make_unique<ConfigFileUpdate>("default.yaml", "config_version");
 -    t->Run(deployer);
 +    if (!t->Run(deployer))
 +      return false;
      // Deprecated: symbols.yaml is only used as source file
      // t.reset(new ConfigFileUpdate("symbols.yaml", "config_version"));
      // t->Run(deployer);
-@@ -443,6 +444,7 @@ bool ConfigFileUpdate::Run(Deployer* deployer) {
+@@ -495,6 +496,7 @@ bool ConfigFileUpdate::Run(Deployer* deployer) {
        return false;
      }
      config.reset(Config::Require("config_builder")->Create(file_name_));
@@ -397,7 +399,7 @@ index 0000000..c3fbbe9
 +
 +#endif  // RIME_PREEDIT_SPACING_H_
 diff --git a/src/rime/schema.h b/src/rime/schema.h
-index bb68bcd..0e8146a 100644
+index 9bf33b0..268abfd 100644
 --- a/src/rime/schema.h
 +++ b/src/rime/schema.h
 @@ -26,6 +26,11 @@ class Schema {
@@ -413,7 +415,7 @@ index bb68bcd..0e8146a 100644
    const string& select_keys() const { return select_keys_; }
    void set_select_keys(const string& keys) { select_keys_ = keys; }
 diff --git a/src/rime/service.cc b/src/rime/service.cc
-index e40493a..99e4987 100644
+index 0ce2a40..53bff9e 100644
 --- a/src/rime/service.cc
 +++ b/src/rime/service.cc
 @@ -122,6 +122,7 @@ bool Service::DestroySession(SessionId session_id) {
@@ -445,10 +447,10 @@ index e40493a..99e4987 100644
  
  void Service::SetNotificationHandler(const NotificationHandler& handler) {
 diff --git a/src/rime/service.h b/src/rime/service.h
-index a69ae74..ee138fc 100644
+index a000002..1998569 100644
 --- a/src/rime/service.h
 +++ b/src/rime/service.h
-@@ -69,6 +69,9 @@ class RIME_DLL Service {
+@@ -70,6 +70,9 @@ class RIME_DLL Service {
    void CleanupStaleSessions();
    void CleanupAllSessions();
  
@@ -458,7 +460,7 @@ index a69ae74..ee138fc 100644
    void SetNotificationHandler(const NotificationHandler& handler);
    void ClearNotificationHandler();
    void Notify(SessionId session_id,
-@@ -95,6 +98,7 @@ class RIME_DLL Service {
+@@ -96,6 +99,7 @@ class RIME_DLL Service {
    NotificationHandler notification_handler_;
    std::mutex mutex_;
    bool started_ = false;

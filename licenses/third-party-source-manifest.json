@@ -1,5 +1,5 @@
 {
-  "prepared_at": "2026-11-24",
+  "prepared_at": "2026-12-26",
   "scope": "Unmodified upstream licensing and attribution files used by the frontend, engines, plugins, build inputs and package resources.",
   "files": [
     {
@@ -626,6 +626,41 @@
       "saved_representation": "Complete OFL-1.1 notice retained without edits; bytes are also pinned by the candidate font manifest.",
       "upstream_git_blob_sha1": "d952d62c065f3f35fb83a173496e90b21525aef3",
       "saved_bytes_match_upstream_blob": true
+    },
+    {
+      "repo": "lotem/librime-octagram",
+      "ref": "57d18b9f58e5284bd891d559f6bdd16cf60341e9",
+      "path": "licenses/supplement/librime-octagram-BSD.txt",
+      "url": "https://raw.githubusercontent.com/lotem/librime-octagram/57d18b9f58e5284bd891d559f6bdd16cf60341e9/LICENSE",
+      "bytes": 1513,
+      "sha256": "f67d27a6d2d586fcfed4b4c886a83747095396a39b6641e18e855086be2ec400",
+      "git_blob_sha1": "f05b7c297121afc7e6115d8e4eada27d049894a1",
+      "upstream_git_blob_sha1": "f05b7c297121afc7e6115d8e4eada27d049894a1",
+      "saved_bytes_match_upstream_blob": true
+    },
+    {
+      "repo": "hchunhui/librime-lua",
+      "ref": "9e5bb71db1544913f8005dadc3df8439c00d08b7",
+      "path": "licenses/supplement/Lua-5.4.9-MIT-NOTICE.txt",
+      "url": "https://raw.githubusercontent.com/hchunhui/librime-lua/9e5bb71db1544913f8005dadc3df8439c00d08b7/lua5.4/lua.h",
+      "extraction": "Complete copyright and permission notice from the bundled Lua header.",
+      "bytes": 1263,
+      "sha256": "fe7591799d3e229b3c9640314215dd085777889df9a35d4ea78d1c7aa5c351c6",
+      "git_blob_sha1": "a0711292c1b7906abc01c1a3494864153ef12e51",
+      "upstream_git_blob_sha1": "211b97cff5ee00c0adacf73b3cfe8a3a3a4ca5b9",
+      "saved_bytes_match_upstream_blob": null
+    },
+    {
+      "repo": "hchunhui/librime-lua",
+      "ref": "9e5bb71db1544913f8005dadc3df8439c00d08b7",
+      "path": "licenses/supplement/Lua-5.5-MIT-NOTICE.txt",
+      "url": "https://raw.githubusercontent.com/hchunhui/librime-lua/9e5bb71db1544913f8005dadc3df8439c00d08b7/lua5.5/lua.h",
+      "extraction": "Complete copyright and permission notice from the bundled Lua header.",
+      "bytes": 1263,
+      "sha256": "fe7591799d3e229b3c9640314215dd085777889df9a35d4ea78d1c7aa5c351c6",
+      "git_blob_sha1": "a0711292c1b7906abc01c1a3494864153ef12e51",
+      "upstream_git_blob_sha1": "6deaed49c222c4b1211cfb8f05a22c0787b4934d",
+      "saved_bytes_match_upstream_blob": null
     }
   ]
 }

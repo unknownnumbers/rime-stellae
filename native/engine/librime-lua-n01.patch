@@ -1,70 +1,36 @@
 diff --git a/src/lib/lua.cc b/src/lib/lua.cc
-index ced2a24..06970e9 100644
+index 81fe2ca..e4c86a7 100644
 --- a/src/lib/lua.cc
 +++ b/src/lib/lua.cc
-@@ -3,7 +3,7 @@
- 
- namespace LuaImpl {
-   int wrap_common(lua_State *L, int (*cfunc)(lua_State *)) {
--    char room[sizeof(C_State)];
-+    alignas(C_State) char room[sizeof(C_State)];
-     C_State *C = new (&room) C_State();
-     lua_pushcfunction(L, cfunc);
-     lua_insert(L, 1);
-@@ -228,6 +228,7 @@ Lua::Lua() {
+@@ -279,6 +279,14 @@ int Lua::gc_step_kb(int kb) {
+ #endif
  }
  
- Lua::~Lua() {
-+  closing_ = true;   // lua_close 内部会跑 GC；此后禁止任何重入的 GC 调用
-   lua_close(L_);
- }
- 
-@@ -265,9 +266,22 @@ std::shared_ptr<LuaObj> Lua::getglobal(const std::string &v) {
- }
- 
- void Lua::gc() {
-+  // 关闭 Lua 状态时（Lua::~Lua -> lua_close）GC 已在运行：此处再调就是对正在跑的 GC
-+  // 的重入调用，Lua 5.3 的 GC 状态机会活锁（进程 100% CPU、lua_close 永不返回）。
-+  // 守卫放在这里而不是各调用点——所有 GC 驱动都经过这两个函数（单一咽喉点）。
-+  if (closing_) {
-+    return;
-+  }
-   lua_gc(L_, LUA_GCCOLLECT, 0);
- }
- 
-+void Lua::gc_step(int kb) {
-+  if (closing_) {
-+    return;
-+  }
-+  lua_gc(L_, LUA_GCSTEP, kb);
++// Input uses the upstream incremental pacer. Reclaim a closed session's
++// dictionaries and refresh the live-set estimate at that lifecycle boundary.
++void Lua::collect_on_release() {
++  if (closing_) return;
++  lua_gc(L_, LUA_GCCOLLECT, 0);
++  gc_live_kb_ = lua_gc(L_, LUA_GCCOUNT, 0);
 +}
 +
- LuaObj::LuaObj(lua_State *L, int i) : L_(L) {
-   lua_pushvalue(L, i);
-   id_ = luaL_ref(L, LUA_REGISTRYINDEX);
+ // Keep the Lua heap near its live-set estimate by driving bounded incremental
+ // steps at safe points instead of collecting on object destruction.
+ void Lua::gc_tick() {
 diff --git a/src/lib/lua.h b/src/lib/lua.h
-index c2d00c4..fe98265 100644
+index e944946..44c653d 100644
 --- a/src/lib/lua.h
 +++ b/src/lib/lua.h
-@@ -35,6 +35,7 @@ public:
-   std::shared_ptr<LuaObj> newthreadx(lua_State *L, int nargs);
+@@ -29,6 +29,7 @@ class Lua {
+ public:
+   Lua();
+   ~Lua();
++  void collect_on_release();
  
-   void gc();
-+  void gc_step(int kb);
+   std::shared_ptr<LuaObj> getglobal(const std::string &f);
  
-   template <typename ... I>
-   std::shared_ptr<LuaObj> newthread(I ... input);
-@@ -53,6 +54,8 @@ public:
-   static Lua *from_state(lua_State *L);
- private:
-   lua_State *L_;
-+  // 析构期间为真（此时 lua_close 内部的 GC 正在跑，见 lua.cc 的两个守卫）
-+  bool closing_ = false;
- };
- 
- namespace LuaImpl {
 diff --git a/src/modules.cc b/src/modules.cc
-index 6ca704e..fbe06b2 100644
+index 6ca704e..696f9b6 100644
 --- a/src/modules.cc
 +++ b/src/modules.cc
 @@ -8,6 +8,8 @@
@@ -84,7 +50,7 @@ index 6ca704e..fbe06b2 100644
 +  session_release_connection = Service::instance().session_release_notifier().connect(
 +      [weak_lua]() {
 +        if (auto current = weak_lua.lock())
-+          current->gc();
++          current->collect_on_release();
 +      });
 +
    r.Register("lua_translator", new LuaComponent<LuaTranslator>(lua));
@@ -99,10 +65,10 @@ index 6ca704e..fbe06b2 100644
  
  RIME_REGISTER_MODULE(lua)
 diff --git a/src/types.cc b/src/types.cc
-index 0089ddb..4a4d046 100644
+index b8d6484..437e0bd 100644
 --- a/src/types.cc
 +++ b/src/types.cc
-@@ -939,6 +939,7 @@ namespace SchemaReg {
+@@ -972,6 +972,7 @@ namespace SchemaReg {
  
    static const luaL_Reg vars_set[] = {
      { "config", WRAPMEM(T::set_config) },
@@ -110,7 +76,7 @@ index 0089ddb..4a4d046 100644
      { "select_keys", WRAPMEM(T::set_select_keys) },
      { NULL, NULL },
    };
-@@ -2216,6 +2217,7 @@ namespace PhraseReg {
+@@ -2251,6 +2252,7 @@ namespace PhraseReg {
      { "preedit", WRAPMEM(T, preedit) },
      { "weight", WRAPMEM(T, weight)},
      { "code", WRAPMEM(T, code)},

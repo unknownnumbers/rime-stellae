@@ -3,7 +3,7 @@
   "date": "2026-12-26",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
-  "bundleVersion": "2026.12.24.1",
+  "bundleVersion": "2026.12.26.1",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
   "productionInputSchemesIncluded": true,
@@ -112,8 +112,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 10078,
-      "sha256": "3f583fc52e2c855b773dc816223d3970b674e3a3187cef63f2a8e06a05e638e2"
+      "bytes": 10187,
+      "sha256": "9ac220ac93433f775bdc37a5cb2ce436e7ff9a80d47e7a3e02e256a2381ad040"
     },
     {
       "path": "docs/PC.md",
@@ -122,8 +122,8 @@
     },
     {
       "path": "docs/SOURCES.md",
-      "bytes": 1765,
-      "sha256": "ebbae772894d737805d9614cea2c3dcf08c5f85f63f23e15982ed673243c3b90"
+      "bytes": 2006,
+      "sha256": "aa79e2941b0c8d00958b296d5903b84df833f0f85db6b82cf17d7b17d046a39b"
     },
     {
       "path": "docs/manual/Manual.en.md",
@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 6986,
-      "sha256": "e5460fca00065efb215e8ec6f3d26ecbda67353cd75e9dd8104b36f6d610b4ff"
+      "sha256": "886889bfad6f9552a40f39d9deb6a20434fa60d21ab8b051ab0694a677d7ff08"
     },
     {
       "path": "installer/bundle.nsi",
@@ -307,8 +307,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 347897,
-      "sha256": "7392ed8bb86755cb4a803dcc17a0b854a211de6c802c8680c5e517af4d214fac"
+      "bytes": 348930,
+      "sha256": "9465f62ac21cd7115e04acab7e1f407a4bff89af8c64df6d0c6f53c76a02bb7e"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -432,8 +432,8 @@
     },
     {
       "path": "licenses/package-sources.json",
-      "bytes": 15493,
-      "sha256": "9805b420a091374d9e899f5c34c555939b5b5869133ed5830c809d530378c5e3"
+      "bytes": 15731,
+      "sha256": "79b857fe91d452066d9d3658a7eaa233d6856d178a7af2130374e2d967442d6e"
     },
     {
       "path": "licenses/package/7zip-LICENSE.txt",
@@ -551,6 +551,16 @@
       "sha256": "b66c57df1c7de7a62eec9af87d7cde02a2a6ce791758ccc7a79c6781c360526d"
     },
     {
+      "path": "licenses/supplement/Lua-5.4.9-MIT-NOTICE.txt",
+      "bytes": 1263,
+      "sha256": "fe7591799d3e229b3c9640314215dd085777889df9a35d4ea78d1c7aa5c351c6"
+    },
+    {
+      "path": "licenses/supplement/Lua-5.5-MIT-NOTICE.txt",
+      "bytes": 1263,
+      "sha256": "fe7591799d3e229b3c9640314215dd085777889df9a35d4ea78d1c7aa5c351c6"
+    },
+    {
       "path": "licenses/supplement/librime-LICENSE.txt",
       "bytes": 1513,
       "sha256": "f67d27a6d2d586fcfed4b4c886a83747095396a39b6641e18e855086be2ec400"
@@ -559,6 +569,11 @@
       "path": "licenses/supplement/librime-lua-LICENSE.txt",
       "bytes": 1520,
       "sha256": "c6bd4f58b13ae9d45c5e53adddeea5049114a25862797c6c6f64920431eea249"
+    },
+    {
+      "path": "licenses/supplement/librime-octagram-BSD.txt",
+      "bytes": 1513,
+      "sha256": "f67d27a6d2d586fcfed4b4c886a83747095396a39b6641e18e855086be2ec400"
     },
     {
       "path": "licenses/supplement/librime-octagram-LICENSE.txt",
@@ -572,8 +587,8 @@
     },
     {
       "path": "licenses/third-party-source-manifest.json",
-      "bytes": 39865,
-      "sha256": "1a2adec2af5531ca2578cda6e38be890977f83750173ad1d77c769c7618ac77e"
+      "bytes": 41815,
+      "sha256": "6117ae3d0048505892915b16e67bd11e7a09d5e6469e6becf4e24ca0fb3d2a18"
     },
     {
       "path": "native/brackets/BracketLookup.cpp",
@@ -582,8 +597,8 @@
     },
     {
       "path": "native/engine/librime-lua-n01.patch",
-      "bytes": 3630,
-      "sha256": "8dcb36d39ae34f8c68656ddd23b0cc2afc613d9020dbee281464728357605ba8"
+      "bytes": 2695,
+      "sha256": "0396c84b844719eb049aa79a152e86bd10e7ecfbcc4e41da001b1d64e48336d4"
     },
     {
       "path": "native/engine/librime-lua-r5-sdk.patch",
@@ -592,8 +607,8 @@
     },
     {
       "path": "native/engine/librime-n01.patch",
-      "bytes": 20900,
-      "sha256": "61be4b53969a93d896d731c219779824ac61a748b46cabba58ea26d09ba97807"
+      "bytes": 20760,
+      "sha256": "f6c49ac86ac911e9a77d89a4897d6e098a9914db78cdbdb36d20ef0612ff6329"
     },
     {
       "path": "native/engine/librime-r5-sdk.patch",
@@ -612,8 +627,8 @@
     },
     {
       "path": "native/source-manifest.json",
-      "bytes": 16123,
-      "sha256": "2b5743e5e8b6e716d5ccd6c4808ed6056df74f2632dc1ea42bb6bfab858d3a84"
+      "bytes": 18324,
+      "sha256": "d01d3ba052f37fced83c6563ea2b5adc0bb6688d90be542aa75abcd66f5596be"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -4277,8 +4292,8 @@
     },
     {
       "path": "scripts/native/Build-Engine.ps1",
-      "bytes": 5690,
-      "sha256": "d119566ae40794d4ebf5257a775b76850b9d5b9b2d109142aecae68802688bca"
+      "bytes": 5930,
+      "sha256": "31c9ec377bb6c4ae6a182529524d24ac18bb2f36b7b45a967f4195b66a4d694a"
     },
     {
       "path": "scripts/native/Build-FrontendOverlay.ps1",
@@ -4302,8 +4317,8 @@
     },
     {
       "path": "scripts/native/Prepare-Sources.ps1",
-      "bytes": 3334,
-      "sha256": "2e3c6398c50dcb58f5317ed4d85a9f84e82f2692d2a0db3c0e5882da1f014b23"
+      "bytes": 3420,
+      "sha256": "aa3df24a76823412b4e7c4882042cdfc425acd75a651237924aedcec6d82646f"
     },
     {
       "path": "scripts/native/Test-Inventory.ps1",
@@ -4332,8 +4347,8 @@
     },
     {
       "path": "scripts/package/apply_frontend_overlays.py",
-      "bytes": 16070,
-      "sha256": "c11c9625cf86f283172ac7e89554c9e20ea5bdfa87996a7a46590bfc0c25061d"
+      "bytes": 16122,
+      "sha256": "547269cd21c45afa4c1e3389ee4965a73a641ce499e1b1bdbf8719cde71db712"
     },
     {
       "path": "scripts/package/apply_server_overlays.py",

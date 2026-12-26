@@ -1,10 +1,10 @@
 {
   "schema": "stellae-native-sources/1",
-  "date": "2026-12-24",
+  "date": "2026-12-26",
   "status": "source-inputs-pinned; validation is recorded in docs/BUILD.md",
   "productComposition": {
     "frontend": "0.17.4.61052; x64 Server/Deployer with x64/x86 TSF and legacy IME application clients",
-    "runtimeEngineX64": "N01 with full Lua garbage collection",
+    "runtimeEngineX64": "N01 on librime 1.19.0 with incremental Lua GC during input and collection on session release",
     "frontendBuildSdk": "Fixed librime C API headers and published x64 engine export tables; compatibility clients do not build an engine",
     "installerProvided": true,
     "bundledInputSchemes": true,
@@ -47,6 +47,30 @@
       "commit": "920bd41ebf6f9bf6855d14fbe80212e54e749791",
       "submodules": false,
       "license": "See fixed upstream LICENSE"
+    },
+    "librime119": {
+      "url": "https://github.com/rime/librime.git",
+      "commit": "49c36d6d1b637962900ac0be4e9fc78b5c09ef33",
+      "submodules": false,
+      "license": "BSD-3-Clause"
+    },
+    "librimeLua119": {
+      "url": "https://github.com/hchunhui/librime-lua.git",
+      "commit": "6e3b5e22b4629d5df0a1b2707c631e8c760f9b88",
+      "submodules": false,
+      "license": "BSD-3-Clause"
+    },
+    "luaThirdparty119": {
+      "url": "https://github.com/hchunhui/librime-lua.git",
+      "commit": "9e5bb71db1544913f8005dadc3df8439c00d08b7",
+      "submodules": false,
+      "license": "Preserve bundled Lua and other third-party notices"
+    },
+    "octagram119": {
+      "url": "https://github.com/lotem/librime-octagram.git",
+      "commit": "57d18b9f58e5284bd891d559f6bdd16cf60341e9",
+      "submodules": false,
+      "license": "BSD-3-Clause"
     }
   },
   "patches": [
@@ -59,14 +83,14 @@
     {
       "id": "coreN01",
       "path": "native/engine/librime-n01.patch",
-      "sha256": "61be4b53969a93d896d731c219779824ac61a748b46cabba58ea26d09ba97807",
-      "source": "librime"
+      "sha256": "f6c49ac86ac911e9a77d89a4897d6e098a9914db78cdbdb36d20ef0612ff6329",
+      "source": "librime119"
     },
     {
       "id": "luaN01",
       "path": "native/engine/librime-lua-n01.patch",
-      "sha256": "8dcb36d39ae34f8c68656ddd23b0cc2afc613d9020dbee281464728357605ba8",
-      "source": "librimeLua"
+      "sha256": "0396c84b844719eb049aa79a152e86bd10e7ecfbcc4e41da001b1d64e48336d4",
+      "source": "librimeLua119"
     },
     {
       "id": "coreR5",
@@ -139,23 +163,43 @@
       "role": "Frontend SDK for both architectures and runtime engine for Win32"
     },
     "engine-n01": {
-      "rootSource": "librime",
+      "rootSource": "librime119",
       "components": [
         {
           "path": ".",
-          "source": "librime",
+          "source": "librime119",
           "patch": "coreN01"
         },
         {
           "path": "plugins/lua",
-          "source": "librimeLua",
+          "source": "librimeLua119",
           "patch": "luaN01"
         }
       ],
       "architectures": [
         "x64"
       ],
-      "role": "Runtime engine for x64"
+      "role": "Stellae x64 runtime based on librime 1.19.0",
+      "plugins": [
+        {
+          "path": "plugins/lua",
+          "source": "librimeLua119"
+        },
+        {
+          "path": "plugins/octagram",
+          "source": "octagram119"
+        },
+        {
+          "path": "plugins/predict",
+          "source": "predict"
+        },
+        {
+          "path": "plugins/lua/thirdparty",
+          "source": "luaThirdparty119"
+        }
+      ],
+      "boost": "boost-1.92",
+      "dependencies": "deps-1.19-x64"
     }
   },
   "enginePlugins": [
@@ -207,6 +251,21 @@
       "sha256": "cf509534a8f5f8af9c98ed7cbb8f135439f145a8cbe7e50ede42bb5b5ab45c29",
       "hashEvidence": "https://api.github.com/repos/rime/weasel/releases/assets/260794274",
       "role": "Extract data only with 7-Zip; never execute the installer"
+    },
+    {
+      "id": "boost-1.92",
+      "url": "https://archives.boost.io/release/1.92.0/source/boost_1_92_0.7z",
+      "sha256": "57f2ded2390068a44d88748425067e01a8c285257a4d9611d04ade9d8ec68615",
+      "hashEvidence": "https://archives.boost.io/release/1.92.0/source/boost_1_92_0.7z.json",
+      "role": "Boost 1.92.0 headers for librime 1.19.0"
+    },
+    {
+      "id": "deps-1.19-x64",
+      "url": "https://github.com/rime/librime/releases/download/1.19.0/rime-deps-1.19.0-Windows-msvc-x64.7z",
+      "bytes": 4056829,
+      "sha256": "07723ebc2936dc0e711ed82551c3590348ebcd70cdf80ac76f3e747b5ddb09cc",
+      "hashEvidence": "https://api.github.com/repos/rime/librime/releases/tags/1.19.0",
+      "role": "Official x64 MSVC dependency archive for librime 1.19.0"
     }
   ],
   "tests": [

@@ -112,7 +112,8 @@ def check_source_archive(artifact, record, manifest, variant, destination):
     assembly = load(assembly_path)
     specification = manifest['variants'][variant]
     pinned_sources = [{'path': '.', 'source': specification['rootSource']}]
-    pinned_sources.extend({'path': item['path'], 'source': item['source']} for item in manifest['enginePlugins'])
+    plugins = specification.get('plugins', manifest['enginePlugins'])
+    pinned_sources.extend({'path': item['path'], 'source': item['source']} for item in plugins)
     for item in pinned_sources:
         item['commit'] = manifest['sources'][item['source']]['commit']
     patches = {row['id']: row for row in manifest['patches']}
