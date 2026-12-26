@@ -534,8 +534,8 @@
     },
     {
       "path": "config/official-weasel/lua/tools/query_info_submit.lua",
-      "bytes": 9373,
-      "sha256": "256ffdbd116d98081c5753d590128454626c8b391e424c87233db4f6cde18ba8"
+      "bytes": 9394,
+      "sha256": "5b6f9a12157006d8e855b2821303f06909b88b9f325d51db9789a60e7f8d5a0b"
     },
     {
       "path": "config/official-weasel/lua/tools/tool_calculator.lua",
@@ -700,7 +700,7 @@
     {
       "path": "config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "26aeb48d47d828f68b5d162818c15d2c55a342c4f163bfad60e44eda01522293"
+      "sha256": "fd1d950d4c15cd516d98595bf82b3e7afe0893d067da3465a0dc0cebe4d2beb8"
     },
     {
       "path": "config/official-weasel/project_radical.dict.yaml",
@@ -754,8 +754,8 @@
     },
     {
       "path": "config/official-weasel/samples/rime.lua",
-      "bytes": 1690,
-      "sha256": "46d364e2d5fa57d017b175670eaf7c26d93475aacc68715c7f107a11acd5a595"
+      "bytes": 1650,
+      "sha256": "1f517efdcb01834f2237a3744a92e47fbf590b23eabe8ba201f069f1c17a9bd6"
     },
     {
       "path": "config/official-weasel/samples/weasel.custom.yaml",
@@ -1070,7 +1070,7 @@
     {
       "path": "config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "f6eef042ff1bb320d60c17b406fa815631aaffcfd7602e3ee7a4b9e1f754d71b"
+      "sha256": "28d3d13da313fb4211d9b86b414d7e78a4248dbdd6165c0df3f86b1c8da00093"
     },
     {
       "path": "config/pc/default.custom.yaml",
@@ -1544,8 +1544,8 @@
     },
     {
       "path": "config/pc/lua/tools/query_info_submit.lua",
-      "bytes": 9373,
-      "sha256": "256ffdbd116d98081c5753d590128454626c8b391e424c87233db4f6cde18ba8"
+      "bytes": 9395,
+      "sha256": "98d11d1ecef4468a401aac6bb13cdfe2ca6bd7e0dc9943b18102f3216ac94a50"
     },
     {
       "path": "config/pc/lua/tools/tool_calculator.lua",
@@ -3064,8 +3064,8 @@
     },
     {
       "path": "scripts/rebuild_profiles.py",
-      "bytes": 22786,
-      "sha256": "6662f0e1021c63b82b3b2fff44b91bcce3744ce7c91689408105c78a6b17f45f"
+      "bytes": 22879,
+      "sha256": "b0ad5befd07a2cbe6b08557671d9aa09f06a60f95af16180b9b6d583edaff6f1"
     },
     {
       "path": "scripts/schemes/Prepare-ValidationEngines.ps1",

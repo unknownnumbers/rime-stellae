@@ -170,8 +170,7 @@ def official_entrypoint(text):
         text = replace_once(text, line + '\n', '')
     for translator in ('jp_query.translator', "require('shared.on_demand_translator')"):
         text = replace_once(text, 'brackets.with_translator(' + translator + ')', translator)
-    return replace_once(text, "query_info_submit = require('tools.query_info_submit')",
-                        "query_info_submit = require('tools.query_info_submit')\nquery_info_submit.stock_preedit = true")
+    return text
 
 
 def official_appearance(text):
@@ -244,6 +243,10 @@ def adapt_profile(inputs, name, specification):
         result['weasel.custom.yaml'] = result.pop('stellae.custom.yaml')
         del result['lua/ui/bracket_draft.lua']
         result['rime.lua'] = edit_text(result['rime.lua'], official_entrypoint)
+        # Existing Weasel installations update payload/ and keep their rime.lua.
+        query = 'lua/tools/query_info_submit.lua'
+        result[query] = edit_text(result[query], lambda text: replace_once(
+            text, 'local stock_preedit = false', 'local stock_preedit = true'))
         for language in ('chinese', 'japanese'):
             path = f'stellae/{language}.yaml'
             result[path] = edit_text(result[path], official_bracket_keys)

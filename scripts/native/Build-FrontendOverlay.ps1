@@ -58,7 +58,9 @@ function Download($fixed, [string]$directory) {
     if ($url.Scheme -cne 'https' -or $name -cnotmatch '^[A-Za-z0-9._-]+$') { throw 'Expected a fixed HTTPS input.' }
     $null = New-Item -ItemType Directory -Path $directory -Force
     $file = Join-Path $directory $name
-    if (-not (Test-Path -LiteralPath $file)) { Invoke-WebRequest -Uri $url -OutFile $file -TimeoutSec 180 }
+    if (-not (Test-Path -LiteralPath $file)) {
+        Invoke-WebRequest -Uri $url -OutFile $file -TimeoutSec 180 -MaximumRetryCount 2 -RetryIntervalSec 5
+    }
     $null = Assert-NativeHash $file $fixed.sha256
     $file
 }

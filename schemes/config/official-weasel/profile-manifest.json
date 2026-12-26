@@ -1,7 +1,7 @@
 {
   "format": "rymcp-official-profile-v2",
   "version": "2026.12.26.1",
-  "maintenance_source_manifest_sha256": "f6eef042ff1bb320d60c17b406fa815631aaffcfd7602e3ee7a4b9e1f754d71b",
+  "maintenance_source_manifest_sha256": "28d3d13da313fb4211d9b86b414d7e78a4248dbdd6165c0df3f86b1c8da00093",
   "files": [
     {
       "path": "JAPANESE.md",
@@ -490,8 +490,8 @@
     },
     {
       "path": "lua/tools/query_info_submit.lua",
-      "bytes": 9373,
-      "sha256": "256ffdbd116d98081c5753d590128454626c8b391e424c87233db4f6cde18ba8"
+      "bytes": 9394,
+      "sha256": "5b6f9a12157006d8e855b2821303f06909b88b9f325d51db9789a60e7f8d5a0b"
     },
     {
       "path": "lua/tools/tool_calculator.lua",
@@ -705,8 +705,8 @@
     },
     {
       "path": "samples/rime.lua",
-      "bytes": 1690,
-      "sha256": "46d364e2d5fa57d017b175670eaf7c26d93475aacc68715c7f107a11acd5a595"
+      "bytes": 1650,
+      "sha256": "1f517efdcb01834f2237a3744a92e47fbf590b23eabe8ba201f069f1c17a9bd6"
     },
     {
       "path": "samples/weasel.custom.yaml",

@@ -1,6 +1,7 @@
 -- Export query information independently from the shortened UI comment.
 -- Both schemas observe their query menus here, before the native selector.
 local M = {}
+local stock_preedit = false
 -- Engine sessions in the same process share the immutable deployed tables.
 -- Like u_translator's readings, a service restart refreshes deployed data.
 local stroke_cache, reading_cache = {}, {}
@@ -93,14 +94,14 @@ end
 local function after_lookup(ctx, env)
   local row = env.row
   env.row = nil
-  if not row and not (M.stock_preedit and lookup(ctx.input, env.query_info_jp)) then return end
+  if not row and not (stock_preedit and lookup(ctx.input, env.query_info_jp)) then return end
   if ctx:get_option('ascii_mode') or ctx:get_option('research_english') or not ctx:has_menu() then return end
   local seg = ctx.composition:back()
   if row and row.start == seg.start then
     local candidate = seg.menu:get_candidate_at(row.index)
     if candidate and candidate.text == row.text then seg.selected_index = row.index end
   end
-  if M.stock_preedit then stock_caret(ctx, seg, seg:get_selected_candidate(), env) end
+  if stock_preedit then stock_caret(ctx, seg, seg:get_selected_candidate(), env) end
 end
 
 function M.init(env)
@@ -110,7 +111,7 @@ function M.init(env)
   if schema.schema_id == 'jp_stellae' or schema.config:get_bool('query_info/japanese_v') then
     env.query_info_jp = require('jp.jp_v')
   end
-  if M.stock_preedit and env.query_info_jp then
+  if stock_preedit and env.query_info_jp then
     local function restore(ctx) restore_query(ctx, env) end
     env.before_select = env.engine.context.select_notifier:connect(restore, 0)
     env.before_commit = env.engine.context.commit_notifier:connect(restore, 0)

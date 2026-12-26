@@ -495,8 +495,8 @@
     },
     {
       "path": "lua/tools/query_info_submit.lua",
-      "bytes": 9373,
-      "sha256": "256ffdbd116d98081c5753d590128454626c8b391e424c87233db4f6cde18ba8"
+      "bytes": 9395,
+      "sha256": "98d11d1ecef4468a401aac6bb13cdfe2ca6bd7e0dc9943b18102f3216ac94a50"
     },
     {
       "path": "lua/tools/tool_calculator.lua",
