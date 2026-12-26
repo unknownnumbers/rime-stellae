@@ -596,7 +596,7 @@ try{
   Compose 'shujia'
   $phrasePage=@((Snapshot).Candidates|Select-Object -First 5)
   Record 'complete phrase competes with abbreviation and correction' ($phrasePage[0] -ceq '暑假' -and $phrasePage -ccontains '睡觉') $phrasePage
-  foreach($pair in @(@('xiyou','西游'),@('shishe','试射'),@('shishe','诗社'),@('shujia','书架'))){
+  foreach($pair in @(@('xiyou','西游'),@('shishe','试射'),@('shishe','诗社'),@('shujia','书架'),@('moxin','墨芯'))){
     Compose $pair[0]
     $page=@((Snapshot).Candidates|Select-Object -First 5)
     Record ('full spelling on first page '+$pair[1]) ($page -ccontains $pair[1]) $page

@@ -1,6 +1,6 @@
 {
   "format": "stellae-source-release-v1",
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
   "bundleVersion": "2026.12.26.2",
@@ -1047,8 +1047,8 @@
     },
     {
       "path": "schemes/config/official-weasel/cn_stellae.dict.yaml",
-      "bytes": 237120,
-      "sha256": "2a369f45fd1debe2590373cbfb092dca2c062631c321ca87e11a58a0b5d56f67"
+      "bytes": 237122,
+      "sha256": "8d4a9e955dcf63c0320328c33bbfdb3a5321b7291953f0076b2da806d3fe4d71"
     },
     {
       "path": "schemes/config/official-weasel/cn_stellae.schema.yaml",
@@ -1673,7 +1673,7 @@
     {
       "path": "schemes/config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "44b6c6a7024cc6ee605c60ebb355d61bfa7f225919855bd7b9de1a6df68aa6c9"
+      "sha256": "4795ef0e283777fac10665cf45ceb6121e5bca3a0de18d5804b620a10089ef8a"
     },
     {
       "path": "schemes/config/official-weasel/project_radical.dict.yaml",
@@ -2032,8 +2032,8 @@
     },
     {
       "path": "schemes/config/pc/cn_stellae.dict.yaml",
-      "bytes": 237120,
-      "sha256": "2a369f45fd1debe2590373cbfb092dca2c062631c321ca87e11a58a0b5d56f67"
+      "bytes": 237122,
+      "sha256": "8d4a9e955dcf63c0320328c33bbfdb3a5321b7291953f0076b2da806d3fe4d71"
     },
     {
       "path": "schemes/config/pc/cn_stellae.schema.yaml",
@@ -2043,7 +2043,7 @@
     {
       "path": "schemes/config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "6b611f61fd5e79c1cb84978cd12e08d7b8db2fa684089d5ead5009ac34f3a2b5"
+      "sha256": "bcd15d08c56fd093b5c77b5eb01cd3f30beb8808e27471e1e2f0158d289bc790"
     },
     {
       "path": "schemes/config/pc/default.custom.yaml",
@@ -3332,8 +3332,8 @@
     },
     {
       "path": "schemes/docs/sources/base-dictionaries.md",
-      "bytes": 4130,
-      "sha256": "0bc37ce76a1f5f7f88fed72ce2d91485677cb4d3fcb2c8e4d7ce41532fa027a9"
+      "bytes": 4186,
+      "sha256": "0ffd8cd1244a8368a98720d2e80fde3b9c10a66e21713ee86fed411449aca7b8"
     },
     {
       "path": "schemes/docs/sources/english-case-forms-sources.md",
@@ -3923,7 +3923,7 @@
     {
       "path": "schemes/release-manifest.json",
       "bytes": 116495,
-      "sha256": "c507c34c90ef1857f3eee89f603a21943aa36de8d04f0a124b79961f51207d69"
+      "sha256": "bee301969cafd7628b9ca7a81ffcdd467f5a43cf890715ae96aa9567ad6ecc44"
     },
     {
       "path": "schemes/scripts/build_dlc.py",
@@ -4187,8 +4187,8 @@
     },
     {
       "path": "schemes/tests/rebuilt-profile/Test-RebuiltProfile.ps1",
-      "bytes": 55463,
-      "sha256": "d76e9f846e7c2160b893166f667773054262c79af724b2151da1544199013972"
+      "bytes": 55483,
+      "sha256": "7cbf6288dd5a8d152da3670ad6628a711cbd9ec65f0968bdd78c85f7e145d9c8"
     },
     {
       "path": "schemes/tests/schemes/Check-ChineseDlcTables.py",
