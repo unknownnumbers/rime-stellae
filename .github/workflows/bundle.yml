@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   PYTHONDONTWRITEBYTECODE: '1'
@@ -17,7 +18,106 @@ defaults:
     working-directory: frontend
 
 jobs:
+  scope:
+    name: Select checks and test scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+      installer-run: ${{ steps.plan.outputs.run }}
+      installer-ref: ${{ steps.plan.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci/
+            /native/tests/
+            /native/source-manifest.json
+            /schemes/tests/
+            /schemes/config/pc/lua/data/cn_forms.lua
+      - id: plan
+        name: Select jobs for the complete push
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/ci/select_checks.py
+      - name: Test routing and compile Python tests
+        shell: bash
+        run: |
+          python -m unittest discover -s scripts/ci
+          python -m compileall -q native/tests schemes/tests
+      - name: Check PowerShell and exercise dictionary spelling
+        run: ./scripts/ci/Test-Scripts.ps1
+
+  unit-tests:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'data') || contains(fromJSON(needs.scope.outputs.jobs), 'package')
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Check vocabulary tools
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'data')
+        working-directory: frontend/schemes
+        run: python -m unittest discover -s tests/data -p 'test_*.py'
+      - name: Check package boundaries
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'package')
+        run: python -m unittest discover -s native/tests/package -p 'test_*.py'
+
+  stellae-scheme:
+    name: Stellae scheme on released N01
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'stellae-scheme')
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Derive and package the Stellae profile
+        run: |
+          python schemes/scripts/rebuild_profiles.py --check
+          if ($LASTEXITCODE) { throw 'Maintained scheme derivation differs' }
+          $version = (Get-Content installer/bundle-inputs.json -Raw | ConvertFrom-Json).schemes.version
+          python schemes/scripts/build_scheme_packages.py --profile stellae --version $version --output-dir (Join-Path $env:RUNNER_TEMP 'scheme-input') --source-ref $env:GITHUB_SHA
+      - name: Extract the released engine and lookup helper without installing
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP 'stellae.exe'
+          Invoke-WebRequest 'https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.26.2/stellae-2026.12.26.2-installer.exe' -OutFile $package
+          if ((Get-FileHash $package).Hash -ne 'fd68dab643554a323dc4b202a231f7f1cf6868ba74edb922da5e14d03cb3b0b0') { throw 'Unexpected N01 package' }
+          & 7z.exe e $package -r rime.dll stellae_bracket_lookup.dll "-o$env:RUNNER_TEMP/n01" -y
+      - name: Test Stellae input and English vocabulary
+        run: ./scripts/ci/Test-StellaeScheme.ps1 -Engine "$env:RUNNER_TEMP/n01/rime.dll" -Lookup "$env:RUNNER_TEMP/n01/stellae_bracket_lookup.dll" -WorkDirectory $env:RUNNER_TEMP
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stellae-scheme-validation
+          path: |
+            ${{ runner.temp }}/source-profile-tests/proof.json
+            ${{ runner.temp }}/stellae-english-dlc/results.json
+          if-no-files-found: warn
+          retention-days: 14
+
   runtime-engines:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'runtime-engines')
     # Compile against the same MSVC STL as the official 1.19 dependencies.
     runs-on: windows-latest
     timeout-minutes: 70
@@ -53,6 +153,8 @@ jobs:
           retention-days: 14
 
   frontend-images:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'frontend-images')
     runs-on: windows-2022
     timeout-minutes: 45
     strategy:
@@ -141,7 +243,8 @@ jobs:
           retention-days: 7
 
   compatibility-client:
-    needs: [frontend-images, runtime-engines]
+    needs: [scope, frontend-images, runtime-engines]
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'compatibility-client')
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -194,6 +297,8 @@ jobs:
           retention-days: 14
 
   official-scheme:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'official-scheme')
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
@@ -247,7 +352,8 @@ jobs:
           retention-days: 14
 
   bundle:
-    needs: [frontend-images, runtime-engines, compatibility-client, official-scheme]
+    needs: [scope, frontend-images, runtime-engines, compatibility-client, official-scheme]
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'bundle')
     runs-on: windows-2022
     timeout-minutes: 90
     steps:
@@ -296,23 +402,10 @@ jobs:
           if ($LASTEXITCODE) { throw 'Official Weasel scheme archive build failed.' }
       - name: Verify the base scheme with the freshly built N01 engine
         run: |
-          $generated=Join-Path $env:RUNNER_TEMP 'source-derived-profiles'
-          python schemes/scripts/rebuild_profiles.py --output $generated
-          if($LASTEXITCODE){throw 'Profile generation failed'}
-          $profile=Join-Path $generated 'config/pc'
           $engine=Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib/rime.dll'
           $lookup=Join-Path $env:RUNNER_TEMP 'profile-lookup'
           ./scripts/native/Build-BracketLookup.ps1 -Engine $engine -EngineSources (Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/assembled-source.zip') -OutputDirectory $lookup
-          Copy-Item -LiteralPath (Join-Path $lookup 'stellae_bracket_lookup.dll') -Destination (Join-Path $profile 'lua/ui')
-          $reports=Join-Path $env:RUNNER_TEMP 'source-profile-tests'
-          $hostExe=(Get-Process -Id $PID).Path
-          & $hostExe -NoProfile -ExecutionPolicy Bypass -File schemes/tests/rebuilt-profile/Test-RebuiltProfile.ps1 -Kind pc -GeneratedProfile $profile -EnginePath $engine -OutputPath $reports
-          if($LASTEXITCODE){throw 'Fresh N01 scheme checks failed'}
-          $proof=Get-Content -LiteralPath (Join-Path $reports 'proof.json') -Raw|ConvertFrom-Json
-          if(-not $proof.Passed -or @($proof.Checks).Count -ne 192){throw 'Fresh N01 scheme evidence is incomplete'}
-          "STELLAE_N01_CHECKS=$(@($proof.Checks).Count)" >> $env:GITHUB_ENV
-          & $hostExe -NoProfile -File schemes/tests/schemes/Test-EnglishDlc.ps1 -Profile pc -EngineDll $engine -OutputDirectory (Join-Path $env:RUNNER_TEMP 'stellae-english-dlc')
-          if($LASTEXITCODE){throw 'Stellae English DLC checks failed'}
+          ./scripts/ci/Test-StellaeScheme.ps1 -Engine $engine -Lookup (Join-Path $lookup 'stellae_bracket_lookup.dll') -WorkDirectory $env:RUNNER_TEMP
       - name: Test shared file preservation with synthetic sources
         run: ./native/tests/installer/Test-BundleData.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'shared-policy')
       - name: Test scheme notice upgrade ownership
@@ -486,7 +579,11 @@ jobs:
           retention-days: 14
 
   public-upgrade:
-    needs: bundle
+    needs: [scope, bundle]
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' &&
+      contains(fromJSON(needs.scope.outputs.jobs), 'public-upgrade') &&
+      (needs.bundle.result == 'success' || needs.scope.outputs.installer-run != '') }}
     runs-on: windows-2022
     timeout-minutes: 45
     strategy:
@@ -517,11 +614,15 @@ jobs:
         with:
           name: appearance-test-input
           path: ${{ runner.temp }}/appearance-test-input
+          run-id: ${{ needs.scope.outputs.installer-run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Verify the current installer input
+        env:
+          INSTALLER_REF: ${{ needs.scope.outputs.installer-ref }}
         run: |
           $inputRoot=Join-Path $env:RUNNER_TEMP 'appearance-test-input'
           $index=Get-Content -LiteralPath (Join-Path $inputRoot 'input-proof.json') -Raw|ConvertFrom-Json
-          if($index.sourceRef -cne $env:GITHUB_SHA){throw 'The current installer belongs to another source snapshot'}
+          if($index.sourceRef -cne $env:INSTALLER_REF){throw 'The current installer belongs to another source snapshot'}
           $entry=@($index.files|Where-Object {$_.path -ceq 'stellae-installer.exe'})
           if($entry.Count -ne 1 -or (Get-FileHash -LiteralPath (Join-Path $inputRoot 'stellae-installer.exe')).Hash.ToLowerInvariant() -cne $entry[0].sha256){throw 'The current installer differs from its build proof'}
       - name: Upgrade the actual preceding published installer and preserve learning
@@ -545,7 +646,11 @@ jobs:
 
   input-preferences:
     name: Windows languages, script, glyphs and dictionary commands
-    needs: bundle
+    needs: [scope, bundle]
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' &&
+      contains(fromJSON(needs.scope.outputs.jobs), 'input-preferences') &&
+      (needs.bundle.result == 'success' || needs.scope.outputs.installer-run != '') }}
     runs-on: windows-2022
     timeout-minutes: 35
     steps:
@@ -557,6 +662,8 @@ jobs:
         with:
           name: appearance-test-input
           path: ${{ runner.temp }}/appearance-test-input
+          run-id: ${{ needs.scope.outputs.installer-run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Test French and Hong Kong placement, live preferences and a dictionary round trip
         env:
           STELLAE_INSTALLER_POLICY_TRACE: '1'
@@ -574,7 +681,11 @@ jobs:
 
   settings-center:
     name: Offline settings and fresh installation
-    needs: bundle
+    needs: [scope, bundle]
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' &&
+      contains(fromJSON(needs.scope.outputs.jobs), 'settings-center') &&
+      (needs.bundle.result == 'success' || needs.scope.outputs.installer-run != '') }}
     runs-on: windows-2022
     timeout-minutes: 35
     steps:
@@ -586,6 +697,8 @@ jobs:
         with:
           name: appearance-test-input
           path: ${{ runner.temp }}/appearance-test-input
+          run-id: ${{ needs.scope.outputs.installer-run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Stage the public test fixture outside the installed product
         run: |
           $zip=Join-Path $env:RUNNER_TEMP 'computer.zip'
@@ -604,7 +717,11 @@ jobs:
           retention-days: 14
 
   appearance-runtime:
-    needs: bundle
+    needs: [scope, bundle]
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' &&
+      contains(fromJSON(needs.scope.outputs.jobs), 'appearance-runtime') &&
+      (needs.bundle.result == 'success' || needs.scope.outputs.installer-run != '') }}
     runs-on: windows-2022
     timeout-minutes: 40
     strategy:
@@ -626,11 +743,15 @@ jobs:
         with:
           name: appearance-test-input
           path: ${{ runner.temp }}/appearance-test-input
+          run-id: ${{ needs.scope.outputs.installer-run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Check the test artifact
+        env:
+          INSTALLER_REF: ${{ needs.scope.outputs.installer-ref }}
         run: |
           $inputRoot=Join-Path $env:RUNNER_TEMP 'appearance-test-input'
           $index=Get-Content -LiteralPath (Join-Path $inputRoot 'input-proof.json') -Raw | ConvertFrom-Json
-          if ($index.sourceRef -cne $env:GITHUB_SHA) { throw 'The artifact belongs to another source snapshot' }
+          if ($index.sourceRef -cne $env:INSTALLER_REF) { throw 'The artifact belongs to another source snapshot' }
           $names=@(Get-ChildItem -LiteralPath $inputRoot -Recurse -File | ForEach-Object {
             [IO.Path]::GetRelativePath($inputRoot,$_.FullName).Replace('\','/')
           } | Where-Object { $_ -cne 'input-proof.json' })

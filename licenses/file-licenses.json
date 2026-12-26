@@ -9964,6 +9964,17 @@
       "source_ids": []
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "schemes/LICENSE"
+      ],
+      "path": "schemes/tests/schemes/DlcSpelling.ps1",
+      "source_ids": []
+    },
+    {
       "path": "schemes/tests/schemes/exact_syllable/observer.lua",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -10060,6 +10071,17 @@
       "source_ids": []
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "schemes/LICENSE"
+      ],
+      "path": "schemes/tests/schemes/Test-DlcSpelling.ps1",
+      "source_ids": []
+    },
+    {
       "path": "schemes/tests/schemes/Test-EnglishDlc.ps1",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -10151,6 +10173,42 @@
         "schemes/licenses/CC-BY-SA-4.0.txt"
       ],
       "source_ids": []
+    },
+    {
+      "path": "scripts/ci/select_checks.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/ci/Test-Scripts.ps1",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/ci/Test-StellaeScheme.ps1",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/ci/test_select_checks.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",

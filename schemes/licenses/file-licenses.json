@@ -7538,6 +7538,16 @@
       ]
     },
     {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "tests/schemes/DlcSpelling.ps1"
+    },
+    {
       "path": "tests/schemes/exact_syllable/observer.lua",
       "kind": "program-or-configuration",
       "project_license": "GPL-3.0-only",
@@ -7622,6 +7632,16 @@
       "references": [
         "LICENSE"
       ]
+    },
+    {
+      "kind": "program-or-configuration",
+      "project_license": "GPL-3.0-only",
+      "license_scope": "Original project additions and modifications; retained upstream expression keeps its original terms.",
+      "retained_upstream_terms": [],
+      "references": [
+        "LICENSE"
+      ],
+      "path": "tests/schemes/Test-DlcSpelling.ps1"
     },
     {
       "path": "tests/schemes/Test-EnglishDlc.ps1",
