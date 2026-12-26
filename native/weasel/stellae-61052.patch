@@ -7445,7 +7445,7 @@ index 78b99b0..9d99e05 100644
 +  end)
 +
 diff --git a/WeaselSetup/WeaselSetup.cpp b/WeaselSetup/WeaselSetup.cpp
-index 9b2a240f1219a7474cca46c8dc5af472690f8df0..b23dff441b0c8872a799b439e8abfc35d7773613 100644
+index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4203cb168 100644
 --- a/WeaselSetup/WeaselSetup.cpp
 +++ b/WeaselSetup/WeaselSetup.cpp
 @@ -1,11 +1,15 @@
@@ -7485,7 +7485,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..b23dff441b0c8872a799b439e8abfc35
  bool has_installed();
  
  static std::wstring install_dir() {
-@@ -54,93 +59,246 @@ static std::wstring install_dir() {
+@@ -54,93 +59,242 @@ static std::wstring install_dir() {
    return dir;
  }
  
@@ -7679,7 +7679,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..b23dff441b0c8872a799b439e8abfc35
 +  if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE,
 +                      CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) return false;
 +  CloseHandle(pi.hThread);
-+  WaitForSingleObject(pi.hProcess, INFINITE);
++  ATL::AtlWaitWithMessageLoop(pi.hProcess);
 +  DWORD exit = 1;
 +  GetExitCodeProcess(pi.hProcess, &exit);
 +  CloseHandle(pi.hProcess);
@@ -7795,13 +7795,9 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..b23dff441b0c8872a799b439e8abfc35
 +  }
 +  if (choose) return StagePreferences(prefs) ? 0 : 1;
 +  const bool success = Apply(prefs, saved, bundle, bundle || !has_installed());
-+  if (show) {
-+    if (success)
-+      MSG_BY_IDS(IDS_STR_MODIFY_SUCCESS_INFO, IDS_STR_MODIFY_SUCCESS_CAP,
-+                 MB_ICONINFORMATION | MB_OK)
-+    else
-+      MSG_BY_IDS(IDS_STR_ERR_WRITE_USER_DIR, IDS_STR_MODIFY_SUCCESS_CAP,
-+                 MB_ICONERROR | MB_OK)
++  if (show && !success) {
++    MSG_BY_IDS(IDS_STR_ERR_WRITE_USER_DIR, IDS_STR_PREFERENCES_CAP,
++               MB_ICONERROR | MB_OK)
 +  }
 +  return success ? 0 : 1;
  }
@@ -7809,7 +7805,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..b23dff441b0c8872a799b439e8abfc35
  
  LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
    return (wcsncmp(lpCmdLine, prefix, wcslen(prefix)) == 0)
-@@ -149,99 +307,79 @@ LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
+@@ -149,99 +303,79 @@ LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
  }
  
  static int Run(LPTSTR lpCmdLine) {
@@ -7944,6 +7940,15 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..b23dff441b0c8872a799b439e8abfc35
  }
  
  // https://learn.microsoft.com/zh-cn/windows/win32/api/securitybaseapi/nf-securitybaseapi-checktokenmembership
+@@ -276,7 +410,7 @@ int RestartAsAdmin(LPTSTR lpCmdLine) {
+   execInfo.hwnd = NULL;
+   execInfo.hProcess = NULL;
+   if (::ShellExecuteEx(&execInfo) && execInfo.hProcess != NULL) {
+-    ::WaitForSingleObject(execInfo.hProcess, INFINITE);
++    ATL::AtlWaitWithMessageLoop(execInfo.hProcess);
+     DWORD dwExitCode = 0;
+     ::GetExitCodeProcess(execInfo.hProcess, &dwExitCode);
+     ::CloseHandle(execInfo.hProcess);
 diff --git a/WeaselSetup/WeaselSetup.ico b/WeaselSetup/WeaselSetup.ico
 index b2a7c748e94efea240a2295d6c7fc6db567e2322..d948f04650c681938fa6eba5bb71e2cebf61c47b 100644
 GIT binary patch
@@ -8400,97 +8405,96 @@ zH`cbzzaiz7&GUa;)-*qFm1F+R)eiYTtZ^<lAMN?8ex6Mb`ddSfHN{Xr{I+HI3sBXu
 Iat<W@ABfl}6951J
 
 diff --git a/WeaselSetup/WeaselSetup.rc b/WeaselSetup/WeaselSetup.rc
-index 1569d1d0eba63e60c31153992ee8ff8d8d5d54f9..4a5bbbbc58c72d3766576aa341bd9a43eeb7a9a9 100644
+index 1569d1d0eba63e60c31153992ee8ff8d8d5d54f9..9eb4dd6ed5dbf181bb27ef3a8ddf5b808d3c9178 100644
 GIT binary patch
-literal 26532
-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
+literal 26194
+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
 
 literal 26158
 zcmeHQUu>Mk5#K&kBoqWZmZ#$)R6|4jCx1v%O6Ay2;^N%dcXom?<?x@g<K|)qJ5KC2
@@ -8911,7 +8915,7 @@ index a141fc515c3337cd07faa37dd8e7b00736474db9..60161f2afe885c8179609d4f7cdc4afa
  </Project>
 \ No newline at end of file
 diff --git a/WeaselSetup/imesetup.cpp b/WeaselSetup/imesetup.cpp
-index ed48aea998cc1347bf41338575a0f9656351b846..9083e6320e26f59e1ce44b9a9834393fad874361 100644
+index ed48aea998cc1347bf41338575a0f9656351b846..6548f669c1dedd1a7f970919f19f2a2ad677f562 100644
 --- a/WeaselSetup/imesetup.cpp
 +++ b/WeaselSetup/imesetup.cpp
 @@ -1,41 +1,18 @@
@@ -8959,7 +8963,7 @@ index ed48aea998cc1347bf41338575a0f9656351b846..9083e6320e26f59e1ce44b9a9834393f
  
  BOOL copy_file(const std::wstring& src, const std::wstring& dest) {
    BOOL ret = CopyFile(src.c_str(), dest.c_str(), FALSE);
-@@ -66,534 +43,79 @@ BOOL delete_file(const std::wstring& file) {
+@@ -66,534 +43,80 @@ BOOL delete_file(const std::wstring& file) {
    return ret;
  }
  
@@ -9474,7 +9478,8 @@ index ed48aea998cc1347bf41338575a0f9656351b846..9083e6320e26f59e1ce44b9a9834393f
 -
 -  return 0;
 +  CloseHandle(pi.hThread);
-+  WaitForSingleObject(pi.hProcess, INFINITE);
++  // TSF registration can notify the calling UI thread about profile changes.
++  ATL::AtlWaitWithMessageLoop(pi.hProcess);
 +  DWORD result = 1;
 +  GetExitCodeProcess(pi.hProcess, &result);
 +  CloseHandle(pi.hProcess);
@@ -9558,7 +9563,7 @@ index ed48aea998cc1347bf41338575a0f9656351b846..9083e6320e26f59e1ce44b9a9834393f
  
    // https://learn.microsoft.com/zh-cn/windows/win32/wer/collecting-user-mode-dumps
    const std::wstring dmpPathW = WeaselLogPath().wstring();
-@@ -610,64 +132,26 @@ int install(bool hant, bool silent, bool old_ime_support) {
+@@ -610,64 +133,26 @@ int install(bool hant, bool silent, bool old_ime_support) {
    SetRegKeyValue(HKEY_LOCAL_MACHINE, WEASEL_WER_KEY, L"DumpCount", 10,
                   REG_DWORD, true);
  
@@ -9628,7 +9633,7 @@ index ed48aea998cc1347bf41338575a0f9656351b846..9083e6320e26f59e1ce44b9a9834393f
    return 0;
  }
  
-@@ -675,7 +159,7 @@ bool has_installed() {
+@@ -675,7 +160,7 @@ bool has_installed() {
    WCHAR path[MAX_PATH];
    GetSystemDirectory(path, _countof(path));
    std::wstring sysPath(path);
@@ -30814,10 +30819,10 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..d271f4a5b4dad898e870158e06693066
    CEdit dir_;
  };
 diff --git a/WeaselSetup/resource.h b/WeaselSetup/resource.h
-index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..486bf67a1aa82ec9a7018f5608a1d554fe8e9b6c 100644
+index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..c643275220a9f8f644ba2d9b217b8fff5d43f1d8 100644
 --- a/WeaselSetup/resource.h
 +++ b/WeaselSetup/resource.h
-@@ -5,37 +5,32 @@
+@@ -5,37 +5,31 @@
  #define IDI_WEASELSETUP                 107
  #define IDR_WEASELSETUP                 107
  #define IDR_MAINFRAME                   128
@@ -30838,8 +30843,9 @@ index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..486bf67a1aa82ec9a7018f5608a1d554
  #define IDS_STR_UNINSTALL_SUCCESS_INFO  143
  #define IDS_STR_ERR_WRITE_USER_DIR      144
 -#define IDS_STR_ERR_WRITE_HANT          145
- #define IDS_STR_MODIFY_SUCCESS_INFO     146
- #define IDS_STR_MODIFY_SUCCESS_CAP      147
+-#define IDS_STR_MODIFY_SUCCESS_INFO     146
+-#define IDS_STR_MODIFY_SUCCESS_CAP      147
++#define IDS_STR_PREFERENCES_CAP      147
  #define IDS_STR_HELP                    148
  #define IDD_INSTALL_OPTIONS             201
  #define IDD_DIALOG1                     203

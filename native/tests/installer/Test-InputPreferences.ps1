@@ -135,16 +135,15 @@ try {
   finally{$graphics.ReleaseHdc($dc);$graphics.Dispose()}
   if($rendered){$image.Save((Join-Path $out 'input-preferences.png'),[Drawing.Imaging.ImageFormat]::Png)}
   $image.Dispose()
-  $null=[InputDialog]::PostMessageW($window,0x111,1,0)
-  for($i=0;$i -lt 900 -and -not $dialog.HasExited;$i++){
-    Start-Sleep -Milliseconds 200
+  $ok=[InputDialog]::GetDlgItem($window,1)
+  Confirm-Result ($ok -ne [IntPtr]::Zero -and [InputDialog]::PostMessageW($ok,0xF5,0,0)) 'Clicked OK on the installed dialog'
+  if(-not $dialog.WaitForExit(90000)){
     $dialog.Refresh()
-    $notice=$dialog.MainWindowHandle
-    if($notice -ne [IntPtr]::Zero -and $notice -ne $window){
-      $null=[InputDialog]::PostMessageW($notice,0x111,1,0)
-    }
+    $current=Get-ItemProperty -LiteralPath $key
+    $children=Get-CimInstance Win32_Process -Filter "ParentProcessId=$($dialog.Id)"|ForEach-Object Name
+    throw "Preferences still running. Window=$($dialog.MainWindowTitle) Group=$($current.InputLanguage) Output=$($current.OutputScript) Glyph=$($current.GlyphRegion) Children=$children"
   }
-  Confirm-Result ($dialog.HasExited -and $dialog.ExitCode -eq 0) 'Preferences saved using the installed dialog'
+  Confirm-Result ($dialog.ExitCode -eq 0) 'Preferences saved using the installed dialog'
 }finally{if(-not $dialog.HasExited){$dialog.Kill()}}
 Confirm-Preferences 'dialog' 0x040c TC HK
 
