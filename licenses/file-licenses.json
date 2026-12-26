@@ -10175,7 +10175,25 @@
       "source_ids": []
     },
     {
+      "path": "scripts/ci/installer-input/action.yml",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/ci/select_checks.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/ci/Test-InstallerFixtures.ps1",
       "source_ids": [
         "project-code"
       ],

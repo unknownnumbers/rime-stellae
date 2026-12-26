@@ -12,6 +12,8 @@ INSTALLED = {"settings-center", "input-preferences", "appearance-runtime", "publ
 BUNDLE = {"frontend-images", "runtime-engines", "compatibility-client", "official-scheme", "bundle"}
 FULL = BUNDLE | INSTALLED
 PROFILES = {"stellae-scheme", "official-scheme"}
+FIXTURES = {"BundleData", "BundleNotices", "BundleSourceLayout", "AppearanceConfig", "DlcNamespace"}
+FIXTURE_TESTS = {f"native/tests/installer/Test-{case}.ps1" for case in FIXTURES}
 
 
 def checks_for(path):
@@ -21,8 +23,14 @@ def checks_for(path):
         return PROFILES
     if path == "scripts/ci/Test-StellaeScheme.ps1":
         return {"stellae-scheme"}
+    if path == "scripts/ci/Test-InstallerFixtures.ps1" or path in FIXTURE_TESTS:
+        return {"fixtures"}
+    if path.startswith("scripts/ci/installer-input/"):
+        return {"settings-center"}  # Exercise the shared download on a fresh runner.
     if path.startswith("scripts/ci/"):
         return set()
+    if path.startswith("schemes/scripts/upgrade/"):
+        return FULL
     if path.startswith("schemes/"):
         if path.startswith(("schemes/tests/schemes/Test-DlcProfile.", "schemes/tests/schemes/DlcSpelling.",
                             "schemes/tests/schemes/Test-DlcSpelling.")):
@@ -68,7 +76,7 @@ def select(paths, event="push", branch="ci/settings-test"):
         checks.update(checks_for(path))
     if "bundle" in checks:
         checks.discard("stellae-scheme")  # Covered by the fresh N01 in bundle.
-        checks.discard("package")
+        checks -= {"package", "fixtures"}
     return checks
 
 
@@ -91,6 +99,15 @@ def changed(base, head="HEAD"):
     return files
 
 
+def installer_input(path):
+    # The traced server is part of the reusable input alongside the real installer.
+    if path == "native/tests/appearance/Add-PaintTrace.ps1":
+        return True
+    if path in GENERATED or path == ".github/workflows/bundle.yml" or path.endswith(".md"):
+        return False
+    return not path.startswith(("native/tests/", "schemes/tests/", "scripts/ci/"))
+
+
 def previous_installer(repo, branch):
     """Reuse only a successful push on this branch with unchanged installer inputs."""
     def api(endpoint):
@@ -104,8 +121,7 @@ def previous_installer(repo, branch):
         if run["id"] not in available:
             continue
         ref = run["head_sha"]
-        if not all(p in GENERATED or p.endswith(".md") or p.startswith(("native/tests/", "schemes/tests/", "scripts/ci/"))
-                   for p in changed(ref)):
+        if any(installer_input(path) for path in changed(ref)):
             return None
         return run
     return None
@@ -136,7 +152,7 @@ def main():
             print("Installer unavailable. Building the required inputs.")
         if not reuse:
             jobs |= BUNDLE
-            jobs -= {"stellae-scheme", "package"}
+            jobs -= {"stellae-scheme", "package", "fixtures"}
 
     output = {"jobs": json.dumps(sorted(jobs)), "run": reuse["id"] if reuse else "",
               "revision": reuse["head_sha"] if reuse else env["GITHUB_SHA"]}

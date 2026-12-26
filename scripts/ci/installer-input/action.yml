@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: Fetch Stellae installer input
+description: Download the selected build and match the installer to its source revision.
+inputs:
+  run-id:
+    description: Workflow run that supplied the installer
+    required: true
+  revision:
+    description: Source revision of that build
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: appearance-test-input
+        path: ${{ runner.temp }}/appearance-test-input
+        run-id: ${{ inputs.run-id }}
+        github-token: ${{ github.token }}
+    - shell: pwsh
+      env:
+        INSTALLER_REF: ${{ inputs.revision }}
+      run: |
+        $path = Join-Path $env:RUNNER_TEMP 'appearance-test-input/input-proof.json'
+        $proof = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+        if ($proof.sourceRef -cne $env:INSTALLER_REF) { throw 'Installer source revision differs' }
+        "Testing installer built from $($proof.sourceRef)"

@@ -32,11 +32,17 @@ class RoutingTests(unittest.TestCase):
                          {"package", "data"})
 
     def test_frontend_tests(self):
+        self.assertEqual(select(["scripts/ci/installer-input/action.yml"]), {"settings-center"})
         self.assertEqual(select(["native/tests/installer/Test-SettingsCenter.ps1"]), {"settings-center"})
         self.assertEqual(select(["native/tests/installer/Test-InputPreferences.ps1"]), {"input-preferences"})
         self.assertEqual(select(["native/tests/appearance/Test-LiveFont.ps1"]), {"appearance-runtime"})
         self.assertEqual(select(["native/tests/installer/Test-PublicUpgrade.ps1"]), {"public-upgrade"})
         self.assertEqual(select(["native/tests/installer/Test-BundleInstaller.ps1"]), BUNDLE)
+
+    def test_fixture_scripts_do_not_need_an_installer(self):
+        for case in ("BundleData", "BundleNotices", "BundleSourceLayout", "AppearanceConfig", "DlcNamespace"):
+            self.assertEqual(select([f"native/tests/installer/Test-{case}.ps1"]), {"fixtures"})
+        self.assertEqual(select(["schemes/scripts/upgrade/DlcNamespace.ps1"]), FULL)
 
     def test_mixed_push_builds_once(self):
         paths = ["schemes/config/pc/default.yaml", "installer/bundle-inputs.json", "native/tests/package/test_x.py"]
@@ -72,6 +78,10 @@ class RoutingTests(unittest.TestCase):
         diff.return_value = {"native/tests/installer/Test-InputPreferences.ps1", "release-manifest.json"}
         self.assertEqual(try_reuse(), run)
         self.assertIsNone(try_reuse(expired=True))
+        diff.return_value = {".github/workflows/bundle.yml", "scripts/ci/select_checks.py"}
+        self.assertEqual(try_reuse(), run)
+        diff.return_value = {"native/tests/appearance/Add-PaintTrace.ps1"}
+        self.assertIsNone(try_reuse())
         diff.return_value = {"installer/bundle-inputs.json"}
         self.assertIsNone(try_reuse())
         diff.return_value = {"schemes/config/pc/cn_stellae.schema.yaml"}

@@ -46,6 +46,30 @@ After a reviewed source change, update the file license index with `python licen
 
 [Source inputs](SOURCES.md) | [User guide](PC.md)
 
+## Test branches
+
+Push to `ci/settings-*` or `ci/schemes-*` for change-based checks. The first job compares both ends of the push, including deleted files. On a new branch it uses the common ancestor with `main`. The job summary lists the selected checks and any reused installer.
+
+Every push checks script syntax, routing and exact dictionary spelling. The spelling test reads the same syllable table and calls the same helper as the full dictionary probe. It does not deploy the full vocabulary catalog.
+
+| Changed inputs | Additional checks |
+| --- | --- |
+| Documentation, spelling fixtures or generated inventory entries alone | None |
+| Shared scheme configuration, profile builder or input probes | Stellae on the released N01 engine and the official adapter on a fresh Weasel 0.18.0 installation |
+| Official profile files only | Derivation check, official engine and fresh installation |
+| Vocabulary tools, package tests or synthetic installer fixtures | Corresponding unit or fixture suite |
+| Settings, input preferences, live appearance or public upgrade tests | Corresponding installed test suite using a matching build from the same branch when available |
+| Product code, build inputs or unclassified changes | Full build and installed test suites |
+
+A scheme-only run extracts the N01 engine and bracket lookup DLL from the pinned public installer on the runner. Full builds use the freshly compiled engine. A missing reusable installer triggers a rebuild for the requested installed tests. Manual runs of `bundle.yml` and pushes to `release/stellae-*` keep the complete bundle checks. The separate `schemes.yml` workflow builds the full vocabulary archives.
+
+Run the quick checks locally from the repository root with Python and PowerShell 7.
+
+```powershell
+python -m unittest discover -s scripts/ci
+pwsh -NoProfile -File ./scripts/ci/Test-Scripts.ps1
+```
+
 ## Rebuild a historical release
 
 Download the corresponding source ZIP and `SHA256SUMS.txt` from the same [release](https://github.com/unknownnumbers/rime-stellae/releases). The original filenames still identify each version. The current checksum file covers the downloadable ZIP. Build provenance records the inputs used when the installer was first compiled.

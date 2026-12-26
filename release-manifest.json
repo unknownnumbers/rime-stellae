@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 46121,
-      "sha256": "4f487eb88d9f0a44fa419127c4fed85e2cba286509f87e37e542400faae56538"
+      "bytes": 43859,
+      "sha256": "a3afb3e0884be113b133d7ad23fcc6ba2f88041420d1403ec24bb3defd3b26c6"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -112,8 +112,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 11954,
-      "sha256": "b9d93bd5d1be0d634e153548bd9b462d1cf9813ece02ba3c400ff3f0ab56547f"
+      "bytes": 13829,
+      "sha256": "ce5996604d2249c67879845a445e9cc5c9bf42ceb2070a9fc1efcb13862766c9"
     },
     {
       "path": "docs/PC.md",
@@ -307,8 +307,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 353082,
-      "sha256": "af69672e96070f50a123f3c60f555ee7e565aa226776757c776e4a1f09160451"
+      "bytes": 353422,
+      "sha256": "275ecb77eab748ddf5a0d83cb7c95a913d4cf7886716646af5e7ace895cedf8b"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -4306,6 +4306,11 @@
       "sha256": "4c8eacdef60df0a14a85c0cec6beb36e702dc576c28c1240790ee1a911454f1a"
     },
     {
+      "path": "scripts/ci/Test-InstallerFixtures.ps1",
+      "bytes": 967,
+      "sha256": "d8e7b91c5b31d226895d335e0f269ce60583817b7ceb97c94f36b4482b6feeea"
+    },
+    {
       "path": "scripts/ci/Test-Scripts.ps1",
       "bytes": 453,
       "sha256": "fc408efadae0a43643268cd92cdcff8e9644d2bc671b62191906556ae6052a21"
@@ -4316,14 +4321,19 @@
       "sha256": "d1b46efc77b97bc0c6eeccb2098bd36b5822a3aa737611443344594c8a970c3f"
     },
     {
+      "path": "scripts/ci/installer-input/action.yml",
+      "bytes": 998,
+      "sha256": "2ead484190f5ee3f14b4d0e975e9378a6bf539e231c2e07bc3b959352746ccf8"
+    },
+    {
       "path": "scripts/ci/select_checks.py",
-      "bytes": 6692,
-      "sha256": "45a1e50dcb5d8f4a8cb01949091b83ddbd0dc12d4b3cbd4d8e37fcee5dd80cd1"
+      "bytes": 7504,
+      "sha256": "1b4c54d0103ef1c0774e0c3cb38e0733ff00b32eaa38d6533981d6a8a577ae43"
     },
     {
       "path": "scripts/ci/test_select_checks.py",
-      "bytes": 4304,
-      "sha256": "82e192bed95480f8d1066782d974da32ed72d25ec640e1416ba376c9e218e40e"
+      "bytes": 5004,
+      "sha256": "5e3c043ef656717607f33a606aa3eb364c56b35cc1d5db39ba5e8b3116c1eb17"
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",
