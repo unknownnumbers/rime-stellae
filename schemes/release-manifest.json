@@ -1,6 +1,6 @@
 {
   "format": "stellae-schemes-source-v1",
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "kind": "source-configuration-data-snapshot",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
@@ -700,7 +700,7 @@
     {
       "path": "config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "4795ef0e283777fac10665cf45ceb6121e5bca3a0de18d5804b620a10089ef8a"
+      "sha256": "fccb5123c1959d10d8a81110c6ce24ae15fdc9daf5c8c4dd1fe06d6f150140c3"
     },
     {
       "path": "config/official-weasel/project_radical.dict.yaml",
@@ -1070,7 +1070,7 @@
     {
       "path": "config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "bcd15d08c56fd093b5c77b5eb01cd3f30beb8808e27471e1e2f0158d289bc790"
+      "sha256": "d09c11e8223e12f2db41e61d74f44c879b3d93b17dbc77af3aad1f7bc9abfe7c"
     },
     {
       "path": "config/pc/default.custom.yaml",

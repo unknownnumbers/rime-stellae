@@ -1,7 +1,7 @@
 {
   "format": "rymcp-official-profile-v2",
-  "version": "2026.12.26.2",
-  "maintenance_source_manifest_sha256": "bcd15d08c56fd093b5c77b5eb01cd3f30beb8808e27471e1e2f0158d289bc790",
+  "version": "2026.12.27.1",
+  "maintenance_source_manifest_sha256": "d09c11e8223e12f2db41e61d74f44c879b3d93b17dbc77af3aad1f7bc9abfe7c",
   "files": [
     {
       "path": "JAPANESE.md",

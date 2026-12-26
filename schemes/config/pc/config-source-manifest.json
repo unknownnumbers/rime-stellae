@@ -1,6 +1,6 @@
 {
   "format": "rymcp-public-config-v2",
-  "scheme_version": "2026.12.26.2",
+  "scheme_version": "2026.12.27.1",
   "allowlisted_source_files": 200,
   "source_files": [
     {

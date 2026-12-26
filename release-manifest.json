@@ -52,18 +52,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 4796,
-      "sha256": "7daf18b4cb50b3fffae17aeb5a5935ffbd56fe592c635c2d0fb1761e2a0241a9"
+      "bytes": 4905,
+      "sha256": "b7e83f8f8d24937d43c73cab78f48d41685b526b44cd49cdce496e4b83c4cca4"
     },
     {
       "path": "README.md",
-      "bytes": 4251,
-      "sha256": "6093113585cb8f4f3cad1c67254a6501e659e95cc31f9c55a7eda4be284ef83e"
+      "bytes": 4374,
+      "sha256": "3a3a912e58f58b7ecd210d177359b8a4283935ab8bc376d22c00ccc374bffef6"
     },
     {
       "path": "README.zh-SC.md",
-      "bytes": 4263,
-      "sha256": "5e3a0606c4be6e190b85a489be0025110af9f3b3e8e41150c57550c3683a8dde"
+      "bytes": 4386,
+      "sha256": "d4e9bee14f9eae7beffe5c7ad9d60bfb00ccabb26dc7fe6407546bc88472f077"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -127,18 +127,18 @@
     },
     {
       "path": "docs/manual/Manual.en.md",
-      "bytes": 30770,
-      "sha256": "6f6939d8d8823644c3d078d3be55103037c8b6654c7238ca78c4d0ebbea12f53"
+      "bytes": 30767,
+      "sha256": "d65e789449f6bfd265a652f97c74e8bb01351cbfcf7a25b92abb2ebe2d5325f9"
     },
     {
       "path": "docs/manual/Manual.zh-SC.md",
-      "bytes": 27735,
-      "sha256": "1ce7938c8e93b047d5984fc73cbd4c31570edb53431647a21bf9fd5e4c0656ba"
+      "bytes": 27729,
+      "sha256": "5b3e45cccc72d490c36437beb75683391cd243c2248180a73691403726e744bd"
     },
     {
       "path": "docs/manual/Manual.zh-TC.md",
-      "bytes": 27677,
-      "sha256": "4ecbf3e59a9e0038700d9c73ea62d097a0bf2a13d13d0d5205b1baa45016ac44"
+      "bytes": 27671,
+      "sha256": "137d02e2ac5bfe140f07bf51290d2e30d5c406d9e46ed1829b41de786ba52c79"
     },
     {
       "path": "docs/rebuild/v0.17.4.61052.patch",
@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 10477,
-      "sha256": "e494498596ebf741dba2473f01c9c8353bb11b8aa2692e8dd67e2f2735a1b1d8"
+      "sha256": "67d65946f55104500c839f226b05f283feba6987dc6377e53e6899eb0b4dd939"
     },
     {
       "path": "installer/bundle.nsi",
@@ -1688,7 +1688,7 @@
     {
       "path": "schemes/config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "4795ef0e283777fac10665cf45ceb6121e5bca3a0de18d5804b620a10089ef8a"
+      "sha256": "fccb5123c1959d10d8a81110c6ce24ae15fdc9daf5c8c4dd1fe06d6f150140c3"
     },
     {
       "path": "schemes/config/official-weasel/project_radical.dict.yaml",
@@ -2058,7 +2058,7 @@
     {
       "path": "schemes/config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "bcd15d08c56fd093b5c77b5eb01cd3f30beb8808e27471e1e2f0158d289bc790"
+      "sha256": "d09c11e8223e12f2db41e61d74f44c879b3d93b17dbc77af3aad1f7bc9abfe7c"
     },
     {
       "path": "schemes/config/pc/default.custom.yaml",
@@ -3938,7 +3938,7 @@
     {
       "path": "schemes/release-manifest.json",
       "bytes": 116826,
-      "sha256": "8505c09fd7742623e4fcf6b559b80ece725cf04045ddadc5288f5af4419534f8"
+      "sha256": "eb5e7e645bd33a72adeab26f4bb7f57a490c76bba10ebbdbd8b71dc76da0d957"
     },
     {
       "path": "schemes/scripts/build_dlc.py",
