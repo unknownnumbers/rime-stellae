@@ -16,8 +16,10 @@ function M.func(segmentation, env)
         or {'tool_calculator', 'raw_preedit', 'calculator_prefix'}
   elseif input:match('^U%x*$') then
     tags = {'tool_unicode'}
-  elseif input:match("^uU[a-z]*U?'?$") then
-    tags = {'abc', 'reverse_lookup'}
+  elseif ctx.input:match("^uU[a-z]*U?'?$") then
+    -- The trailing U controls the whole lookup, even to the right of the caret.
+    segmentation.input = ctx.input
+    tags = {'abc', 'reverse_lookup', 'raw_preedit'}
   else return true end
   local seg = Segment(start, #segmentation.input)
   seg.tags = Set(tags)

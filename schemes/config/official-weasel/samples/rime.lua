@@ -26,6 +26,7 @@ candidate_keys = require('ui.candidate_keys')
 
 -- Confirmed Japanese-v lookup and query information export.
 query_info_submit = require('tools.query_info_submit')
+query_info_submit.stock_preedit = true
 jp_v = require('jp.jp_v')
 jp_v_processor = jp_v.processor
 jp_v_segmentor = jp_v.segmentor

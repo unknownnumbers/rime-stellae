@@ -37,14 +37,14 @@ end
 M.segmentor = {}
 function M.segmentor.func(segmentation, env)
   local ctx = env.engine.context
-  local state = not ctx:get_option('ascii_mode') and M.parse(ctx)
-  -- Single-q retains the original native Kana composition and old q codes.
-  if not state or not state.held then return true end
   local start = segmentation:get_current_start_position()
+  local state = not ctx:get_option('ascii_mode') and M.parse(ctx, start)
+  if not state or start >= #ctx.input then return true end
+  -- Keep the whole lookup while the caret moves. Single q still goes to
+  -- the original Kana translator, including its legacy q codes.
   segmentation.input = ctx.input
-  if start >= #ctx.input then return true end
   local seg = Segment(start, #ctx.input)
-  seg.tags = Set({'jp_query', 'raw_preedit'})
+  seg.tags = Set({state.held and 'jp_query' or 'abc', 'raw_preedit'})
   segmentation:add_segment(seg)
   return false
 end

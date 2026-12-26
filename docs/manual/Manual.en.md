@@ -169,6 +169,8 @@ A new segment needs its own `v` for pinyin. Selecting **西** in `vxi'an` can gi
 
 In either frontend, type the whole-word query `vVyinhuaV`, highlight **映画** and press `Shift+Enter` or `Ctrl+Enter` to insert `映画 (えいが)`. Native Stellae can also use brackets to look up part of a word. Type `qtabemono[]`, highlight **食べ物** and press `Ctrl+Enter` for `物 (もの)`, or press `Shift+Enter` for the on reading of the active span.
 
+Add or remove the final `v` or `V` in a `vV` lookup to change the readings on the current row. Moving the caret in `v`, `vV`, `q` and `qQ` lookups also keeps the page and highlighted candidate.
+
 <a name="tools"></a>
 
 ## Find a character, type a symbol, or calculate
@@ -183,6 +185,8 @@ Start a fresh draft in Chinese mode. The prefixes are case-sensitive.
 | `alpha`, `pi`, `partial` or `juhao` | Find **α**, **π**, **∂** or the Chinese full stop (U+3002) by name. If the name also matches pinyin, the symbol can appear on a later page. |
 
 **Lookup.** Type `uUmumu`, highlight **林** and press `Ctrl+Enter` to insert `林 (hspnhspn)` with its stroke sequence. Repeat the lookup with a trailing `U`, typing `uUmumuU`, and the same key inserts `林 (lin2)`, while `Space` inserts only **林**. These readings mark tone one as `1`, tone two as `2`, tone three as `3/4` and tone four as `5/6`, with `v` standing for ü, as in `nv3/4`. Some characters list several readings.
+
+Type `uUyiba`, page to **袚** and append `U` to see `bo1 / fu2` on the same row. Moving the caret to `uUyiba|U` keeps the readings visible. Removing the final `U` restores the component hint without losing your place.
 
 **Unicode.** Type an uppercase `U` followed by 2 to 6 hex digits, using `A`-`F` or `a`-`f`. Each digit you add extends the code, and a shorter code such as `U68B` can also list characters with one more hex digit, including `梶 (U+68B6)`. With `U68B6` typed and **梶** highlighted, `Space` inserts **梶**, `Ctrl+Enter` inserts `梶 (U+68B6)` and `Enter` inserts the literal `U68B6`.
 

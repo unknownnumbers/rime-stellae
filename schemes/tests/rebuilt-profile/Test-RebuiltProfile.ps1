@@ -151,6 +151,66 @@ function Snapshot {
   $s=[RimeProbe]::Snapshot($script:session,1000)
   [pscustomobject]@{Raw=[RimeProbe]::Input($session);Caret=[RimeProbe]::Caret($session);Preedit=$s.Preedit;Auxiliary=[string][RimeProbe]::Property($session,'auxiliary_text');Candidates=@($s.Candidates);EarlyCommit=[RimeProbe]::ReadCommit($session)}
 }
+# Exercise real navigation and the public caret API. Compare the ordered menu
+# as well as the absolute index because the frontends use different page sizes.
+function Test-LookupNavigation([string]$raw,[string]$marker,[string]$target=''){
+  Compose $raw
+  $size=[RebuildProbe]::PageSize($session)
+  $initial=[RimeProbe]::Snapshot($session,32)
+  $index=if($target){[array]::IndexOf($initial.Candidates,$target)}else{$size+2}
+  if($size -lt 1 -or $index -lt $size -or $index -ge $initial.Candidates.Count){
+    throw "Missing later-page lookup candidate for $raw"
+  }
+  for($i=$size;$i -le $index;$i+=$size){[void](Press 0xff56)}
+  for($i=0;$i -lt ($index % $size);$i++){[void](Press 0xff54)}
+  $steps=[Collections.Generic.List[string]]::new()
+  function Check-Position([string]$spelling,[int]$expected,[int]$caret){
+    $s=[RimeProbe]::Snapshot($session,32)
+    if($s.HighlightedIndex -ne $expected -or $s.Preedit -cne $spelling -or
+        [RimeProbe]::Input($session) -cne $spelling -or $s.Cursor -ne $caret -or
+        [RimeProbe]::Caret($session) -ne $caret -or [RimeProbe]::ReadCommit($session) -or
+        ($s.Candidates -join '|') -cne ($initial.Candidates -join '|')){
+      throw "Lookup $spelling at $caret expected row $expected, got $($s.HighlightedIndex) in $($s.Preedit) at $($s.Cursor)"
+    }
+    $steps.Add("$spelling/$caret/$expected")
+    return [string]$s.Comments[$expected]
+  }
+  $plain=Check-Position $raw $index $raw.Length
+  $shown=$raw+$marker
+  Type-Text $marker
+  $reading=Check-Position $shown $index $shown.Length
+  if($marker -and ($plain -ceq $reading -or !$reading)){throw "Missing reading toggle for $shown"}
+  [void](Press 0xff51)
+  if((Check-Position $shown $index ($shown.Length-1)) -cne $reading){throw "Lost reading before $marker"}
+  [void](Press 0xff56)
+  [void](Check-Position $shown ($index+$size) ($shown.Length-1))
+  [void](Press 0xff55)
+  [void](Check-Position $shown $index ($shown.Length-1))
+  foreach($position in 0,1,3,$shown.Length){
+    [RimeProbe]::SetCaret($session,$position)
+    if((Check-Position $shown $index $position) -cne $reading){throw "Caret changed reading for $shown"}
+  }
+  if($marker){
+    [void](Press 0xff08)
+    if((Check-Position $raw $index $raw.Length) -cne $plain){throw "Backspace did not remove $marker"}
+    Type-Text $marker
+    [RimeProbe]::SetCaret($session,$raw.Length)
+    [void](Press 0xffff)
+    if((Check-Position $raw $index $raw.Length) -cne $plain){throw "Delete did not remove $marker"}
+  }
+  if($target){
+    Type-Text $marker
+    [RimeProbe]::SetCaret($session,$raw.Length)
+    [void](Press 0xff0d 4)
+    if([RimeProbe]::ReadCommit($session) -cne '袚 (bo1 / fu2)' -or [RimeProbe]::Input($session)){
+      throw 'The reading or suffix was committed incorrectly.'
+    }
+  }else{
+    Type-Text 'a'
+    if([RimeProbe]::Snapshot($session,1).HighlightedIndex -gt 0){throw "Kept stale row after editing $raw"}
+  }
+  Record ('stable lookup '+$shown) $true @{Text=$initial.Candidates[$index];Reading=$reading;Steps=@($steps)}
+}
 function Has-ModeHint($state,[string]$label){
   if($Kind -eq 'pc'){
     return $state.Preedit -and !$state.Preedit.Contains($label) -and $state.Auxiliary -ceq $label
@@ -733,6 +793,7 @@ try{
     $middle.Raw -ceq 'haodejinshijie' -and $middle.Preedit.Replace(' ','') -ceq '好的jinshijie' -and
     !$inserted.EarlyCommit -and !$middle.EarlyCommit -and !$last.EarlyCommit
   ) @($inserted.Caret,$middle.Caret,$last.Caret)
+  Test-LookupNavigation 'uUyiba' 'U' '袚'
   Compose 'jinyue'
   [void](Press 0xff09);$firstStop=Snapshot
   [void](Press 0xff09);$secondStop=Snapshot
@@ -752,6 +813,9 @@ try{
   $state=Snapshot
   Record 'Caps Lock Tab moves to the next syllable' ($tab.Down -and -not $tab.Up -and $state.Raw -ceq 'haodeba' -and $state.Caret -eq 3) $state.Caret
   [void][RimeProbe]::RimeSelectSchema($session,'jp_stellae');[RimeProbe]::RimeSetOption($session,'ascii_mode',0)
+  Test-LookupNavigation 'vVshi' 'v'
+  Test-LookupNavigation 'vVshi' 'V'
+  foreach($spelling in 'vshi','qkan','qQkan'){Test-LookupNavigation $spelling ''}
   Test-CapsDraft 'Japanese' 'KA'
   Compose 'vwo'
   $pageSize=[RebuildProbe]::PageSize($session)

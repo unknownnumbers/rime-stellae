@@ -170,7 +170,8 @@ def official_entrypoint(text):
         text = replace_once(text, line + '\n', '')
     for translator in ('jp_query.translator', "require('shared.on_demand_translator')"):
         text = replace_once(text, 'brackets.with_translator(' + translator + ')', translator)
-    return text
+    return replace_once(text, "query_info_submit = require('tools.query_info_submit')",
+                        "query_info_submit = require('tools.query_info_submit')\nquery_info_submit.stock_preedit = true")
 
 
 def official_appearance(text):

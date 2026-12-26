@@ -20,7 +20,7 @@ function M.init(env)
     end
     local seg = ctx.composition:back()
     if seg:has_tag('reverse_lookup') and ctx.input:sub(seg.start + 1, seg.start + 2) == 'uU' then
-      show_hint(ctx, ctx.input:sub(seg.start + 1) == 'uU' and U_HELP or nil)
+      privacy.set_hint(ctx, ctx.input:sub(seg.start + 1) == 'uU' and U_HELP or nil)
     elseif not seg:has_tag('tool_calculator') and not seg:has_tag('tool_unicode') then
       privacy.set_hint(ctx)
     end

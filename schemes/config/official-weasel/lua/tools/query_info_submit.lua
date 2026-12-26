@@ -1,5 +1,5 @@
 -- Export query information independently from the shortened UI comment.
--- This processor belongs before tool_processor / jp_v_processor.
+-- Both schemas observe their query menus here, before the native selector.
 local M = {}
 -- Engine sessions in the same process share the immutable deployed tables.
 -- Like u_translator's readings, a service restart refreshes deployed data.
@@ -40,6 +40,52 @@ local function load_tsv(path)
   return result
 end
 
+-- A trailing reading marker changes annotations, not the lookup key.
+local function lookup(raw, japanese)
+  if not japanese then return raw:match("^uU([a-z]+)U?'?$") end
+  local prefix = raw:sub(1, 2)
+  if prefix == 'vV' then return (raw:gsub('^(vV.+)[vV]$', '%1')) end
+  if prefix == 'qQ' or prefix == 'xX' or raw:match("^q[a-z' ]+$")
+      or (prefix ~= 'vu' and raw:match("^v[a-z' ]+$")) then return raw end
+end
+
+-- Stock librime puts the caret at the end of a whole-segment preedit.
+-- Show the right-hand spelling as a prompt without changing commit spans.
+local function stock_caret(ctx, seg, candidate, raw)
+  local caret = ctx.caret_pos
+  if candidate._end ~= #raw then return end
+  if seg.prompt ~= '' and raw:sub(-#seg.prompt) ~= seg.prompt then return end
+  local split = caret > seg.start and caret or #raw
+  candidate:get_genuine().preedit = raw:sub(seg.start + 1, split)
+  seg.prompt = raw:sub(split + 1)
+end
+
+-- A grouped slot runs before Rime recomposes. At this point the menu
+-- already has the newly highlighted row, even for a mouse/page action.
+local function before_lookup(ctx, env)
+  env.row = nil
+  if ctx.composition:empty() then return end
+  local seg = ctx.composition:back()
+  if seg.selected_index == 0 or seg:has_tag('stellae_bracket') then return end
+  local query = lookup(ctx.input, env.query_info_jp)
+  if query and query == lookup(ctx.composition:toSegmentation().input, env.query_info_jp) then
+    env.row = {start=seg.start, index=seg.selected_index, text=seg:get_selected_candidate().text}
+  end
+end
+
+local function after_lookup(ctx, env)
+  local row = env.row
+  env.row = nil
+  if not row and not (M.stock_preedit and lookup(ctx.input, env.query_info_jp)) then return end
+  if ctx:get_option('ascii_mode') or ctx:get_option('research_english') or not ctx:has_menu() then return end
+  local seg = ctx.composition:back()
+  if row and row.start == seg.start then
+    local candidate = seg.menu:get_candidate_at(row.index)
+    if candidate and candidate.text == row.text then seg.selected_index = row.index end
+  end
+  if M.stock_preedit then stock_caret(ctx, seg, seg:get_selected_candidate(), ctx.input) end
+end
+
 function M.init(env)
   env.query_info_dir = rime_api.get_user_data_dir()
   -- The ordinary Chinese scheme need not load the Japanese dictionaries.
@@ -47,9 +93,14 @@ function M.init(env)
   if schema.schema_id == 'jp_stellae' or schema.config:get_bool('query_info/japanese_v') then
     env.query_info_jp = require('jp.jp_v')
   end
+  local updates = env.engine.context.update_notifier
+  env.before_lookup = updates:connect(function(ctx) before_lookup(ctx, env) end, 0)
+  env.after_lookup = updates:connect(function(ctx) after_lookup(ctx, env) end)
 end
 
 function M.fini(env)
+  env.before_lookup:disconnect()
+  env.after_lookup:disconnect()
   env.query_info_jp = nil
 end
 

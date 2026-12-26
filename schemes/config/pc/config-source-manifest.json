@@ -1,6 +1,6 @@
 {
   "format": "rymcp-public-config-v2",
-  "scheme_version": "2026.12.21.1",
+  "scheme_version": "2026.12.26.1",
   "allowlisted_source_files": 200,
   "source_files": [
     {
@@ -435,8 +435,8 @@
     },
     {
       "path": "lua/jp/jp_query.lua",
-      "bytes": 11510,
-      "sha256": "00ea426d984b4aa86711aa295b3c14acc9f8a040c62ce5b943e27553720142ae"
+      "bytes": 11562,
+      "sha256": "c3d0ef7f9a54c48839eacb53e545cb973bc5a719c6b0f682b2edf45bf9a996da"
     },
     {
       "path": "lua/jp/jp_reading_metadata.lua",
@@ -495,8 +495,8 @@
     },
     {
       "path": "lua/tools/query_info_submit.lua",
-      "bytes": 5846,
-      "sha256": "4a027c104cd67184e2458d07f2e1299ba64e31161ad6547a9ac26b53b965a11b"
+      "bytes": 8288,
+      "sha256": "754019848bac7902b8c292d2f02709cd5f6634bbe5e588217126082f1a53af78"
     },
     {
       "path": "lua/tools/tool_calculator.lua",
@@ -510,13 +510,13 @@
     },
     {
       "path": "lua/tools/tool_segmentor.lua",
-      "bytes": 1000,
-      "sha256": "44a31b77d667c6e93fdcff28e127202a41df10623282f5061037113ac4a96ad0"
+      "bytes": 1135,
+      "sha256": "8dbb3885f984d8f5015b3bfa40c4174d1fd7ed46e6eb48122f3c23d843c5bd3a"
     },
     {
       "path": "lua/tools/tool_translator.lua",
-      "bytes": 2388,
-      "sha256": "2a6f5af252d1a0af284380900d81109450511f032596e70fa7d72cab9998ec4d"
+      "bytes": 2395,
+      "sha256": "5f580f3830aa01253784318099bd3e43d9b6b524742f88d4cf47e889089d575d"
     },
     {
       "path": "lua/tools/tool_unicode.lua",
