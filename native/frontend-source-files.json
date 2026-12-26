@@ -1,7 +1,7 @@
 {
   "schema": "stellae-frontend-source-files/1",
   "upstreamCommit": "9cc96e20dc71b80876b12f689bb5863c76c2a7ed",
-  "patchSha256": "e9490710e81e071969985c5b2aadf81e9a3126533483aa5706dff77f17537316",
+  "patchSha256": "2ff1c64fb4af21aeaf4b7085d682fee70992606dc71d8e72f420957bfc467e7b",
   "files": [
     {
       "path": "RimeWithWeasel/RimeWithWeasel.cpp",
@@ -59,8 +59,8 @@
     },
     {
       "path": "WeaselDeployer/UIStyleSettingsDialog.cpp",
-      "sha256": "5eb63c76e1cbfa6be425e6e5fb3e17afae90f6de03003c77f8e6f1bf33ffdce6",
-      "bytes": 10467,
+      "sha256": "1cb0424c1c91b132c477016ed36af34a936f5bf927beca9e1db7d368e005755e",
+      "bytes": 10634,
       "replayMatchesFrozen": true
     },
     {
@@ -719,8 +719,8 @@
     },
     {
       "path": "include/StellaeStyle.h",
-      "sha256": "fa632b22c2ffe73823197fbd9b64ea559d0b0ff92612652efc916bbe07bf0112",
-      "bytes": 21510,
+      "sha256": "fbdc568f75e979b0780db8efb3daf728c5195c1f66aea4f23ca16ce136ce07df",
+      "bytes": 21632,
       "replayMatchesFrozen": true
     }
   ],

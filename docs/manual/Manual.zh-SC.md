@@ -234,8 +234,9 @@ SC 输出下, 输入 `kunjiao` 可以选 **困觉** 或 **睏觉**. 两种写法
 ## 候选字体
 
 1. 从开始菜单打开墨芯组里的 **输入法设定**, 进入 **外观**.
-2. 在字体选择器里挑一个已安装的字体 **Noto Sans CJK HK**、**Noto Sans CJK TC** 或 **Noto Sans CJK SC**, 或选 **Default (Microsoft YaHei)**.
-3. 对照预览样字 `骨直令返望花`, 选好喜欢的字形后点 **确定**.
+2. 分别为 **候选字**、**序号** 和 **注释** 选择字体和字号. 可以用内置的 Noto Sans CJK 系列, 也可以选 Windows 已安装的其他字体.
+3. 对照中文横排和日文竖排的实时预览. 选 **跟随候选字** 可以让序号或注释沿用候选字体. 注释字号选 **自动** 时, 中文用 12 pt, 英文用 14 pt. 选定具体字号后, 切换模式会保留该字号.
+4. 点 **确定** 应用更改. 点 **撤销本次更改** 可继续试选, 点 **取消** 则退出.
 
 ![同一组样字在默认、SC、TC 和 HK 候选字体下的对照](../../schemes/config/pc/preview/candidate_font.png)
 
@@ -246,11 +247,15 @@ SC 输出下, 输入 `kunjiao` 可以选 **困觉** 或 **睏觉**. 两种写法
 
 原生安装程序会根据首次选择的 SC 或 TC 设置候选字体. 在官方小狼毫中, 如果只想更换候选文字的字体, 请在 `weasel.custom.yaml` 现有的 `patch:` 下添加 `"style/font_face": "Noto Sans CJK HK"`, 保留其他条目并重新部署. 该字体需要事先安装.
 
+墨芯将个人设置写入 `stellae.custom.yaml`. 小狼毫使用 `weasel.custom.yaml`. 两边通用的字体字段是 `style/font_face`、`style/label_font_face`、`style/comment_font_face`, 对应字号字段把 `_face` 换成 `_point`.
+
 <a name="themes"></a>
 
 ## 候选框皮肤
 
 从开始菜单打开墨芯组里的 **输入法设定**, 进入 **外观**, 挑一款皮肤, 看过预览后点 **确定**. 夜航以深蓝色为底, 墨白则用黑色标出浅色背景上的当前候选.
+
+选好皮肤后, 点 **背景**、**候选字**、**高亮字** 或 **注释** 调色. 两个样例会立即更新. 调色只改选中的皮肤, 原有透明度保留.
 
 | 墨芯 / Rime Stellae (`reference_gray`) | 櫻粉 / Sakura (`stellae_sakura`) |
 | --- | --- |

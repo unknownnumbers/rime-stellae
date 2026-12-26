@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 38096,
-      "sha256": "ff239742837b39f34693775e5e90beeec017a7af9e45997c5dcd4ad09ebc2ff9"
+      "bytes": 38372,
+      "sha256": "05a486b0b62b134522f29f21b5cafbdab82b73552322da32f53946bab90c627b"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -112,8 +112,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 10187,
-      "sha256": "9ac220ac93433f775bdc37a5cb2ce436e7ff9a80d47e7a3e02e256a2381ad040"
+      "bytes": 10901,
+      "sha256": "8f328e14a6f8e78f404b02026c42c17ccd4e176086a2040fd81e8d4f4ed5391e"
     },
     {
       "path": "docs/PC.md",
@@ -127,18 +127,18 @@
     },
     {
       "path": "docs/manual/Manual.en.md",
-      "bytes": 27572,
-      "sha256": "a4e6558b1d8c01026d8b9c6e1f675634f4236747fce1c3d27116f2b5603a67ea"
+      "bytes": 28255,
+      "sha256": "19596e7ed164999536c8cf51c8d6d4504bb555666043a2fb8b236ff40423c0c9"
     },
     {
       "path": "docs/manual/Manual.zh-SC.md",
-      "bytes": 24757,
-      "sha256": "0bcc093bf5d7e1f07f2ae1cbd36d5cdf3db4e310989aa27b2e9c8babd72b413a"
+      "bytes": 25433,
+      "sha256": "522748fb7ae497daf66e6c6336302e9b18805a80c85a5cf151d7866bf3fbca56"
     },
     {
       "path": "docs/manual/Manual.zh-TC.md",
-      "bytes": 24660,
-      "sha256": "c7e1f7566425efa474ed3e7baaa088358ef47816edd6cefa6d3708e224037eca"
+      "bytes": 25336,
+      "sha256": "3b0f1b274013bdfc9aeb706c7c202d404f5b6e67a2a073c61aca63b3a4df5511"
     },
     {
       "path": "docs/rebuild/v0.17.4.61052.patch",
@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 7201,
-      "sha256": "39e20f25456420c65159e9c8cb3d4fa40aab7db51871173b67d168afe632025c"
+      "sha256": "602b511d587bb8317d014d7a0a09f4898968e5ffdf5e2b16f1c398908dd86c4c"
     },
     {
       "path": "installer/bundle.nsi",
@@ -618,7 +618,7 @@
     {
       "path": "native/frontend-source-files.json",
       "bytes": 23804,
-      "sha256": "4c84c335945ec2b600f0f2a554a59c4c897f508d498329d5f83eb008310c9e2b"
+      "sha256": "5184ee9c6c48ee26efb62cfc5d8dac262f2317d48ce533bbba42122e7a624a3a"
     },
     {
       "path": "native/notification-inputs.json",
@@ -628,7 +628,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 18418,
-      "sha256": "62d55dcb307b8c7358250bcb29a47fb0e80164a81615516db128fc12f53579d0"
+      "sha256": "7b8328af47541b00f6ab4ecc1658631e0984a44b916c80ffef6b1c37b8dc1ed8"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -852,8 +852,8 @@
     },
     {
       "path": "native/tests/mode-icon/ModeIconTests.cpp",
-      "bytes": 11587,
-      "sha256": "66db1dab052dce9777aa8761f7213c9860a588f8f794b0586aecff0c55f246b0"
+      "bytes": 11622,
+      "sha256": "89c1df2ab247026efcf50a7bd3d020dd9eb0929bf34387195150d3e3409e8400"
     },
     {
       "path": "native/tests/mode-icon/Prepare-ModeIconTests.py",
@@ -862,8 +862,8 @@
     },
     {
       "path": "native/tests/mode-icon/Run-ModeIconTests.ps1",
-      "bytes": 2658,
-      "sha256": "7582081d577c1b4f95a5ca5c4d477945d479812095027ec6381b49185a3fde40"
+      "bytes": 2822,
+      "sha256": "464934d1330bb94d1f81d854b2aa30181a74c533b43fc94ecd5bbca8b3a477fd"
     },
     {
       "path": "native/tests/notifications/NotificationTests.cpp",
@@ -957,8 +957,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1145803,
-      "sha256": "e9490710e81e071969985c5b2aadf81e9a3126533483aa5706dff77f17537316"
+      "bytes": 1146139,
+      "sha256": "2ff1c64fb4af21aeaf4b7085d682fee70992606dc71d8e72f420957bfc467e7b"
     },
     {
       "path": "schemes/.gitattributes",
@@ -4292,8 +4292,8 @@
     },
     {
       "path": "scripts/native/Build-Engine.ps1",
-      "bytes": 5930,
-      "sha256": "31c9ec377bb6c4ae6a182529524d24ac18bb2f36b7b45a967f4195b66a4d694a"
+      "bytes": 5997,
+      "sha256": "1ecdb0fb95edcb3a06e4ae2348d40a1554cc4acc9cd0286e0f8f0ed79be83640"
     },
     {
       "path": "scripts/native/Build-FrontendOverlay.ps1",

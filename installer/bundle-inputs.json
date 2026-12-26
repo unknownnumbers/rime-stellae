@@ -42,7 +42,7 @@
       "WeaselDeployer/DictManagementDialog.h": "68bf2e403d8e9a63c24948b2a86f4307ce78f648ad72c2d9d80f975bc4556264",
       "WeaselDeployer/UIStyleSettings.cpp": "8f770f1183adc29bf481a8d889af6a8a7005af8b2d7e413b56631fd229c32aa9",
       "WeaselDeployer/UIStyleSettings.h": "2c5deb609602d67982a6a47f65db6ae70821505cd768ee3482e1db129b480d04",
-      "WeaselDeployer/UIStyleSettingsDialog.cpp": "5eb63c76e1cbfa6be425e6e5fb3e17afae90f6de03003c77f8e6f1bf33ffdce6",
+      "WeaselDeployer/UIStyleSettingsDialog.cpp": "1cb0424c1c91b132c477016ed36af34a936f5bf927beca9e1db7d368e005755e",
       "WeaselDeployer/UIStyleSettingsDialog.h": "90ef42d4044f3cd0aa40d3fd866095c94350ed858355169aa2e49bfca00f2012",
       "WeaselDeployer/WeaselDeployer.cpp": "09bcffb1d43e0798e69dd991c00a9b9e81b31cd3380761656c25bb00c73368f3",
       "WeaselDeployer/WeaselDeployer.rc": "00a6ad374d586ec86863bb07516d5dc35c24ff825813ef7890c3994b1fd06365",
@@ -83,7 +83,7 @@
       "include/RimeWithWeasel.h": "6f77637b1861280c325a7d976fbfaf94bb274d90f01e77c51f901cbbb59c2805",
       "include/ShiftKeySnapshotWin.h": "827ba6411731876d4d6f28a6724aae55243ed989ef93dce9a000a76d09369a9e",
       "include/StellaeIdentity.h": "665df00b74dfa51219d3d9b53b8fc749e6377ef6185bd27a750fb81aa841a2ab",
-      "include/StellaeStyle.h": "fa632b22c2ffe73823197fbd9b64ea559d0b0ff92612652efc916bbe07bf0112",
+      "include/StellaeStyle.h": "fbdc568f75e979b0780db8efb3daf728c5195c1f66aea4f23ca16ce136ce07df",
       "include/WeaselIPC.h": "dc36aa75f73b5dddc6769ad3c1b8f3082df4f9aedbeeb36a08ce49ce86856d5e",
       "include/WeaselIPCData.h": "7ab8853fae2f33c879b2e61aa009196651ecd3e01bafdc4912483d43320d0e1d",
       "include/WeaselUI.h": "0c877da99c7dd4e5a9051c79042470d53a1ee5f5b6fbb33802ce1868b64fd373"

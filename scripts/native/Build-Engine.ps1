@@ -56,7 +56,8 @@ try {
     & .\build.bat test 2>&1 | Tee-Object -FilePath (Join-Path $logs 'build-engine.log')
     if ($LASTEXITCODE -ne 0) { throw 'Engine compilation or upstream tests failed.' }
 } finally { Pop-Location }
-if ((Get-Content -LiteralPath (Join-Path $logs 'build-engine.log') -Raw) -notmatch '100% tests passed, 0 tests failed') {
+# CTest now omits the redundant zero-failures clause on a clean run.
+if (-not (Select-String -LiteralPath (Join-Path $logs 'build-engine.log') -Pattern '^\s*100% tests passed\b' -Quiet)) {
     throw 'The build log does not confirm actual upstream CTest execution.'
 }
 $machine = if ($Architecture -ceq 'x64') { 0x8664 } else { 0x014c }

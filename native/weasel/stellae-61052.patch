@@ -2378,27 +2378,44 @@ index f229eecb3e03de91bca682f82aa4c7ac25d8258a..862e9f39c6ebe9cdae638096dde71808
 +  std::array<std::string, 3> stacks_;
  };
 diff --git a/WeaselDeployer/UIStyleSettingsDialog.cpp b/WeaselDeployer/UIStyleSettingsDialog.cpp
-index b00e82de96f97cabeecd35e9f2c7e03a84c46503..827cdd5a152fcca4292829b679de58bb45c12c91 100644
+index b00e82de96f97cabeecd35e9f2c7e03a84c46503..fb65cad3c6870254ddd58a8f5d2940bce0bd2b6c 100644
 --- a/WeaselDeployer/UIStyleSettingsDialog.cpp
 +++ b/WeaselDeployer/UIStyleSettingsDialog.cpp
-@@ -1,79 +1,301 @@
+@@ -1,79 +1,300 @@
  #include "stdafx.h"
  #include "UIStyleSettingsDialog.h"
 -#include "UIStyleSettings.h"
 -#include "Configurator.h"
+-#include <WeaselUtility.h>
+-
+-UIStyleSettingsDialog::UIStyleSettingsDialog(UIStyleSettings* settings)
+-    : settings_(settings), loaded_(false) {}
+-
+-UIStyleSettingsDialog::~UIStyleSettingsDialog() {
+-  image_.Destroy();
+-}
+-
+-void UIStyleSettingsDialog::Populate() {
+-  if (!settings_)
+-    return;
+-  std::string active(settings_->GetActiveColorScheme());
+-  int active_index = -1;
+-  settings_->GetPresetColorSchemes(&preset_);
+-  for (size_t i = 0; i < preset_.size(); ++i) {
+-    std::wstring txt = u8tow(preset_[i].name);
+-    color_schemes_.AddString(txt.c_str());
+-    if (preset_[i].color_scheme_id == active) {
+-      active_index = i;
+-    }
 +#include "WeaselDeployer.h"
- #include <WeaselUtility.h>
++#include <StellaeStyle.h>
 +#include <ShellScalingApi.h>
 +#include <algorithm>
 +#include <commdlg.h>
- 
--UIStyleSettingsDialog::UIStyleSettingsDialog(UIStyleSettings* settings)
--    : settings_(settings), loaded_(false) {}
++
 +#pragma comment(lib, "Shcore.lib")
 +#pragma comment(lib, "Comdlg32.lib")
- 
--UIStyleSettingsDialog::~UIStyleSettingsDialog() {
--  image_.Destroy();
++
 +namespace {
 +
 +struct Swatch {
@@ -2417,20 +2434,8 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..827cdd5a152fcca4292829b679de58bb
 +  GetDpiForMonitor(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST),
 +                   MDT_EFFECTIVE_DPI, &x, &y);
 +  return x;
- }
- 
--void UIStyleSettingsDialog::Populate() {
--  if (!settings_)
--    return;
--  std::string active(settings_->GetActiveColorScheme());
--  int active_index = -1;
--  settings_->GetPresetColorSchemes(&preset_);
--  for (size_t i = 0; i < preset_.size(); ++i) {
--    std::wstring txt = u8tow(preset_[i].name);
--    color_schemes_.AddString(txt.c_str());
--    if (preset_[i].color_scheme_id == active) {
--      active_index = i;
--    }
++}
++
 +void AddSize(CComboBox& combo, int size, int label = 0) {
 +  CString text;
 +  if (label)
@@ -2450,7 +2455,7 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..827cdd5a152fcca4292829b679de58bb
 +  ctx.preedit.attributes.back().range.cursor =
 +      static_cast<int>(ctx.preedit.str.size()) - 1;
 +  auto& list = ctx.cinfo;
-+  list.highlighted = 1;
++  list.highlighted = japanese ? 2 : 1;
 +  list.is_last_page = true;
 +  auto add = [&list](const wchar_t* word, const wchar_t* reading) {
 +    list.candies.emplace_back(word);
@@ -2458,17 +2463,13 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..827cdd5a152fcca4292829b679de58bb
 +    list.labels.emplace_back(std::to_wstring(list.candies.size()));
 +  };
 +  if (japanese) {
-+    add(L"\u6642", L" \u3068\u304d");
-+    add(L"\u4f7f", L" \u3064\u304b\u3046");
-+    add(L"\u5e02", L" \u3044\u3061");
++    add(L"\u6642", L" | \u3068\u304d\uff0f\u3058\uff0f\u3069\u304d");
++    add(L"\u4e8b", L" | \u3053\u3068\uff0f\u3058\uff0f\u3054\u3068");
++    add(L"\u4f7f", L" | \u3057");
 +  } else {
-+    add(L"\u8863", L" yi1");
++    add(L"\u896c", L" (bai3/4 / bei1)");
 +    add(L"\u889a", L" (bo1 / fu2)");
-+    add(L"\u516b", L" ba1");
-   }
--  if (active_index >= 0) {
--    color_schemes_.SetCurSel(active_index);
--    Preview(active_index);
++  }
 +}
 +
 +}  // namespace
@@ -2480,7 +2481,10 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..827cdd5a152fcca4292829b679de58bb
 +    if (!face.empty() &&
 +        std::find(families_.begin(), families_.end(), face) == families_.end())
 +      families_.insert(families_.begin(), face);
-+  }
+   }
+-  if (active_index >= 0) {
+-    color_schemes_.SetCurSel(active_index);
+-    Preview(active_index);
 +  families_.insert(families_.begin(), "");
 +  const int ids[] = {IDC_SELECT_FONT, IDC_LABEL_FONT, IDC_COMMENT_FONT};
 +  for (int i = 0; i < 3; ++i) {
@@ -2574,9 +2578,9 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..827cdd5a152fcca4292829b679de58bb
 +    for (int j = 0; j < 4; ++j)
 +      style.*(kSwatches[j].field) = colors_[index][j];
 +  }
-+  style.font_face = u8tow(fonts.face[0]);
-+  style.label_font_face = u8tow(fonts.face[1]);
-+  style.comment_font_face = u8tow(fonts.face[2]);
++  style.font_face = weasel::style_settings::NormalizeFace(u8tow(fonts.face[0]));
++  style.label_font_face = weasel::style_settings::NormalizeFace(u8tow(fonts.face[1]));
++  style.comment_font_face = weasel::style_settings::NormalizeFace(u8tow(fonts.face[2]));
 +  style.font_point = fonts.point[0];
 +  style.label_font_point = fonts.point[1];
 +  style.inline_preedit = false;
@@ -2678,11 +2682,6 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..827cdd5a152fcca4292829b679de58bb
 -  }
 +LRESULT UIStyleSettingsDialog::OnFont(WORD, WORD, HWND, BOOL&) {
 +  UpdatePreview();
-+  return 0;
-+}
-+
-+LRESULT UIStyleSettingsDialog::OnRevert(WORD, WORD, HWND, BOOL&) {
-+  SelectInitialValues();
    return 0;
  }
  
@@ -2698,6 +2697,11 @@ index b00e82de96f97cabeecd35e9f2c7e03a84c46503..827cdd5a152fcca4292829b679de58bb
 -  image_.Load(acptow(file_path).c_str());
 -  if (!image_.IsNull()) {
 -    preview_.SetBitmap(image_);
++LRESULT UIStyleSettingsDialog::OnRevert(WORD, WORD, HWND, BOOL&) {
++  SelectInitialValues();
++  return 0;
++}
++
 +bool UIStyleSettingsDialog::Save() {
 +  if (!settings_->SaveFonts(SelectedFonts())) return false;
 +  const int index = schemes_.GetCurSel();
@@ -27061,10 +27065,10 @@ index 0000000000000000000000000000000000000000..80c400635842a6521bef22cc46195389
 +}  // namespace weasel
 diff --git a/include/StellaeStyle.h b/include/StellaeStyle.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..a42a9d844c4afe35e70b4c77d46c8e4b43df6c37
+index 0000000000000000000000000000000000000000..d10b19c66511786a40fc2c4aebd79bde52edda26
 --- /dev/null
 +++ b/include/StellaeStyle.h
-@@ -0,0 +1,460 @@
+@@ -0,0 +1,466 @@
 +﻿#pragma once
 +
 +#include <WeaselUI.h>
@@ -27161,8 +27165,10 @@ index 0000000000000000000000000000000000000000..a42a9d844c4afe35e70b4c77d46c8e4b
 +    else
 +      return RGBA2ABGR(color) & 0xffffffff;
 +  };
-+  if (std::regex_match(color_str, HEX_REGEX)) {
-+    auto tmp = std::regex_replace(color_str, TRIMHEAD_REGEX, "").substr(0, 8);
++  static const auto hex = HEX_REGEX;
++  static const auto prefix = TRIMHEAD_REGEX;
++  if (std::regex_match(color_str, hex)) {
++    auto tmp = std::regex_replace(color_str, prefix, "").substr(0, 8);
 +    switch (tmp.length()) {
 +      case 6:  // color code without alpha, xxyyzz add alpha ff
 +        value = std::stoul(tmp, 0, 16);
@@ -27315,12 +27321,16 @@ index 0000000000000000000000000000000000000000..a42a9d844c4afe35e70b4c77d46c8e4b
 +  return false;
 +}
 +
-+// update ui's style parameters, ui has been check before referenced
++inline std::wstring NormalizeFace(const std::wstring& face) {
++  static const std::wregex space(L"\\s*(,|:|^|$)\\s*");
++  return std::regex_replace(face, space, L"$1");
++}
++
 +inline void LoadStyle(RimeConfig* config, UI* ui, bool initialize) {
 +  RimeApi* rime_api = rime_get_api();
 +  UIStyle& style(ui->style());
 +  const std::function<void(std::wstring&)> rmspace = [](std::wstring& str) {
-+    str = std::regex_replace(str, std::wregex(L"\\s*(,|:|^|$)\\s*"), L"$1");
++    str = NormalizeFace(str);
 +  };
 +  const std::function<void(int&)> _abs = [](int& value) { value = abs(value); };
 +  // get font faces

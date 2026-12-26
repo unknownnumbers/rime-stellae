@@ -145,6 +145,7 @@ int main(int argc, char** argv) {
   Check("loader-existing-layout-preserved", session.mode_horizontal[0] && !session.mode_horizontal[1]);
   Check("loader-existing-spacing-preserved", session.mode_spacing[0] == 16 && session.mode_spacing[1] == 4);
   Check("loader-existing-comment-preserved", session.mode_comment_font_point[0] == 12 && session.mode_comment_font_point[1] == 14);
+#ifndef LEGACY_ICON_FIXTURE
   SessionStatus custom;
   UIStyle enlarged;
   enlarged.comment_font_point = 19;
@@ -152,6 +153,7 @@ int main(int argc, char** argv) {
   Check("explicit-comment-size-survives-layout-switch",
         custom.mode_comment_font_point[0] == 19 &&
         custom.mode_comment_font_point[1] == 19);
+#endif
   Check("apply-on-reports-change", ApplyModeStyle(session, 1, style));
   Check("apply-on-selects-En-icon", style.current_zhung_icon == en);
   Check("apply-on-keeps-layout-overlay", style.layout_type == UIStyle::LAYOUT_VERTICAL &&

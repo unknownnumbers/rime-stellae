@@ -234,8 +234,9 @@ If you use both native Stellae and official Weasel, install the pack and redeplo
 ## Candidate fonts
 
 1. Open **Rime stellae Settings** from Start and go to **Appearance**.
-2. In the font selector, pick an installed font family (**Noto Sans CJK HK**, **Noto Sans CJK TC** or **Noto Sans CJK SC**) or choose **Default (Microsoft YaHei)**.
-3. Compare the glyphs in the preview `骨直令返望花`, then select **OK** to use the font you prefer.
+2. Choose a font and size for **Candidate**, **Label** and **Comment**. You can use the bundled Noto Sans CJK families or another font installed in Windows.
+3. Compare the live horizontal Chinese and vertical Japanese samples. Choose **Match candidate** to link a label or comment to the candidate font. **Auto** sets comments to 12 pt in Chinese and 14 pt in English. A specific size stays in effect when you switch modes.
+4. Select **OK** to apply your changes, **Revert changes** to keep experimenting, or **Cancel** to leave.
 
 ![The same six characters in the default, SC, TC and HK candidate fonts](../../schemes/config/pc/preview/candidate_font.png)
 
@@ -246,11 +247,15 @@ If you use both native Stellae and official Weasel, install the pack and redeplo
 
 The native installer uses your initial SC or TC selection for the candidate font. To change only the candidate text font in official Weasel, add `"style/font_face": "Noto Sans CJK HK"` under the existing `patch:` in `weasel.custom.yaml`, keep the other entries and redeploy. The font must already be installed.
 
+Stellae saves personal settings in `stellae.custom.yaml`. Weasel uses `weasel.custom.yaml`. Both accept `style/font_face`, `style/label_font_face` and `style/comment_font_face`. Replace `_face` with `_point` to set the corresponding size.
+
 <a name="themes"></a>
 
 ## Candidate-window themes
 
 Open **Rime stellae Settings** from Start, go to **Appearance**, pick a theme, check the preview, then select **OK**. Night has a dark blue background. Mono puts a black selection on a light background.
+
+Select **Background**, **Candidate**, **Selected text** or **Comment** to adjust a color in the selected theme. Both samples update immediately. Your edits keep the original opacity.
 
 | 墨芯 / Rime Stellae (`reference_gray`) | 櫻粉 / Sakura (`stellae_sakura`) |
 | --- | --- |

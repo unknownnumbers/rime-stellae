@@ -14,7 +14,7 @@ The integrated package recipe is `scripts/package/Build-Bundle.ps1`. It runs on 
 
 Run `.github/workflows/bundle.yml` through its `workflow_dispatch` entry to build the integrated installer. The default package requires x64 Windows and has one x64 N01 engine, one server and one deployer. Both x64 and x86 TSF/IME clients connect to that service; the x86 DLL and IME support 32-bit applications. The x86 setup and bundled utility programs are also retained where required. The package contains no independent Win32 server, deployer or engine.
 
-The workflow uses pinned librime C API headers and published engine export tables. `installer/bundle-inputs.json` declares `nativeEngines.x64` and `nativeFrontend.clientOnlyArchitectures`. Source preparation, binary staging, provenance checks, NSIS input selection and final installer extraction all check the same architecture roles. The x64 N01 runtime uses librime 1.19.0. The Lua binding performs incremental collection during input. The service also requests a collection after releasing one session or a batch of sessions.
+The workflow uses pinned librime C API headers and published engine export tables. `installer/bundle-inputs.json` declares `nativeEngines.x64` and `nativeFrontend.clientOnlyArchitectures`. Source preparation, binary staging, provenance checks, NSIS input selection and final installer extraction all check the same architecture roles. The x64 N01 runtime uses librime 1.19.0 and Boost 1.92.0. Use the MSVC x64 environment on `windows-latest` for this engine so its standard library matches the upstream binary dependencies. The frontend and R5 builds still use the VS 2022 image. The Lua binding performs incremental collection during input. The service also requests a collection after releasing one session or a batch of sessions.
 
 For the version recorded in `installer/bundle-inputs.json`, the release contains `stellae-VERSION-installer.exe`, `stellae-VERSION-source.zip`, `stellae-VERSION-schemes.zip` and `stellae-VERSION-official-weasel-schemes.zip`. The source archive includes the frontend patch, original frontend sources, assembled engine sources, scheme sources and fixed input records.
 
@@ -64,9 +64,13 @@ Push the rebuild branch to your fork and run the workflow on that branch. Use `n
 Stellae uses the frontend configuration ID `stellae`. Its base appearance file is `stellae.yaml`, and native levers reads and saves user overrides in `stellae.custom.yaml`. The official Weasel scheme adapter retains its native `weasel` ID and `weasel.custom.yaml`. Installer preflight checks the previous Stellae appearance file before replacing the frontend; migration preserves its contents and requires a manual merge when old and new files differ.
 
 
-## Static appearance previews
+## Live appearance previews
 
-The appearance dialog uses the upstream static PNG preview mechanism. Each of the six bundled themes has a candidate-window preview. A separate, neutral font preview compares Default (Microsoft YaHei), SC, TC and HK using the same Unicode sample. The selected font highlights its row. Theme and font previews update independently; browsing does not deploy a scheme.
+The settings dialog and candidate window share the style reader, DirectWrite font handling and panel painter. The settings samples show a horizontal Chinese lookup and a vertical Japanese reading. The samples render inside the dialog without opening an input session. Choosing a theme, color or font leaves the live draft alone until the user selects OK.
+
+The appearance job prints just the disposable settings window. It checks the pixels of both samples for six bundled palettes and a custom palette, changes each font size, restores the original appearance and cancels without changing configuration files. It then applies changes to a running composition and checks the rendered frame and the final committed candidate.
+
+The PNG files in `schemes/config/pc/preview` illustrate the manuals and support older clients. The current settings dialog renders its samples directly.
 
 To regenerate these assets on Windows, use Pillow 13.0.0, the pinned Noto Sans CJK 2.004 Regular collection, and Microsoft YaHei from Windows:
 

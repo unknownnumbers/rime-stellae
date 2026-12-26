@@ -77,6 +77,9 @@ jobs:
         run: python native/tests/input-position/Run-InputPositionTests.py --source-root "$env:RUNNER_TEMP/frontend-source" --output "$env:RUNNER_TEMP/input-position-test"
       - name: Test candidate responses, caret placement, DPI and GDI lifetime
         run: python native/tests/input-position/Run-PanelTests.py --source-root "$env:RUNNER_TEMP/frontend-source" --output "$env:RUNNER_TEMP/panel-tests"
+      - name: Verify mode-specific icons, spacing and comment size overrides
+        if: matrix.architecture == 'x64'
+        run: ./native/tests/mode-icon/Run-ModeIconTests.ps1 -SourceRoot "$env:RUNNER_TEMP/frontend-source" -OutputDirectory "$env:RUNNER_TEMP/mode-icon-test"
       - name: Test tray refresh while the shell is busy
         if: matrix.architecture == 'x64'
         run: python native/tests/tray/Run-TrayRefreshTests.py --source-root "$env:RUNNER_TEMP/frontend-source" --output "$env:RUNNER_TEMP/tray-test"
