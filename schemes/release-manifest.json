@@ -3239,8 +3239,8 @@
     },
     {
       "path": "tests/schemes/Test-DlcSpelling.ps1",
-      "bytes": 516,
-      "sha256": "77afa7437e03ff9c6802092c7748f5c5902efc6dfe344a4a84cd57e13162cdec"
+      "bytes": 536,
+      "sha256": "675d5971f837c18f737b7a1c5c69daab80ce9f527ca9ff6969e73494f2cf91f4"
     },
     {
       "path": "tests/schemes/Test-EnglishDlc.ps1",

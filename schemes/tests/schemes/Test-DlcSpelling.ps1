@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'DlcSpelling.ps1') -ProfileRoot (Join-Path $PSScriptRoot '../../config/pc')
 
 $cases = @{
+    'ying' = 'yin/'
     'yi yi dui ying' = 'yi/yi/duei/yin/'
     'yi ji cheng xing zhu ji ban' = 'yi/ji/chen/xin/zhu/ji/ban/'
 }
