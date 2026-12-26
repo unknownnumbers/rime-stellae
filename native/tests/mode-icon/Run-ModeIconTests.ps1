@@ -29,8 +29,8 @@ foreach($variant in $variants){
   if(-not $match.Success){throw 'Missing bounded mode-icon result.'}
   $passed=[int]$match.Groups[1].Value;$failed=[int]$match.Groups[2].Value
   if($variant -ceq 'baseline'){
-    if($exit -eq 0 -or $failed -ne 14 -or $passed -ne 35){throw 'Baseline did not reproduce missing mode icons.'}
-  }elseif($exit -ne 0 -or $failed -ne 0 -or $passed -ne 49){throw 'Proposed mode-icon overlay did not pass.'}
+    if($exit -eq 0 -or $failed -ne 15 -or $passed -ne 35){throw 'Baseline did not reproduce missing mode icons.'}
+  }elseif($exit -ne 0 -or $failed -ne 0 -or $passed -ne 50){throw 'Proposed mode-icon overlay did not pass.'}
   $reports+=[ordered]@{Variant=$variant;ExitCode=$exit;PassedCases=$passed;FailedCases=$failed}
 }
 $record=[ordered]@{Passed=$true;Compiler='MSVC C++17';BaselineFailureReproduced=[bool]$BaselineCpp;PassedCases=$reports[-1].PassedCases;PatchedChecks=$reports[-1].PassedCases;Variants=$reports;Methods=@('ApplyModeStyle','LoadSchemaIcon','_LoadSchemaSpecificSettings mode overlay block');MetadataCopyPatternVerified=$true;AsciiModeUnchanged=$true;PhysicalKeyboardTested=$false;ProductServerStarted=$false}

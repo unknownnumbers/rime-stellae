@@ -1,5 +1,5 @@
 diff --git a/RimeWithWeasel/RimeWithWeasel.cpp b/RimeWithWeasel/RimeWithWeasel.cpp
-index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eacc9ee3b3d 100644
+index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c2649f769870 100644
 --- a/RimeWithWeasel/RimeWithWeasel.cpp
 +++ b/RimeWithWeasel/RimeWithWeasel.cpp
 @@ -1,4 +1,4 @@
@@ -8,7 +8,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  #include <logging.h>
  #include <RimeWithWeasel.h>
  #include <StringAlgorithm.hpp>
-@@ -7,6 +7,9 @@
+@@ -7,30 +7,125 @@
  #include <boost/algorithm/string.hpp>
  #include <vector>
  
@@ -18,8 +18,29 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  #include <filesystem>
  #include <map>
  #include <regex>
-@@ -31,6 +34,110 @@ typedef enum { COLOR_ABGR = 0, COLOR_ARGB, COLOR_RGBA } ColorFormat;
+ #include <rime_api.h>
+ 
+-#define TRANSPARENT_COLOR 0x00000000
+-#define ARGB2ABGR(value)                                 \
+-  ((value & 0xff000000) | ((value & 0x000000ff) << 16) | \
+-   (value & 0x0000ff00) | ((value & 0x00ff0000) >> 16))
+-#define RGBA2ABGR(value)                                   \
+-  (((value & 0xff) << 24) | ((value & 0xff000000) >> 24) | \
+-   ((value & 0x00ff0000) >> 8) | ((value & 0x0000ff00) << 8))
+-typedef enum { COLOR_ABGR = 0, COLOR_ARGB, COLOR_RGBA } ColorFormat;
+-
+-#ifdef USE_SHARP_COLOR_CODE
+-#define HEX_REGEX std::regex("^(0x|#)[0-9a-f]+$", std::regex::icase)
+-#define TRIMHEAD_REGEX std::regex("0x|#", std::regex::icase)
+-#else
+-#define HEX_REGEX std::regex("^0x[0-9a-f]+$", std::regex::icase)
+-#define TRIMHEAD_REGEX std::regex("0x", std::regex::icase)
+-#endif
++#include <StellaeStyle.h>
++
  using namespace weasel;
++using style_settings::LoadStyle;
++using style_settings::LoadPalette;
  
  static RimeApi* rime_api;
 +
@@ -129,7 +150,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  WeaselSessionId _GenerateNewWeaselSessionId(SessionStatusMap sm, DWORD pid) {
    if (sm.empty())
      return (WeaselSessionId)(pid + 1);
-@@ -46,7 +153,7 @@ static void CleanOldLogs() {
+@@ -46,7 +141,7 @@ static void CleanOldLogs() {
    time_t now = time(NULL);
    strftime(ymd, sizeof(ymd), ".%Y%m%d", localtime(&now));
    std::string today(ymd);
@@ -138,8 +159,14 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    std::string dir = WeaselLogPath().string();
    if (!fs::exists(fs::path(dir)))
      return;
-@@ -110,22 +217,6 @@ bool _UpdateUIStyleColor(RimeConfig* config,
-                          std::string color = "");
+@@ -104,28 +199,8 @@ RimeWithWeaselHandler::~RimeWithWeaselHandler() {
+ }
+ 
+ bool add_session = false;
+-void _UpdateUIStyle(RimeConfig* config, UI* ui, bool initialize);
+-bool _UpdateUIStyleColor(RimeConfig* config,
+-                         UIStyle& style,
+-                         std::string color = "");
  void _LoadAppOptions(RimeConfig* config, AppOptionsByAppName& app_options);
  
 -void _RefreshTrayIcon(const RimeSessionId session_id,
@@ -161,7 +188,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  void RimeWithWeaselHandler::_Setup() {
    RIME_STRUCT(RimeTraits, weasel_traits);
    std::string shared_dir = wtou8(WeaselSharedDataPath().wstring());
-@@ -137,7 +228,7 @@ void RimeWithWeaselHandler::_Setup() {
+@@ -137,7 +212,7 @@ void RimeWithWeaselHandler::_Setup() {
    weasel_traits.distribution_name = distribution_name.c_str();
    weasel_traits.distribution_code_name = WEASEL_CODE_NAME;
    weasel_traits.distribution_version = WEASEL_VERSION;
@@ -170,16 +197,32 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    std::string log_dir = WeaselLogPath().u8string();
    weasel_traits.log_dir = log_dir.c_str();
    rime_api->setup(&weasel_traits);
-@@ -160,7 +251,7 @@ void RimeWithWeaselHandler::Initialize() {
+@@ -160,9 +235,9 @@ void RimeWithWeaselHandler::Initialize() {
    CleanOldLogs();
  
    RimeConfig config = {NULL};
 -  if (rime_api->config_open("weasel", &config)) {
 +  if (rime_api->config_open("stellae", &config)) {
      if (m_ui) {
-       _UpdateUIStyle(&config, m_ui, true);
+-      _UpdateUIStyle(&config, m_ui, true);
++      LoadStyle(&config, m_ui, true);
        _UpdateShowNotifications(&config, true);
-@@ -189,6 +280,8 @@ void RimeWithWeaselHandler::Initialize() {
+       m_current_dark_mode = IsUserDarkMode();
+       if (m_current_dark_mode) {
+@@ -171,10 +246,11 @@ void RimeWithWeaselHandler::Initialize() {
+         if (rime_api->config_get_string(&config, "style/color_scheme_dark",
+                                         buffer, BUF_SIZE)) {
+           std::string color_name(buffer);
+-          _UpdateUIStyleColor(&config, m_ui->style(), color_name);
++          LoadPalette(&config, m_ui->style(), color_name);
+         }
+       }
+       m_base_style = m_ui->style();
++      m_custom_comment_size = style_settings::HasCustomCommentSize();
+     }
+     Bool global_ascii = false;
+     if (rime_api->config_get_bool(&config, "global_ascii", &global_ascii))
+@@ -189,6 +265,8 @@ void RimeWithWeaselHandler::Initialize() {
  }
  
  void RimeWithWeaselHandler::Finalize() {
@@ -188,7 +231,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    m_active_session = 0;
    m_disabled = true;
    m_session_status_map.clear();
-@@ -235,59 +328,62 @@ DWORD RimeWithWeaselHandler::AddSession(LPWSTR buffer, EatLine eat) {
+@@ -235,59 +313,63 @@ DWORD RimeWithWeaselHandler::AddSession(LPWSTR buffer, EatLine eat) {
    RIME_STRUCT(RimeStatus, status);
    if (rime_api->get_status(session_id, &status)) {
      std::string schema_id = status.schema_id;
@@ -259,7 +302,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
 +  if (!rime_api->config_open("stellae", &config))
 +    return false;
 +
-+  _UpdateUIStyle(&config, m_ui, true);
++  LoadStyle(&config, m_ui, true);
 +  m_current_dark_mode = darkMode;
 +  if (darkMode) {
 +    const int BUF_SIZE = 255;
@@ -267,16 +310,17 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
 +    if (rime_api->config_get_string(&config, "style/color_scheme_dark",
 +                                   buffer, BUF_SIZE)) {
 +      std::string color_name(buffer);
-+      _UpdateUIStyleColor(&config, m_ui->style(), color_name);
++      LoadPalette(&config, m_ui->style(), color_name);
      }
 -    rime_api->config_close(&config);
    }
 +  m_base_style = m_ui->style();
++  m_custom_comment_size = style_settings::HasCustomCommentSize();
 +  rime_api->config_close(&config);
  
    for (auto& pair : m_session_status_map) {
      RIME_STRUCT(RimeStatus, status);
-@@ -300,7 +396,12 @@ void RimeWithWeaselHandler::UpdateColorTheme(BOOL darkMode) {
+@@ -300,7 +382,12 @@ void RimeWithWeaselHandler::UpdateColorTheme(BOOL darkMode) {
        rime_api->free_status(&status);
      }
    }
@@ -290,7 +334,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  }
  
  BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
-@@ -310,11 +411,50 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
+@@ -310,11 +397,50 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
               << ", mask = " << keyEvent.mask << ", ipc_id = " << ipc_id;
    if (m_disabled)
      return FALSE;
@@ -344,7 +388,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
      bool isVimBackInCommandMode =
          (keyEvent.keycode == ibus::Keycode::Escape) ||
          ((keyEvent.mask & (1 << 2)) &&
-@@ -328,8 +468,17 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
+@@ -328,8 +454,17 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
      }
    }
    _Respond(ipc_id, eat);
@@ -363,7 +407,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    return (BOOL)handled;
  }
  
-@@ -337,18 +486,18 @@ void RimeWithWeaselHandler::CommitComposition(WeaselSessionId ipc_id) {
+@@ -337,18 +472,18 @@ void RimeWithWeaselHandler::CommitComposition(WeaselSessionId ipc_id) {
    DLOG(INFO) << "Commit composition: ipc_id = " << ipc_id;
    if (m_disabled)
      return;
@@ -384,7 +428,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  }
  
  void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
-@@ -358,6 +507,7 @@ void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
+@@ -358,6 +493,7 @@ void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
               << ", index = " << index;
    if (m_disabled)
      return;
@@ -392,7 +436,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    rime_api->select_candidate_on_current_page(to_session_id(ipc_id), index);
  }
  
-@@ -367,6 +517,7 @@ bool RimeWithWeaselHandler::HighlightCandidateOnCurrentPage(
+@@ -367,6 +503,7 @@ bool RimeWithWeaselHandler::HighlightCandidateOnCurrentPage(
      EatLine eat) {
    DLOG(INFO) << "highlight candidate on current page, ipc_id = " << ipc_id
               << ", index = " << index;
@@ -400,7 +444,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    bool res = rime_api->highlight_candidate_on_current_page(
        to_session_id(ipc_id), index);
    _Respond(ipc_id, eat);
-@@ -379,23 +530,68 @@ bool RimeWithWeaselHandler::ChangePage(bool backward,
+@@ -379,23 +516,68 @@ bool RimeWithWeaselHandler::ChangePage(bool backward,
                                         EatLine eat) {
    DLOG(INFO) << "change page, ipc_id = " << ipc_id
               << (backward ? "backward" : "foreward");
@@ -471,7 +515,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    if (m_ui)
      m_ui->Hide();
    m_active_session = 0;
-@@ -406,20 +602,61 @@ void RimeWithWeaselHandler::UpdateInputPosition(RECT const& rc,
+@@ -406,20 +588,61 @@ void RimeWithWeaselHandler::UpdateInputPosition(RECT const& rc,
    DLOG(INFO) << "Update input position: (" << rc.left << ", " << rc.top
               << "), ipc_id = " << ipc_id
               << ", m_active_session = " << m_active_session;
@@ -541,7 +585,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  
  void RimeWithWeaselHandler::OnNotify(void* context_object,
                                       uintptr_t session_id,
-@@ -430,19 +667,35 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
+@@ -430,19 +653,35 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
        reinterpret_cast<RimeWithWeaselHandler*>(context_object);
    if (!self || !message_type || !message_value)
      return;
@@ -581,7 +625,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  }
  
  void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
-@@ -495,16 +748,57 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
+@@ -495,16 +734,57 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
    rime_api->set_option(session_id, "soft_cursor", Bool(!inline_preedit));
  }
  
@@ -644,7 +688,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
      }
      if (RIME_STRUCT_HAS_MEMBER(ctx, ctx.select_labels) && ctx.select_labels) {
        cinfo.labels[i].str = escape_string(u8tow(ctx.select_labels[i]));
-@@ -537,16 +831,16 @@ void RimeWithWeaselHandler::EndMaintenance() {
+@@ -537,16 +817,16 @@ void RimeWithWeaselHandler::EndMaintenance() {
  void RimeWithWeaselHandler::SetOption(WeaselSessionId ipc_id,
                                        const std::string& opt,
                                        bool val) {
@@ -669,7 +713,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    }
  }
  
-@@ -555,7 +849,7 @@ void RimeWithWeaselHandler::OnUpdateUI(std::function<void()> const& cb) {
+@@ -555,7 +835,7 @@ void RimeWithWeaselHandler::OnUpdateUI(std::function<void()> const& cb) {
  }
  
  bool RimeWithWeaselHandler::_IsDeployerRunning() {
@@ -678,7 +722,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    bool deployer_detected = hMutex && GetLastError() == ERROR_ALREADY_EXISTS;
    if (hMutex) {
      CloseHandle(hMutex);
-@@ -563,14 +857,30 @@ bool RimeWithWeaselHandler::_IsDeployerRunning() {
+@@ -563,14 +843,30 @@ bool RimeWithWeaselHandler::_IsDeployerRunning() {
    return deployer_detected;
  }
  
@@ -712,7 +756,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    RimeSessionId session_id = to_session_id(ipc_id);
    bool is_tsf = _IsSessionTSF(session_id);
  
-@@ -578,12 +888,16 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
+@@ -578,12 +874,16 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
      weasel_status.disabled = m_disabled;
  
    _GetStatus(weasel_status, ipc_id, weasel_context);
@@ -730,7 +774,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    if (rime_api->get_option(session_id, "inline_preedit"))
      session_status.style.client_caps |= INLINE_PREEDIT_CAPABLE;
    else
-@@ -592,17 +906,23 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
+@@ -592,17 +892,23 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
    if (weasel_status.composing && !is_tsf) {
      m_ui->Update(weasel_context, weasel_status);
      m_ui->Show();
@@ -760,7 +804,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  }
  
  void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
-@@ -613,11 +933,16 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -613,11 +919,16 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
    RimeConfig config;
    if (!rime_api->schema_open(schema_id.c_str(), &config))
      return;
@@ -776,21 +820,28 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
 +  m_show_notifications = foreground_notifications;
 +  UI schema_ui;
 +  schema_ui.style() = m_base_style;
-+  _UpdateUIStyle(&config, &schema_ui, false);
++  LoadStyle(&config, &schema_ui, false);
 +  session_status.style = schema_ui.style();
    UIStyle& style = session_status.style;
    // load schema color style config
    const int BUF_SIZE = 255;
-@@ -631,7 +956,7 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -627,12 +938,12 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+     RimeConfigIterator preset = {0};
+     if (rime_api->config_begin_map(
+             &preset, &config, ("preset_color_schemes/" + color_name).c_str())) {
+-      _UpdateUIStyleColor(&config, style, color_name);
++      LoadPalette(&config, style, color_name);
        rime_api->config_end(&preset);
      } else {
        RimeConfig weaselconfig;
 -      if (rime_api->config_open("weasel", &weaselconfig)) {
+-        _UpdateUIStyleColor(&weaselconfig, style, color_name);
 +      if (rime_api->config_open("stellae", &weaselconfig)) {
-         _UpdateUIStyleColor(&weaselconfig, style, color_name);
++        LoadPalette(&weaselconfig, style, color_name);
          rime_api->config_close(&weaselconfig);
        }
-@@ -643,31 +968,81 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+     }
+@@ -643,31 +954,82 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
      update_color_scheme();
    // load schema icon start
    {
@@ -840,7 +891,8 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
 +                                  &horizontal);
 +      rime_api->config_get_int(&config, (prefix + "candidate_spacing").c_str(),
 +                                 &spacing);
-+      rime_api->config_get_int(&config, (prefix + "comment_font_point").c_str(),
++      if (!m_custom_comment_size)
++        rime_api->config_get_int(&config, (prefix + "comment_font_point").c_str(),
 +                                 &comment_font_point);
 +      session_status.mode_comment_font_point[state] = comment_font_point;
 +      session_status.mode_horizontal[state] = !!horizontal;
@@ -893,7 +945,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
  }
  
  void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
-@@ -678,9 +1053,9 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
+@@ -678,9 +1040,9 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
    rime_api->get_property(session_id, "client_app", _app_name,
                           sizeof(_app_name) - 1);
    std::string app_name(_app_name);
@@ -905,7 +957,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    bool inline_preedit = session_status.style.inline_preedit;
    bool found = false;
    if (!app_name.empty()) {
-@@ -720,54 +1095,55 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
+@@ -720,54 +1082,55 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
      _UpdateInlinePreeditStatus(ipc_id);
  }
  
@@ -977,7 +1029,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
      m_ui->Update(ctx, status);
      if (m_show_notifications_time)
        m_ui->ShowWithTimeout(m_show_notifications_time);
-@@ -785,6 +1161,7 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
+@@ -785,6 +1148,7 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
  }
  
  bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
@@ -985,7 +1037,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
    std::set<std::string> actions;
    std::list<std::string> messages;
  
-@@ -803,23 +1180,14 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -803,23 +1167,14 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
    RIME_STRUCT(RimeStatus, status);
    if (rime_api->get_status(session_id, &status)) {
      is_composing = !!status.is_composing;
@@ -1014,7 +1066,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
        }
      }
      session_status.status = status;
-@@ -828,8 +1196,15 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -828,8 +1183,15 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
  
    RIME_STRUCT(RimeContext, ctx);
    if (rime_api->get_context(session_id, &ctx)) {
@@ -1030,7 +1082,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
        switch (session_status.style.preedit_type) {
          case UIStyle::PREVIEW:
            if (ctx.commit_text_preview != NULL) {
-@@ -865,8 +1240,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -865,8 +1227,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
            }
            break;
          case UIStyle::PREVIEW_ALL:
@@ -1042,7 +1094,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
            std::string topush = std::string("ctx.preedit=") +
                                 escape_string<char>(ctx.composition.preedit) +
                                 "  [";
-@@ -880,13 +1256,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -880,13 +1243,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
              std::string comment = session_status.style.comment_font_point > 0
                                        ? wtou8(cinfo.comments.at(i).str)
                                        : "";
@@ -1057,7 +1109,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
                        escape_string(comment);
            }
            messages.push_back(topush + " ]\n");
-@@ -906,12 +1279,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -906,12 +1266,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
            break;
        }
      }
@@ -1071,7 +1123,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
        oa << cinfo;
  
        messages.push_back(std::string("ctx.cand=") + wtou8(ss.str()) + '\n');
-@@ -919,40 +1289,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -919,179 +1276,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
      rime_api->free_context(&ctx);
    }
  
@@ -1109,22 +1161,423 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
 -                       auto wmsg = u8tow(msg);
 -                       return eat(wmsg);
 -                     });
+-}
+-
+-static inline COLORREF blend_colors(COLORREF fcolor, COLORREF bcolor) {
+-  // 提取各通道的值
+-  BYTE fA = (fcolor >> 24) & 0xFF;  // 获取前景的 alpha 通道
+-  BYTE fB = (fcolor >> 16) & 0xFF;  // 获取前景的 blue 通道
+-  BYTE fG = (fcolor >> 8) & 0xFF;   // 获取前景的 green 通道
+-  BYTE fR = fcolor & 0xFF;          // 获取前景的 red 通道
+-  BYTE bA = (bcolor >> 24) & 0xFF;  // 获取背景的 alpha 通道
+-  BYTE bB = (bcolor >> 16) & 0xFF;  // 获取背景的 blue 通道
+-  BYTE bG = (bcolor >> 8) & 0xFF;   // 获取背景的 green 通道
+-  BYTE bR = bcolor & 0xFF;          // 获取背景的 red 通道
+-  // 将 alpha 通道转换为 [0, 1] 的浮动值
+-  float fAlpha = fA / 255.0f;
+-  float bAlpha = bA / 255.0f;
+-  // 计算每个通道的加权平均值
+-  float retAlpha = fAlpha + (1 - fAlpha) * bAlpha;
+-  // 混合红、绿、蓝通道
+-  BYTE retR = (BYTE)((fR * fAlpha + bR * bAlpha * (1 - fAlpha)) / retAlpha);
+-  BYTE retG = (BYTE)((fG * fAlpha + bG * bAlpha * (1 - fAlpha)) / retAlpha);
+-  BYTE retB = (BYTE)((fB * fAlpha + bB * bAlpha * (1 - fAlpha)) / retAlpha);
+-  // 返回合成后的颜色
+-  return (BYTE)(retAlpha * 255) << 24 | retB << 16 | retG << 8 | retR;
+-}
+-// parse color value, with fallback value
+-static Bool _RimeGetColor(RimeConfig* config,
+-                          const std::string key,
+-                          int& value,
+-                          const ColorFormat& fmt,
+-                          const unsigned int& fallback) {
+-  RimeApi* rime_api = rime_get_api();
+-  char color[256] = {0};
+-  if (!rime_api->config_get_string(config, key.c_str(), color, 256)) {
+-    value = fallback;
+-    return False;
+-  }
+-  const auto color_str = std::string(color);
+-  const auto make_opaque = [&](int& value) {
+-    value = (fmt != COLOR_RGBA) ? (value | 0xff000000)
+-                                : ((value << 8) | 0x000000ff);
+-  };
+-  const auto ConvertColorToAbgr = [](int color, ColorFormat fmt = COLOR_ABGR) {
+-    if (fmt == COLOR_ABGR)
+-      return color & 0xffffffff;
+-    else if (fmt == COLOR_ARGB)
+-      return ARGB2ABGR(color) & 0xffffffff;
+-    else
+-      return RGBA2ABGR(color) & 0xffffffff;
+-  };
+-  if (std::regex_match(color_str, HEX_REGEX)) {
+-    auto tmp = std::regex_replace(color_str, TRIMHEAD_REGEX, "").substr(0, 8);
+-    switch (tmp.length()) {
+-      case 6:  // color code without alpha, xxyyzz add alpha ff
+-        value = std::stoul(tmp, 0, 16);
+-        make_opaque(value);
+-        break;
+-      case 3:  // color hex code xyz => xxyyzz and alpha ff
+-        tmp = std::string(2, tmp[0]) + std::string(2, tmp[1]) +
+-              std::string(2, tmp[2]);
+-        value = std::stoul(tmp, 0, 16);
+-        make_opaque(value);
+-        break;
+-      case 4:  // color hex code vxyz => vvxxyyzz
+-        tmp = std::string(2, tmp[0]) + std::string(2, tmp[1]) +
+-              std::string(2, tmp[2]) + std::string(2, tmp[3]);
+-        value = std::stoul(tmp, 0, 16);
+-        break;
+-      case 7:
+-      case 8:  // color code with alpha
+-        value = std::stoul(tmp, 0, 16);
+-        break;
+-      default:  // invalid length
+-        value = fallback;
+-        return False;
+-    }
+-  } else {
+-    int tmp = 0;
+-    if (!rime_api->config_get_int(config, key.c_str(), &tmp)) {
+-      value = fallback;
+-      return False;
+-    } else
+-      value = tmp;
+-    make_opaque(value);
+-  }
+-  value = ConvertColorToAbgr(value, fmt);
+-  return True;
+-}
+-// parset bool type configuration to T type value trueValue / falseValue
+-template <typename T>
+-void _RimeGetBool(RimeConfig* config,
+-                  const char* key,
+-                  bool cond,
+-                  T& value,
+-                  const T& trueValue = true,
+-                  const T& falseValue = false) {
+-  RimeApi* rime_api = rime_get_api();
+-  Bool tempb = False;
+-  if (rime_api->config_get_bool(config, key, &tempb) || cond)
+-    value = (!!tempb) ? trueValue : falseValue;
+-}
+-//	parse string option to T type value, with fallback
+-template <typename T>
+-void _RimeParseStringOptWithFallback(RimeConfig* config,
+-                                     const std::string& key,
+-                                     T& value,
+-                                     const std::map<std::string, T>& amap,
+-                                     const T& fallback) {
+-  RimeApi* rime_api = rime_get_api();
+-  char str_buff[256] = {0};
+-  if (rime_api->config_get_string(config, key.c_str(), str_buff, 255)) {
+-    auto it = amap.find(std::string(str_buff));
+-    value = (it != amap.end()) ? it->second : fallback;
+-  } else
+-    value = fallback;
+-}
+-
+-template <typename T>
+-void _RimeGetIntStr(RimeConfig* config,
+-                    const char* key,
+-                    T& value,
+-                    const char* fb_key = nullptr,
+-                    const void* fb_value = nullptr,
+-                    const std::function<void(T&)>& func = nullptr) {
+-  RimeApi* rime_api = rime_get_api();
+-  if constexpr (std::is_same<T, int>::value) {
+-    if (!rime_api->config_get_int(config, key, &value) && fb_key != 0)
+-      rime_api->config_get_int(config, fb_key, &value);
+-  } else if constexpr (std::is_same<T, std::wstring>::value) {
+-    const int BUF_SIZE = 2047;
+-    char buffer[BUF_SIZE + 1] = {0};
+-    if (rime_api->config_get_string(config, key, buffer, BUF_SIZE) ||
+-        rime_api->config_get_string(config, fb_key, buffer, BUF_SIZE)) {
+-      value = u8tow(buffer);
+-    } else if (fb_value) {
+-      value = *(T*)fb_value;
+-    }
+-  }
+-  if (func)
+-    func(value);
 +  const bool include_style = !session_status.__synced;
 +  AppendStyleMetadata(session_status.style, include_style, actions, messages);
 +  if (include_style) session_status.__synced = true;
 +  return EmitResponse(actions, messages, eat);
  }
  
- static inline COLORREF blend_colors(COLORREF fcolor, COLORREF bcolor) {
-@@ -1385,6 +1725,7 @@ static bool _UpdateUIStyleColor(RimeConfig* config,
-     COLOR("hilited_comment_text_color", style.hilited_comment_text_color,
-           style.hilited_label_text_color);
-     COLOR("hilited_mark_color", style.hilited_mark_color, 0);
-+    COLOR("bracket_inactive_text_color", style.bracket_inactive_text_color, style.comment_text_color);
- #undef COLOR
-     return true;
+ void RimeWithWeaselHandler::_UpdateShowNotifications(RimeConfig* config,
+@@ -1128,269 +1316,6 @@ void RimeWithWeaselHandler::_UpdateShowNotifications(RimeConfig* config,
    }
-@@ -1427,9 +1768,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+ }
+ 
+-// update ui's style parameters, ui has been check before referenced
+-static void _UpdateUIStyle(RimeConfig* config, UI* ui, bool initialize) {
+-  UIStyle& style(ui->style());
+-  const std::function<void(std::wstring&)> rmspace = [](std::wstring& str) {
+-    str = std::regex_replace(str, std::wregex(L"\\s*(,|:|^|$)\\s*"), L"$1");
+-  };
+-  const std::function<void(int&)> _abs = [](int& value) { value = abs(value); };
+-  // get font faces
+-  _RimeGetIntStr(config, "style/font_face", style.font_face, 0, 0, rmspace);
+-  std::wstring* const pFallbackFontFace = initialize ? &style.font_face : NULL;
+-  _RimeGetIntStr(config, "style/label_font_face", style.label_font_face, 0,
+-                 pFallbackFontFace, rmspace);
+-  _RimeGetIntStr(config, "style/comment_font_face", style.comment_font_face, 0,
+-                 pFallbackFontFace, rmspace);
+-  // able to set label font/comment font empty, force fallback to font face.
+-  if (style.label_font_face.empty())
+-    style.label_font_face = style.font_face;
+-  if (style.comment_font_face.empty())
+-    style.comment_font_face = style.font_face;
+-  // get font points
+-  _RimeGetIntStr(config, "style/font_point", style.font_point);
+-  if (style.font_point <= 0)
+-    style.font_point = 12;
+-  _RimeGetIntStr(config, "style/label_font_point", style.label_font_point,
+-                 "style/font_point", 0, _abs);
+-  _RimeGetIntStr(config, "style/comment_font_point", style.comment_font_point,
+-                 "style/font_point", 0, _abs);
+-  _RimeGetIntStr(config, "style/candidate_abbreviate_length",
+-                 style.candidate_abbreviate_length, 0, 0, _abs);
+-  _RimeGetBool(config, "style/inline_preedit", initialize,
+-               style.inline_preedit);
+-  _RimeGetBool(config, "style/vertical_auto_reverse", initialize,
+-               style.vertical_auto_reverse);
+-  const std::map<std::string, UIStyle::PreeditType> _preeditMap = {
+-      {std::string("composition"), UIStyle::COMPOSITION},
+-      {std::string("preview"), UIStyle::PREVIEW},
+-      {std::string("preview_all"), UIStyle::PREVIEW_ALL}};
+-  _RimeParseStringOptWithFallback(config, "style/preedit_type",
+-                                  style.preedit_type, _preeditMap,
+-                                  style.preedit_type);
+-  const std::map<std::string, UIStyle::AntiAliasMode> _aliasModeMap = {
+-      {std::string("force_dword"), UIStyle::FORCE_DWORD},
+-      {std::string("cleartype"), UIStyle::CLEARTYPE},
+-      {std::string("grayscale"), UIStyle::GRAYSCALE},
+-      {std::string("aliased"), UIStyle::ALIASED},
+-      {std::string("default"), UIStyle::DEFAULT}};
+-  _RimeParseStringOptWithFallback(config, "style/antialias_mode",
+-                                  style.antialias_mode, _aliasModeMap,
+-                                  style.antialias_mode);
+-  const std::map<std::string, UIStyle::HoverType> _hoverTypeMap = {
+-      {std::string("none"), UIStyle::HoverType::NONE},
+-      {std::string("semi_hilite"), UIStyle::HoverType::SEMI_HILITE},
+-      {std::string("hilite"), UIStyle::HoverType::HILITE}};
+-  _RimeParseStringOptWithFallback(config, "style/hover_type", style.hover_type,
+-                                  _hoverTypeMap, style.hover_type);
+-  const std::map<std::string, UIStyle::LayoutAlignType> _alignType = {
+-      {std::string("top"), UIStyle::ALIGN_TOP},
+-      {std::string("center"), UIStyle::ALIGN_CENTER},
+-      {std::string("bottom"), UIStyle::ALIGN_BOTTOM}};
+-  _RimeParseStringOptWithFallback(config, "style/layout/align_type",
+-                                  style.align_type, _alignType,
+-                                  style.align_type);
+-  _RimeGetBool(config, "style/display_tray_icon", initialize,
+-               style.display_tray_icon);
+-  _RimeGetBool(config, "style/ascii_tip_follow_cursor", initialize,
+-               style.ascii_tip_follow_cursor);
+-  _RimeGetBool(config, "style/horizontal", initialize, style.layout_type,
+-               UIStyle::LAYOUT_HORIZONTAL, UIStyle::LAYOUT_VERTICAL);
+-  _RimeGetBool(config, "style/paging_on_scroll", initialize,
+-               style.paging_on_scroll);
+-  _RimeGetBool(config, "style/click_to_capture", initialize,
+-               style.click_to_capture, true, false);
+-  _RimeGetBool(config, "style/fullscreen", false, style.layout_type,
+-               ((style.layout_type == UIStyle::LAYOUT_HORIZONTAL)
+-                    ? UIStyle::LAYOUT_HORIZONTAL_FULLSCREEN
+-                    : UIStyle::LAYOUT_VERTICAL_FULLSCREEN),
+-               style.layout_type);
+-  _RimeGetBool(config, "style/vertical_text", false, style.layout_type,
+-               UIStyle::LAYOUT_VERTICAL_TEXT, style.layout_type);
+-  _RimeGetBool(config, "style/vertical_text_left_to_right", false,
+-               style.vertical_text_left_to_right);
+-  _RimeGetBool(config, "style/vertical_text_with_wrap", false,
+-               style.vertical_text_with_wrap);
+-  const std::map<std::string, bool> _text_orientation = {
+-      {std::string("horizontal"), false}, {std::string("vertical"), true}};
+-  bool _text_orientation_bool = false;
+-  _RimeParseStringOptWithFallback(config, "style/text_orientation",
+-                                  _text_orientation_bool, _text_orientation,
+-                                  _text_orientation_bool);
+-  if (_text_orientation_bool)
+-    style.layout_type = UIStyle::LAYOUT_VERTICAL_TEXT;
+-  _RimeGetIntStr(config, "style/label_format", style.label_text_format);
+-  _RimeGetIntStr(config, "style/mark_text", style.mark_text);
+-  _RimeGetIntStr(config, "style/layout/baseline", style.baseline, 0, 0, _abs);
+-  _RimeGetIntStr(config, "style/layout/linespacing", style.linespacing, 0, 0,
+-                 _abs);
+-  _RimeGetIntStr(config, "style/layout/min_width", style.min_width, 0, 0, _abs);
+-  _RimeGetIntStr(config, "style/layout/max_width", style.max_width, 0, 0, _abs);
+-  _RimeGetIntStr(config, "style/layout/min_height", style.min_height, 0, 0,
+-                 _abs);
+-  _RimeGetIntStr(config, "style/layout/max_height", style.max_height, 0, 0,
+-                 _abs);
+-  // layout (alternative to style/horizontal)
+-  const std::map<std::string, UIStyle::LayoutType> _layoutMap = {
+-      {std::string("vertical"), UIStyle::LAYOUT_VERTICAL},
+-      {std::string("horizontal"), UIStyle::LAYOUT_HORIZONTAL},
+-      {std::string("vertical_text"), UIStyle::LAYOUT_VERTICAL_TEXT},
+-      {std::string("vertical+fullscreen"), UIStyle::LAYOUT_VERTICAL_FULLSCREEN},
+-      {std::string("horizontal+fullscreen"),
+-       UIStyle::LAYOUT_HORIZONTAL_FULLSCREEN}};
+-  _RimeParseStringOptWithFallback(config, "style/layout/type",
+-                                  style.layout_type, _layoutMap,
+-                                  style.layout_type);
+-  // disable max_width when full screen
+-  if (style.layout_type == UIStyle::LAYOUT_HORIZONTAL_FULLSCREEN ||
+-      style.layout_type == UIStyle::LAYOUT_VERTICAL_FULLSCREEN) {
+-    style.max_width = 0;
+-    style.inline_preedit = false;
+-  }
+-  _RimeGetIntStr(config, "style/layout/border", style.border,
+-                 "style/layout/border_width", 0, _abs);
+-  _RimeGetIntStr(config, "style/layout/margin_x", style.margin_x);
+-  _RimeGetIntStr(config, "style/layout/margin_y", style.margin_y);
+-  _RimeGetIntStr(config, "style/layout/spacing", style.spacing, 0, 0, _abs);
+-  _RimeGetIntStr(config, "style/layout/candidate_spacing",
+-                 style.candidate_spacing, 0, 0, _abs);
+-  _RimeGetIntStr(config, "style/layout/hilite_spacing", style.hilite_spacing, 0,
+-                 0, _abs);
+-  _RimeGetIntStr(config, "style/layout/hilite_padding_x",
+-                 style.hilite_padding_x, "style/layout/hilite_padding", 0,
+-                 _abs);
+-  _RimeGetIntStr(config, "style/layout/hilite_padding_y",
+-                 style.hilite_padding_y, "style/layout/hilite_padding", 0,
+-                 _abs);
+-  _RimeGetIntStr(config, "style/layout/shadow_radius", style.shadow_radius, 0,
+-                 0, _abs);
+-  // disable shadow for fullscreen layout
+-  style.shadow_radius *=
+-      (!(style.layout_type == UIStyle::LAYOUT_HORIZONTAL_FULLSCREEN ||
+-         style.layout_type == UIStyle::LAYOUT_VERTICAL_FULLSCREEN));
+-  _RimeGetIntStr(config, "style/layout/shadow_offset_x", style.shadow_offset_x);
+-  _RimeGetIntStr(config, "style/layout/shadow_offset_y", style.shadow_offset_y);
+-  // round_corner as alias of hilited_corner_radius
+-  _RimeGetIntStr(config, "style/layout/hilited_corner_radius",
+-                 style.round_corner, "style/layout/round_corner", 0, _abs);
+-  // corner_radius not set, fallback to round_corner
+-  _RimeGetIntStr(config, "style/layout/corner_radius", style.round_corner_ex,
+-                 "style/layout/round_corner", 0, _abs);
+-  // fix padding and spacing settings
+-  if (style.layout_type != UIStyle::LAYOUT_VERTICAL_TEXT) {
+-    // hilite_padding vs spacing
+-    // if hilite_padding over spacing, increase spacing
+-    style.spacing = max(style.spacing, style.hilite_padding_y * 2);
+-    // hilite_padding vs candidate_spacing
+-    if (style.layout_type == UIStyle::LAYOUT_VERTICAL_FULLSCREEN ||
+-        style.layout_type == UIStyle::LAYOUT_VERTICAL) {
+-      // vertical, if hilite_padding_y over candidate spacing,
+-      // increase candidate spacing
+-      style.candidate_spacing =
+-          max(style.candidate_spacing, style.hilite_padding_y * 2);
+-    } else {
+-      // horizontal, if hilite_padding_x over candidate
+-      // spacing, increase candidate spacing
+-      style.candidate_spacing =
+-          max(style.candidate_spacing, style.hilite_padding_x * 2);
+-    }
+-    // hilite_padding_x vs hilite_spacing
+-    if (!style.inline_preedit)
+-      style.hilite_spacing = max(style.hilite_spacing, style.hilite_padding_x);
+-  } else  // LAYOUT_VERTICAL_TEXT
+-  {
+-    // hilite_padding_x vs spacing
+-    // if hilite_padding over spacing, increase spacing
+-    style.spacing = max(style.spacing, style.hilite_padding_x * 2);
+-    // hilite_padding vs candidate_spacing
+-    // if hilite_padding_x over candidate
+-    // spacing, increase candidate spacing
+-    style.candidate_spacing =
+-        max(style.candidate_spacing, style.hilite_padding_x * 2);
+-    // vertical_text_with_wrap and hilite_padding_y over candidate_spacing
+-    if (style.vertical_text_with_wrap)
+-      style.candidate_spacing =
+-          max(style.candidate_spacing, style.hilite_padding_y * 2);
+-    // hilite_padding_y vs hilite_spacing
+-    if (!style.inline_preedit)
+-      style.hilite_spacing = max(style.hilite_spacing, style.hilite_padding_y);
+-  }
+-  // fix padding and margin settings
+-  int scale = style.margin_x < 0 ? -1 : 1;
+-  style.margin_x = scale * max(style.hilite_padding_x, abs(style.margin_x));
+-  scale = style.margin_y < 0 ? -1 : 1;
+-  style.margin_y = scale * max(style.hilite_padding_y, abs(style.margin_y));
+-  // get enhanced_position
+-  _RimeGetBool(config, "style/enhanced_position", initialize,
+-               style.enhanced_position, true, false);
+-  // get color scheme
+-  const int BUF_SIZE = 255;
+-  char buffer[BUF_SIZE + 1] = {0};
+-  if (initialize && rime_api->config_get_string(config, "style/color_scheme",
+-                                                buffer, BUF_SIZE))
+-    _UpdateUIStyleColor(config, style);
+-}
+-// load color configs to style, by "style/color_scheme" or specific scheme name
+-// "color" which is default empty
+-static bool _UpdateUIStyleColor(RimeConfig* config,
+-                                UIStyle& style,
+-                                std::string color) {
+-  const int BUF_SIZE = 255;
+-  char buffer[BUF_SIZE + 1] = {0};
+-  std::string color_mark = "style/color_scheme";
+-  // color scheme
+-  if (rime_api->config_get_string(config, color_mark.c_str(), buffer,
+-                                  BUF_SIZE) ||
+-      !color.empty()) {
+-    std::string prefix("preset_color_schemes/");
+-    prefix += (color.empty()) ? buffer : color;
+-    // define color format, default abgr if not set
+-    ColorFormat fmt = COLOR_ABGR;
+-    const std::map<std::string, ColorFormat> _colorFmt = {
+-        {std::string("argb"), COLOR_ARGB},
+-        {std::string("rgba"), COLOR_RGBA},
+-        {std::string("abgr"), COLOR_ABGR}};
+-    _RimeParseStringOptWithFallback(config, (prefix + "/color_format"), fmt,
+-                                    _colorFmt, COLOR_ABGR);
+-#define COLOR(key, value, fallback) \
+-  _RimeGetColor(config, (prefix + "/" + key), value, fmt, fallback)
+-    COLOR("back_color", style.back_color, 0xffffffff);
+-    COLOR("shadow_color", style.shadow_color, 0);
+-    COLOR("prevpage_color", style.prevpage_color, 0);
+-    COLOR("nextpage_color", style.nextpage_color, 0);
+-    COLOR("text_color", style.text_color, 0xff000000);
+-    COLOR("candidate_text_color", style.candidate_text_color, style.text_color);
+-    COLOR("candidate_back_color", style.candidate_back_color, 0);
+-    COLOR("border_color", style.border_color, style.text_color);
+-    COLOR("hilited_text_color", style.hilited_text_color, style.text_color);
+-    COLOR("hilited_back_color", style.hilited_back_color, style.back_color);
+-    COLOR("hilited_candidate_text_color", style.hilited_candidate_text_color,
+-          style.hilited_text_color);
+-    COLOR("hilited_candidate_back_color", style.hilited_candidate_back_color,
+-          style.hilited_back_color);
+-    COLOR("hilited_candidate_shadow_color",
+-          style.hilited_candidate_shadow_color, 0);
+-    COLOR("hilited_shadow_color", style.hilited_shadow_color, 0);
+-    COLOR("candidate_shadow_color", style.candidate_shadow_color, 0);
+-    COLOR("candidate_border_color", style.candidate_border_color, 0);
+-    COLOR("hilited_candidate_border_color",
+-          style.hilited_candidate_border_color, 0);
+-    COLOR("label_color", style.label_text_color,
+-          blend_colors(style.candidate_text_color, style.candidate_back_color));
+-    COLOR("hilited_label_color", style.hilited_label_text_color,
+-          blend_colors(style.hilited_candidate_text_color,
+-                       style.hilited_candidate_back_color));
+-    COLOR("comment_text_color", style.comment_text_color,
+-          style.label_text_color);
+-    COLOR("hilited_comment_text_color", style.hilited_comment_text_color,
+-          style.hilited_label_text_color);
+-    COLOR("hilited_mark_color", style.hilited_mark_color, 0);
+-#undef COLOR
+-    return true;
+-  }
+-  return false;
+-}
+-
+ static void _LoadAppOptions(RimeConfig* config,
+                             AppOptionsByAppName& app_options) {
+   app_options.clear();
+@@ -1427,9 +1352,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
      stat.composing = !!status.is_composing;
      stat.disabled = !!status.is_disabled;
      stat.full_shape = !!status.is_full_shape;
@@ -1137,7 +1590,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
        if (schema_id != ".default") {  // don't load for schema select menu
          bool inline_preedit = session_status.style.inline_preedit;
          _LoadSchemaSpecificSettings(ipc_id, schema_id);
-@@ -1437,15 +1779,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1437,15 +1363,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
          if (session_status.style.inline_preedit != inline_preedit)
            // in case of inline_preedit set in schema
            _UpdateInlinePreeditStatus(ipc_id);
@@ -1157,7 +1610,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
        }
      }
      rime_api->free_status(&status);
-@@ -1453,11 +1790,13 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1453,11 +1374,13 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
  }
  
  void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
@@ -1172,7 +1625,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..cb1a40aeb425b4fce31038ac8d496eac
        if (ctx.composition.sel_start < ctx.composition.sel_end) {
          TextAttribute attr;
          attr.type = HIGHLIGHTED;
-@@ -1471,7 +1810,7 @@ void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
+@@ -1471,7 +1394,7 @@ void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
      }
      if (ctx.menu.num_candidates) {
        CandidateInfo& cinfo(weasel_context.cinfo);
@@ -1646,12 +2099,14 @@ index 587cbc7..48cbd11 100644
    if (ret == ERROR_SUCCESS) {
      WCHAR value[MAX_PATH];
 diff --git a/WeaselDeployer/UIStyleSettings.cpp b/WeaselDeployer/UIStyleSettings.cpp
-index 22e7380a70240b15fbf0406243d8daa5fc5b0064..6329b01cb4dd9aee59b16cbb6a53ee4b00045d98 100644
+index 22e7380a70240b15fbf0406243d8daa5fc5b0064..8785fa4dc135f6441d9a32ac79109ea659942b81 100644
 --- a/WeaselDeployer/UIStyleSettings.cpp
 +++ b/WeaselDeployer/UIStyleSettings.cpp
-@@ -1,10 +1,42 @@
+@@ -1,10 +1,47 @@
  #include "stdafx.h"
  #include <WeaselUtility.h>
++#include <StellaeStyle.h>
++#include <algorithm>
 +#include <dwrite.h>
 +#include <wrl/client.h>
  #include "UIStyleSettings.h"
@@ -1662,10 +2117,13 @@ index 22e7380a70240b15fbf0406243d8daa5fc5b0064..6329b01cb4dd9aee59b16cbb6a53ee4b
 +
 +constexpr const char* kCandidateFontFamilies[] = {
 +    "Noto Sans CJK TC", "Noto Sans CJK HK", "Noto Sans CJK SC"};
-+constexpr const char* kCandidateFont = "style/font_face";
++constexpr const char* kFaces[] = {
++    "style/font_face", "style/label_font_face", "style/comment_font_face"};
++constexpr const char* kPoints[] = {
++    "style/font_point", "style/label_font_point", "style/comment_font_point"};
 +constexpr const char* kDefaultCandidateFont = "Microsoft YaHei";
 +
-+std::string FontSetting(RimeConfig* config, const char* key) {
++std::string ReadSetting(RimeConfig* config, const char* key) {
 +  const char* value = rime_get_api()->config_get_cstring(config, key);
 +  return value ? value : "";
 +}
@@ -1693,49 +2151,38 @@ index 22e7380a70240b15fbf0406243d8daa5fc5b0064..6329b01cb4dd9aee59b16cbb6a53ee4b
  }
  
  bool UIStyleSettings::GetPresetColorSchemes(
-@@ -50,12 +82,35 @@ std::string UIStyleSettings::GetColorSchemePreview(
-     const std::string& color_scheme_id) {
-   std::string shared_dir = rime_get_api()->get_shared_data_dir();
-   std::string user_dir = rime_get_api()->get_user_data_dir();
+@@ -35,27 +72,12 @@ bool UIStyleSettings::GetPresetColorSchemes(
+       info.author = author;
+     result->push_back(info);
+   }
++  rime->config_end(&preset);
+   return true;
+ }
+ 
+-// check if a file exists
+-static inline bool IfFileExist(std::string filename) {
+-  DWORD dwAttrib = GetFileAttributes(acptow(filename).c_str());
+-  return (INVALID_FILE_ATTRIBUTES != dwAttrib &&
+-          0 == (dwAttrib & FILE_ATTRIBUTE_DIRECTORY));
+-}
+-
+-// get preview image from user dir first, then shared_dir
+-std::string UIStyleSettings::GetColorSchemePreview(
+-    const std::string& color_scheme_id) {
+-  std::string shared_dir = rime_get_api()->get_shared_data_dir();
+-  std::string user_dir = rime_get_api()->get_user_data_dir();
 -  std::string filename =
 -      user_dir + "\\preview\\color_scheme_" + color_scheme_id + ".png";
 -  if (IfFileExist(filename))
 -    return filename;
 -  else
 -    return (shared_dir + "\\preview\\color_scheme_" + color_scheme_id + ".png");
-+  const std::string filename =
-+      "\\preview\\color_scheme_" + color_scheme_id + ".png";
-+  if (IfFileExist(user_dir + filename))
-+    return user_dir + filename;
-+  return shared_dir + filename;
-+}
-+
-+std::string UIStyleSettings::GetFontPreview(
-+    const std::string& candidate_font) {
-+  std::string shared_dir = rime_get_api()->get_shared_data_dir();
-+  std::string user_dir = rime_get_api()->get_user_data_dir();
-+  std::string suffix;
-+  const auto family = PrimaryFontFamily(candidate_font);
-+  if (candidate_font.empty())
-+    suffix = "_default";
-+  else if (family == "Noto Sans CJK SC")
-+    suffix = "_sc";
-+  else if (family == "Noto Sans CJK TC")
-+    suffix = "_tc";
-+  else if (family == "Noto Sans CJK HK")
-+    suffix = "_hk";
-+  const std::string stem = "\\preview\\candidate_font";
-+  for (const auto& directory : {user_dir, shared_dir}) {
-+    if (!suffix.empty() && IfFileExist(directory + stem + suffix + ".png"))
-+      return directory + stem + suffix + ".png";
-+    if (IfFileExist(directory + stem + ".png"))
-+      return directory + stem + ".png";
-+  }
-+  return shared_dir + stem + ".png";
++UIStyleSettings::~UIStyleSettings() {
++  api_->custom_settings_destroy(settings_);
  }
  
  std::string UIStyleSettings::GetActiveColorScheme() {
-@@ -69,7 +124,78 @@ std::string UIStyleSettings::GetActiveColorScheme() {
+@@ -69,7 +91,139 @@ std::string UIStyleSettings::GetActiveColorScheme() {
  }
  
  bool UIStyleSettings::SelectColorScheme(const std::string& color_scheme_id) {
@@ -1743,8 +2190,8 @@ index 22e7380a70240b15fbf0406243d8daa5fc5b0064..6329b01cb4dd9aee59b16cbb6a53ee4b
 -                         color_scheme_id.c_str());
 +  RimeConfig config = {0};
 +  api_->settings_get_config(settings_, &config);
-+  const auto active = FontSetting(&config, "style/color_scheme");
-+  const auto dark = FontSetting(&config, "style/color_scheme_dark");
++  const auto active = ReadSetting(&config, "style/color_scheme");
++  const auto dark = ReadSetting(&config, "style/color_scheme_dark");
 +  if (!api_->customize_string(settings_, "style/color_scheme",
 +                              color_scheme_id.c_str()))
 +    return false;
@@ -1775,178 +2222,467 @@ index 22e7380a70240b15fbf0406243d8daa5fc5b0064..6329b01cb4dd9aee59b16cbb6a53ee4b
 +      fonts.emplace_back(family);
 +    }
 +  }
++  // Pin the bundled families above installed fonts. Prefer the DirectWrite
++  // English family name so the YAML remains portable across Windows locales.
++  std::vector<std::string> installed;
++  for (UINT32 i = 0; i < collection->GetFontFamilyCount(); ++i) {
++    ComPtr<IDWriteFontFamily> family;
++    ComPtr<IDWriteLocalizedStrings> names;
++    if (FAILED(collection->GetFontFamily(i, &family)) ||
++        FAILED(family->GetFamilyNames(&names)))
++      continue;
++    UINT32 index = 0, length = 0;
++    BOOL exists = FALSE;
++    if (FAILED(names->FindLocaleName(L"en-us", &index, &exists)) || !exists)
++      index = 0;
++    if (FAILED(names->GetStringLength(index, &length)) || !length) continue;
++    std::wstring name(length + 1, L'\0');
++    if (FAILED(names->GetString(index, name.data(), length + 1))) continue;
++    name.resize(length);
++    auto value = wtou8(name);
++    if (std::find(fonts.begin(), fonts.end(), value) == fonts.end() &&
++        value.find_first_of(",:") == std::string::npos)
++      installed.push_back(std::move(value));
++  }
++  std::sort(installed.begin(), installed.end());
++  fonts.insert(fonts.end(), installed.begin(), installed.end());
 +  return fonts;
 +}
 +
-+std::string UIStyleSettings::GetActiveCandidateFont() {
-+  RimeConfig config = {0};
++FontSelection UIStyleSettings::GetFonts() {
++  RimeConfig config = {};
 +  api_->settings_get_config(settings_, &config);
-+  const auto stack = FontSetting(&config, kCandidateFont);
-+  if (stack == kDefaultCandidateFont)
-+    return std::string();
-+  const auto primary = PrimaryFontFamily(stack);
-+  return primary == kDefaultCandidateFont ? stack : primary;
++  for (int i = 0; i < 3; ++i) {
++    auto& stack = stacks_[i];
++    stack = ReadSetting(&config, kFaces[i]);
++    if (stack.empty()) stack = i ? stacks_[0] : kDefaultCandidateFont;
++    const auto primary = PrimaryFontFamily(stack);
++    initial_.face[i] = primary == kDefaultCandidateFont ? stack : primary;
++    if (stack == (i ? stacks_[0] : kDefaultCandidateFont))
++      initial_.face[i].clear();
++    int size = i ? initial_.point[0] : 14;
++    rime_get_api()->config_get_int(&config, kPoints[i], &size);
++    initial_.point[i] = abs(size);
++  }
++  if (!weasel::style_settings::HasCustomCommentSize()) initial_.point[2] = -1;
++  return initial_;
 +}
 +
-+bool UIStyleSettings::SelectCandidateFont(const std::string& family) {
-+  RimeConfig config = {0};
-+  api_->settings_get_config(settings_, &config);
-+  const auto active_stack = FontSetting(&config, kCandidateFont);
-+  const auto active_family = PrimaryFontFamily(active_stack);
-+  const auto replacement = family.empty()
-+                               ? std::string(kDefaultCandidateFont)
-+                               : ReplacePrimaryFont(active_stack, family);
-+  if (replacement == active_stack)
-+    return true;
-+  if (!api_->customize_string(settings_, kCandidateFont, replacement.c_str()))
-+    return false;
++FontSelection UIStyleSettings::ResolveFonts(const FontSelection& selection) const {
++  FontSelection result = selection;
++  for (int i = 0; i < 3; ++i) {
++    const auto& family = selection.face[i];
++    if (family.empty())
++      result.face[i] = i ? result.face[0] : kDefaultCandidateFont;
++    else if (family == initial_.face[i])
++      result.face[i] = stacks_[i];
++    else
++      result.face[i] = ReplacePrimaryFont(stacks_[i], family);
++  }
++  return result;
++}
 +
-+  // Inherited labels follow the main face. Preserve distinct custom fonts.
-+  for (const char* key : {"style/label_font_face", "style/comment_font_face"}) {
-+    const auto stack = FontSetting(&config, key);
-+    if (!stack.empty() && PrimaryFontFamily(stack) == active_family) {
-+      const auto adjusted =
-+          family.empty() && stack == active_stack
-+              ? std::string(kDefaultCandidateFont)
-+              : ReplacePrimaryFont(stack, family.empty() ? kDefaultCandidateFont
-+                                                         : family);
-+      if (!api_->customize_string(settings_, key, adjusted.c_str()))
-+        return false;
-+    }
++bool UIStyleSettings::SaveFonts(const FontSelection& selection) {
++  const auto resolved = ResolveFonts(selection);
++  for (int i = 0; i < 3; ++i) {
++    if (resolved.face[i] != stacks_[i] &&
++        !api_->customize_string(settings_, kFaces[i], resolved.face[i].c_str()))
++      return false;
++    const int size = selection.point[i];
++    if (size == initial_.point[i]) continue;
++    // Null removes the override from the patch and restores mode sizing.
++    if (size < 0 ? !api_->customize_item(settings_, kPoints[i], nullptr)
++                 : !api_->customize_int(settings_, kPoints[i], size))
++      return false;
 +  }
    return true;
  }
++
++void UIStyleSettings::LoadBaseStyle(weasel::UI& ui) {
++  RimeConfig config = {};
++  api_->settings_get_config(settings_, &config);
++  weasel::style_settings::LoadStyle(&config, &ui, true);
++}
++
++void UIStyleSettings::LoadPalette(const std::string& id, weasel::UIStyle& style) {
++  RimeConfig config = {};
++  api_->settings_get_config(settings_, &config);
++  weasel::style_settings::LoadPalette(&config, style, id);
++}
++
++bool UIStyleSettings::SaveColor(const std::string& id, const char* key,
++                                COLORREF abgr) {
++  RimeConfig config = {};
++  api_->settings_get_config(settings_, &config);
++  const auto prefix = "preset_color_schemes/" + id + "/";
++  const auto format = ReadSetting(&config, (prefix + "color_format").c_str());
++  const DWORD rgb = RGB(GetBValue(abgr), GetGValue(abgr), GetRValue(abgr));
++  DWORD value = abgr;
++  if (format == "argb") value = (abgr & 0xff000000) | rgb;
++  if (format == "rgba") value = (rgb << 8) | (abgr >> 24);
++  char text[12];
++  sprintf_s(text, "0x%08lx", value);
++  return api_->customize_string(settings_, (prefix + key).c_str(), text);
++}
 diff --git a/WeaselDeployer/UIStyleSettings.h b/WeaselDeployer/UIStyleSettings.h
-index f229eec..8cd46e0 100644
+index f229eecb3e03de91bca682f82aa4c7ac25d8258a..862e9f39c6ebe9cdae638096dde71808f81c8b15 100644
 --- a/WeaselDeployer/UIStyleSettings.h
 +++ b/WeaselDeployer/UIStyleSettings.h
-@@ -16,8 +16,12 @@ class UIStyleSettings {
+@@ -1,8 +1,10 @@
+ #pragma once
+ 
++#include <array>
+ #include <string>
+ #include <vector>
+ #include <rime_levers_api.h>
++#include <WeaselUI.h>
+ 
+ struct ColorSchemeInfo {
+   std::string color_scheme_id;
+@@ -10,18 +12,36 @@ struct ColorSchemeInfo {
+   std::string author;
+ };
+ 
++struct FontSelection {
++  // Candidate, label and annotation, in that order. Empty secondary faces
++  // track the candidate. A negative annotation size uses the mode defaults.
++  std::array<std::string, 3> face;
++  std::array<int, 3> point{};
++};
++
+ class UIStyleSettings {
+  public:
+   UIStyleSettings();
++  ~UIStyleSettings();
++  UIStyleSettings(const UIStyleSettings&) = delete;
++  UIStyleSettings& operator=(const UIStyleSettings&) = delete;
  
    bool GetPresetColorSchemes(std::vector<ColorSchemeInfo>* result);
-   std::string GetColorSchemePreview(const std::string& color_scheme_id);
-+  std::string GetFontPreview(const std::string& candidate_font);
+-  std::string GetColorSchemePreview(const std::string& color_scheme_id);
    std::string GetActiveColorScheme();
    bool SelectColorScheme(const std::string& color_scheme_id);
 +  std::vector<std::string> GetInstalledCandidateFonts() const;
-+  std::string GetActiveCandidateFont();
-+  bool SelectCandidateFont(const std::string& family);
++  FontSelection GetFonts();
++  FontSelection ResolveFonts(const FontSelection& selection) const;
++  bool SaveFonts(const FontSelection& selection);
  
++  void LoadBaseStyle(weasel::UI& ui);
++  void LoadPalette(const std::string& id, weasel::UIStyle& style);
++  bool SaveColor(const std::string& id, const char* key, COLORREF abgr);
    RimeCustomSettings* settings() { return settings_; }
  
+  private:
+   RimeLeversApi* api_;
+   RimeCustomSettings* settings_;
++  FontSelection initial_;
++  std::array<std::string, 3> stacks_;
+ };
 diff --git a/WeaselDeployer/UIStyleSettingsDialog.cpp b/WeaselDeployer/UIStyleSettingsDialog.cpp
-index b00e82d..f1c4e5c 100644
+index b00e82de96f97cabeecd35e9f2c7e03a84c46503..827cdd5a152fcca4292829b679de58bb45c12c91 100644
 --- a/WeaselDeployer/UIStyleSettingsDialog.cpp
 +++ b/WeaselDeployer/UIStyleSettingsDialog.cpp
-@@ -2,13 +2,19 @@
+@@ -1,79 +1,301 @@
+ #include "stdafx.h"
  #include "UIStyleSettingsDialog.h"
- #include "UIStyleSettings.h"
- #include "Configurator.h"
+-#include "UIStyleSettings.h"
+-#include "Configurator.h"
 +#include "WeaselDeployer.h"
  #include <WeaselUtility.h>
++#include <ShellScalingApi.h>
 +#include <algorithm>
++#include <commdlg.h>
  
- UIStyleSettingsDialog::UIStyleSettingsDialog(UIStyleSettings* settings)
+-UIStyleSettingsDialog::UIStyleSettingsDialog(UIStyleSettings* settings)
 -    : settings_(settings), loaded_(false) {}
-+    : settings_(settings),
-+      loaded_(false),
-+      font_changed_(false),
-+      initial_font_index_(-1) {}
++#pragma comment(lib, "Shcore.lib")
++#pragma comment(lib, "Comdlg32.lib")
  
- UIStyleSettingsDialog::~UIStyleSettingsDialog() {
+-UIStyleSettingsDialog::~UIStyleSettingsDialog() {
 -  image_.Destroy();
-+  theme_image_.Destroy();
-+  font_image_.Destroy();
++namespace {
++
++struct Swatch {
++  const char* key;
++  int weasel::UIStyle::*field;
++};
++
++constexpr Swatch kSwatches[] = {
++    {"back_color", &weasel::UIStyle::back_color},
++    {"candidate_text_color", &weasel::UIStyle::candidate_text_color},
++    {"hilited_candidate_text_color", &weasel::UIStyle::hilited_candidate_text_color},
++    {"comment_text_color", &weasel::UIStyle::comment_text_color}};
++
++UINT DialogDpi(HWND window) {
++  UINT x = 96, y = 96;
++  GetDpiForMonitor(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST),
++                   MDT_EFFECTIVE_DPI, &x, &y);
++  return x;
  }
  
- void UIStyleSettingsDialog::Populate() {
-@@ -26,16 +32,37 @@ void UIStyleSettingsDialog::Populate() {
+-void UIStyleSettingsDialog::Populate() {
+-  if (!settings_)
+-    return;
+-  std::string active(settings_->GetActiveColorScheme());
+-  int active_index = -1;
+-  settings_->GetPresetColorSchemes(&preset_);
+-  for (size_t i = 0; i < preset_.size(); ++i) {
+-    std::wstring txt = u8tow(preset_[i].name);
+-    color_schemes_.AddString(txt.c_str());
+-    if (preset_[i].color_scheme_id == active) {
+-      active_index = i;
+-    }
++void AddSize(CComboBox& combo, int size, int label = 0) {
++  CString text;
++  if (label)
++    text.LoadStringW(label);
++  else
++    text.Format(L"%d", size);
++  combo.SetItemData(combo.AddString(text), static_cast<DWORD_PTR>(size + 1));
++}
++
++void SetSample(weasel::UI& ui, bool japanese) {
++  ui.status().composing = true;
++  ui.status().schema_id = japanese ? L"jp_stellae" : L"cn_stellae";
++  auto& ctx = ui.ctx();
++  ctx.preedit.str = japanese ? L"vVshiV" : L"uUyibaU";
++  ctx.preedit.attributes.emplace_back(0, static_cast<int>(ctx.preedit.str.size()),
++                                      weasel::HIGHLIGHTED);
++  ctx.preedit.attributes.back().range.cursor =
++      static_cast<int>(ctx.preedit.str.size()) - 1;
++  auto& list = ctx.cinfo;
++  list.highlighted = 1;
++  list.is_last_page = true;
++  auto add = [&list](const wchar_t* word, const wchar_t* reading) {
++    list.candies.emplace_back(word);
++    list.comments.emplace_back(reading);
++    list.labels.emplace_back(std::to_wstring(list.candies.size()));
++  };
++  if (japanese) {
++    add(L"\u6642", L" \u3068\u304d");
++    add(L"\u4f7f", L" \u3064\u304b\u3046");
++    add(L"\u5e02", L" \u3044\u3061");
++  } else {
++    add(L"\u8863", L" yi1");
++    add(L"\u889a", L" (bo1 / fu2)");
++    add(L"\u516b", L" ba1");
    }
-   if (active_index >= 0) {
-     color_schemes_.SetCurSel(active_index);
+-  if (active_index >= 0) {
+-    color_schemes_.SetCurSel(active_index);
 -    Preview(active_index);
-   }
-+  auto active_font = settings_->GetActiveCandidateFont();
-+  fonts_ = settings_->GetInstalledCandidateFonts();
-+  fonts_.insert(fonts_.begin(), std::string());
-+  if (!active_font.empty() &&
-+      std::find(fonts_.begin(), fonts_.end(), active_font) == fonts_.end())
-+    fonts_.insert(fonts_.begin() + 1, active_font);
-+  int active_font_index = -1;
-+  for (size_t i = 0; i < fonts_.size(); ++i) {
-+    CString label;
-+    if (fonts_[i].empty())
-+      label.LoadStringW(IDS_FONT_DEFAULT);
-+    else
-+      label = u8tow(fonts_[i]).c_str();
-+    select_font_.AddString(label);
-+    if (fonts_[i] == active_font)
-+      active_font_index = static_cast<int>(i);
++}
++
++}  // namespace
++
++void UIStyleSettingsDialog::PopulateFonts() {
++  initial_ = settings_->GetFonts();
++  families_ = settings_->GetInstalledCandidateFonts();
++  for (const auto& face : initial_.face) {
++    if (!face.empty() &&
++        std::find(families_.begin(), families_.end(), face) == families_.end())
++      families_.insert(families_.begin(), face);
 +  }
-+  select_font_.SetCurSel(active_font_index);
-+  initial_font_index_ = active_font_index;
-+  select_font_.EnableWindow(fonts_.size() > 1);
-   loaded_ = true;
-+  PreviewTheme(active_index);
-+  PreviewFont();
++  families_.insert(families_.begin(), "");
++  const int ids[] = {IDC_SELECT_FONT, IDC_LABEL_FONT, IDC_COMMENT_FONT};
++  for (int i = 0; i < 3; ++i) {
++    auto& face = faces_[i];
++    auto& size = sizes_[i];
++    face.Attach(GetDlgItem(ids[i]));
++    size.Attach(GetDlgItem(IDC_FONT_SIZE + i));
++    CString first;
++    first.LoadStringW(i ? IDS_FONT_FOLLOW : IDS_FONT_DEFAULT);
++    face.AddString(first);
++    for (size_t j = 1; j < families_.size(); ++j)
++      face.AddString(u8tow(families_[j]).c_str());
++    if (i == 2) AddSize(size, -1, IDS_FONT_AUTO);
++    if (i) AddSize(size, 0, IDS_FONT_HIDDEN);
++    for (int pt = 1; pt <= 72; ++pt) AddSize(size, pt);
++    if (initial_.point[i] > 72) AddSize(size, initial_.point[i]);
+   }
+-  loaded_ = true;
  }
  
- LRESULT UIStyleSettingsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
-   color_schemes_.Attach(GetDlgItem(IDC_COLOR_SCHEME));
+-LRESULT UIStyleSettingsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
+-  color_schemes_.Attach(GetDlgItem(IDC_COLOR_SCHEME));
 -  preview_.Attach(GetDlgItem(IDC_PREVIEW));
-+  theme_preview_.Attach(GetDlgItem(IDC_PREVIEW));
-+  font_preview_.Attach(GetDlgItem(IDC_FONT_PREVIEW));
-   select_font_.Attach(GetDlgItem(IDC_SELECT_FONT));
+-  select_font_.Attach(GetDlgItem(IDC_SELECT_FONT));
 -  select_font_.EnableWindow(FALSE);
++void UIStyleSettingsDialog::SelectInitialValues() {
++  schemes_.SetCurSel(initial_theme_);
++  theme_changed_ = false;
++  colors_ = original_;
++  for (int i = 0; i < 3; ++i) {
++    auto font = std::find(families_.begin(), families_.end(), initial_.face[i]);
++    faces_[i].SetCurSel(static_cast<int>(font - families_.begin()));
++    auto& size = sizes_[i];
++    for (int j = 0; j < size.GetCount(); ++j) {
++      if (static_cast<int>(size.GetItemData(j)) == initial_.point[i] + 1) {
++        size.SetCurSel(j);
++        break;
++      }
++    }
++  }
++  UpdatePreview();
++}
  
-   Populate();
+-  Populate();
++FontSelection UIStyleSettingsDialog::SelectedFonts() {
++  FontSelection fonts = initial_;
++  for (int i = 0; i < 3; ++i) {
++    int index = faces_[i].GetCurSel();
++    if (index != CB_ERR) fonts.face[i] = families_[index];
++    auto& sizes = sizes_[i];
++    if (sizes.GetCurSel() != CB_ERR)
++      fonts.point[i] = static_cast<int>(sizes.GetItemData(sizes.GetCurSel())) - 1;
++  }
++  return fonts;
++}
  
-@@ -49,7 +76,39 @@ LRESULT UIStyleSettingsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
++LRESULT UIStyleSettingsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
++  schemes_.Attach(GetDlgItem(IDC_COLOR_SCHEME));
++  settings_->GetPresetColorSchemes(&presets_);
++  const auto active = settings_->GetActiveColorScheme();
++  settings_->LoadBaseStyle(samples_[0]);
++  base_ = samples_[0].style();
++  for (const auto& preset : presets_) {
++    int index = schemes_.AddString(u8tow(preset.name).c_str());
++    if (preset.color_scheme_id == active) initial_theme_ = index;
++    auto style = base_;
++    settings_->LoadPalette(preset.color_scheme_id, style);
++    Palette colors = {};
++    for (int j = 0; j < 4; ++j)
++      colors[j] = style.*(kSwatches[j].field);
++    original_.push_back(colors);
++  }
++  if (initial_theme_ < 0 && !presets_.empty()) initial_theme_ = 0;
++  SetSample(samples_[0], false);
++  SetSample(samples_[1], true);
++  PopulateFonts();
+   CenterWindow();
++  SelectInitialValues();
+   BringWindowToTop();
+   return TRUE;
+ }
+ 
+-LRESULT UIStyleSettingsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
+-  EndDialog(IDCANCEL);
++void UIStyleSettingsDialog::UpdatePreview() {
++  const int index = schemes_.GetCurSel();
++  const auto fonts = settings_->ResolveFonts(SelectedFonts());
++  auto style = base_;
++  if (index >= 0) {
++    settings_->LoadPalette(presets_[index].color_scheme_id, style);
++    for (int j = 0; j < 4; ++j)
++      style.*(kSwatches[j].field) = colors_[index][j];
++  }
++  style.font_face = u8tow(fonts.face[0]);
++  style.label_font_face = u8tow(fonts.face[1]);
++  style.comment_font_face = u8tow(fonts.face[2]);
++  style.font_point = fonts.point[0];
++  style.label_font_point = fonts.point[1];
++  style.inline_preedit = false;
++  for (int i = 0; i < 2; ++i) {
++    style.layout_type = i ? weasel::UIStyle::LAYOUT_VERTICAL
++                          : weasel::UIStyle::LAYOUT_HORIZONTAL;
++    style.candidate_spacing = i ? base_.candidate_spacing : 16;
++    style.comment_font_point = fonts.point[2] < 0
++        ? (i ? base_.comment_font_point : 12) : fonts.point[2];
++    samples_[i].style() = style;
++    CWindow(GetDlgItem(i ? IDC_FONT_PREVIEW : IDC_PREVIEW)).Invalidate(FALSE);
++  }
++  for (int id = IDC_PANEL_COLOR; id <= IDC_NOTE_COLOR; ++id) {
++    CWindow(GetDlgItem(id)).EnableWindow(index >= 0);
++    CWindow(GetDlgItem(id)).Invalidate(FALSE);
++  }
++}
++
++void UIStyleSettingsDialog::DrawSwatch(const DRAWITEMSTRUCT& item) {
++  const int index = schemes_.GetCurSel();
++  if (index < 0 || colors_.empty()) return;
++  const auto color = colors_[index][item.CtlID - IDC_PANEL_COLOR];
++  const int pad = MulDiv(6, DialogDpi(m_hWnd), 96);
++  CRect r(item.rcItem);
++  HDC dc = item.hDC;
++  const int saved = ::SaveDC(dc);
++  ::FillRect(dc, r, ::GetSysColorBrush((item.itemState & ODS_SELECTED)
++                                           ? COLOR_3DFACE : COLOR_WINDOW));
++  ::FrameRect(dc, r, ::GetSysColorBrush(COLOR_3DSHADOW));
++  r.DeflateRect(pad, pad);
++  CRect chip(r);
++  chip.right = chip.left + chip.Height();
++  ::SetDCBrushColor(dc, color & 0xffffff);
++  ::FillRect(dc, chip, reinterpret_cast<HBRUSH>(::GetStockObject(DC_BRUSH)));
++  ::FrameRect(dc, chip, ::GetSysColorBrush(COLOR_3DSHADOW));
++  r.left = chip.right + pad;
++  wchar_t name[64] = {};
++  ::GetWindowTextW(item.hwndItem, name, 64);
++  ::SetTextColor(dc, ::GetSysColor(COLOR_WINDOWTEXT));
++  ::SetBkMode(dc, TRANSPARENT);
++  ::DrawTextW(dc, name, -1, r, DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
++  if (item.itemState & ODS_FOCUS) {
++    CRect focus(item.rcItem);
++    focus.DeflateRect(2, 2);
++    ::DrawFocusRect(dc, focus);
++  }
++  ::RestoreDC(dc, saved);
++}
++
++LRESULT UIStyleSettingsDialog::OnDrawItem(UINT, WPARAM, LPARAM param, BOOL& handled) {
++  auto& item = *reinterpret_cast<DRAWITEMSTRUCT*>(param);
++  if (item.CtlID == IDC_PREVIEW || item.CtlID == IDC_FONT_PREVIEW) {
++    const UINT dpi = DialogDpi(m_hWnd);
++    CRect box(item.rcItem);
++    ::FillRect(item.hDC, box, ::GetSysColorBrush(COLOR_WINDOW));
++    ::FrameRect(item.hDC, box, ::GetSysColorBrush(COLOR_3DLIGHT));
++    const int margin = MulDiv(8, dpi, 96);
++    box.DeflateRect(margin, margin);
++    auto& sample = samples_[item.CtlID == IDC_FONT_PREVIEW ? 1 : 0];
++    sample.RenderPreview(item.hDC, box, dpi);
++  } else if (item.CtlID >= IDC_PANEL_COLOR && item.CtlID <= IDC_NOTE_COLOR) {
++    DrawSwatch(item);
++  } else {
++    handled = FALSE;
++  }
++  return TRUE;
++}
++
++LRESULT UIStyleSettingsDialog::OnColor(WORD code, WORD id, HWND, BOOL&) {
++  const int index = schemes_.GetCurSel();
++  if (code != BN_CLICKED || index < 0) return 0;
++  auto& color = colors_[index][id - IDC_PANEL_COLOR];
++  CHOOSECOLORW chooser = {};
++  chooser.lStructSize = sizeof(chooser);
++  chooser.hwndOwner = m_hWnd;
++  chooser.rgbResult = color & 0xffffff;
++  chooser.lpCustColors = custom_;
++  chooser.Flags = CC_FULLOPEN | CC_RGBINIT;
++  if (::ChooseColorW(&chooser)) {
++    color = (color & 0xff000000) | chooser.rgbResult;
++    UpdatePreview();
++  }
    return 0;
  }
  
-+LRESULT UIStyleSettingsDialog::OnDestroy(UINT, WPARAM, LPARAM, BOOL&) {
-+  ClearPreview(theme_preview_, theme_image_);
-+  ClearPreview(font_preview_, font_image_);
+-LRESULT UIStyleSettingsDialog::OnOK(WORD, WORD code, HWND, BOOL&) {
+-  EndDialog(code);
++LRESULT UIStyleSettingsDialog::OnTheme(WORD, WORD, HWND, BOOL&) {
++  theme_changed_ = true;
++  UpdatePreview();
+   return 0;
+ }
+ 
+-LRESULT UIStyleSettingsDialog::OnColorSchemeSelChange(WORD, WORD, HWND, BOOL&) {
+-  int index = color_schemes_.GetCurSel();
+-  if (index >= 0 && index < (int)preset_.size()) {
+-    settings_->SelectColorScheme(preset_[index].color_scheme_id);
+-    Preview(index);
+-  }
++LRESULT UIStyleSettingsDialog::OnFont(WORD, WORD, HWND, BOOL&) {
++  UpdatePreview();
 +  return 0;
 +}
 +
-+void UIStyleSettingsDialog::ClearPreview(CStatic& preview, CImage& image) {
-+  const HBITMAP previous = preview.SetBitmap(NULL);
-+  if (previous && previous != static_cast<HBITMAP>(image))
-+    DeleteObject(previous);
-+  image.Destroy();
-+}
-+
-+void UIStyleSettingsDialog::LoadPreview(CStatic& preview, CImage& image,
-+                                      const std::string& file_path) {
-+  CImage next_image;
-+  // it is from ansi coding, not utf8
-+  if (!file_path.empty())
-+    next_image.Load(acptow(file_path).c_str());
-+  ClearPreview(preview, image);
-+  if (!next_image.IsNull()) {
-+    preview.SetBitmap(next_image);
-+    image.Attach(next_image.Detach());
-+  }
-+}
-+
- LRESULT UIStyleSettingsDialog::OnOK(WORD, WORD code, HWND, BOOL&) {
-+  int index = select_font_.GetCurSel();
-+  if (font_changed_ && index >= 0 && index < static_cast<int>(fonts_.size()) &&
-+      !settings_->SelectCandidateFont(fonts_[index])) {
-+    MSG_BY_IDS(IDS_STR_ERR_UNKNOWN, IDS_STR_WEASEL, MB_OK | MB_ICONEXCLAMATION);
-+    return 0;
-+  }
-   EndDialog(code);
-   return 0;
- }
-@@ -58,22 +117,33 @@ LRESULT UIStyleSettingsDialog::OnColorSchemeSelChange(WORD, WORD, HWND, BOOL&) {
-   int index = color_schemes_.GetCurSel();
-   if (index >= 0 && index < (int)preset_.size()) {
-     settings_->SelectColorScheme(preset_[index].color_scheme_id);
--    Preview(index);
-+    PreviewTheme(index);
-   }
++LRESULT UIStyleSettingsDialog::OnRevert(WORD, WORD, HWND, BOOL&) {
++  SelectInitialValues();
    return 0;
  }
  
@@ -1956,82 +2692,121 @@ index b00e82d..f1c4e5c 100644
 -  const std::string file_path(
 -      settings_->GetColorSchemePreview(preset_[index].color_scheme_id));
 -  if (file_path.empty())
-+LRESULT UIStyleSettingsDialog::OnCandidateFontSelChange(WORD, WORD, HWND, BOOL&) {
-+  if (loaded_) {
-+    font_changed_ = select_font_.GetCurSel() != initial_font_index_;
-+    PreviewFont();
-+  }
-+  return 0;
-+}
-+
-+void UIStyleSettingsDialog::PreviewTheme(int index) {
-+  if (index < 0 || index >= (int)preset_.size()) {
-+    ClearPreview(theme_preview_, theme_image_);
-     return;
+-    return;
 -  image_.Destroy();
 -  // it is from ansi coding, not utf8
 -  image_.Load(acptow(file_path).c_str());
 -  if (!image_.IsNull()) {
 -    preview_.SetBitmap(image_);
++bool UIStyleSettingsDialog::Save() {
++  if (!settings_->SaveFonts(SelectedFonts())) return false;
++  const int index = schemes_.GetCurSel();
++  if (theme_changed_ && index >= 0 &&
++      !settings_->SelectColorScheme(presets_[index].color_scheme_id))
++    return false;
++  for (size_t i = 0; i < colors_.size(); ++i) {
++    for (int j = 0; j < 4; ++j) {
++      if (colors_[i][j] != original_[i][j] &&
++          !settings_->SaveColor(presets_[i].color_scheme_id,
++                                kSwatches[j].key, colors_[i][j]))
++        return false;
++    }
    }
-+  LoadPreview(theme_preview_, theme_image_,
-+              settings_->GetColorSchemePreview(preset_[index].color_scheme_id));
++  return true;
 +}
 +
-+void UIStyleSettingsDialog::PreviewFont() {
-+  const int font_index = select_font_.GetCurSel();
-+  const std::string family =
-+      font_index >= 0 && font_index < static_cast<int>(fonts_.size())
-+          ? fonts_[font_index]
-+          : std::string();
-+  LoadPreview(font_preview_, font_image_, settings_->GetFontPreview(family));
++LRESULT UIStyleSettingsDialog::OnOK(WORD, WORD, HWND, BOOL&) {
++  if (!Save()) {
++    MSG_BY_IDS(IDS_STR_ERR_UNKNOWN, IDS_STR_WEASEL, MB_OK | MB_ICONEXCLAMATION);
++    return 0;
++  }
++  EndDialog(IDOK);
++  return 0;
++}
++
++LRESULT UIStyleSettingsDialog::OnCancel(WORD, WORD, HWND, BOOL&) {
++  EndDialog(IDCANCEL);
++  return 0;
++}
++
++LRESULT UIStyleSettingsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
++  EndDialog(IDCANCEL);
++  return 0;
  }
 diff --git a/WeaselDeployer/UIStyleSettingsDialog.h b/WeaselDeployer/UIStyleSettingsDialog.h
-index e81aad7..319872a 100644
+index e81aad77b5e2fdd662a7281e9bcf4a8677a0b9c8..e56c0cac6db4ad4f9c35030821f2228ef0e96013 100644
 --- a/WeaselDeployer/UIStyleSettingsDialog.h
 +++ b/WeaselDeployer/UIStyleSettingsDialog.h
-@@ -13,25 +13,38 @@ class UIStyleSettingsDialog : public CDialogImpl<UIStyleSettingsDialog> {
+@@ -6,32 +6,54 @@
+ class UIStyleSettingsDialog : public CDialogImpl<UIStyleSettingsDialog> {
+  public:
+   enum { IDD = IDD_STYLE_SETTING };
+-
+-  UIStyleSettingsDialog(UIStyleSettings* settings);
+-  ~UIStyleSettingsDialog();
++  explicit UIStyleSettingsDialog(UIStyleSettings* settings) : settings_(settings) {}
+ 
   protected:
    BEGIN_MSG_MAP(UIStyleSettingsDialog)
    MESSAGE_HANDLER(WM_INITDIALOG, OnInitDialog)
-+  MESSAGE_HANDLER(WM_DESTROY, OnDestroy)
++  MESSAGE_HANDLER(WM_DRAWITEM, OnDrawItem)
    MESSAGE_HANDLER(WM_CLOSE, OnClose)
    COMMAND_ID_HANDLER(IDOK, OnOK)
-   COMMAND_HANDLER(IDC_COLOR_SCHEME, LBN_SELCHANGE, OnColorSchemeSelChange)
-+  COMMAND_HANDLER(IDC_SELECT_FONT, CBN_SELCHANGE, OnCandidateFontSelChange)
+-  COMMAND_HANDLER(IDC_COLOR_SCHEME, LBN_SELCHANGE, OnColorSchemeSelChange)
++  COMMAND_ID_HANDLER(IDCANCEL, OnCancel)
++  COMMAND_ID_HANDLER(IDC_REVERT_STYLE, OnRevert)
++  COMMAND_HANDLER(IDC_COLOR_SCHEME, LBN_SELCHANGE, OnTheme)
++  COMMAND_HANDLER(IDC_SELECT_FONT, CBN_SELCHANGE, OnFont)
++  COMMAND_HANDLER(IDC_LABEL_FONT, CBN_SELCHANGE, OnFont)
++  COMMAND_HANDLER(IDC_COMMENT_FONT, CBN_SELCHANGE, OnFont)
++  COMMAND_HANDLER(IDC_FONT_SIZE, CBN_SELCHANGE, OnFont)
++  COMMAND_HANDLER(IDC_LABEL_SIZE, CBN_SELCHANGE, OnFont)
++  COMMAND_HANDLER(IDC_COMMENT_SIZE, CBN_SELCHANGE, OnFont)
++  COMMAND_RANGE_HANDLER(IDC_PANEL_COLOR, IDC_NOTE_COLOR, OnColor)
    END_MSG_MAP()
  
    LRESULT OnInitDialog(UINT, WPARAM, LPARAM, BOOL&);
-+  LRESULT OnDestroy(UINT, WPARAM, LPARAM, BOOL&);
++  LRESULT OnDrawItem(UINT, WPARAM, LPARAM, BOOL&);
    LRESULT OnClose(UINT, WPARAM, LPARAM, BOOL&);
-   LRESULT OnOK(WORD, WORD code, HWND, BOOL&);
-   LRESULT OnColorSchemeSelChange(WORD, WORD, HWND, BOOL&);
-+  LRESULT OnCandidateFontSelChange(WORD, WORD, HWND, BOOL&);
- 
-   void Populate();
+-  LRESULT OnOK(WORD, WORD code, HWND, BOOL&);
+-  LRESULT OnColorSchemeSelChange(WORD, WORD, HWND, BOOL&);
+-
+-  void Populate();
 -  void Preview(int index);
-+  void ClearPreview(CStatic& preview, CImage& image);
-+  void LoadPreview(CStatic& preview, CImage& image,
-+                   const std::string& file_path);
-+  void PreviewTheme(int index);
-+  void PreviewFont();
++  LRESULT OnOK(WORD, WORD, HWND, BOOL&);
++  LRESULT OnCancel(WORD, WORD, HWND, BOOL&);
++  LRESULT OnTheme(WORD, WORD, HWND, BOOL&);
++  LRESULT OnFont(WORD, WORD, HWND, BOOL&);
++  LRESULT OnColor(WORD, WORD, HWND, BOOL&);
++  LRESULT OnRevert(WORD, WORD, HWND, BOOL&);
++
++  void PopulateFonts();
++  void SelectInitialValues();
++  void UpdatePreview();
++  FontSelection SelectedFonts();
++  void DrawSwatch(const DRAWITEMSTRUCT& item);
++  bool Save();
  
    UIStyleSettings* settings_;
-   bool loaded_;
-+  bool font_changed_;
-+  int initial_font_index_;
-   std::vector<ColorSchemeInfo> preset_;
-+  std::vector<std::string> fonts_;
- 
-   CListBox color_schemes_;
+-  bool loaded_;
+-  std::vector<ColorSchemeInfo> preset_;
+-
+-  CListBox color_schemes_;
 -  CStatic preview_;
 -  CImage image_;
 -  CButton select_font_;
-+  CStatic theme_preview_;
-+  CStatic font_preview_;
-+  CImage theme_image_;
-+  CImage font_image_;
-+  CComboBox select_font_;
++  CListBox schemes_;
++  CComboBox faces_[3], sizes_[3];
++  FontSelection initial_;
++  std::vector<std::string> families_;
++  std::vector<ColorSchemeInfo> presets_;
++  using Palette = std::array<COLORREF, 4>;
++  std::vector<Palette> original_, colors_;
++  COLORREF custom_[16] = {};
++  weasel::UI samples_[2];
++  weasel::UIStyle base_;
++  int initial_theme_ = -1;
++  bool theme_changed_ = false;
  };
 diff --git a/WeaselDeployer/WeaselDeployer.cpp b/WeaselDeployer/WeaselDeployer.cpp
 index a578014..dc18c3b 100644
@@ -2087,68 +2862,222 @@ index a578014..dc18c3b 100644
      return 0;
    }
 diff --git a/WeaselDeployer/WeaselDeployer.rc b/WeaselDeployer/WeaselDeployer.rc
-index d8b9e1769bd38aeb087a695fae53d90e5eb6a02b..1f26cb158fce52ea539431f6dd3d0f3c07416a00 100644
+index d8b9e1769bd38aeb087a695fae53d90e5eb6a02b..2c5bceb42e4d0c5a9b6c4ec85759a111501a6d93 100644
 GIT binary patch
-delta 5508
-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
-MFHiJ#9g~Lr1)7)dDF6Tf
+literal 57118
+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
+AM*si-
 
-delta 1134
-zcmZqp#kA%q(}qdx?EEo*ie6_6PEO=hoV<g54I6~NIfG*tJCr?HP2diU8JDXtIck&C
-zW(UDpEHI__M5i&q*cB2YOq0*KUlM{EYv5CwH2vHRn~Z(klQ(#DP5vQm#caV~IGNEo
-zme-KMgu$Fahry7+n89LlqJQ>e8<#d|Lk2SjBcP}eP#h$OtR`MkUvOXdtmyFQV1GRZ
-z5L9B&nS4-QnH8kcY;s|Z@Z=RfcI*(HAim~gDIK}V*P0Z7j^de|;Cl?_&>M;-jIxFd
-zra-8};KSg=5X=w{#QqFH3?U2(3^fc2lNZW#Zw^rr;bk<K+-O({Bnx9CH#@}CF>YRE
-z?8e9g@!^XJMfFqSCiBI6O-_oJn0(1pYqG&?1@3T$RE9)`Vj!6_d7_!^WPt>|$y#Pn
-zXyVZ@*L*Nr#0U!4$qs^QlRpS)Y`$RI!3+vVsDjCQPUk2LH{C8!xLuh=M7V7(tg&R|
-z5HNryg(V(S;PGqY{R+<3@*^q;mjztoLJPtpFf%4|#0L-vw+`H4rpLJX!`yX@oG_PS
-zB;p+@hv130E(bjk0|Q%Vb3@T8P(WXp{HyE+Wg*NT42<m(VA@Gz$Y;o7D4ERIBs}?)
-zycAN}^k^#B+~+O;OhC0&?6RN~Zh|-U<+b?;paq=})8q*=AMhfjFJMXqrLcQ(9Fq-9
-zMF@nZ%H(~sThK!knZNnqoV!fO0+Sn;g9`>^vCT6V@baJt>|N8yh$0ZW&YcBZQasqH
-GzzhHm=wKKC
+delta 1481
+zcmbQYk9o~erVW$W+4*Ds6ur(CoSew1IC%&A8a4=ja|XvQb|`zYn!p_x^Hr0=W;MYr
+zEHGvFM5i&q*cB2YOp_lZ@k~yOJthP-*1)GUY5KVtHW~Z6C)>nziGA<poNz5T!Ji?0
+zPN-6LOPTM)q9&>TlOHTqVYXl}oZOgVIeEb>mdQGPV&diuIt)e(hCtGg!Gr<CGh{Gk
+zu$Y`LV>nqZ)oSvB2$snSa$1x7WHr2<7(5w57<?HV83Gs-7;1nx7zpDToEcmh{D3m9
+z3_(B@AbEEn8)T9h&}{7H2O8-M?(3cv9UdL*ug3s_N(?%aEmaixA#N~ZumtKfWiXzs
+zXdpcKjiec);pD4}bAdj;#0T@WMyYwy+3v~vk|#{Qqcdl6!7>&>Q=ldv1}Ctyf*Jf7
+zf+jcmiB7JQQ384<X7d3(5ne`v$%=)Qj0T%G?wHQFS<KFj5f<tR_5qXMl}Jo>vD2FT
+z&t8E$oFSDVk)aq!=1ev$vz<JrRB!S$hbT1hXjsHdDAQw{+~riVxy|DPGc1M#U~WC_
+zmo$9^Foq^u#q|kQfMaJ)XyV|F8{IBY++3MOeB9`7mWmaE1?FahxGC@?dm`Z#oV_jC
+zgpr7tGD^F~g%nfTOq1^wZ-PeriwQ;bClfVFCl{3JOg>Q}Lm<*Ra7WlZCiINS1BowQ
+zKm9bx36t|ULN?E<%7AB4t|sIxI$2FnXY;;}Rj|lDGWpmIA@&f43}A}Mo$S~vJ=t$*
+z0Y8)v6f0)1Vo;dOI8}D?1qqf(%UA|eUX%<5I<N$oqth7j8S;QE!tp+5aRxBP1sFGf
+zn^(my3MxZP@MgYU%Y6ipqLiDN7b$}Q0|u1E2*;+%WUjp}=rM}IcPz8se5z~_6N(_?
+j!L!Kx%})>V@}LNCo@-=85m<QModp=fQk(zXR$vAIV=ubz
 
 diff --git a/WeaselDeployer/WeaselDeployer.vcxproj b/WeaselDeployer/WeaselDeployer.vcxproj
-index 88fbaa2..02e9d40 100644
+index 88fbaa2fecc2c2db12ea51784657527cfc5d6651..0a0a80343b570fddc514598da7595cd36e6d67f0 100644
 --- a/WeaselDeployer/WeaselDeployer.vcxproj
 +++ b/WeaselDeployer/WeaselDeployer.vcxproj
-@@ -1,229 +1,231 @@
+@@ -1,229 +1,235 @@
 -﻿<?xml version="1.0" encoding="utf-8"?>
 -<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 -  <ItemGroup Label="ProjectConfigurations">
@@ -2597,6 +3526,10 @@ index 88fbaa2..02e9d40 100644
 +    <ResourceCompile Include="WeaselDeployer.rc" />
 +  </ItemGroup>
 +  <ItemGroup>
++    <ProjectReference Include="..\WeaselUI\WeaselUI.vcxproj">
++      <Project>{10B3B8BF-7294-4661-9A8A-2FFC920FA2F4}</Project>
++      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
++    </ProjectReference>
 +    <ProjectReference Include="..\WeaselIPC\WeaselIPC.vcxproj">
 +      <Project>{ce11a2df-8d20-4b07-a935-4b0d03f0303d}</Project>
 +      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
@@ -2610,10 +3543,10 @@ index 88fbaa2..02e9d40 100644
 +  </ImportGroup>
 +</Project>
 diff --git a/WeaselDeployer/resource.h b/WeaselDeployer/resource.h
-index 25bc31a..237e63e 100644
+index 25bc31ab5d44218ea0ade8aa9448d49826ba7d01..f90f775797f072cfcca98b864009f7b8e8c04a8a 100644
 --- a/WeaselDeployer/resource.h
 +++ b/WeaselDeployer/resource.h
-@@ -38,6 +38,20 @@
+@@ -38,6 +38,23 @@
  #define IDS_STR_DICT_SNAPSHOT           156
  #define IDS_STR_KCSS_DICT_SNAPSHOT      157
  #define IDS_STR_HELP                    158
@@ -2631,24 +3564,37 @@ index 25bc31a..237e63e 100644
 +#define IDS_FONT_DEFAULT                    170
 +#define IDS_DICT_NAME_TERRA                 171
 +#define IDS_DICT_DESC_TERRA                 172
++#define IDS_FONT_FOLLOW                     173
++#define IDS_FONT_AUTO                       174
++#define IDS_FONT_HIDDEN                     175
  #define IDC_SCHEMA_LIST                 1000
  #define IDC_SCHEMA_DESCRIPTION          1001
  #define IDC_GET_SCHEMATA                1002
-@@ -50,6 +64,8 @@
+@@ -50,6 +67,18 @@
  #define IDC_RESTORE                     1009
  #define IDC_EXPORT                      1010
  #define IDC_IMPORT                      1011
 +#define IDC_USER_DICT_DESCRIPTION       1012
 +#define IDC_FONT_PREVIEW                1013
++#define IDC_LABEL_FONT                  1014
++#define IDC_COMMENT_FONT                1015
++#define IDC_FONT_SIZE                   1016
++#define IDC_LABEL_SIZE                  1017
++#define IDC_COMMENT_SIZE                1018
++#define IDC_PANEL_COLOR                 1019
++#define IDC_TEXT_COLOR                  1020
++#define IDC_HIGHLIGHT_COLOR             1021
++#define IDC_NOTE_COLOR                  1022
++#define IDC_REVERT_STYLE                1023
  #define IDC_STATIC1                     -1
  
  // Next default values for new objects
-@@ -59,7 +75,7 @@
+@@ -59,7 +88,7 @@
  #define _APS_NO_MFC                     1
  #define _APS_NEXT_RESOURCE_VALUE        135
  #define _APS_NEXT_COMMAND_VALUE         32771
 -#define _APS_NEXT_CONTROL_VALUE         1012
-+#define _APS_NEXT_CONTROL_VALUE         1014
++#define _APS_NEXT_CONTROL_VALUE         1024
  #define _APS_NEXT_SYMED_VALUE           110
  #endif
  #endif
@@ -19415,13 +20361,14 @@ index fee38f6c3f939a75ceb931859e49058ba976eef6..f1b0d9cdf7971436cc9910083b75e54a
    }
    // calc roundings start
 diff --git a/WeaselUI/WeaselPanel.cpp b/WeaselUI/WeaselPanel.cpp
-index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5d9cd07ce 100644
+index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..799baedf434904973b16374bc5ff0c664d8da951 100644
 --- a/WeaselUI/WeaselPanel.cpp
 +++ b/WeaselUI/WeaselPanel.cpp
-@@ -24,16 +24,22 @@
+@@ -23,17 +23,24 @@
+   ((((color & 0xff000000) >> 25) & 0xff) << 24) | (color & 0x00ffffff)
  
  #pragma comment(lib, "Shcore.lib")
- 
+-
 -template <class t0, class t1, class t2>
 -inline void LoadIconNecessary(t0& a, t1& b, t2& c, int d) {
 -  if (a == b)
@@ -19432,6 +20379,8 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
 -  else
 -    c = (HICON)LoadImage(NULL, b.c_str(), IMAGE_ICON, STATUS_ICON_SIZE,
 -                         STATUS_ICON_SIZE, LR_LOADFROMFILE);
++#pragma comment(lib, "Msimg32.lib")
++
 +HICON WeaselPanel::StatusIcon::Get(const std::wstring& file, int resource,
 +                                  int pixels) {
 +  if (size == pixels && path == file && !handle.IsNull()) return handle;
@@ -19451,7 +20400,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
  }
  
  static inline void ReconfigRoundInfo(IsToRoundStruct& rd,
-@@ -56,57 +62,51 @@ WeaselPanel::WeaselPanel(weasel::UI& ui)
+@@ -56,57 +63,51 @@ WeaselPanel::WeaselPanel(weasel::UI& ui)
        m_status(ui.status()),
        m_style(ui.style()),
        m_ostyle(ui.ostyle()),
@@ -19539,7 +20488,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
  
    Layout* layout = NULL;
    if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT) {
-@@ -130,9 +130,29 @@ void WeaselPanel::_CreateLayout() {
+@@ -130,9 +131,29 @@ void WeaselPanel::_CreateLayout() {
  
  // 更新界面
  void WeaselPanel::Refresh() {
@@ -19570,7 +20519,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
    // check if to hide candidates window
    // show tips status, two kind of situation: 1) only aux strings, don't care
    // icon status; 2)only icon(ascii mode switching)
-@@ -155,82 +175,125 @@ void WeaselPanel::Refresh() {
+@@ -155,82 +176,125 @@ void WeaselPanel::Refresh() {
    // only RedrawWindow if no need to hide candidates window, or
    // inline_no_candidates
    if (!hide_candidates || inline_no_candidates) {
@@ -19759,7 +20708,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
  }
  
  LRESULT WeaselPanel::OnMouseActivate(UINT uMsg,
-@@ -258,7 +321,7 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
+@@ -258,7 +322,7 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
                                       WPARAM wParam,
                                       LPARAM lParam,
                                       BOOL& bHandled) {
@@ -19768,7 +20717,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
      bHandled = true;
      return 0;
    }
-@@ -268,19 +331,19 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
+@@ -268,19 +332,19 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
  
    ::KillTimer(m_hWnd, AUTOREV_TIMER);
    bar_scale_ = 1.0;
@@ -19792,7 +20741,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
          if (!m_status.composing)
            DestroyWindow();
        }
-@@ -296,7 +359,7 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -296,7 +360,7 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
                                         WPARAM wParam,
                                         LPARAM lParam,
                                         BOOL& bHandled) {
@@ -19801,7 +20750,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
      bHandled = true;
      return 0;
    }
-@@ -306,13 +369,13 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -306,13 +370,13 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
  
    // capture
    if (m_style.click_to_capture) {
@@ -19818,7 +20767,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
        _CaptureRect(recth);
      else {
        // if shadow_color transparent, decrease the capture rectangle size
-@@ -388,14 +451,15 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -388,14 +452,15 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
        if (rect.PtInRect(point)) {
          bar_scale_ = 0.8f;
          // modify highlighted
@@ -19837,7 +20786,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
          bHandled = true;
          return 0;
        }
-@@ -405,72 +469,60 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -405,72 +470,60 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
    return 0;
  }
  
@@ -19869,10 +20818,6 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
 -  if (m_style.hover_type == UIStyle::NONE)
 +  bHandled = TRUE;
 +  if (!m_layout || hide_candidates || m_style.hover_type == UIStyle::NONE)
-+    return 0;
-+  POINT point{};
-+  if (!::GetCursorPos(&point) || !m_cursor.Moved(point) ||
-+      !::ScreenToClient(m_hWnd, &point))
      return 0;
 -  if (m_mouse_entry == false) {
 -    TRACKMOUSEEVENT tme;
@@ -19881,6 +20826,10 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
 -    tme.dwHoverTime = 20;  // unit: ms
 -    tme.hwndTrack = m_hWnd;
 -    TrackMouseEvent(&tme);
++  POINT point{};
++  if (!::GetCursorPos(&point) || !m_cursor.Moved(point) ||
++      !::ScreenToClient(m_hWnd, &point))
++    return 0;
 +  if (!m_mouse_entry) {
 +    TRACKMOUSEEVENT tme = {sizeof(TRACKMOUSEEVENT), TME_LEAVE, m_hWnd, 0};
 +    m_mouse_entry = ::TrackMouseEvent(&tme) != FALSE;
@@ -19947,7 +20896,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
    return 0;
  }
  
-@@ -582,18 +634,22 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -582,18 +635,22 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
                                 const CRect& rc) {
    bool drawn = false;
    std::wstring const& t = text.str;
@@ -19978,7 +20927,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
  
        int x = rc.left;
        int y = rc.top;
-@@ -606,8 +662,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -606,8 +663,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
            rc_before = CRect(rc.left, y, rc.right, y + beforeSz.cy);
          else
            rc_before = CRect(x, rc.top, rc.left + beforeSz.cx, rc.bottom);
@@ -19989,7 +20938,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
          if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT)
            y += beforeSz.cy + DPI_SCALE(m_style.hilite_spacing);
          else
-@@ -623,8 +679,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -623,8 +680,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
            rc_hi = CRect(rc.left, y, rc.right, y + hilitedSz.cy);
          else
            rc_hi = CRect(x, rc.top, x + hilitedSz.cx, rc.bottom);
@@ -20000,7 +20949,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
          if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT)
            y += rc_hi.Height() + DPI_SCALE(m_style.hilite_spacing);
          else
-@@ -638,15 +694,15 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -638,15 +695,15 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
            rc_after = CRect(rc.left, y, rc.right, y + afterSz.cy);
          else
            rc_after = CRect(x, rc.top, x + afterSz.cx, rc.bottom);
@@ -20020,7 +20969,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
          COLORNOTTRANSPARENT(m_style.prevpage_color) &&
          COLORNOTTRANSPARENT(m_style.nextpage_color)) {
        const std::wstring pre = L"<";
-@@ -654,18 +710,18 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -654,18 +711,18 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
        CRect prc = m_layout->GetPrepageRect();
        // clickable color / disabled color
        int color =
@@ -20043,7 +20992,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
      }
      drawn = true;
    }
-@@ -681,11 +737,12 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
+@@ -681,11 +738,12 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
    IDWriteTextFormat1* txtFormat = pDWR->pPreeditTextFormat.Get();
  
    if (!t.empty()) {
@@ -20059,7 +21008,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
  
        int x = rc.left;
        int y = rc.top;
-@@ -702,16 +759,16 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
+@@ -702,16 +760,16 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
            rc_hi = CRect(rc.left, y, rc.right, y + hilitedSz.cy);
          else
            rc_hi = CRect(x, rc.top, x + hilitedSz.cx, rc.bottom);
@@ -20082,7 +21031,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
          }
  
          rc_hi.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
-@@ -736,15 +793,9 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -736,15 +794,9 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
    const std::vector<Text>& candidates(m_ctx.cinfo.candies);
    const std::vector<Text>& comments(m_ctx.cinfo.comments);
    const std::vector<Text>& labels(m_ctx.cinfo.labels);
@@ -20101,7 +21050,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
    BackType bkType = BackType::CAND;
  
    CRect rect;
-@@ -753,7 +804,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -753,7 +805,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      // if candidate_shadow_color not transparent, draw candidate shadow first
      if (COLORNOTTRANSPARENT(m_style.candidate_shadow_color)) {
        for (auto i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
@@ -20110,7 +21059,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
            continue;  // draw non hilited candidates only
          rect = m_layout->GetCandidateRect((int)i);
          IsToRoundStruct rd = m_layout->GetRoundInfo(i);
-@@ -772,7 +823,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -772,7 +824,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      if ((COLORNOTTRANSPARENT(m_style.candidate_back_color) ||
           COLORNOTTRANSPARENT(m_style.candidate_border_color))) {
        for (auto i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
@@ -20119,7 +21068,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
            continue;
          rect = m_layout->GetCandidateRect((int)i);
          IsToRoundStruct rd = m_layout->GetRoundInfo(i);
-@@ -808,10 +859,10 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -808,10 +860,10 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      {
        rect = m_layout->GetHighlightRect();
        bool markSt = bar_scale_ == 1.0 || (!m_style.mark_text.empty());
@@ -20133,7 +21082,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
        }
        rect.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
                         DPI_SCALE(m_style.hilite_padding_y));
-@@ -859,7 +910,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -859,7 +911,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      // begin draw candidate texts
      int label_text_color, candidate_text_color, comment_text_color;
      for (auto i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
@@ -20142,7 +21091,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
          label_text_color = m_style.hilited_label_text_color;
          candidate_text_color = m_style.hilited_candidate_text_color;
          comment_text_color = m_style.hilited_comment_text_color;
-@@ -875,25 +926,25 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -875,25 +927,25 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
          rect = m_layout->GetCandidateLabelRect((int)i);
          if (m_istorepos)
            rect.OffsetRect(0, m_offsetys[i]);
@@ -20174,7 +21123,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
                   commenttxtFormat.Get());
        }
        drawn = true;
-@@ -904,7 +955,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -904,7 +956,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
            COLORNOTTRANSPARENT(m_style.hilited_mark_color)) {
          CRect rc = m_layout->GetHighlightRect();
          if (m_istorepos)
@@ -20183,7 +21132,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
          rc.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
                         DPI_SCALE(m_style.hilite_padding_y));
          int vgap = m_layout->mark_height
-@@ -925,7 +976,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -925,7 +977,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
                         rc.left + DPI_SCALE(m_style.hilite_padding_x) +
                             m_layout->mark_width,
                         rc.bottom - vgap);
@@ -20192,14 +21141,14 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
                   m_style.hilited_mark_color, pDWR->pTextFormat.Get());
        }
      }
-@@ -935,53 +986,37 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -933,55 +985,58 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+   return drawn;
+ }
  
- // draw client area
- void WeaselPanel::DoPaint(CDCHandle dc) {
+-// draw client area
+-void WeaselPanel::DoPaint(CDCHandle dc) {
 -  // turn off WS_EX_TRANSPARENT, for better resp performance
-+  if (!dc || !m_layout || !pDWR || !GetClientRect(&rcw) || rcw.IsRectEmpty())
-+    return;
-   ModifyStyleEx(WS_EX_TRANSPARENT, WS_EX_LAYERED);
+-  ModifyStyleEx(WS_EX_TRANSPARENT, WS_EX_LAYERED);
 -  GetClientRect(&rcw);
 -  // prepare memDC
 -  CDCHandle hdc = ::GetDC(m_hWnd);
@@ -20207,6 +21156,30 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
 -  HBITMAP memBitmap = ::CreateCompatibleBitmap(hdc, rcw.Width(), rcw.Height());
 -  ::SelectObject(memDC, memBitmap);
 -  ReleaseDC(hdc);
++void WeaselPanel::RenderPreview(HDC dc, const RECT& bounds, UINT target_dpi) {
++  m_candidateCount = panel::VisibleCount(m_ctx.cinfo.candies.size());
++  m_highlighted = panel::Highlight(m_ctx.cinfo.highlighted, m_candidateCount);
++  m_pending_dpi = target_dpi;
++  if (!_InitFontRes()) return;
++  _CreateLayout();
++  if (!m_layout) return;
++  try {
++    m_layout->DoLayout(dc, pDWR);
++  } catch (const ComException&) {
++    return;
++  }
++  const CSize size = m_layout->GetContentSize();
++  rcw.SetRect(0, 0, size.cx, size.cy);
++  DoPaint(dc, &bounds);
++}
++
++// The settings samples use the same layout, colors, effects and glyphs as
++// the popup. Only the final destination differs.
++void WeaselPanel::DoPaint(CDCHandle dc, const RECT* preview) {
++  if (!dc || !m_layout || !pDWR || (!preview && !GetClientRect(&rcw)) ||
++      rcw.IsRectEmpty())
++    return;
++  if (!preview) ModifyStyleEx(WS_EX_TRANSPARENT, WS_EX_LAYERED);
 +  PanelBitmap frame(dc, rcw.Width(), rcw.Height());
 +  if (!frame.GetDC()) return;
 +  CDCHandle memDC = frame.GetDC();
@@ -20269,7 +21242,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
      }
      // background and candidates back, hilite back drawing start
      if ((!m_ctx.empty() && !m_style.inline_preedit) ||
-@@ -1005,39 +1040,37 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
+@@ -1005,39 +1060,37 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
        drawn |= _DrawCandidates(memDC, true);
      // background and candidates back, hilite back drawing end
  
@@ -20336,7 +21309,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
        CRect iconRect(m_layout->GetStatusIconRect());
        if (m_istorepos && !m_ctx.aux.str.empty())
          iconRect.OffsetRect(0, m_offsety_aux);
-@@ -1045,31 +1078,41 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
+@@ -1045,31 +1098,54 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
                 !m_ctx.preedit.str.empty())
          iconRect.OffsetRect(0, m_offsety_preedit);
  
@@ -20365,11 +21338,26 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
 +        drawn = true;
      }
      /* Nothing drawn, hide candidate window */
-     if (!drawn)
+-    if (!drawn)
++    if (!drawn && !preview)
        ShowWindow(SW_HIDE);
    }
+-  _LayerUpdate(rcw, memDC);
 +  m_paint_retry = false;
-   _LayerUpdate(rcw, memDC);
++  if (!preview) {
++    _LayerUpdate(rcw, memDC);
++    return;
++  }
++  CRect box(*preview);
++  if (box.IsRectEmpty()) return;
++  const double scale = (std::min)({1.0, double(box.Width()) / rcw.Width(),
++                                  double(box.Height()) / rcw.Height()});
++  const int w = static_cast<int>(rcw.Width() * scale);
++  const int h = static_cast<int>(rcw.Height() * scale);
++  BLENDFUNCTION blend = {AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
++  ::AlphaBlend(dc, box.left + (box.Width() - w) / 2,
++               box.top + (box.Height() - h) / 2, w, h, memDC, 0, 0,
++               rcw.Width(), rcw.Height(), blend);
 +}
  
 -  // clean objs
@@ -20377,7 +21365,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
 -  ::DeleteObject(memBitmap);
 +void WeaselPanel::_RetryPaint() {
 +  // Discard this frame. A persistent failure must not recurse or spin.
-+  if (m_paint_retry) return;
++  if (!m_hWnd || m_paint_retry) return;
 +  m_paint_retry = true;
 +  if (_InitFontRes(true)) InvalidateRect(NULL, FALSE);
  }
@@ -20390,7 +21378,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
    DoPaint(hdc);
    ReleaseDC(hdc);
  }
-@@ -1085,7 +1128,7 @@ void WeaselPanel::_LayerUpdate(const CRect& rc, CDCHandle dc) {
+@@ -1085,7 +1161,7 @@ void WeaselPanel::_LayerUpdate(const CRect& rc, CDCHandle dc) {
    BLENDFUNCTION bf = {AC_SRC_OVER, 0, 0XFF, AC_SRC_ALPHA};
    UpdateLayeredWindow(m_hWnd, ScreenDC, &WindowPosAtScreen, &sz, dc,
                        &PointOriginal, RGB(0, 0, 0), &bf, ULW_ALPHA);
@@ -20399,7 +21387,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
  }
  
  LRESULT WeaselPanel::OnCreate(UINT uMsg,
-@@ -1094,6 +1137,12 @@ LRESULT WeaselPanel::OnCreate(UINT uMsg,
+@@ -1094,6 +1170,12 @@ LRESULT WeaselPanel::OnCreate(UINT uMsg,
                                BOOL& bHandled) {
    m_mouse_entry = false;
    m_hoverIndex = -1;
@@ -20412,7 +21400,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
    Refresh();
    return TRUE;
  }
-@@ -1104,129 +1153,138 @@ LRESULT WeaselPanel::OnDestroy(UINT uMsg,
+@@ -1104,129 +1186,138 @@ LRESULT WeaselPanel::OnDestroy(UINT uMsg,
                                 BOOL& bHandled) {
    m_hoverIndex = -1;
    m_sticky = false;
@@ -20652,7 +21640,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
    if (pTextFormat == NULL)
      return;
    float r = (float)(GetRValue(inColor)) / 255.0f;
-@@ -1239,8 +1297,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1239,8 +1330,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
    } else
      pDWR->SetBrushColor(D2D1::ColorF(r, g, b, alpha));
  
@@ -20672,7 +21660,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
    if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT) {
      DWRITE_FLOW_DIRECTION flow = m_style.vertical_text_left_to_right
                                       ? DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT
-@@ -1261,6 +1328,22 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1261,6 +1361,22 @@ void WeaselPanel::_TextOut(const CRect& rc,
      offsety += omt.top;
  
    if (pDWR->pTextLayout != NULL) {
@@ -20696,7 +21684,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..ee95b2337108675ab1ef4c3d0e815dc5
  #if 0
      D2D1_RECT_F rectf =  D2D1::RectF(offsetx, offsety, offsetx + rc.Width(), offsety + rc.Height());
 diff --git a/WeaselUI/WeaselPanel.h b/WeaselUI/WeaselPanel.h
-index 478e79863ae4f1752a53b54715841b106f0ecf61..0f82b0f4e5a32aaf1705d0bb214f8820f1368981 100644
+index 478e79863ae4f1752a53b54715841b106f0ecf61..8d36f8d7db27fd9b5a114208a4fb99b2795fd5db 100644
 --- a/WeaselUI/WeaselPanel.h
 +++ b/WeaselUI/WeaselPanel.h
 @@ -29,18 +29,21 @@ class WeaselPanel
@@ -20721,7 +21709,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..0f82b0f4e5a32aaf1705d0bb214f8820
    LRESULT OnMouseActivate(UINT uMsg,
                            WPARAM wParam,
                            LPARAM lParam,
-@@ -59,6 +62,9 @@ class WeaselPanel
+@@ -59,31 +62,32 @@ class WeaselPanel
  
    WeaselPanel(weasel::UI& ui);
    ~WeaselPanel();
@@ -20731,7 +21719,9 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..0f82b0f4e5a32aaf1705d0bb214f8820
  
    void MoveTo(RECT const& rc);
    void Refresh();
-@@ -66,24 +72,21 @@ class WeaselPanel
+-  void DoPaint(CDCHandle dc);
++  void DoPaint(CDCHandle dc, const RECT* preview = nullptr);
++  void RenderPreview(HDC dc, const RECT& bounds, UINT target_dpi);
    bool GetIsReposition() { return m_istorepos; }
    void RedrawWindow();
  
@@ -20762,7 +21752,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..0f82b0f4e5a32aaf1705d0bb214f8820
    bool _DrawPreedit(const Text& text, CDCHandle dc, const CRect& rc);
    bool _DrawPreeditBack(const Text& text, CDCHandle dc, const CRect& rc);
    bool _DrawCandidates(CDCHandle& dc, bool back = false);
-@@ -99,7 +102,9 @@ class WeaselPanel
+@@ -99,7 +103,9 @@ class WeaselPanel
                  const std::wstring& psz,
                  const size_t& cch,
                  const int& inColor,
@@ -20773,7 +21763,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..0f82b0f4e5a32aaf1705d0bb214f8820
  
    void _LayerUpdate(const CRect& rc, CDCHandle dc);
  
-@@ -107,25 +112,30 @@ class WeaselPanel
+@@ -107,25 +113,30 @@ class WeaselPanel
    weasel::Context& m_ctx;
    weasel::Context& m_octx;
    weasel::Status& m_status;
@@ -20819,7 +21809,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..0f82b0f4e5a32aaf1705d0bb214f8820
    // for gdiplus drawings
    Gdiplus::GdiplusStartupInput _m_gdiplusStartupInput;
    ULONG_PTR _m_gdiplusToken;
-@@ -133,7 +143,8 @@ class WeaselPanel
+@@ -133,7 +144,8 @@ class WeaselPanel
    UINT dpi;
  
    CRect rcw;
@@ -20829,7 +21819,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..0f82b0f4e5a32aaf1705d0bb214f8820
  
    bool hide_candidates;
    bool m_sticky;
-@@ -141,9 +152,9 @@ class WeaselPanel
+@@ -141,9 +153,9 @@ class WeaselPanel
    PDWR pDWR;
    std::function<void(size_t* const, size_t* const, bool* const, bool* const)>&
        _UICallback;
@@ -20841,7 +21831,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..0f82b0f4e5a32aaf1705d0bb214f8820
 -  bool m_redraw_by_monitor_change = false;
  };
 diff --git a/WeaselUI/WeaselUI.cpp b/WeaselUI/WeaselUI.cpp
-index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..7f52ffd639855aed0332be345f2891330c435a17 100644
+index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..9b0972491ab7a8915b8d8be684e2a8c8a3ad98a4 100644
 --- a/WeaselUI/WeaselUI.cpp
 +++ b/WeaselUI/WeaselUI.cpp
 @@ -8,102 +8,112 @@ class weasel::UIImpl {
@@ -20992,7 +21982,7 @@ index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..7f52ffd639855aed0332be345f289133
      // destroy panel
      if (pimpl_->panel.IsWindow()) {
        pimpl_->panel.DestroyWindow();
-@@ -149,6 +159,10 @@ bool UI::IsShown() const {
+@@ -149,12 +159,21 @@ bool UI::IsShown() const {
    return pimpl_ && pimpl_->IsShown();
  }
  
@@ -21003,7 +21993,18 @@ index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..7f52ffd639855aed0332be345f289133
  void UI::Refresh() {
    if (pimpl_) {
      pimpl_->Refresh();
-@@ -162,10 +176,14 @@ void UI::UpdateInputPosition(RECT const& rc) {
+   }
+ }
+ 
++void UI::RenderPreview(HDC dc, const RECT& bounds, UINT dpi) {
++  if (!pimpl_) pimpl_ = new UIImpl(*this);
++  pimpl_->panel.RenderPreview(dc, bounds, dpi);
++}
++
+ void UI::UpdateInputPosition(RECT const& rc) {
+   if (pimpl_ && pimpl_->panel.IsWindow()) {
+     pimpl_->panel.MoveTo(rc);
+@@ -162,10 +181,14 @@ void UI::UpdateInputPosition(RECT const& rc) {
  }
  
  void UI::Update(const Context& ctx, const Status& status) {
@@ -22523,7 +23524,7 @@ index bebc73a087ac2bf917b20751ed8a48a1e2fa6c45..dac6062e968309c6ff7cad4cbcec27ba
 +};
 +};  // namespace weasel
 diff --git a/include/RimeWithWeasel.h b/include/RimeWithWeasel.h
-index 6fb0a4cab82cba3943a0c2ea6c2bc54caa1938a9..9dc401ae61a11d66253ced7bdc5c0b8dcd6cd395 100644
+index 6fb0a4cab82cba3943a0c2ea6c2bc54caa1938a9..4ae850747aca735fa05b451458a7bc64d357682d 100644
 --- a/include/RimeWithWeasel.h
 +++ b/include/RimeWithWeasel.h
 @@ -3,6 +3,9 @@
@@ -22607,7 +23608,15 @@ index 6fb0a4cab82cba3943a0c2ea6c2bc54caa1938a9..9dc401ae61a11d66253ced7bdc5c0b8d
    void _UpdateShowNotifications(RimeConfig* config, bool initialize = false);
  
    bool _IsSessionTSF(RimeSessionId session_id);
-@@ -110,10 +138,10 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
+@@ -102,6 +130,7 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
+   std::string m_last_schema_id;
+   std::string m_last_app_name;
+   weasel::UIStyle m_base_style;
++  bool m_custom_comment_size = false;
+   std::map<std::string, bool> m_show_notifications;
+   std::map<std::string, bool> m_show_notifications_base;
+   std::function<void()> _UpdateUICallback;
+@@ -110,10 +139,10 @@ class RimeWithWeaselHandler : public weasel::RequestHandler {
                         uintptr_t session_id,
                         const char* message_type,
                         const char* message_value);
@@ -23067,7 +24076,7 @@ index 09f22f91cc066f24a0a9a7648d1dc2e999f28e17..1f013efd76b890b2e023b8dc9700b817
    int candidate_shadow_color;
    int candidate_border_color;
 diff --git a/include/WeaselUI.h b/include/WeaselUI.h
-index da17956..652bdf1 100644
+index da17956a275d73a1c67d3a6e070403b007376b94..418327d142ee154630bb11f058e1bc872f0dc82f 100755
 --- a/include/WeaselUI.h
 +++ b/include/WeaselUI.h
 @@ -1,4 +1,4 @@
@@ -23076,7 +24085,7 @@ index da17956..652bdf1 100644
  
  #include <WeaselIPCData.h>
  #include <vector>
-@@ -49,6 +49,7 @@ class UI {
+@@ -49,10 +49,14 @@ class UI {
    void ShowWithTimeout(size_t millisec);
    bool IsCountingDown() const;
    bool IsShown() const;
@@ -23084,7 +24093,14 @@ index da17956..652bdf1 100644
  
    // 重绘界面
    void Refresh();
-@@ -78,6 +79,13 @@ class UI {
+ 
++  // Draw into a settings control without creating a candidate window.
++  void RenderPreview(HDC dc, const RECT& bounds, UINT dpi);
++
+   // 置输入焦点位置（光标跟随时移动候选窗）但不重绘
+   void UpdateInputPosition(RECT const& rc);
+ 
+@@ -78,6 +82,13 @@ class UI {
      _UICallback = func;
    }
  
@@ -23098,7 +24114,7 @@ index da17956..652bdf1 100644
   private:
    UIImpl* pimpl_;
    PDWR pDWR;
-@@ -85,10 +93,13 @@ class UI {
+@@ -85,10 +96,13 @@ class UI {
    Context ctx_;
    Context octx_;
    Status status_;
@@ -23112,7 +24128,7 @@ index da17956..652bdf1 100644
  };
  
  class DirectWriteResources {
-@@ -115,6 +126,19 @@ class DirectWriteResources {
+@@ -115,6 +129,19 @@ class DirectWriteResources {
          reinterpret_cast<IDWriteTextLayout**>(
              pTextLayout.ReleaseAndGetAddressOf()));
    }
@@ -23132,7 +24148,7 @@ index da17956..652bdf1 100644
    void DrawRect(D2D1_RECT_F* const rect,
                  const float& strokeWidth = 1.0f,
                  ID2D1StrokeStyle* const sstyle = (ID2D1StrokeStyle*)0) {
-@@ -149,6 +173,7 @@ class DirectWriteResources {
+@@ -149,6 +176,7 @@ class DirectWriteResources {
    ComPtr<IDWriteFactory2> pDWFactory;
    ComPtr<ID2D1DCRenderTarget> pRenderTarget;
    ComPtr<IDWriteTextFormat1> pPreeditTextFormat;
@@ -26043,3 +27059,469 @@ index 0000000000000000000000000000000000000000..80c400635842a6521bef22cc46195389
 +}
 +}  // namespace panel
 +}  // namespace weasel
+diff --git a/include/StellaeStyle.h b/include/StellaeStyle.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..a42a9d844c4afe35e70b4c77d46c8e4b43df6c37
+--- /dev/null
++++ b/include/StellaeStyle.h
+@@ -0,0 +1,460 @@
++﻿#pragma once
++
++#include <WeaselUI.h>
++#include <rime_api.h>
++#include <algorithm>
++#include <map>
++#include <regex>
++
++namespace weasel::style_settings {
++
++#define ARGB2ABGR(value)                                 \
++  ((value & 0xff000000) | ((value & 0x000000ff) << 16) | \
++   (value & 0x0000ff00) | ((value & 0x00ff0000) >> 16))
++#define RGBA2ABGR(value)                                   \
++  (((value & 0xff) << 24) | ((value & 0xff000000) >> 24) | \
++   ((value & 0x00ff0000) >> 8) | ((value & 0x0000ff00) << 8))
++typedef enum { COLOR_ABGR = 0, COLOR_ARGB, COLOR_RGBA } ColorFormat;
++
++#ifdef USE_SHARP_COLOR_CODE
++#define HEX_REGEX std::regex("^(0x|#)[0-9a-f]+$", std::regex::icase)
++#define TRIMHEAD_REGEX std::regex("0x|#", std::regex::icase)
++#else
++#define HEX_REGEX std::regex("^0x[0-9a-f]+$", std::regex::icase)
++#define TRIMHEAD_REGEX std::regex("0x", std::regex::icase)
++#endif
++
++// The shipped profile imports the size from appearance.yaml. Only an
++// explicit local choice should override the Chinese/English mode defaults.
++inline bool HasCustomCommentSize() {
++  RimeApi* api = rime_get_api();
++  RimeConfig user = {};
++  if (!api->user_config_open("stellae.custom", &user)) return false;
++  RimeConfigIterator patch = {};
++  int value = 0;
++  bool found = api->config_get_int(&user, "patch/style/comment_font_point", &value);
++  if (!found && api->config_begin_map(&patch, &user, "patch")) {
++    while (api->config_next(&patch)) {
++      if (std::string(patch.key) == "style/comment_font_point") {
++        found = true;
++        break;
++      }
++    }
++    api->config_end(&patch);
++  }
++  api->config_close(&user);
++  return found;
++}
++
++static inline COLORREF blend_colors(COLORREF fcolor, COLORREF bcolor) {
++  // 提取各通道的值
++  BYTE fA = (fcolor >> 24) & 0xFF;  // 获取前景的 alpha 通道
++  BYTE fB = (fcolor >> 16) & 0xFF;  // 获取前景的 blue 通道
++  BYTE fG = (fcolor >> 8) & 0xFF;   // 获取前景的 green 通道
++  BYTE fR = fcolor & 0xFF;          // 获取前景的 red 通道
++  BYTE bA = (bcolor >> 24) & 0xFF;  // 获取背景的 alpha 通道
++  BYTE bB = (bcolor >> 16) & 0xFF;  // 获取背景的 blue 通道
++  BYTE bG = (bcolor >> 8) & 0xFF;   // 获取背景的 green 通道
++  BYTE bR = bcolor & 0xFF;          // 获取背景的 red 通道
++  // 将 alpha 通道转换为 [0, 1] 的浮动值
++  float fAlpha = fA / 255.0f;
++  float bAlpha = bA / 255.0f;
++  // 计算每个通道的加权平均值
++  float retAlpha = fAlpha + (1 - fAlpha) * bAlpha;
++  if (retAlpha == 0) return 0;
++  // 混合红、绿、蓝通道
++  BYTE retR = (BYTE)((fR * fAlpha + bR * bAlpha * (1 - fAlpha)) / retAlpha);
++  BYTE retG = (BYTE)((fG * fAlpha + bG * bAlpha * (1 - fAlpha)) / retAlpha);
++  BYTE retB = (BYTE)((fB * fAlpha + bB * bAlpha * (1 - fAlpha)) / retAlpha);
++  // 返回合成后的颜色
++  return (BYTE)(retAlpha * 255) << 24 | retB << 16 | retG << 8 | retR;
++}
++// parse color value, with fallback value
++static Bool _RimeGetColor(RimeConfig* config,
++                          const std::string key,
++                          int& value,
++                          const ColorFormat& fmt,
++                          const unsigned int& fallback) {
++  RimeApi* rime_api = rime_get_api();
++  char color[256] = {0};
++  if (!rime_api->config_get_string(config, key.c_str(), color, 256)) {
++    value = fallback;
++    return False;
++  }
++  const auto color_str = std::string(color);
++  const auto make_opaque = [&](int& value) {
++    value = (fmt != COLOR_RGBA) ? (value | 0xff000000)
++                                : ((value << 8) | 0x000000ff);
++  };
++  const auto ConvertColorToAbgr = [](int color, ColorFormat fmt = COLOR_ABGR) {
++    if (fmt == COLOR_ABGR)
++      return color & 0xffffffff;
++    else if (fmt == COLOR_ARGB)
++      return ARGB2ABGR(color) & 0xffffffff;
++    else
++      return RGBA2ABGR(color) & 0xffffffff;
++  };
++  if (std::regex_match(color_str, HEX_REGEX)) {
++    auto tmp = std::regex_replace(color_str, TRIMHEAD_REGEX, "").substr(0, 8);
++    switch (tmp.length()) {
++      case 6:  // color code without alpha, xxyyzz add alpha ff
++        value = std::stoul(tmp, 0, 16);
++        make_opaque(value);
++        break;
++      case 3:  // color hex code xyz => xxyyzz and alpha ff
++        tmp = std::string(2, tmp[0]) + std::string(2, tmp[1]) +
++              std::string(2, tmp[2]);
++        value = std::stoul(tmp, 0, 16);
++        make_opaque(value);
++        break;
++      case 4:  // color hex code vxyz => vvxxyyzz
++        tmp = std::string(2, tmp[0]) + std::string(2, tmp[1]) +
++              std::string(2, tmp[2]) + std::string(2, tmp[3]);
++        value = std::stoul(tmp, 0, 16);
++        break;
++      case 7:
++      case 8:  // color code with alpha
++        value = std::stoul(tmp, 0, 16);
++        break;
++      default:  // invalid length
++        value = fallback;
++        return False;
++    }
++  } else {
++    int tmp = 0;
++    if (!rime_api->config_get_int(config, key.c_str(), &tmp)) {
++      value = fallback;
++      return False;
++    } else
++      value = tmp;
++    make_opaque(value);
++  }
++  value = ConvertColorToAbgr(value, fmt);
++  return True;
++}
++// parset bool type configuration to T type value trueValue / falseValue
++template <typename T>
++void _RimeGetBool(RimeConfig* config,
++                  const char* key,
++                  bool cond,
++                  T& value,
++                  const T& trueValue = true,
++                  const T& falseValue = false) {
++  RimeApi* rime_api = rime_get_api();
++  Bool tempb = False;
++  if (rime_api->config_get_bool(config, key, &tempb) || cond)
++    value = (!!tempb) ? trueValue : falseValue;
++}
++//	parse string option to T type value, with fallback
++template <typename T>
++void _RimeParseStringOptWithFallback(RimeConfig* config,
++                                     const std::string& key,
++                                     T& value,
++                                     const std::map<std::string, T>& amap,
++                                     const T& fallback) {
++  RimeApi* rime_api = rime_get_api();
++  char str_buff[256] = {0};
++  if (rime_api->config_get_string(config, key.c_str(), str_buff, 255)) {
++    auto it = amap.find(std::string(str_buff));
++    value = (it != amap.end()) ? it->second : fallback;
++  } else
++    value = fallback;
++}
++
++template <typename T>
++void _RimeGetIntStr(RimeConfig* config,
++                    const char* key,
++                    T& value,
++                    const char* fb_key = nullptr,
++                    const void* fb_value = nullptr,
++                    const std::function<void(T&)>& func = nullptr) {
++  RimeApi* rime_api = rime_get_api();
++  if constexpr (std::is_same<T, int>::value) {
++    if (!rime_api->config_get_int(config, key, &value) && fb_key != 0)
++      rime_api->config_get_int(config, fb_key, &value);
++  } else if constexpr (std::is_same<T, std::wstring>::value) {
++    const int BUF_SIZE = 2047;
++    char buffer[BUF_SIZE + 1] = {0};
++    if (rime_api->config_get_string(config, key, buffer, BUF_SIZE) ||
++        (fb_key && rime_api->config_get_string(config, fb_key, buffer, BUF_SIZE))) {
++      value = u8tow(buffer);
++    } else if (fb_value) {
++      value = *(T*)fb_value;
++    }
++  }
++  if (func)
++    func(value);
++}
++
++// load color configs to style, by "style/color_scheme" or specific scheme name
++// "color" which is default empty
++inline bool LoadPalette(RimeConfig* config, UIStyle& style,
++                        const std::string& color = {}) {
++  RimeApi* rime_api = rime_get_api();
++  const int BUF_SIZE = 255;
++  char buffer[BUF_SIZE + 1] = {0};
++  std::string color_mark = "style/color_scheme";
++  // color scheme
++  if (rime_api->config_get_string(config, color_mark.c_str(), buffer,
++                                  BUF_SIZE) ||
++      !color.empty()) {
++    std::string prefix("preset_color_schemes/");
++    prefix += (color.empty()) ? buffer : color;
++    // define color format, default abgr if not set
++    ColorFormat fmt = COLOR_ABGR;
++    const std::map<std::string, ColorFormat> _colorFmt = {
++        {std::string("argb"), COLOR_ARGB},
++        {std::string("rgba"), COLOR_RGBA},
++        {std::string("abgr"), COLOR_ABGR}};
++    _RimeParseStringOptWithFallback(config, (prefix + "/color_format"), fmt,
++                                    _colorFmt, COLOR_ABGR);
++#define COLOR(key, value, fallback) \
++  _RimeGetColor(config, (prefix + "/" + key), value, fmt, fallback)
++    COLOR("back_color", style.back_color, 0xffffffff);
++    COLOR("shadow_color", style.shadow_color, 0);
++    COLOR("prevpage_color", style.prevpage_color, 0);
++    COLOR("nextpage_color", style.nextpage_color, 0);
++    COLOR("text_color", style.text_color, 0xff000000);
++    COLOR("candidate_text_color", style.candidate_text_color, style.text_color);
++    COLOR("candidate_back_color", style.candidate_back_color, 0);
++    COLOR("border_color", style.border_color, style.text_color);
++    COLOR("hilited_text_color", style.hilited_text_color, style.text_color);
++    COLOR("hilited_back_color", style.hilited_back_color, style.back_color);
++    COLOR("hilited_candidate_text_color", style.hilited_candidate_text_color,
++          style.hilited_text_color);
++    COLOR("hilited_candidate_back_color", style.hilited_candidate_back_color,
++          style.hilited_back_color);
++    COLOR("hilited_candidate_shadow_color",
++          style.hilited_candidate_shadow_color, 0);
++    COLOR("hilited_shadow_color", style.hilited_shadow_color, 0);
++    COLOR("candidate_shadow_color", style.candidate_shadow_color, 0);
++    COLOR("candidate_border_color", style.candidate_border_color, 0);
++    COLOR("hilited_candidate_border_color",
++          style.hilited_candidate_border_color, 0);
++    COLOR("label_color", style.label_text_color,
++          blend_colors(style.candidate_text_color, style.candidate_back_color));
++    COLOR("hilited_label_color", style.hilited_label_text_color,
++          blend_colors(style.hilited_candidate_text_color,
++                       style.hilited_candidate_back_color));
++    COLOR("comment_text_color", style.comment_text_color,
++          style.label_text_color);
++    COLOR("hilited_comment_text_color", style.hilited_comment_text_color,
++          style.hilited_label_text_color);
++    COLOR("hilited_mark_color", style.hilited_mark_color, 0);
++    COLOR("bracket_inactive_text_color", style.bracket_inactive_text_color, style.comment_text_color);
++#undef COLOR
++    return true;
++  }
++  return false;
++}
++
++// update ui's style parameters, ui has been check before referenced
++inline void LoadStyle(RimeConfig* config, UI* ui, bool initialize) {
++  RimeApi* rime_api = rime_get_api();
++  UIStyle& style(ui->style());
++  const std::function<void(std::wstring&)> rmspace = [](std::wstring& str) {
++    str = std::regex_replace(str, std::wregex(L"\\s*(,|:|^|$)\\s*"), L"$1");
++  };
++  const std::function<void(int&)> _abs = [](int& value) { value = abs(value); };
++  // get font faces
++  _RimeGetIntStr(config, "style/font_face", style.font_face, 0, 0, rmspace);
++  std::wstring* const pFallbackFontFace = initialize ? &style.font_face : NULL;
++  _RimeGetIntStr(config, "style/label_font_face", style.label_font_face, 0,
++                 pFallbackFontFace, rmspace);
++  _RimeGetIntStr(config, "style/comment_font_face", style.comment_font_face, 0,
++                 pFallbackFontFace, rmspace);
++  // able to set label font/comment font empty, force fallback to font face.
++  if (style.label_font_face.empty())
++    style.label_font_face = style.font_face;
++  if (style.comment_font_face.empty())
++    style.comment_font_face = style.font_face;
++  // get font points
++  _RimeGetIntStr(config, "style/font_point", style.font_point);
++  if (style.font_point <= 0)
++    style.font_point = 12;
++  _RimeGetIntStr(config, "style/label_font_point", style.label_font_point,
++                 "style/font_point", 0, _abs);
++  _RimeGetIntStr(config, "style/comment_font_point", style.comment_font_point,
++                 "style/font_point", 0, _abs);
++  _RimeGetIntStr(config, "style/candidate_abbreviate_length",
++                 style.candidate_abbreviate_length, 0, 0, _abs);
++  _RimeGetBool(config, "style/inline_preedit", initialize,
++               style.inline_preedit);
++  _RimeGetBool(config, "style/vertical_auto_reverse", initialize,
++               style.vertical_auto_reverse);
++  const std::map<std::string, UIStyle::PreeditType> _preeditMap = {
++      {std::string("composition"), UIStyle::COMPOSITION},
++      {std::string("preview"), UIStyle::PREVIEW},
++      {std::string("preview_all"), UIStyle::PREVIEW_ALL}};
++  _RimeParseStringOptWithFallback(config, "style/preedit_type",
++                                  style.preedit_type, _preeditMap,
++                                  style.preedit_type);
++  const std::map<std::string, UIStyle::AntiAliasMode> _aliasModeMap = {
++      {std::string("force_dword"), UIStyle::FORCE_DWORD},
++      {std::string("cleartype"), UIStyle::CLEARTYPE},
++      {std::string("grayscale"), UIStyle::GRAYSCALE},
++      {std::string("aliased"), UIStyle::ALIASED},
++      {std::string("default"), UIStyle::DEFAULT}};
++  _RimeParseStringOptWithFallback(config, "style/antialias_mode",
++                                  style.antialias_mode, _aliasModeMap,
++                                  style.antialias_mode);
++  const std::map<std::string, UIStyle::HoverType> _hoverTypeMap = {
++      {std::string("none"), UIStyle::HoverType::NONE},
++      {std::string("semi_hilite"), UIStyle::HoverType::SEMI_HILITE},
++      {std::string("hilite"), UIStyle::HoverType::HILITE}};
++  _RimeParseStringOptWithFallback(config, "style/hover_type", style.hover_type,
++                                  _hoverTypeMap, style.hover_type);
++  const std::map<std::string, UIStyle::LayoutAlignType> _alignType = {
++      {std::string("top"), UIStyle::ALIGN_TOP},
++      {std::string("center"), UIStyle::ALIGN_CENTER},
++      {std::string("bottom"), UIStyle::ALIGN_BOTTOM}};
++  _RimeParseStringOptWithFallback(config, "style/layout/align_type",
++                                  style.align_type, _alignType,
++                                  style.align_type);
++  _RimeGetBool(config, "style/display_tray_icon", initialize,
++               style.display_tray_icon);
++  _RimeGetBool(config, "style/ascii_tip_follow_cursor", initialize,
++               style.ascii_tip_follow_cursor);
++  _RimeGetBool(config, "style/horizontal", initialize, style.layout_type,
++               UIStyle::LAYOUT_HORIZONTAL, UIStyle::LAYOUT_VERTICAL);
++  _RimeGetBool(config, "style/paging_on_scroll", initialize,
++               style.paging_on_scroll);
++  _RimeGetBool(config, "style/click_to_capture", initialize,
++               style.click_to_capture, true, false);
++  _RimeGetBool(config, "style/fullscreen", false, style.layout_type,
++               ((style.layout_type == UIStyle::LAYOUT_HORIZONTAL)
++                    ? UIStyle::LAYOUT_HORIZONTAL_FULLSCREEN
++                    : UIStyle::LAYOUT_VERTICAL_FULLSCREEN),
++               style.layout_type);
++  _RimeGetBool(config, "style/vertical_text", false, style.layout_type,
++               UIStyle::LAYOUT_VERTICAL_TEXT, style.layout_type);
++  _RimeGetBool(config, "style/vertical_text_left_to_right", false,
++               style.vertical_text_left_to_right);
++  _RimeGetBool(config, "style/vertical_text_with_wrap", false,
++               style.vertical_text_with_wrap);
++  const std::map<std::string, bool> _text_orientation = {
++      {std::string("horizontal"), false}, {std::string("vertical"), true}};
++  bool _text_orientation_bool = false;
++  _RimeParseStringOptWithFallback(config, "style/text_orientation",
++                                  _text_orientation_bool, _text_orientation,
++                                  _text_orientation_bool);
++  if (_text_orientation_bool)
++    style.layout_type = UIStyle::LAYOUT_VERTICAL_TEXT;
++  _RimeGetIntStr(config, "style/label_format", style.label_text_format);
++  _RimeGetIntStr(config, "style/mark_text", style.mark_text);
++  _RimeGetIntStr(config, "style/layout/baseline", style.baseline, 0, 0, _abs);
++  _RimeGetIntStr(config, "style/layout/linespacing", style.linespacing, 0, 0,
++                 _abs);
++  _RimeGetIntStr(config, "style/layout/min_width", style.min_width, 0, 0, _abs);
++  _RimeGetIntStr(config, "style/layout/max_width", style.max_width, 0, 0, _abs);
++  _RimeGetIntStr(config, "style/layout/min_height", style.min_height, 0, 0,
++                 _abs);
++  _RimeGetIntStr(config, "style/layout/max_height", style.max_height, 0, 0,
++                 _abs);
++  // layout (alternative to style/horizontal)
++  const std::map<std::string, UIStyle::LayoutType> _layoutMap = {
++      {std::string("vertical"), UIStyle::LAYOUT_VERTICAL},
++      {std::string("horizontal"), UIStyle::LAYOUT_HORIZONTAL},
++      {std::string("vertical_text"), UIStyle::LAYOUT_VERTICAL_TEXT},
++      {std::string("vertical+fullscreen"), UIStyle::LAYOUT_VERTICAL_FULLSCREEN},
++      {std::string("horizontal+fullscreen"),
++       UIStyle::LAYOUT_HORIZONTAL_FULLSCREEN}};
++  _RimeParseStringOptWithFallback(config, "style/layout/type",
++                                  style.layout_type, _layoutMap,
++                                  style.layout_type);
++  // disable max_width when full screen
++  if (style.layout_type == UIStyle::LAYOUT_HORIZONTAL_FULLSCREEN ||
++      style.layout_type == UIStyle::LAYOUT_VERTICAL_FULLSCREEN) {
++    style.max_width = 0;
++    style.inline_preedit = false;
++  }
++  _RimeGetIntStr(config, "style/layout/border", style.border,
++                 "style/layout/border_width", 0, _abs);
++  _RimeGetIntStr(config, "style/layout/margin_x", style.margin_x);
++  _RimeGetIntStr(config, "style/layout/margin_y", style.margin_y);
++  _RimeGetIntStr(config, "style/layout/spacing", style.spacing, 0, 0, _abs);
++  _RimeGetIntStr(config, "style/layout/candidate_spacing",
++                 style.candidate_spacing, 0, 0, _abs);
++  _RimeGetIntStr(config, "style/layout/hilite_spacing", style.hilite_spacing, 0,
++                 0, _abs);
++  _RimeGetIntStr(config, "style/layout/hilite_padding_x",
++                 style.hilite_padding_x, "style/layout/hilite_padding", 0,
++                 _abs);
++  _RimeGetIntStr(config, "style/layout/hilite_padding_y",
++                 style.hilite_padding_y, "style/layout/hilite_padding", 0,
++                 _abs);
++  _RimeGetIntStr(config, "style/layout/shadow_radius", style.shadow_radius, 0,
++                 0, _abs);
++  // disable shadow for fullscreen layout
++  style.shadow_radius *=
++      (!(style.layout_type == UIStyle::LAYOUT_HORIZONTAL_FULLSCREEN ||
++         style.layout_type == UIStyle::LAYOUT_VERTICAL_FULLSCREEN));
++  _RimeGetIntStr(config, "style/layout/shadow_offset_x", style.shadow_offset_x);
++  _RimeGetIntStr(config, "style/layout/shadow_offset_y", style.shadow_offset_y);
++  // round_corner as alias of hilited_corner_radius
++  _RimeGetIntStr(config, "style/layout/hilited_corner_radius",
++                 style.round_corner, "style/layout/round_corner", 0, _abs);
++  // corner_radius not set, fallback to round_corner
++  _RimeGetIntStr(config, "style/layout/corner_radius", style.round_corner_ex,
++                 "style/layout/round_corner", 0, _abs);
++  // fix padding and spacing settings
++  if (style.layout_type != UIStyle::LAYOUT_VERTICAL_TEXT) {
++    // hilite_padding vs spacing
++    // if hilite_padding over spacing, increase spacing
++    style.spacing = (std::max)(style.spacing, style.hilite_padding_y * 2);
++    // hilite_padding vs candidate_spacing
++    if (style.layout_type == UIStyle::LAYOUT_VERTICAL_FULLSCREEN ||
++        style.layout_type == UIStyle::LAYOUT_VERTICAL) {
++      // vertical, if hilite_padding_y over candidate spacing,
++      // increase candidate spacing
++      style.candidate_spacing =
++          (std::max)(style.candidate_spacing, style.hilite_padding_y * 2);
++    } else {
++      // horizontal, if hilite_padding_x over candidate
++      // spacing, increase candidate spacing
++      style.candidate_spacing =
++          (std::max)(style.candidate_spacing, style.hilite_padding_x * 2);
++    }
++    // hilite_padding_x vs hilite_spacing
++    if (!style.inline_preedit)
++      style.hilite_spacing = (std::max)(style.hilite_spacing, style.hilite_padding_x);
++  } else  // LAYOUT_VERTICAL_TEXT
++  {
++    // hilite_padding_x vs spacing
++    // if hilite_padding over spacing, increase spacing
++    style.spacing = (std::max)(style.spacing, style.hilite_padding_x * 2);
++    // hilite_padding vs candidate_spacing
++    // if hilite_padding_x over candidate
++    // spacing, increase candidate spacing
++    style.candidate_spacing =
++        (std::max)(style.candidate_spacing, style.hilite_padding_x * 2);
++    // vertical_text_with_wrap and hilite_padding_y over candidate_spacing
++    if (style.vertical_text_with_wrap)
++      style.candidate_spacing =
++          (std::max)(style.candidate_spacing, style.hilite_padding_y * 2);
++    // hilite_padding_y vs hilite_spacing
++    if (!style.inline_preedit)
++      style.hilite_spacing = (std::max)(style.hilite_spacing, style.hilite_padding_y);
++  }
++  // fix padding and margin settings
++  int scale = style.margin_x < 0 ? -1 : 1;
++  style.margin_x = scale * (std::max)(style.hilite_padding_x, abs(style.margin_x));
++  scale = style.margin_y < 0 ? -1 : 1;
++  style.margin_y = scale * (std::max)(style.hilite_padding_y, abs(style.margin_y));
++  // get enhanced_position
++  _RimeGetBool(config, "style/enhanced_position", initialize,
++               style.enhanced_position, true, false);
++  // get color scheme
++  const int BUF_SIZE = 255;
++  char buffer[BUF_SIZE + 1] = {0};
++  if (initialize && rime_api->config_get_string(config, "style/color_scheme",
++                                                buffer, BUF_SIZE))
++    LoadPalette(config, style);
++}
++
++#undef ARGB2ABGR
++#undef RGBA2ABGR
++#undef HEX_REGEX
++#undef TRIMHEAD_REGEX
++
++}  // namespace weasel::style_settings

@@ -140,7 +140,12 @@ class AppearancePaintTrace {
         std::to_wstring(static_cast<std::uint32_t>(style.back_color)) + L"\t" +
         std::to_wstring(static_cast<std::uint32_t>(style.candidate_text_color)) + L"\t" +
         std::to_wstring(static_cast<std::uint32_t>(style.hilited_candidate_back_color)) + L"\t" +
-        std::to_wstring(static_cast<std::uint32_t>(style.hilited_candidate_text_color)) + L"\n";
+        std::to_wstring(static_cast<std::uint32_t>(style.hilited_candidate_text_color)) + L"\t" +
+        std::to_wstring(style.font_point) + L"\t" +
+        std::to_wstring(style.label_font_point) + L"\t" +
+        std::to_wstring(style.comment_font_point) + L"\t" +
+        style.label_font_face.substr(0, style.label_font_face.find_first_of(L",:")) + L"\t" +
+        style.comment_font_face.substr(0, style.comment_font_face.find_first_of(L",:")) + L"\n";
     const int bytes = WideCharToMultiByte(CP_UTF8, 0, line.data(),
         static_cast<int>(line.size()), nullptr, 0, nullptr, nullptr);
     if (bytes <= 0)

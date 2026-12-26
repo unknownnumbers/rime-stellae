@@ -22,7 +22,8 @@ FRAME_BYTES = 64 * 1024  # PipeChannel default, including the native header.
 SCHEMA_LIST, THEME_LIST, FONT_COMBO, PREVIEW, FONT_PREVIEW = 1000, 1004, 1005, 1006, 1013
 LB_GETCURSEL, LB_GETTEXT, LB_GETTEXTLEN = 0x0188, 0x0189, 0x018A
 LB_GETCOUNT, LB_SETCURSEL = 0x018B, 0x0186
-STM_GETIMAGE, IMAGE_BITMAP = 0x0173, 0
+LABEL_COMBO, COMMENT_COMBO, FONT_SIZE, LABEL_SIZE, COMMENT_SIZE = range(1014, 1019)
+PANEL_COLOR, REVERT = 1019, 1023
 WM_COMMAND, IDOK = 0x0111, 1
 WM_CLOSE = 0x0010
 WM_KEYDOWN, WM_KEYUP, WM_NEXTDLGCTL = 0x0100, 0x0101, 0x0028
@@ -133,6 +134,11 @@ class Frame:
     candidate_text_color: int
     hilited_candidate_back_color: int
     hilited_candidate_text_color: int
+    font_point: int
+    label_point: int
+    comment_point: int
+    label_face: str
+    comment_face: str
 
 
 def read_frames(trace):
@@ -141,9 +147,9 @@ def read_frames(trace):
     frames = []
     for line in trace.read_text(encoding='utf-8').splitlines():
         fields = line.split('\t')
-        if len(fields) == 9:
+        if len(fields) == 14:
             frames.append(Frame(*(int(value) for value in fields[:4]), fields[4],
-                                *(int(value) for value in fields[5:])))
+                                *(int(value) for value in fields[5:12]), *fields[12:]))
     return frames
 
 
@@ -229,7 +235,7 @@ class SettingsDialog:
 
     def combo_items(self, combo):
         count = self.send(combo, CB_GETCOUNT)
-        require(3 <= count <= 10, 'Unexpected native font choice count')
+        require(3 <= count <= 65535, 'Unexpected native font choice count')
         items = []
         for index in range(count):
             length = self.send(combo, CB_GETLBTEXTLEN, index)
@@ -263,15 +269,7 @@ class SettingsDialog:
                 'Could not read the current native theme name')
         require(text.value == '墨芯 / Rime Stellae',
                 'The current native theme did not use the expected project name')
-        preview = self.get_child(appearance, PREVIEW)
-        require(preview and self.is_visible(preview) and
-                self.send(preview, STM_GETIMAGE, IMAGE_BITMAP) != 0,
-                'The current native theme did not load a preview bitmap')
         report['nativeSettingsThemeName'] = text.value
-        report['nativeSettingsPreviewBitmapPresent'] = True
-        require(self.preview_bitmap(appearance, FONT_PREVIEW),
-                'The native settings did not load its independent font preview')
-        report['nativeSettingsFontPreviewBitmapPresent'] = True
         self.verify_preview_layout(appearance, report)
 
     def verify_preview_layout(self, appearance, report):
@@ -280,34 +278,77 @@ class SettingsDialog:
                 self.client_to_screen(appearance, c.byref(origin)),
                 'Could not inspect the dialog client area')
         bounds = {}
-        for control in (PREVIEW, FONT_PREVIEW, FONT_COMBO):
+        for control in (THEME_LIST, PREVIEW, FONT_PREVIEW, FONT_COMBO, LABEL_COMBO,
+                        COMMENT_COMBO, FONT_SIZE, LABEL_SIZE, COMMENT_SIZE,
+                        *range(PANEL_COLOR, REVERT + 1), IDOK, 2):
+            child = self.get_child(appearance, control)
             rectangle = w.RECT()
-            require(self.get_window_rect(self.get_child(appearance, control), c.byref(rectangle)),
-                    'Could not inspect a preview control rectangle')
-            values = (rectangle.left - origin.x, rectangle.top - origin.y,
-                      rectangle.right - origin.x, rectangle.bottom - origin.y)
-            require(0 <= values[0] < values[2] <= client.right and
-                    0 <= values[1] < values[3] <= client.bottom,
-                    'A preview or font selector is clipped outside the dialog')
-            bounds[control] = values
-        skin, font, combo = (bounds[k] for k in (PREVIEW, FONT_PREVIEW, FONT_COMBO))
-        require(skin[2] - skin[0] >= 348 and skin[3] - skin[1] >= 190,
-                'The theme preview control is smaller than its image')
-        require(font[2] - font[0] >= 348 and font[3] - font[1] >= 150,
-                'The font preview control is smaller than its image')
-        disjoint = (skin[2] <= font[0] or font[2] <= skin[0] or
-                    skin[3] <= font[1] or font[3] <= skin[1])
-        require(disjoint and max(skin[3], font[3]) <= combo[1],
-                'The theme preview, font preview and selector overlap')
+            require(child and self.is_visible(child) and
+                    self.get_window_rect(child, c.byref(rectangle)),
+                    f'Could not inspect visible settings control {control}')
+            left, top = rectangle.left - origin.x, rectangle.top - origin.y
+            right, bottom = rectangle.right - origin.x, rectangle.bottom - origin.y
+            require(0 <= left < right <= client.right and 0 <= top < bottom <= client.bottom,
+                    f'Settings control {control} is clipped')
+            for key, (x1, y1, x2, y2) in bounds.items():
+                require(right <= x1 or x2 <= left or bottom <= y1 or y2 <= top,
+                        f'Controls {control} and {key} overlap')
+            bounds[control] = (left, top, right, bottom)
         report['independentPreviewBounds'] = {str(k): list(v) for k, v in bounds.items()}
+        return bounds
 
-    def preview_bitmap(self, appearance, control=PREVIEW, required=True):
-        preview = self.get_child(appearance, control)
-        require(preview and self.is_visible(preview), 'A native preview control is missing or hidden')
-        handle = self.send(preview, STM_GETIMAGE, IMAGE_BITMAP)
-        if required:
-            require(handle, 'The selected item has no native preview bitmap')
-        return handle
+    def capture(self, appearance):
+        """Print only our own test process's client area, even on a headless desktop."""
+        from PIL import Image
+        user, gdi = c.WinDLL('user32'), c.WinDLL('gdi32')
+        window_pid = w.DWORD()
+        self.get_pid(appearance, c.byref(window_pid))
+        require(window_pid.value == self.process.pid, 'Unexpected settings window owner')
+        bounds = w.RECT()
+        require(self.get_client_rect(appearance, c.byref(bounds)), 'Missing dialog bounds')
+        width, height = bounds.right, bounds.bottom
+        create_dc = win_function(gdi, 'CreateCompatibleDC', w.HDC, w.HDC)
+        create_image = win_function(gdi, 'CreateDIBSection', w.HBITMAP, w.HDC,
+                                    c.c_void_p, w.UINT, c.POINTER(c.c_void_p), w.HANDLE, w.DWORD)
+        select = win_function(gdi, 'SelectObject', w.HANDLE, w.HDC, w.HANDLE)
+        delete = win_function(gdi, 'DeleteObject', w.BOOL, w.HANDLE)
+        delete_dc = win_function(gdi, 'DeleteDC', w.BOOL, w.HDC)
+        print_window = win_function(user, 'PrintWindow', w.BOOL, w.HWND, w.HDC, w.UINT)
+        header = struct.pack('<IiiHHIIiiII', 40, width, -height, 1, 32, 0, 0, 0, 0, 0, 0)
+        dc, bits = create_dc(None), c.c_void_p()
+        bitmap = create_image(dc, header, 0, c.byref(bits), None, 0)
+        require(dc and bitmap and bits, 'Could not allocate preview capture')
+        previous = select(dc, bitmap)
+        try:
+            require(print_window(appearance, dc, 1), 'Could not print the settings client area')
+            gdi.GdiFlush()
+            pixels = c.string_at(bits, width * height * 4)
+            return Image.frombytes('RGB', (width, height), pixels, 'raw', 'BGRX')
+        finally:
+            select(dc, previous)
+            delete(bitmap)
+            delete_dc(dc)
+
+    def set_size(self, appearance, control, value):
+        combo = self.get_child(appearance, control)
+        # The first item is Auto for comments, Hidden for labels.
+        index = 0 if value == 'auto' else self.combo_items(combo).index(str(value))
+        self.select_font_by_keyboard(appearance, combo, index)
+
+    def edit_color(self, appearance, rgb):
+        button = self.get_child(appearance, PANEL_COLOR)
+        require(self.post_message(button, 0x00f5, 0, 0), 'Cannot open the background picker')
+        picker, _ = self.wait_for(706)  # COLOR_RED in colordlg.h
+        for control, channel in zip((706, 707, 708), rgb):
+            value = c.create_unicode_buffer(str(channel))
+            require(self.send(self.get_child(picker, control), 0x000c, 0, c.addressof(value)),
+                    'Could not set a color component')
+        self.accept(picker)
+        stop = time.monotonic() + 5
+        while time.monotonic() < stop and self.is_visible(picker):
+            time.sleep(0.02)
+        require(not self.is_visible(picker), 'Color dialog did not close')
+        self.send(appearance, 0)  # wait for the dialog procedure to return
 
     def theme_items(self, appearance):
         themes = self.get_child(appearance, THEME_LIST)
@@ -365,25 +406,6 @@ def record_configuration_write(profile, event):
     event['writtenSourceSecond'] = actual
     require(actual >= event['readySecond'] and actual > event['previousSourceSecond'],
             'The fixture configuration write reused its previous cached timestamp')
-
-
-def preview_asset(installation, profile, family):
-    suffix = {'Microsoft YaHei': '_default', 'Noto Sans CJK SC': '_sc',
-              'Noto Sans CJK TC': '_tc', 'Noto Sans CJK HK': '_hk'}[family]
-    for directory in [profile / 'preview', installation / 'data/preview']:
-        for name in ['candidate_font' + suffix + '.png', 'candidate_font.png']:
-            asset = directory / name
-            if asset.is_file():
-                return asset
-    raise AssertionError('The selected font has no fixture preview asset')
-
-
-def theme_asset(installation, profile, theme):
-    for directory in [profile / 'preview', installation / 'data/preview']:
-        asset = directory / ('color_scheme_' + theme + '.png')
-        if asset.is_file():
-            return asset
-    raise AssertionError('The builtin theme has no fixture preview asset')
 
 
 def compiled_themes(profile):
@@ -453,9 +475,10 @@ def effective_dark_reader(engine, shared, profile, logs):
             win_function(library, 'RimeFinalize', None)()
 
 
-def preview_and_cancel(installation, profile, initial_font, report):
+def preview_and_cancel(installation, profile, initial_font, report, evidence):
     before = configuration_snapshot(profile)
     deployer = installation / 'StellaeDeployer.exe'
+    palettes = compiled_themes(profile)
     with subprocess.Popen([str(deployer)], cwd=installation, stdout=subprocess.DEVNULL,
                           stderr=subprocess.DEVNULL) as process:
         try:
@@ -467,132 +490,101 @@ def preview_and_cancel(installation, profile, initial_font, report):
             items = settings.combo_items(combo)
             require(settings.send(combo, CB_GETCURSEL) == font_item(items, initial_font),
                     'Preview browsing started with the wrong candidate font')
-            skin_bitmap = settings.preview_bitmap(appearance)
-            settings.preview_bitmap(appearance, FONT_PREVIEW)
-            asset_hashes = {}
-            for family in ['Microsoft YaHei', 'Noto Sans CJK SC',
-                           'Noto Sans CJK TC', 'Noto Sans CJK HK']:
+            require('Consolas' in items, 'Missing an installed Windows font')
+            bounds = settings.verify_preview_layout(appearance, report)
+            themes, names = settings.theme_items(appearance)
+            initial = settings.capture(appearance)
+            initial.save(evidence / 'appearance-default.png')
+
+            def samples(frame):
+                return tuple(frame.crop(bounds[control]).tobytes()
+                             for control in (PREVIEW, FONT_PREVIEW))
+
+            base = samples(initial)
+            seen = [set(), set()]
+            for theme in (*BUILTIN_THEMES, CUSTOM_THEME):
+                settings.select_theme(appearance, themes, names.index(palettes[theme]['name']))
+                frame = settings.capture(appearance)
+                if theme in ('stellae_night', 'stellae_sakura', CUSTOM_THEME):
+                    frame.save(evidence / f'appearance-{theme}.png')
+                for i, region in enumerate(samples(frame)):
+                    require(len(set(region)) > 24, f'Empty rendered sample {i} for {theme}')
+                    seen[i].add(region)
+            require(all(len(group) == 7 for group in seen),
+                    'Both rendered examples must change for all six themes and the custom palette')
+            report['distinctDynamicPreviews'] = [len(group) for group in seen]
+            settings.select_theme(appearance, themes,
+                                  names.index(palettes['reference_gray']['name']))
+            last = base
+            for control, value in ((FONT_SIZE, 19), (LABEL_SIZE, 11), (COMMENT_SIZE, 17)):
+                settings.set_size(appearance, control, value)
+                current = samples(settings.capture(appearance))
+                require(all(a != b for a, b in zip(current, last)),
+                        f'Font size {control} did not repaint both samples')
+                last = current
+            for family in ('Microsoft YaHei', 'Noto Sans CJK SC',
+                           'Noto Sans CJK TC', 'Noto Sans CJK HK'):
                 settings.select_font_by_keyboard(appearance, combo, font_item(items, family))
-                settings.preview_bitmap(appearance, FONT_PREVIEW)
-                require(settings.preview_bitmap(appearance) == skin_bitmap,
-                        'Selecting a font replaced the independent skin preview')
-                asset = preview_asset(installation, profile, family)
-                asset_hashes[family] = digest(asset)
-                content, stat = asset.read_bytes(), asset.stat()
-                other = 'Noto Sans CJK SC' if family == 'Microsoft YaHei' else 'Microsoft YaHei'
-                settings.select_font_by_keyboard(appearance, combo, font_item(items, other))
-                try:
-                    asset.write_bytes(b'not a PNG: synthetic family-resolution fixture')
-                    settings.select_font_by_keyboard(appearance, combo, font_item(items, family))
-                    preview = settings.get_child(appearance, FONT_PREVIEW)
-                    require(settings.send(preview, STM_GETIMAGE, IMAGE_BITMAP) == 0,
-                            'The font preview did not resolve its expected asset for ' + family)
-                    require(settings.preview_bitmap(appearance) == skin_bitmap,
-                            'A corrupt font preview cleared the independent skin preview')
-                finally:
-                    asset.write_bytes(content)
-                    os.utime(asset, ns=(stat.st_atime_ns, stat.st_mtime_ns))
-                settings.select_font_by_keyboard(appearance, combo, font_item(items, other))
-                settings.select_font_by_keyboard(appearance, combo, font_item(items, family))
-                settings.preview_bitmap(appearance, FONT_PREVIEW)
-                require(configuration_snapshot(profile) == before,
-                        'Browsing font previews wrote or deployed the appearance configuration')
-            require(len(set(asset_hashes.values())) == 4,
-                    'The four font choices did not identify four distinct PNG assets')
-            assets = [directory / name for directory in [profile / 'preview', installation / 'data/preview']
-                      for name in ['candidate_font_sc.png', 'candidate_font.png']
-                      if (directory / name).is_file()]
-            require(assets, 'The fixture has no font-comparison preview files')
-            saved = [(path, path.read_bytes(), path.stat()) for path in assets]
-            try:
-                assets[0].write_bytes(b'not a PNG: synthetic fixture')
-                settings.select_font_by_keyboard(appearance, combo,
-                                                 font_item(items, 'Noto Sans CJK SC'))
-                preview = settings.get_child(appearance, FONT_PREVIEW)
-                require(settings.send(preview, STM_GETIMAGE, IMAGE_BITMAP) == 0,
-                        'A failed font preview load retained its previous bitmap')
-                for path in assets:
-                    path.unlink()
-                settings.select_font_by_keyboard(appearance, combo,
-                                                 font_item(items, 'Noto Sans CJK HK'))
-                settings.select_font_by_keyboard(appearance, combo,
-                                                 font_item(items, 'Noto Sans CJK SC'))
-                require(settings.send(preview, STM_GETIMAGE, IMAGE_BITMAP) == 0,
-                        'A missing font preview retained its previous bitmap')
-                require(settings.preview_bitmap(appearance) == skin_bitmap,
-                        'A missing font preview cleared the independent skin preview')
-            finally:
-                for path, content, stat in saved:
-                    path.write_bytes(content)
-                    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
-            settings.select_font_by_keyboard(appearance, combo,
-                                             font_item(items, 'Noto Sans CJK HK'))
-            font_bitmap = settings.preview_bitmap(appearance, FONT_PREVIEW)
-            report['failedAndMissingFontPreviewClearedOnlyItself'] = True
-            themes, theme_labels = settings.theme_items(appearance)
-            palettes = compiled_themes(profile)
-            require(set(theme_labels) == {value['name'] for value in palettes.values()},
-                    'The native theme list lost a custom theme or retained an old builtin')
-            skin_hashes = {}
-            for theme in BUILTIN_THEMES:
-                target = theme_labels.index(palettes[theme]['name'])
-                other_theme = 'stellae_sakura' if theme == 'reference_gray' else 'reference_gray'
-                other = theme_labels.index(palettes[other_theme]['name'])
-                settings.select_theme(appearance, themes, target)
-                settings.preview_bitmap(appearance)
-                require(settings.preview_bitmap(appearance, FONT_PREVIEW) == font_bitmap,
-                        'Selecting a theme replaced the independent font preview')
-                asset = theme_asset(installation, profile, theme)
-                skin_hashes[theme] = digest(asset)
-                content, stat = asset.read_bytes(), asset.stat()
-                settings.select_theme(appearance, themes, other)
-                try:
-                    asset.write_bytes(b'not a PNG: synthetic theme-resolution fixture')
-                    settings.select_theme(appearance, themes, target)
-                    require(settings.preview_bitmap(appearance, required=False) == 0,
-                            'A theme preview did not resolve its expected PNG')
-                    require(settings.preview_bitmap(appearance, FONT_PREVIEW) == font_bitmap,
-                            'A corrupt skin preview cleared the independent font preview')
-                finally:
-                    asset.write_bytes(content)
-                    os.utime(asset, ns=(stat.st_atime_ns, stat.st_mtime_ns))
-                settings.select_theme(appearance, themes, other)
-                settings.select_theme(appearance, themes, target)
-                settings.preview_bitmap(appearance)
-            require(len(set(skin_hashes.values())) == len(BUILTIN_THEMES),
-                    'The six builtin themes did not resolve six distinct previews')
-            missing_theme = 'stellae_sakura'
-            missing = [directory / ('color_scheme_' + missing_theme + '.png')
-                       for directory in (profile / 'preview', installation / 'data/preview')
-                       if (directory / ('color_scheme_' + missing_theme + '.png')).is_file()]
-            saved = [(path, path.read_bytes(), path.stat()) for path in missing]
-            require(saved, 'The fixture has no removable skin preview')
-            try:
-                for path in missing:
-                    path.unlink()
-                settings.select_theme(appearance, themes,
-                                      theme_labels.index(palettes['reference_gray']['name']))
-                settings.select_theme(appearance, themes,
-                                      theme_labels.index(palettes[missing_theme]['name']))
-                require(settings.preview_bitmap(appearance, required=False) == 0,
-                        'A missing skin preview retained its previous bitmap')
-                require(settings.preview_bitmap(appearance, FONT_PREVIEW) == font_bitmap,
-                        'A missing skin preview cleared the independent font preview')
-            finally:
-                for path, content, stat in saved:
-                    path.write_bytes(content)
-                    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
-            report['skinPreviewAssetSha256'] = skin_hashes
-            report['sixBuiltinsAndCustomThemeVisible'] = True
-            report['failedAndMissingSkinPreviewClearedOnlyItself'] = True
-            report['previewsUpdatedIndependently'] = True
+            settings.edit_color(appearance, (43, 75, 109))
+            customized = settings.capture(appearance)
+            customized.save(evidence / 'appearance-customized.png')
+            require(all(a != b for a, b in zip(samples(customized), last)),
+                    'The custom preview did not repaint')
+            settings.send(appearance, WM_COMMAND, REVERT, settings.get_child(appearance, REVERT))
+            require(samples(settings.capture(appearance)) == base,
+                    'Reverting did not reproduce the original samples')
+            report['revertedOriginalPixels'] = True
+            settings.select_theme(appearance, themes, names.index(palettes['stellae_night']['name']))
+            settings.set_size(appearance, COMMENT_SIZE, 23)
             settings.cancel(appearance)
             require(process.wait(timeout=30) == 0, 'Native preview settings did not cancel cleanly')
             require(configuration_snapshot(profile) == before,
                     'Cancelling the font preview changed configuration files')
-            report['previewAssetSha256'] = asset_hashes
-            report['previewAssetResolutionVerified'] = True
             report['previewCancelPreservedConfiguration'] = True
+        finally:
+            if process.poll() is None:
+                process.kill()
+
+
+def apply_independent_fonts(installation, profile, report, reset=False):
+    import yaml
+
+    deployer = installation / 'StellaeDeployer.exe'
+    with subprocess.Popen([str(deployer)], cwd=installation, stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL) as process:
+        try:
+            settings = SettingsDialog(process)
+            switcher, _ = settings.wait_for(SCHEMA_LIST)
+            settings.accept(switcher)
+            appearance, _ = settings.wait_for(FONT_COMBO)
+            if reset:
+                settings.set_size(appearance, COMMENT_SIZE, 'auto')
+            else:
+                for control, family in ((LABEL_COMBO, 'Noto Sans CJK TC'),
+                                        (COMMENT_COMBO, 'Noto Sans CJK SC')):
+                    combo = settings.get_child(appearance, control)
+                    items = settings.combo_items(combo)
+                    settings.select_font_by_keyboard(appearance, combo, items.index(family))
+                for control, value in ((FONT_SIZE, 17), (LABEL_SIZE, 11), (COMMENT_SIZE, 19)):
+                    settings.set_size(appearance, control, value)
+                settings.edit_color(appearance, (43, 75, 109))
+            clock = next_configuration_second(profile, report, 'automatic size' if reset
+                                                else 'three independent faces and sizes')
+            settings.accept(appearance)
+            require(process.wait(timeout=90) == 0, 'Font settings did not apply')
+            record_configuration_write(profile, clock)
+            cfg = yaml.safe_load((profile / 'build/stellae.yaml').read_text('utf-8-sig'))
+            style = cfg['style']
+            faces = [style[name + 'font_face'].split(',')[0] for name in ('', 'label_', 'comment_')]
+            require(faces == ['Noto Sans CJK HK', 'Noto Sans CJK TC', 'Noto Sans CJK SC'],
+                    f'Three independent font families did not persist: {faces}')
+            points = [style[name + 'font_point'] for name in ('', 'label_', 'comment_')]
+            require(points == [17, 11, 14 if reset else 19], f'Unexpected font sizes: {points}')
+            palette = cfg['preset_color_schemes']['reference_gray']
+            require(int(palette['back_color']) == 0x856d4b2b,
+                    'The background color selection did not retain its original alpha')
+            report['independentFaces'] = faces
+            report['restoredSizes' if reset else 'independentSizes'] = points
         finally:
             if process.poll() is None:
                 process.kill()
@@ -648,16 +640,13 @@ def apply_theme_through_settings(installation, profile, theme, report, preceding
             settings.accept(switcher)
             appearance, combo = settings.wait_for(FONT_COMBO)
             font_index = settings.send(combo, CB_GETCURSEL)
-            font_bitmap = settings.preview_bitmap(appearance, FONT_PREVIEW)
             themes, names = settings.theme_items(appearance)
             if preceding_theme:
                 settings.select_theme(appearance, themes,
                                       names.index(palettes[preceding_theme]['name']))
             settings.select_theme(appearance, themes, names.index(expected_name))
-            settings.preview_bitmap(appearance)
-            require(settings.preview_bitmap(appearance, FONT_PREVIEW) == font_bitmap and
-                    settings.send(combo, CB_GETCURSEL) == font_index,
-                    'A theme-only selection changed the independent font choice or preview')
+            require(settings.send(combo, CB_GETCURSEL) == font_index,
+                    'A theme-only selection changed the independent font choice')
             settings.verify_preview_layout(appearance, report)
             clock = next_configuration_second(profile, report, 'native theme OK: ' + theme)
             start = time.monotonic()
@@ -751,8 +740,8 @@ def verify_custom_font_defaults(installation, profile, report):
                 items = settings.combo_items(combo)
                 require(settings.send(combo, CB_GETCURSEL) == items.index(custom_stack),
                         'An explicit custom fallback stack was mislabeled as Default')
-                settings.preview_bitmap(appearance, FONT_PREVIEW)
-                report['customFontPreviewBitmapPresent'] = True
+                settings.verify_preview_layout(appearance, report)
+                report['customFontSelectionVisible'] = True
                 if default:
                     settings.select_font_by_keyboard(appearance, combo,
                                                      font_item(items, 'Microsoft YaHei'))
@@ -911,7 +900,7 @@ def validate(args, report):
         appearance_before = digest(profile / 'build/stellae.yaml')
         offset = len(read_frames(trace))
         report['phase'] = 'preview without applying, then cancel'
-        preview_and_cancel(installation, profile, initial_font, report)
+        preview_and_cancel(installation, profile, initial_font, report, Path(args.report).parent)
         unchanged = read_frames(trace)[-1]
         require((unchanged.window, unchanged.composition, unchanged.selected,
                  unchanged.count, unchanged.family) ==
@@ -960,6 +949,21 @@ def validate(args, report):
         apply_theme_through_settings(installation, profile, 'reference_gray', round_trip,
                                      preceding_theme='stellae_sakura')
         report['themeRoundTripReturnedToInitialBeforeOK'] = round_trip
+        report['phase'] = 'three independent faces and sizes on the retained draft'
+        for reset in (False, True):
+            offset = len(read_frames(trace))
+            apply_independent_fonts(installation, profile, report, reset)
+            frame, _ = wait_for_frame(trace, args.server_pid, offset, replacement_font,
+                                      {'font_point': 17, 'label_point': 11,
+                                       'comment_point': 12 if reset else 19,
+                                       'back_color': 0x856d4b2b})
+            require((frame.label_face, frame.comment_face) ==
+                    ('Noto Sans CJK TC', 'Noto Sans CJK SC'),
+                    'The live window lost the independent label or comment family')
+            require((frame.window, frame.composition, frame.selected, frame.count) ==
+                    (before.window, before.composition, before.selected, before.count),
+                    'An independent font change disturbed the live candidate selection')
+            report['automaticFrame' if reset else 'independentFrame'] = asdict(frame)
         files_after = scheme_snapshot(installation, profile)
         changed = sorted(name for name in set(files_before) | set(files_after)
                          if files_before.get(name) != files_after.get(name))

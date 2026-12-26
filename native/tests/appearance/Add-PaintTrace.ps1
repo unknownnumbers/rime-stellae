@@ -14,8 +14,8 @@ function Replace-Anchor([string]$Text, [string]$Before, [string]$After) {
 
 $text = [IO.File]::ReadAllText($panel).Replace("`r`n", "`n")
 $text = Replace-Anchor $text '#include "WeaselPanel.h"' "#include `"WeaselPanel.h`"`n#include `"AppearancePaintTrace.inc`""
-$text = Replace-Anchor $text 'void WeaselPanel::DoPaint(CDCHandle dc) {' @'
-void WeaselPanel::DoPaint(CDCHandle dc) {
+$text = Replace-Anchor $text 'void WeaselPanel::DoPaint(CDCHandle dc, const RECT* preview) {' @'
+void WeaselPanel::DoPaint(CDCHandle dc, const RECT* preview) {
   AppearancePaintTrace appearance_trace;
 '@
 $text = Replace-Anchor $text '      if (FAILED(pDWR->pRenderTarget->EndDraw())) {' @'

@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 38061,
-      "sha256": "330b492645f55bd4f077f1533d5bdafc5395735b5e40be1aab6f029174d4e9d4"
+      "bytes": 38096,
+      "sha256": "ff239742837b39f34693775e5e90beeec017a7af9e45997c5dcd4ad09ebc2ff9"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -232,8 +232,8 @@
     },
     {
       "path": "installer/bundle-inputs.json",
-      "bytes": 6986,
-      "sha256": "886889bfad6f9552a40f39d9deb6a20434fa60d21ab8b051ab0694a677d7ff08"
+      "bytes": 7201,
+      "sha256": "39e20f25456420c65159e9c8cb3d4fa40aab7db51871173b67d168afe632025c"
     },
     {
       "path": "installer/bundle.nsi",
@@ -617,8 +617,8 @@
     },
     {
       "path": "native/frontend-source-files.json",
-      "bytes": 23609,
-      "sha256": "709061426810477a432bafa4cf1244192c3905322c79e4d67a4ceb7d68a55309"
+      "bytes": 23804,
+      "sha256": "4c84c335945ec2b600f0f2a554a59c4c897f508d498329d5f83eb008310c9e2b"
     },
     {
       "path": "native/notification-inputs.json",
@@ -628,22 +628,22 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 18418,
-      "sha256": "eb57f94c6614819de1ef1e9a5baa43afecedc325b924642afff29c105e594f3b"
+      "sha256": "62d55dcb307b8c7358250bcb29a47fb0e80164a81615516db128fc12f53579d0"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
-      "bytes": 2298,
-      "sha256": "ab3e21abfb2b97c74b73472cb6d7584a9b115a77529ac9b12307633bac0326e5"
+      "bytes": 2340,
+      "sha256": "457511a46038b0a5ee1d44b972ad7ecc50c490e7aa33bddb61879133c96eae15"
     },
     {
       "path": "native/tests/appearance/PaintTrace.inc",
-      "bytes": 6524,
-      "sha256": "0520ed122090ae9d7b3b45af61d901ae99a85c5929cc9551117f4f506de9b19a"
+      "bytes": 6886,
+      "sha256": "8fdafd430f8c51750f5679062ee2c00e7841bc981d86bf39ffe04763537fcbd9"
     },
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
-      "bytes": 54804,
-      "sha256": "7a787c3a1e9d71da0452c30f3c3ea54a6b917ab135160cadedd0ce30998cb0b5"
+      "bytes": 54124,
+      "sha256": "d2e957855c08b1e6f5134464e211fec98afa9519e43e10dc4b35620fbe8bc13f"
     },
     {
       "path": "native/tests/appearance/Test-LiveFont.ps1",
@@ -852,8 +852,8 @@
     },
     {
       "path": "native/tests/mode-icon/ModeIconTests.cpp",
-      "bytes": 11220,
-      "sha256": "7d8ed4bc363f35094fc1dfb67f849b5a5c2c43f55dca209c91ddd6022b669c23"
+      "bytes": 11587,
+      "sha256": "66db1dab052dce9777aa8761f7213c9860a588f8f794b0586aecff0c55f246b0"
     },
     {
       "path": "native/tests/mode-icon/Prepare-ModeIconTests.py",
@@ -863,7 +863,7 @@
     {
       "path": "native/tests/mode-icon/Run-ModeIconTests.ps1",
       "bytes": 2658,
-      "sha256": "5eaa84b6da4d078eb673388d11e60079da3f9b536738d5e05d0515e0a690552c"
+      "sha256": "7582081d577c1b4f95a5ca5c4d477945d479812095027ec6381b49185a3fde40"
     },
     {
       "path": "native/tests/notifications/NotificationTests.cpp",
@@ -957,8 +957,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1074886,
-      "sha256": "36ec24ceccd689fd685b994a2b6d2603a17718b27017b4c22fbe73c447a661e8"
+      "bytes": 1145803,
+      "sha256": "e9490710e81e071969985c5b2aadf81e9a3126533483aa5706dff77f17537316"
     },
     {
       "path": "schemes/.gitattributes",
