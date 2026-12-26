@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 7310,
-      "sha256": "2d6590d1209e9475aef9557b5311200340ad32539322a4aab4877b5636559c7e"
+      "sha256": "d06fd3df08fcb779774713dd403a31d5142988dd069bb3910f1972b5db8fe9b3"
     },
     {
       "path": "installer/bundle.nsi",
@@ -618,7 +618,7 @@
     {
       "path": "native/frontend-source-files.json",
       "bytes": 24005,
-      "sha256": "02c74061fef2e57ae0b51376eab9c087ae30c476a6242e538222256d08d49fb7"
+      "sha256": "4207ba23c6ebd1f482708bb6f386e427eb3ccd6580dc6a0b334ab7eb72068e84"
     },
     {
       "path": "native/notification-inputs.json",
@@ -628,7 +628,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 18652,
-      "sha256": "26f84dd71132c01d0ad0e7a0dd7ed1786b7132e7fca0c2e5122fed53f951c53b"
+      "sha256": "5e1172ab3e5130e974246440df3b93da0c606c9fcdb3d2e1be46310db6b2a91d"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -642,13 +642,13 @@
     },
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
-      "bytes": 55204,
-      "sha256": "9ab92709ace34ed93fedc86043867ce06b40741b89d7f6ac8faaaf9cde94e5cc"
+      "bytes": 55404,
+      "sha256": "d63db6044d8f9df1418e1d0ccbd31770c9c223f0517e1f031eaaf19239cdcd9a"
     },
     {
       "path": "native/tests/appearance/Test-LiveFont.ps1",
-      "bytes": 11927,
-      "sha256": "90c86b597bc1e3cd9eb7ac89f588a9fa1eb28f36c7be2701aee19704ded98f03"
+      "bytes": 12165,
+      "sha256": "ce99dba4aa3f306e8e6da2900cc56e18282a460db32cc5d047045f58a52b975f"
     },
     {
       "path": "native/tests/input-position/InputPositionTests.cpp",
@@ -962,8 +962,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1154846,
-      "sha256": "757d8868554365cd1498889544f560f753906c4c2599f46b6d00eb22815b2988"
+      "bytes": 1155436,
+      "sha256": "c5655e088bc90cbb000545612990147115c78f77f555775ca0a59658046c2320"
     },
     {
       "path": "schemes/.gitattributes",

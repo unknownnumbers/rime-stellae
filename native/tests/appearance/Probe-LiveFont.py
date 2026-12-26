@@ -28,7 +28,7 @@ WM_COMMAND, IDOK = 0x0111, 1
 WM_CLOSE = 0x0010
 WM_KEYDOWN, WM_KEYUP, WM_NEXTDLGCTL = 0x0100, 0x0101, 0x0028
 VK_HOME, VK_DOWN = 0x24, 0x28
-DEFAULT_LABELS = {'Default (Microsoft YaHei)'}
+DEFAULT_LABELS = {'Default (Microsoft YaHei)', '默认 (Microsoft YaHei)', '預設 (Microsoft YaHei)'}
 BUILTIN_THEMES = ('reference_gray', 'stellae_sakura', 'stellae_lavender',
                   'stellae_night', 'stellae_crimson', 'stellae_mono')
 CUSTOM_THEME = 'ci_custom_theme'
@@ -492,6 +492,8 @@ def preview_and_cancel(installation, profile, initial_font, report, evidence):
             require(settings.send(combo, CB_GETCURSEL) == font_item(items, initial_font),
                     'Preview browsing started with the wrong candidate font')
             require('Consolas' in items, 'Missing an installed Windows font')
+            report['localizedFontChoices'] = [items[0], settings.combo_items(
+                settings.get_child(appearance, COMMENT_SIZE))[0]]
             bounds = settings.verify_preview_layout(appearance, report)
             themes, names = settings.theme_items(appearance)
             initial = settings.capture(appearance)

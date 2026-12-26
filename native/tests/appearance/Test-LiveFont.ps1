@@ -162,7 +162,7 @@ compiled=yaml.safe_load((profile/'build/stellae.yaml').read_text('utf-8-sig'))
 assert set(compiled['preset_color_schemes'])==expected,'The fresh appearance configuration retained old builtin themes'
 custom=profile/'stellae.custom.yaml';data=yaml.safe_load(custom.read_text('utf-8-sig')) or {}
 time.sleep(max(0,custom.stat().st_mtime_ns//1_000_000_000+1.05-time.time()))
-data.setdefault('patch',{})['preset_color_schemes/ci_custom_theme']={'name':'CI custom theme','author':'Synthetic fixture','color_format':'abgr','back_color':0xff292b30,'candidate_text_color':0xfff5f5f5,'hilited_candidate_back_color':0xff735345,'hilited_candidate_text_color':0xffffffff}
+data.setdefault('patch',{})['preset_color_schemes/ci_custom_theme']={'name':'自定配色 / Custom','author':'Synthetic fixture','color_format':'abgr','back_color':0xff292b30,'candidate_text_color':0xfff5f5f5,'hilited_candidate_back_color':0xff735345,'hilited_candidate_text_color':0xffffffff}
 custom.write_text(yaml.safe_dump(data,allow_unicode=True,sort_keys=False),encoding='utf-8')
 report.write_text(json.dumps({'freshBuiltinThemeIds':sorted(expected),'customThemeSeeded':True})+'\n',encoding='utf-8')
 '@
@@ -188,6 +188,9 @@ report.write_text(json.dumps({'freshBuiltinThemeIds':sorted(expected),'customThe
     } finally { $current.Dispose() }
   }
 
+  # Exercise the localized settings resources on the disposable English VM.
+  $language = if ($Profile -ceq 'SC') { 'chs' } else { 'cht' }
+  Set-ItemProperty -LiteralPath 'HKCU:/Software/RimeStellae' -Name Language -Value $language
   # Load the test-only observer beside the actual installed data and DLLs.
   # The installed server remains available for an independent clean check.
   $probe = Join-Path $program 'StellaeServer.AppearanceTrace.exe'

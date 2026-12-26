@@ -77,7 +77,7 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "757d8868554365cd1498889544f560f753906c4c2599f46b6d00eb22815b2988",
+      "sha256": "c5655e088bc90cbb000545612990147115c78f77f555775ca0a59658046c2320",
       "source": "weasel"
     },
     {
@@ -271,7 +271,7 @@
   "tests": [
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
-      "sha256": "9ab92709ace34ed93fedc86043867ce06b40741b89d7f6ac8faaaf9cde94e5cc",
+      "sha256": "d63db6044d8f9df1418e1d0ccbd31770c9c223f0517e1f031eaaf19239cdcd9a",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
