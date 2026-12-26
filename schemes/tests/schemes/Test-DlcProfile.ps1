@@ -40,7 +40,7 @@ $canonicalForms=@{}
 foreach($line in [IO.File]::ReadLines((Join-Path $profileSource 'lua/data/cn_forms.lua'),$utf8)){
  if($line -match '^\s*\["([^"\r\n]+)"\]=\{'){$syllable=$Matches[1];$forms=@([regex]::Matches($line,'\["([^"\r\n]+)"\]=0')|ForEach-Object {$_.Groups[1].Value}|Sort-Object);if($forms.Count){$canonicalForms[$syllable]=$forms[0]}}
 }
-function Exact-Spelling([string]$code){return ((@($code.Split(' ')|ForEach-Object {if($canonicalForms.ContainsKey($_)){$canonicalForms[$_]}else{$_}}) -join '"')+'"')}
+function Exact-Spelling([string]$code){return ((@($code.Split(' ')|ForEach-Object {if($canonicalForms.ContainsKey($_)){$canonicalForms[$_]}else{$_}}) -join '/')+'/')}
 function Assert-Isolated([string]$path){if(-not ([IO.Path]::GetFullPath($path)).StartsWith(($out+'\'),[StringComparison]::OrdinalIgnoreCase)){throw 'Path is outside the isolated validation directory.'}}
 function Remove-Module([string]$id){$path=Join-Path $user ('stellae_dlc/'+$id);Assert-Isolated $path;if(Test-Path -LiteralPath $path){Remove-Item -LiteralPath $path -Recurse}}
 function Adler32([byte[]]$data){[long]$a=1;[long]$b=0;foreach($value in $data){$a=($a+$value)%65521;$b=($b+$a)%65521};return ('{0:x8}' -f [long]($b*65536+$a))}

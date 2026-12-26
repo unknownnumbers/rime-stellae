@@ -3230,7 +3230,7 @@
     {
       "path": "tests/schemes/Test-DlcProfile.ps1",
       "bytes": 15312,
-      "sha256": "c6b69ef1454f28d55b6716c98e02fbcbe6458f42eac909019ee0bd3c50850154"
+      "sha256": "1e64bdec3d037e302d6d530321c8a9b7b9d92b511c621bab7351120582509298"
     },
     {
       "path": "tests/schemes/Test-EnglishDlc.ps1",
