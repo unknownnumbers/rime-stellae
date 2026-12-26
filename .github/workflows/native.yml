@@ -34,7 +34,7 @@ jobs:
 
   engine:
     needs: inventory
-    runs-on: windows-2022
+    runs-on: ${{ matrix.variant == 'engine-n01' && 'windows-latest' || 'windows-2022' }}
     timeout-minutes: 70
     strategy:
       fail-fast: false

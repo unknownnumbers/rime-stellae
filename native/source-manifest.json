@@ -440,6 +440,7 @@
     "visualStudio": "VS2022, v143, ATL/MFC x86/x64",
     "boost": "1.84.0",
     "engineGenerator": "Ninja",
+    "engineN01": "windows-latest, MSVC x64 matching the 1.19 dependency build, Boost 1.92.0",
     "actions": "Major action tags and hosted image revisions remain mutable; record actual versions per run",
     "bitReproducible": false
   },

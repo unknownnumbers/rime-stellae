@@ -17,13 +17,13 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 37984,
-      "sha256": "d16ee5c30e58bf2905528aa3f4ad9c07780ce7131b4f9a5aa3a4b584a451b8f0"
+      "bytes": 38061,
+      "sha256": "330b492645f55bd4f077f1533d5bdafc5395735b5e40be1aab6f029174d4e9d4"
     },
     {
       "path": ".github/workflows/native.yml",
-      "bytes": 8217,
-      "sha256": "73b971ecf693f8640d0bd78541164a53e38e29146a00d12b4c45e078dedf29e9"
+      "bytes": 8280,
+      "sha256": "b78f3e621412c777ef1cb4d62f390efab776c5b9e89aa9331f9925ac3e5f38b6"
     },
     {
       "path": ".github/workflows/schemes.yml",
@@ -627,8 +627,8 @@
     },
     {
       "path": "native/source-manifest.json",
-      "bytes": 18324,
-      "sha256": "d01d3ba052f37fced83c6563ea2b5adc0bb6688d90be542aa75abcd66f5596be"
+      "bytes": 18418,
+      "sha256": "eb57f94c6614819de1ef1e9a5baa43afecedc325b924642afff29c105e594f3b"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",

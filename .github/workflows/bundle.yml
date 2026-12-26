@@ -18,7 +18,8 @@ defaults:
 
 jobs:
   runtime-engines:
-    runs-on: windows-2022
+    # Compile against the same MSVC STL as the official 1.19 dependencies.
+    runs-on: windows-latest
     timeout-minutes: 70
     strategy:
       fail-fast: false
