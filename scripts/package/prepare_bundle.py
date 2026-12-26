@@ -10,7 +10,7 @@ import re
 import shutil
 import zipfile
 
-from bundle_architecture import excluded_native_paths, excluded_native_records, runtime_engines
+from bundle_architecture import DOWNLOAD_FILES, excluded_native_paths, excluded_native_records, runtime_engines
 
 DEFAULT_FONT_NAME = 'NotoSansCJK-Regular.ttc'
 DEFAULT_FONT_FAMILIES = {
@@ -174,7 +174,7 @@ def main():
     provenance = []
     for entry in base_manifest['files']:
         name = safe_name(entry['path']).as_posix()
-        if name in excluded:
+        if name in excluded or (inputs.get('offlineSettings') and name in DOWNLOAD_FILES):
             continue
         if entry['sha256'] not in by_hash:
             raise SystemExit('Missing original installer bytes: '+name)

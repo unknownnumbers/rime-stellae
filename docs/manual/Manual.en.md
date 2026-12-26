@@ -2,7 +2,7 @@
 
 [English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows edition `2026.12.26.2`
+Windows test build `2026.12.27.1`
 
 [First word](#start) | [Chinese and English](#typing) | [Learning modes](#learning) | [Typing -ing and -eng](#spelling) | [Bracket selection](#brackets) | [Japanese](#japanese) | [Lookup and calculator](#tools)
 
@@ -16,11 +16,11 @@ Windows edition `2026.12.26.2`
 2. In Chinese mode, type `nihao`. The letters form a draft. Find **你好** in the candidate window.
 3. Press `Space` if **你好** is highlighted, or press the number beside it. **你好** now appears in the editor. Other words may move up the list as the input method learns.
 
-The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.26.2)
+The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download the published version](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.26.2)
 
 | Feature | Native Stellae | Official Weasel with the Stellae profile |
 | --- | --- | --- |
-| Install | Run `stellae-2026.12.26.2-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.26.2-official-weasel-schemes.zip`. See [profile setup](#setup). |
+| Install | Run `stellae-2026.12.27.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.26.2-official-weasel-schemes.zip`. See [profile setup](#setup). |
 | Default candidate window | Chinese has 5 horizontal entries. English has 6 vertical entries. Japanese uses a vertical list. | 6 vertical entries across modes. |
 | Brackets on a complete Chinese word | Preview a span, change its width, or keep typing before committing. | `[` immediately commits the first Han character of the highlighted word. `]` commits the last. |
 
@@ -30,11 +30,11 @@ In Firefox, the Stellae frontend keeps the candidate window near the caret when 
 
 ### Windows language, output and glyphs
 
-Open **Input preferences** from the Stellae tray menu, language bar or Start menu to change any one setting after installation. You can keep Stellae under French (France), type traditional Chinese and see Hong Kong glyphs in the candidate window.
+Open **Stellae Settings > Input preferences** from Start or the tray. For example, you can use traditional output and `HK` glyphs in the French (France) group. Select **Apply changes** to save or **Revert** to discard pending edits.
 
 - **Windows language group** Determines where Stellae appears in `Win+Space`. Choose any specific Windows locale with its own language ID. The default is Hong Kong (zh-HK).
 - **Default output** Choose simplified Chinese (SC) or traditional Chinese (TC). A fresh install starts in SC. `Ctrl+Shift+F` toggles the current session.
-- **Candidate glyphs** The Noto Sans CJK presets are mainland China (SC, default), Taiwan (TC), Hong Kong (HK), Japan (JP) and Korea (KR). Apps render inserted text using their own fonts.
+- **Candidate glyphs** are listed as `SC` (default), `TC`, `HK`, `JP` and `KR`. Select each to compare the same eight characters in Noto Sans CJK. Look closely at "返" and "花". The glyph setting leaves the output script unchanged. Apps render inserted text with their own fonts.
 
 To set preferences from PowerShell, run these commands in the installation folder. Each option can be used on its own. The installer accepts the same options. Uppercase `/S` requests silent installation.
 
@@ -227,13 +227,19 @@ Choose the vocabulary you use. Poetry comes in two editions, and all four vocabu
 | [`poetry_mini`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | Selected and frequently quoted verse | `chuangqianminyueguang` | 床前明月光 |
 | [`poetry_standard`](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip) | Full historical verse catalog | `chuangqianminyueguang` | 床前明月光 |
 
-Choose one poetry edition. Both install into `stellae_dlc/poetry`. To switch, replace that folder with the one from the chosen ZIP and redeploy.
+**Stellae Settings > Dictionary packs**
+
+1. Save the ZIPs locally and leave them compressed. Use **Choose ZIPs** to select one or more files. The center does not look for or download updates.
+2. Check the packs you want. Poetry Mini and Standard share `stellae_dlc/poetry`. Choose one edition and compare its revision and entry count.
+3. Select **Apply changes**. To update, choose **Update via ZIP** and select a local file. To remove a pack, clear its checkbox. Stellae deploys the batch once after confirmation.
+
+The center preserves hand-edited files. If deployment fails, it tries to restore the previous packs and deploy them again. Use **User dictionaries** to import, export or restore learned entries separately.
 
 To check which edition is installed, open `manifest.tsv` in that folder. The Mini edition has a `revision` ending in `-mini`. The Standard edition uses the revision number alone. The `cn-rows` field gives the number of entries.
 
 `tezhenzhi` and `chuangqianminyueguang` follow the -in/-en rule, with `zhen` for 徵 and `min` for 明. Some entries may also come from the base dictionary or your learned words. A word showing up doesn't prove a pack is installed, so check the folder and complete redeployment in that frontend.
 
-**Install**
+**Manual installation for either frontend**
 
 1. Open the User Folder for the frontend you use. On native Stellae, choose **Rime stellae User Folder** from Start. Extract each ZIP there and keep the module's files together.
 2. Make sure each dictionary is at exactly `stellae_dlc/<pack>/words.dict.yaml`, for example `stellae_dlc/math/words.dict.yaml` or `stellae_dlc/poetry/words.dict.yaml`.
@@ -250,7 +256,7 @@ If you use both native Stellae and official Weasel, install the pack and redeplo
 
 ## Candidate fonts
 
-1. Open **Rime stellae Settings** from Start and go to **Appearance**.
+1. Open **Stellae Settings > Appearance > Fonts and colors**.
 2. Choose a font and size for **Candidate**, **Label** and **Comment**. You can use the bundled Noto Sans CJK families or another font installed in Windows.
 3. Compare the live horizontal Chinese and vertical Japanese samples. Choose **Match candidate** to link a label or comment to the candidate font. **Auto** sets comments to 12 pt in Chinese and 14 pt in English. A specific size stays in effect when you switch modes.
 4. Select **OK** to apply your changes, **Revert changes** to keep experimenting, or **Cancel** to leave.
@@ -262,7 +268,7 @@ If you use both native Stellae and official Weasel, install the pack and redeplo
 - On Windows 10 version 1607 and later, the integrated native installer includes Noto Sans CJK Regular, so no download is needed.
 - If a rare character appears as a box, install the optional `Jigmo2.ttf` and `Jigmo3.ttf` fallback fonts in Windows. [Jigmo fonts](https://kamichikoichi.github.io/jigmo/)
 
-In the native frontend, **Input preferences** sets the glyph preset. Individual font choices in **Settings > Appearance** take priority for their respective roles. To change only the candidate text font in official Weasel, add `"style/font_face": "Noto Sans CJK HK"` under the existing `patch:` in `weasel.custom.yaml`, keep the other entries and redeploy. The font must already be installed.
+In the native frontend, **Input preferences** sets the glyph preset. Individual font choices in **Stellae Settings > Appearance > Fonts and colors** take priority for their respective roles. To change only the candidate text font in official Weasel, add `"style/font_face": "Noto Sans CJK HK"` under the existing `patch:` in `weasel.custom.yaml`, keep the other entries and redeploy. The font must already be installed.
 
 Stellae saves personal settings in `stellae.custom.yaml`. Weasel uses `weasel.custom.yaml`. Both accept `style/font_face`, `style/label_font_face` and `style/comment_font_face`. Replace `_face` with `_point` to set the corresponding size.
 
@@ -270,9 +276,9 @@ Stellae saves personal settings in `stellae.custom.yaml`. Weasel uses `weasel.cu
 
 ## Candidate-window themes
 
-Open **Rime stellae Settings** from Start, go to **Appearance**, pick a theme, check the preview, then select **OK**. Night has a dark blue background. Mono puts a black selection on a light background.
+In **Stellae Settings > Appearance**, preview the palettes, choose a theme and select **Apply theme**. Night has a dark blue background. Mono puts a black selection on a light background.
 
-Select **Background**, **Candidate**, **Selected text** or **Comment** to adjust a color in the selected theme. Both samples update immediately. Your edits keep the original opacity.
+Open **Fonts and colors**. Select **Background**, **Candidate**, **Selected text** or **Comment** to adjust a color in the selected theme. Both samples update immediately. Your edits keep the original opacity.
 
 | 墨芯 / Rime Stellae (`reference_gray`) | 櫻粉 / Sakura (`stellae_sakura`) |
 | --- | --- |

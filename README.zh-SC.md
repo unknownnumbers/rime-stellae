@@ -16,7 +16,11 @@
 - 诗词 DLC 下载. [poetry_mini (经典选本与常见引句)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | [poetry_standard (历代诗词完整词库)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip)
 - 支持 64-bit Windows, 并附 32-bit 应用兼容组件.
 - 前端版本为 `0.17.4.61052`. 整合包版本为 `2026.12.26.2`, 内含 `2026.12.26.2` 版方案基底.
-- 安装时可分别选择 Windows 语言分组、默认输出和候选字形. 新装预选香港分组、简体输出和大陆字形. 安装后可从开始菜单打开 **输入偏好** 单独修改.
+
+**测试版 `2026.12.27.1`**
+
+- 在开始菜单打开 **墨芯设置中心**. 新装默认分组 `zh-HK`、简体输出和 `SC` 字形. 三项可分别修改. 选字形时, 同一组样字会随 `SC`、`TC`、`HK`、`JP`、`KR` 立即切换.
+- 在 **词库扩展** 中选择本机 ZIP, 勾选需要的词库, 点 **应用更改**. 取消勾选可卸载. 墨芯不检查新版本, 不自动联网升级.
 - 32 位和 64 位应用均通过 TSF 输入. 整合包附 Noto Sans CJK Regular 字体合集. 中文横排 5 项、英文竖排 6 项. [候选窗字体说明](docs/PC.md#候選窗字體)
 - 配套方案的英文模式使用蓝色 En 状态图标.
 - `Ctrl+Space` 取消未上屏草稿并切换红色 A 与原有中文或英文模式. 已安装的旧版数学 DLC 可由整合安装器补齐英文拼写纠错索引.

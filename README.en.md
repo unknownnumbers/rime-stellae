@@ -16,7 +16,11 @@ Stellae provides a Windows Rime frontend and input schemes. The frontend handles
 - Poetry DLC downloads. [poetry_mini (Selected and frequently quoted verse)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | [poetry_standard (Full historical verse catalog)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip)
 - Supports 64-bit Windows, with compatibility clients for 32-bit applications.
 - The frontend is version `0.17.4.61052`. The installer is version `2026.12.26.2` and includes the `2026.12.26.2` base scheme.
-- Choose the Windows language group, default output and candidate glyphs separately during installation or later in **Input preferences**. A fresh installation starts with Hong Kong, simplified output and mainland glyphs.
+
+**Test build `2026.12.27.1`**
+
+- Open **Stellae Settings** from Start. The Windows group defaults to `zh-HK`, output to Simplified Chinese and glyphs to `SC`. Each setting is independent. Preview the same text in `SC`, `TC`, `HK`, `JP` and `KR`.
+- In **Dictionary packs**, select local ZIPs, check the packs you want and choose **Apply changes**. Uncheck a pack to remove it. Stellae does not check online for updates or upgrade itself.
 - Stellae uses TSF for both 32-bit and 64-bit apps. The installer includes Noto Sans CJK Regular. Chinese shows five candidates across and English shows six down. [Candidate font guide](docs/PC.md#候選窗字體)
 - The bundled scheme uses a blue En status icon for English mode.
 - `Ctrl+Space` cancels the pending draft and switches between red A and the preceding Chinese or English mode. The integrated installer can add the English spelling correction index to an existing older math DLC.

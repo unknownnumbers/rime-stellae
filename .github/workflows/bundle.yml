@@ -496,6 +496,7 @@ jobs:
           - {configuration: Personal, previous: '2026.12.20.1'}
           - {configuration: Personal, previous: '2026.12.21.1'}
           - {configuration: Personal, previous: '2026.12.24.1'}
+          - {configuration: Personal, previous: '2026.12.26.2'}
     name: Published bundle upgrade (${{ matrix.previous }}, ${{ matrix.configuration }})
     steps:
       - uses: actions/checkout@v4
@@ -562,6 +563,37 @@ jobs:
             ${{ runner.temp }}/input-preferences/*.log
             ${{ runner.temp }}/input-preferences/*.png
             ${{ github.workspace }}/policy-diagnostics/*.json
+          retention-days: 14
+
+  settings-center:
+    name: Offline settings and fresh installation
+    needs: bundle
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: appearance-test-input
+          path: ${{ runner.temp }}/appearance-test-input
+      - name: Stage the public test fixture outside the installed product
+        run: |
+          $zip=Join-Path $env:RUNNER_TEMP 'computer.zip'
+          Invoke-WebRequest 'https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-computer-2026.12.08.2.zip' -OutFile $zip
+          if((Get-FileHash -LiteralPath $zip).Hash -ne 'fd96e36e28c2b220dfbee3ab5b2a22bb68d2b37d0853116f5ac4347443d95966'){throw 'The test pack changed'}
+      - name: Verify pre-install preview, input, themes, dictionaries and local ZIP deployment
+        run: ./native/tests/installer/Test-SettingsCenter.ps1 -Installer (Join-Path $env:RUNNER_TEMP 'appearance-test-input/stellae-installer.exe') -Pack (Join-Path $env:RUNNER_TEMP 'computer.zip')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: settings-center
+          path: |
+            ${{ runner.temp }}/settings-checks/**/*.png
+            ${{ runner.temp }}/settings-checks/*.log
+            ${{ runner.temp }}/settings-checks/*.json
           retention-days: 14
 
   appearance-runtime:

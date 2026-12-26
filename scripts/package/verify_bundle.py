@@ -9,7 +9,7 @@ from zipfile import ZipFile
 
 from apply_frontend_overlays import ENGINES, MACHINES, frontend_products, image_machine
 from prepare_bundle import DEFAULT_FONT_NAME, FONT_INSTALLER_HELPERS, check_scheme_archive
-from bundle_architecture import excluded_native_paths, excluded_native_records, runtime_engines
+from bundle_architecture import DOWNLOAD_FILES, excluded_native_paths, excluded_native_records, runtime_engines
 
 
 def digest(path):
@@ -129,6 +129,18 @@ for row in native_rows:
 staged_images = {path.relative_to(a.stage).as_posix() for path in a.stage.rglob('*')
                  if path.is_file() and path.suffix.lower() in suffixes
                  and not path.relative_to(a.stage).as_posix().startswith('archives/')}
+if inputs.get('offlineSettings'):
+    if any(path.name.lower() in DOWNLOAD_FILES for path in files):
+        raise SystemExit('An obsolete package downloader was shipped')
+    center = 'StellaeSettings.exe'
+    source = licenses.get(center, {})
+    if (center not in staged_images or image_machine(a.stage / center) != MACHINES['x64']
+            or source.get('corresponding_source') != 'scripts/settings'
+            or source.get('rebuild_source_ref') != source_ref
+            or source.get('sha256') != installed.get(center, {}).get('sha256')
+            or source.get('source_ids') != ['project-code']):
+        raise SystemExit('The local settings center is missing or has a different build identity.')
+    staged_images.remove(center)
 if (shared / 'lua/ui/bracket_draft.lua').is_file():
     reader = 'data/lua/ui/stellae_bracket_lookup.dll'
     staged_reader = 'shared-payload/' + reader
@@ -248,6 +260,9 @@ report = {'format': 'stellae-bundle-extraction-v1', 'passed': True,
 if excluded_records:
     report.update(backendArchitecture='x64', compatibilityClientArchitectures=['x86'],
                   excludedNativeImages=excluded_records)
+if inputs.get('offlineSettings'):
+    report['settingsCenter'] = {'path': center, 'sha256': installed[center]['sha256'],
+                                'sourceRef': source_ref, 'source': 'scripts/settings'}
 if not full_frontend:
     report['sourceRunId'] = overlay['runId']
 if rebuilt_engines:

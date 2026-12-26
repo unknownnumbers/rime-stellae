@@ -1657,7 +1657,7 @@ index 9a07343..76c3f16 100644
  }
  
 diff --git a/WeaselDeployer/Configurator.cpp b/WeaselDeployer/Configurator.cpp
-index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032c96a6993 100644
+index 15023226746b715a55935d8d043762348b3acc42..280e3c770fcadf18f07bf9b3b566d7a08d96777b 100644
 --- a/WeaselDeployer/Configurator.cpp
 +++ b/WeaselDeployer/Configurator.cpp
 @@ -1,4 +1,5 @@
@@ -1690,6 +1690,15 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
    std::string log_dir = WeaselLogPath().u8string();
    weasel_traits.log_dir = log_dir.c_str();
    RimeApi* rime_api = rime_get_api();
+@@ -82,7 +85,7 @@ static bool configure_ui(RimeLeversApi* api,
+   return false;
+ }
+ 
+-int Configurator::Run(bool installing) {
++int Configurator::Run(bool installing, bool appearance_only, bool schemes_only) {
+   RimeModule* levers = rime_get_api()->find_module("levers");
+   if (!levers)
+     return 1;
 @@ -90,7 +93,8 @@ int Configurator::Run(bool installing) {
    if (!api)
      return 1;
@@ -1700,14 +1709,17 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
  
    RimeSwitcherSettings* switcher_settings = api->switcher_settings_init();
    UIStyleSettings ui_style_settings;
-@@ -101,22 +105,30 @@ int Configurator::Run(bool installing) {
+@@ -100,23 +104,31 @@ int Configurator::Run(bool installing) {
+   bool skip_ui_style_settings =
        installing && !api->is_first_run(ui_style_settings.settings());
  
-   (skip_switcher_settings ||
+-  (skip_switcher_settings ||
 -   configure_switcher(api, switcher_settings, &reconfigured)) &&
-+   configure_switcher(api, switcher_settings, &switcher_changed)) &&
-       (skip_ui_style_settings ||
+-      (skip_ui_style_settings ||
 -       configure_ui(api, &ui_style_settings, &reconfigured));
++  (appearance_only || skip_switcher_settings ||
++   configure_switcher(api, switcher_settings, &switcher_changed)) &&
++      (schemes_only || skip_ui_style_settings ||
 +       configure_ui(api, &ui_style_settings, &appearance_changed));
  
    api->custom_settings_destroy((RimeCustomSettings*)switcher_settings);
@@ -1769,7 +1781,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
  
    CloseHandle(hMutex);  // should be closed before resuming service.
  
-@@ -152,13 +170,90 @@ int Configurator::UpdateWorkspace(bool report_errors) {
+@@ -152,13 +170,132 @@ int Configurator::UpdateWorkspace(bool report_errors) {
      LOG(INFO) << "Resuming service.";
      client.EndMaintenance();
    }
@@ -1837,9 +1849,51 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
 +                                   : api->import_user_dict(name.c_str(), path.c_str());
 +  if (count < 0) return 1;
 +  DictOutput(std::to_wstring(count));
++  return 0;
++}
++}  // namespace
++
++// The center and the detailed editor read/write the same Rime settings.
++// Without a selection this command only returns the effective palette colors.
++int Configurator::Themes(const std::wstring& selection) {
++  auto module = rime_get_api()->find_module("levers");
++  if (!module) return 1;
++  auto api = reinterpret_cast<RimeLeversApi*>(module->get_api());
++  if (!api) return 1;
++  UIStyleSettings settings;
++  std::vector<ColorSchemeInfo> presets;
++  if (!api->load_settings(settings.settings()) || !settings.GetPresetColorSchemes(&presets))
++    return 1;
++  const auto active = settings.GetActiveColorScheme();
++  if (!selection.empty()) {
++    for (const auto& preset : presets) {
++      if (u8tow(preset.color_scheme_id) != selection) continue;
++      if (active == preset.color_scheme_id) return 0;
++      if (!settings.SelectColorScheme(preset.color_scheme_id) ||
++          !api->save_settings(settings.settings())) return 1;
++      return UpdateAppearance();
++    }
++    return 2;
++  }
++  weasel::UI base;
++  settings.LoadBaseStyle(base);
++  for (const auto& preset : presets) {
++    const auto& id = preset.color_scheme_id;
++    if (id.find_first_of("\n\r\t") != std::string::npos) continue;
++    std::wstring name = u8tow(preset.name);
++    for (auto& ch : name)
++      if (ch == L'\t' || ch == L'\r' || ch == L'\n') ch = L' ';
++    auto style = base.style();
++    settings.LoadPalette(id, style);
++    auto row = u8tow(id) + L"\t" + name + (active == id ? L"\t1" : L"\t0");
++    for (int color : {style.back_color, style.candidate_text_color,
++                      style.hilited_candidate_back_color,
++                      style.hilited_candidate_text_color, style.comment_text_color})
++      row += L"\t" + std::to_wstring(static_cast<unsigned>(color));
++    DictOutput(row);
++  }
    return 0;
  }
-+}  // namespace
  
 -int Configurator::DictManagement() {
 -  HANDLE hMutex = CreateMutex(NULL, TRUE, L"WeaselDeployerMutex");
@@ -1863,7 +1917,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
      return 1;
    }
    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-@@ -166,6 +261,7 @@ int Configurator::DictManagement() {
+@@ -166,6 +303,7 @@ int Configurator::DictManagement() {
      CloseHandle(hMutex);
      // MessageBox(NULL, L"正在執行另一項部署任務，請稍候再試。", L"【小狼毫】",
      // MB_OK | MB_ICONINFORMATION);
@@ -1871,7 +1925,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
      MSG_BY_IDS(IDS_STR_DEPLOYING_WAIT, IDS_STR_WEASEL,
                 MB_OK | MB_ICONINFORMATION);
      return 1;
-@@ -173,7 +269,7 @@ int Configurator::DictManagement() {
+@@ -173,7 +311,7 @@ int Configurator::DictManagement() {
  
    weasel::Client client;
    if (client.Connect()) {
@@ -1880,7 +1934,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
      client.StartMaintenance();
    }
  
-@@ -182,8 +278,13 @@ int Configurator::DictManagement() {
+@@ -182,8 +320,13 @@ int Configurator::DictManagement() {
      if (RIME_API_AVAILABLE(rime, run_task)) {
        rime->run_task("installation_update");  // setup user data sync dir
      }
@@ -1896,7 +1950,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
    }
  
    CloseHandle(hMutex);  // should be closed before resuming service.
-@@ -192,13 +293,13 @@ int Configurator::DictManagement() {
+@@ -192,13 +335,13 @@ int Configurator::DictManagement() {
      LOG(INFO) << "Resuming service.";
      client.EndMaintenance();
    }
@@ -1913,7 +1967,7 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
      return 1;
    }
    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-@@ -213,7 +314,7 @@ int Configurator::SyncUserData() {
+@@ -213,7 +356,7 @@ int Configurator::SyncUserData() {
  
    weasel::Client client;
    if (client.Connect()) {
@@ -1923,10 +1977,10 @@ index 15023226746b715a55935d8d043762348b3acc42..c832311530c120bc3a67bd2712369032
    }
  
 diff --git a/WeaselDeployer/Configurator.h b/WeaselDeployer/Configurator.h
-index ac14091d600f8662d45df5f1f09d5e03babfb45e..703caa372c4b944ace55b9f2aa87e1ecb3d6dd56 100644
+index ac14091d600f8662d45df5f1f09d5e03babfb45e..fe0c5cf2c735dd1498ad8dd24e2bf8130bbe9b9d 100644
 --- a/WeaselDeployer/Configurator.h
 +++ b/WeaselDeployer/Configurator.h
-@@ -1,14 +1,17 @@
+@@ -1,14 +1,18 @@
  #pragma once
 +#include <string>
 +#include <vector>
@@ -1939,9 +1993,11 @@ index ac14091d600f8662d45df5f1f09d5e03babfb45e..703caa372c4b944ace55b9f2aa87e1ec
 +  explicit Configurator(bool create_custom_files = true);
  
    void Initialize();
-   int Run(bool installing);
+-  int Run(bool installing);
 -  int UpdateWorkspace(bool report_errors = false);
 -  int DictManagement();
++  int Run(bool installing, bool appearance_only = false, bool schemes_only = false);
++  int Themes(const std::wstring& selection = {});
 +  int UpdateWorkspace(bool report_errors = false, bool preferences_only = false);
 +  int UpdateAppearance();
 +  int DictManagement(const std::vector<std::wstring>& args = {});
@@ -3027,7 +3083,7 @@ index e81aad77b5e2fdd662a7281e9bcf4a8677a0b9c8..470f0b65d6668363bccc7fa47c0b2474
 +  bool theme_changed_ = false;
  };
 diff --git a/WeaselDeployer/WeaselDeployer.cpp b/WeaselDeployer/WeaselDeployer.cpp
-index a57801435a7cd33247884614f650a230e7b9f0a3..adf245b0a702045f5ad93844dacb9ddaecb1e544 100644
+index a57801435a7cd33247884614f650a230e7b9f0a3..a8832d24c99d502afca35dc7f4457ecac3032083 100644
 --- a/WeaselDeployer/WeaselDeployer.cpp
 +++ b/WeaselDeployer/WeaselDeployer.cpp
 @@ -1,6 +1,7 @@
@@ -3038,7 +3094,7 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..adf245b0a702045f5ad93844dacb9dda
  #include <WeaselUtility.h>
  #include <fstream>
  #include "WeaselDeployer.h"
-@@ -8,14 +9,21 @@
+@@ -8,14 +9,22 @@
  
  CAppModule _Module;
  
@@ -3054,7 +3110,8 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..adf245b0a702045f5ad93844dacb9dda
 +static int Run(int argc, wchar_t** argv);
  
 +int wmain(int argc, wchar_t** argv) {
-+  const bool cli = argc > 2 && !_wcsicmp(argv[1], L"/dict");
++  const bool cli = (argc > 2 && !_wcsicmp(argv[1], L"/dict")) ||
++                   (argc == 2 && !_wcsicmp(argv[1], L"/themes"));
 +  if (!cli) {
 +    DWORD process;
 +    if (GetConsoleProcessList(&process, 1) == 1 && process == GetCurrentProcessId())
@@ -3066,7 +3123,7 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..adf245b0a702045f5ad93844dacb9dda
    LANGID langId = get_language_id();
    SetThreadUILanguage(langId);
    SetThreadLocale(langId);
-@@ -40,13 +48,13 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
+@@ -40,13 +49,13 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
    CreateDirectory(WeaselUserDataPath().c_str(), NULL);
  
    int ret = 0;
@@ -3082,7 +3139,7 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..adf245b0a702045f5ad93844dacb9dda
    }
  
    if (hMutex) {
-@@ -58,24 +66,33 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
+@@ -58,24 +67,41 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
    return ret;
  }
  
@@ -3091,11 +3148,19 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..adf245b0a702045f5ad93844dacb9dda
 +static int Run(int argc, wchar_t** argv) {
 +  const auto* lpCmdLine = argc > 1 ? argv[1] : L"";
 +  const bool dictionaries = !_wcsicmp(lpCmdLine, L"/dict");
-+  if (argc > 2 && !dictionaries) return 2;
++  const bool themes = argc == 2 && !wcscmp(lpCmdLine, L"/themes");
++  const bool set_theme = argc == 3 && !wcscmp(lpCmdLine, L"/theme") && argv[2][0];
++  if (argc > 2 && !dictionaries && !set_theme) return 2;
 +  const bool appearance_only = !wcscmp(L"/deploy-appearance", lpCmdLine);
 +  const bool preferences_only = !wcscmp(L"/deploy-preferences", lpCmdLine);
-+  Configurator configurator(!appearance_only && !preferences_only && !dictionaries);
++  Configurator configurator(!appearance_only && !preferences_only && !dictionaries && !themes);
    configurator.Initialize();
++  if (themes || set_theme)
++    return configurator.Themes(set_theme ? argv[2] : L"");
++  if (!wcscmp(L"/appearance", lpCmdLine))
++    return configurator.Run(false, true);
++  if (!wcscmp(L"/schemes", lpCmdLine))
++    return configurator.Run(false, false, true);
 +  if (appearance_only)
 +    return configurator.UpdateAppearance();
 +  if (preferences_only)
@@ -3122,7 +3187,7 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..adf245b0a702045f5ad93844dacb9dda
      }
      return 0;
    }
-@@ -85,9 +102,8 @@ static int Run(LPTSTR lpCmdLine) {
+@@ -85,9 +111,8 @@ static int Run(LPTSTR lpCmdLine) {
      return configurator.UpdateWorkspace();
    }
  
@@ -3134,7 +3199,7 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..adf245b0a702045f5ad93844dacb9dda
    }
  
    bool sync_user_dict = !wcscmp(L"/sync", lpCmdLine);
-@@ -96,5 +112,6 @@ static int Run(LPTSTR lpCmdLine) {
+@@ -96,5 +121,6 @@ static int Run(LPTSTR lpCmdLine) {
    }
  
    bool installing = !wcscmp(L"/install", lpCmdLine);
@@ -6688,7 +6753,7 @@ index a4d123ddb5a91fe663c94e164304dc67837cdf27..2bd578ad12c0fda6ed9c2ccd06348744
    SecurityAttribute sa;
    BOOL m_darkMode;
 diff --git a/WeaselServer/WeaselServer.cpp b/WeaselServer/WeaselServer.cpp
-index b4cf8b2f16149a9afc0707e0d848895645ebb0d6..98d184d1839a16e13d27b20136d3ebb0854462c0 100644
+index b4cf8b2f16149a9afc0707e0d848895645ebb0d6..5b6609382729441566daed7d10e1e221e2e17956 100644
 --- a/WeaselServer/WeaselServer.cpp
 +++ b/WeaselServer/WeaselServer.cpp
 @@ -9,7 +9,6 @@
@@ -6710,29 +6775,44 @@ index b4cf8b2f16149a9afc0707e0d848895645ebb0d6..98d184d1839a16e13d27b20136d3ebb0
    LANGID langId = get_language_id();
    SetThreadUILanguage(langId);
    SetThreadLocale(langId);
+@@ -106,11 +109,6 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
+       return 0;
+   }
+ 
+-  bool check_updates = !wcscmp(L"/update", lpstrCmdLine);
+-  if (check_updates) {
+-    WeaselServerApp::check_update();
+-  }
+-
+   CreateDirectory(WeaselUserDataPath().c_str(), NULL);
+ 
+   int nRet = 0;
 diff --git a/WeaselServer/WeaselServer.rc b/WeaselServer/WeaselServer.rc
-index 53fcadd45ddf3bd25a067c053c65aefe67d366fe..9ede8d41361e0c3140af8219c7fdada741d4b023 100644
+index 53fcadd45ddf3bd25a067c053c65aefe67d366fe..30d3e3ac5ec35c362d671ce8b47bea6a7aaef129 100644
 GIT binary patch
-delta 733
-zcmbQRiE+Ye#tmhh>;?>AIGL3@6VCq26OY7JoXo)=0po9eEwGhwa*L1vrxQacgC~Oz
+delta 759
+zcmbQRiE-a@#tmhh>;?>AIGL3@6VCq26OY7JoXo)=0po9eEwGhwa*L1vrxQacgC~Oz
 zgUjTFLY1f@o27-XGV!d4Sl=|g`f3hu`of^e2gGzHYl+EBb};6e9N;c7IZ8roa)Y56
-zZ!kj%Ln=cK5GFFDPCjUuK3PgU3Qe?LJe~z)7|4*#0uuY!(d2K+-{ha%pBm^NP#dYh
-zpuwQV;5k`QNqcgEzno|QLlA>2gBuWoXg>yLAQ?RQqQB<k07aI~+Z2BApgJ9kXI?ui
-zGfnm}*o5Svo5XwQAev)QJmcWm!-OV(Q{Hp(Khp{P7NmM;bD!BGVm!mlEE&X*$&d>S
-zb_IrF<ltve07if%QPC7TS<0gY&E-I!iDET*@<egl&3>MB*u1LXGeOgnA&;Sep%my8
-o1t47nbXXb?gXlblWFT1#6o<vC@Z^R-862^?F;IK+CZ9MS0MWX{hyVZp
+zZ!kj%Ln=cK5GFFDPCjUuK3PgU3Qe?LJe~z)7|4*#0uuY!(d2K+dvfgS&a2n;I~+gR
+zz(;4YK#<bpDg_Jvv)z;9GLu4M6c{uZ)EGP`D=KMEF7TJ*^=0s9Z~;2shryL0c=APm
+z&B+0ZESt9}Okml3NA(grs%Nlx@3pfs(_|lmO-Nq6NxT;iqB$SMdk&sGOla~T@9B2U
+zipKC>T-WNjFDb5p1iiPp&uj|FYgtU2mF)ajiSQpYvt$rMCPOYTZWI`bk>iL#0T@e`
+zM8#$7WGRmpG|vD%D~i?R$rHtGH~V?kVe$QB1s@^qWS~>>zz!*ztnV{jumG4~k{Pmr
+djzf4~cydFa3|j1N4AkDd$!8MF=39Yg>;TNn)aL*I
 
-delta 2084
-zcmbQRnsLG=#tmhh_2vvF3}y@#3_1)73<eAp4CX)*BnIOfF{CjVGbF<K<_tzam<H#Y
+delta 2314
+zcmdnDoN>Y?#tmhh_2vvF3}y@#3_1)73<eAp4CX)*BnIOfF{CjVGbF<K<_tzam<H#Y
 zF{A+XTf+H945>iADVz_IGXt6kGY@1JlKJ&ONh6>DL<27a7tk3H2yzTaGsr-gW{|~Z
 zD3+T7^%}wDK^B`aB*XdUK&P8A7{d7w{m7212N{5H9l8dPVKCodI?fO!Bp@MY0JjWe
-zu^G?-Fvo*@4Kg3Ww_q?5Lh>ENvXsfSoSCE1GWeq9Eob~-iWbb|NK9TqWNh^0Xa>%>
-z$Qc=w*AQ6)lnsFXM+o4~E0|8BLQVl?6h3Gn1<NUKITa_Da7Bzp%fLp91ZuP}fa2ek
-z!H>aZ^M19}jEn}87xGjB$#_l4&3c+;jGGVfxiPZw$NVXJojsXHAVAcO!IQxUs3V>s
-z3`hns1Oxg0lRpZHPre{1Hn~Sffjb-+`-u$2Kr(0YPM!40c7jnTV(q%|><|N$CSTOj
-z-mKxu#JJf^cn=$js)O#HlRcy+Y|fMZ!-M9kJxnkMz0)S$K?hN+!E{Uy6N&<mJAN2U
-z*eqxC2;CiAOq0(!KHx?2FM|Tm$Ci^F1Y}4Kr`X9~oLf+A209Iezfntklinh9*WKJ~
-I;F-V!0C5;g^Z)<=
+zu^G?-Fvo*@4Kg3Ww_q?5Lh>ENvXse%0m73faE6UW&7h2$NnAdIDP}NJB{5kBk-yPX
+zr5QN?BIjpNmP6zaP;LPFA0dD{%V0W<3K<5JU-+P96;g(o#Kkwcgezh+W(Hl%Y}Qa)
+z#K>qcc_B|Fkle2!xw%iHjB)cJJ~u`-{+K^Sud^rf2n2|_F?cfgFt{?rGlT)jAckNd
+z-+%H)A@Ruxx?+>xXe)4s1EW5Xp%_T!OqSG1pKK=>g(CJ`C!QT*pweVRE$z)OoS7Im
+zn+fk>Ls8Y}=E*g=KQ-`b&c5zh(USwD+BT<1Phk-}knuEqL#juSPPzhv27?+y=;VF{
+z?a2$IWkj7BJb*58X7FYRWe8w!VQ^#!VQ`&%P*!vE5BW>%Xg=G+1oM=iHtC)^h~iXC
+z5A`siC;<7z0_+#vE~sBh41s=GltsE<ILvmS`-O{Xa-YKkUZikmPymL!<zxo|8It2G
+zcJdad78KV5y@$dV)DqvEpt}g&i_w#Vq_jX0G1<V~Z!?!i9gC(jLk2JvBr{|K%Yih8
+he1;+*UCK}ZY>6Z?lmKOlfqZBjy6fYKzYZTWb^wEShiL!+
 
 diff --git a/WeaselServer/WeaselServer.vcxproj b/WeaselServer/WeaselServer.vcxproj
 index 8e3cc1f..24b699d 100644
@@ -6820,10 +6900,10 @@ index 8e3cc1f..24b699d 100644
        <GenerateDebugInformation>false</GenerateDebugInformation>
        <SubSystem>Windows</SubSystem>
 diff --git a/WeaselServer/WeaselServerApp.cpp b/WeaselServer/WeaselServerApp.cpp
-index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..418ce0d1d13e02afbbbec07cd20d9a4e4b804b7a 100644
+index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..1fbdfcf9ab521605d07c7c72b8e51043dd4117e1 100644
 --- a/WeaselServer/WeaselServerApp.cpp
 +++ b/WeaselServer/WeaselServerApp.cpp
-@@ -1,76 +1,72 @@
+@@ -1,76 +1,76 @@
 -#include "stdafx.h"
 -#include "WeaselServerApp.h"
 -#include <filesystem>
@@ -6947,25 +7027,29 @@ index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..418ce0d1d13e02afbbbec07cd20d9a4e
 +  m_server.AddMenuHandler(ID_WEASELTRAY_DEPLOY,
 +                          std::bind(execute, dir / STELLAE_DEPLOYER_EXE,
 +                                    std::wstring(L"/deploy")));
++  const auto center = dir / L"StellaeSettings.exe";
++  // Standalone native builds can still use the original dialogs.
++  const bool bundled = GetFileAttributesW(center.c_str()) != INVALID_FILE_ATTRIBUTES;
 +  m_server.AddMenuHandler(
 +      ID_WEASELTRAY_SETTINGS,
-+      std::bind(execute, dir / STELLAE_DEPLOYER_EXE, std::wstring()));
++      std::bind(execute, bundled ? center : dir / STELLAE_DEPLOYER_EXE, std::wstring()));
 +  m_server.AddMenuHandler(
-+      ID_WEASELTRAY_PREFERENCES,
-+      std::bind(execute, dir / STELLAE_SETUP_EXE, std::wstring()));
++      ID_WEASELTRAY_MODULES,
++      std::bind(execute, bundled ? center : dir / STELLAE_SERVER_EXE,
++                std::wstring(bundled ? L"/modules" : L"/userdir")));
 +  m_server.AddMenuHandler(
 +      ID_WEASELTRAY_DICT_MANAGEMENT,
-+      std::bind(execute, dir / STELLAE_DEPLOYER_EXE, std::wstring(L"/dict")));
++      std::bind(execute, bundled ? center : dir / STELLAE_DEPLOYER_EXE,
++                std::wstring(L"/dict")));
 +  m_server.AddMenuHandler(
 +      ID_WEASELTRAY_SYNC,
 +      std::bind(execute, dir / STELLAE_DEPLOYER_EXE, std::wstring(L"/sync")));
 +  m_server.AddMenuHandler(ID_WEASELTRAY_WIKI,
-+                          std::bind(open, L"https://rime.im/docs/"));
++                          std::bind(open, dir / L"README.txt"));
 +  m_server.AddMenuHandler(ID_WEASELTRAY_HOMEPAGE,
 +                          std::bind(open, L"https://rime.im/"));
 +  m_server.AddMenuHandler(ID_WEASELTRAY_FORUM,
 +                          std::bind(open, L"https://rime.im/discuss/"));
-+  m_server.AddMenuHandler(ID_WEASELTRAY_CHECKUPDATE, check_update);
 +  m_server.AddMenuHandler(ID_WEASELTRAY_INSTALLDIR, std::bind(explore, dir));
 +  m_server.AddMenuHandler(ID_WEASELTRAY_USERCONFIG,
 +                          std::bind(explore, WeaselUserDataPath()));
@@ -6973,10 +7057,10 @@ index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..418ce0d1d13e02afbbbec07cd20d9a4e
 +                          std::bind(explore, WeaselLogPath()));
 +}
 diff --git a/WeaselServer/WeaselServerApp.h b/WeaselServer/WeaselServerApp.h
-index d5e32e0..252db0b 100644
+index d5e32e0067af10b4b90f6cd17353fb19b82a2817..f06a8526685c42b9d93b0cd2660612ea15e92675 100644
 --- a/WeaselServer/WeaselServerApp.h
 +++ b/WeaselServer/WeaselServerApp.h
-@@ -1,70 +1,66 @@
+@@ -1,70 +1,53 @@
 -#pragma once
 -
 -#include "resource.h"
@@ -7079,19 +7163,6 @@ index d5e32e0..252db0b 100644
 +  static bool open(const fs::path& path) {
 +    return (uintptr_t)ShellExecuteW(NULL, L"open", path.c_str(), NULL, NULL,
 +                                    SW_SHOWNORMAL) > 32;
-+  }
-+
-+  static bool check_update() {
-+    const LANGID language = get_language_id();
-+    const wchar_t* message =
-+        L"Rime stellae does not have an update channel configured yet.";
-+    if (language == MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL))
-+      message = L"墨芯尚未設定更新來源.";
-+    else if (language == MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED))
-+      message = L"墨芯尚未设置更新来源.";
-+    MessageBoxW(NULL, message, get_weasel_ime_name().c_str(),
-+                MB_ICONINFORMATION | MB_OK);
-+    return true;
 +  }
 +
 +  static fs::path install_dir() {
@@ -7445,10 +7516,10 @@ index 78b99b0..9d99e05 100644
 +  end)
 +
 diff --git a/WeaselSetup/WeaselSetup.cpp b/WeaselSetup/WeaselSetup.cpp
-index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4203cb168 100644
+index 9b2a240f1219a7474cca46c8dc5af472690f8df0..6a326ca212410f1703a19b776a011c50a6d07c59 100644
 --- a/WeaselSetup/WeaselSetup.cpp
 +++ b/WeaselSetup/WeaselSetup.cpp
-@@ -1,11 +1,15 @@
+@@ -1,11 +1,17 @@
 -﻿// WeaselSetup.cpp : main source file for WeaselSetup.exe
 +﻿// WeaselSetup.cpp : main source file for StellaeSetup.exe
  //
@@ -7461,12 +7532,14 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 -#include <thread>
 +#include <filesystem>
 +#include <fstream>
++#include <functional>
++#include <iterator>
 +#include <vector>
 +#include <algorithm>
  
  #include "InstallOptionsDlg.h"
  
-@@ -21,6 +25,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
+@@ -21,6 +27,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
                       HINSTANCE /*hPrevInstance*/,
                       LPTSTR lpstrCmdLine,
                       int /*nCmdShow*/) {
@@ -7474,7 +7547,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
    HRESULT hRes = ::CoInitialize(NULL);
    ATLASSERT(SUCCEEDED(hRes));
  
-@@ -41,8 +46,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
+@@ -41,8 +48,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
  
    return nRet;
  }
@@ -7485,7 +7558,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
  bool has_installed();
  
  static std::wstring install_dir() {
-@@ -54,93 +59,242 @@ static std::wstring install_dir() {
+@@ -54,194 +61,406 @@ static std::wstring install_dir() {
    return dir;
  }
  
@@ -7507,13 +7580,6 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 -        RegQueryValueEx(hKey, L"RimeUserDir", NULL, &type, (LPBYTE)value, &len);
 -    if (ret == ERROR_SUCCESS && type == REG_SZ) {
 -      user_dir = value;
--    }
--    len = sizeof(data);
--    ret = RegQueryValueEx(hKey, L"Hant", NULL, &type, (LPBYTE)&data, &len);
--    if (ret == ERROR_SUCCESS && type == REG_DWORD) {
--      hant = (data != 0);
--      if (installing)
--        silent = true;
 +namespace {
 +namespace fs = std::filesystem;
 +
@@ -7538,22 +7604,13 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 +      prefs.glyph = code;
 +      return true;
      }
--    RegCloseKey(hKey);
-   }
--  bool _has_installed = has_installed();
--  if (!silent) {
--    InstallOptionsDialog dlg;
--    dlg.installed = _has_installed;
--    dlg.hant = hant;
--    dlg.user_dir = user_dir;
--    if (IDOK != dlg.DoModal()) {
--      if (!installing)
--        return 1;  // aborted by user
--    } else {
--      hant = dlg.hant;
--      user_dir = dlg.user_dir;
--      old_ime_support = dlg.old_ime_support;
--      _has_installed = dlg.installed;
+-    len = sizeof(data);
+-    ret = RegQueryValueEx(hKey, L"Hant", NULL, &type, (LPBYTE)&data, &len);
+-    if (ret == ERROR_SUCCESS && type == REG_DWORD) {
+-      hant = (data != 0);
+-      if (installing)
+-        silent = true;
++  }
 +  return false;
 +}
 +
@@ -7571,16 +7628,22 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 +      prefs.language = old ? 0x0c04 : 0x0804;
 +      if (old) prefs.glyph = L"TC";
      }
+-    RegCloseKey(hKey);
    }
--  if (!_has_installed)
--    if (0 != install(hant, silent, old_ime_support))
--      return 1;
--
--  if (user_dir.empty()) {
--    // default user dir %APPDATA%\Rime
--    WCHAR _path[MAX_PATH] = {0};
--    ExpandEnvironmentStringsW(L"%APPDATA%\\Rime", _path, _countof(_path));
--    user_dir = std::wstring(_path);
+-  bool _has_installed = has_installed();
+-  if (!silent) {
+-    InstallOptionsDialog dlg;
+-    dlg.installed = _has_installed;
+-    dlg.hant = hant;
+-    dlg.user_dir = user_dir;
+-    if (IDOK != dlg.DoModal()) {
+-      if (!installing)
+-        return 1;  // aborted by user
+-    } else {
+-      hant = dlg.hant;
+-      user_dir = dlg.user_dir;
+-      old_ime_support = dlg.old_ime_support;
+-      _has_installed = dlg.installed;
 +  prefs.traditional = Preference(L"OutputScript") == L"TC";
 +  SetGlyph(prefs, Preference(L"GlyphRegion"));
 +  prefs.user_dir = Preference(L"RimeUserDir");
@@ -7621,36 +7684,58 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 +         SetGlyph(prefs, get(L"Glyph"));
 +}
 +
-+bool WriteOptions(const fs::path& name, const std::string& data) {
-+  auto temp = name;
-+  temp += L".tmp";
-+  std::ofstream file(temp, std::ios::binary);
-+  file << data;
-+  file.close();
-+  return file && MoveFileExW(temp.c_str(), name.c_str(), MOVEFILE_REPLACE_EXISTING);
-+}
++// Only the two generated patches and five preference values participate.
++// Keep original bytes in this process until deployment and Windows both agree.
++class PreferenceWrite {
++ public:
++  bool Replace(const fs::path& path, const std::string& data) {
++    std::error_code error;
++    const bool existed = fs::exists(path, error);
++    if (error) return false;
++    std::string old;
++    if (existed) {
++      std::ifstream source(path, std::ios::binary);
++      if (!source) return false;
++      old.assign(std::istreambuf_iterator<char>(source), std::istreambuf_iterator<char>());
++      if (source.bad()) return false;
++      if (old == data) return true;
+     }
++    if (!Write(path, data)) return false;
++    undo_.emplace_back([path, old, existed]() {
++      return existed ? Write(path, old) : ::DeleteFileW(path.c_str()) != FALSE;
++    });
++    return true;
+   }
+-  if (!_has_installed)
+-    if (0 != install(hant, silent, old_ime_support))
+-      return 1;
+-
+-  if (user_dir.empty()) {
+-    // default user dir %APPDATA%\Rime
+-    WCHAR _path[MAX_PATH] = {0};
+-    ExpandEnvironmentStringsW(L"%APPDATA%\\Rime", _path, _countof(_path));
+-    user_dir = std::wstring(_path);
 +
-+bool SavePreferences(const InputPreferences& prefs, bool write_output,
-+                     bool write_glyph) {
-+  const auto folder = prefs.user_dir.empty() ? DefaultFolder() : prefs.user_dir;
-+  const fs::path dir(folder);
-+  std::error_code error;
-+  if (!fs::create_directories(dir, error) && error) return false;
-+  if (write_output) {
-+    const auto reset = prefs.traditional ? "0" : "1";
-+    if (!WriteOptions(dir / L"stellae_output.yaml",
-+                      std::string("patch:\n  switches/@2/reset: ") + reset + "\n"))
++  template <typename T>
++  bool Put(const wchar_t* name, const T& value, DWORD type = REG_SZ) {
++    DWORD previous_type = 0, size = 0;
++    auto status = RegGetValueW(HKEY_CURRENT_USER, STELLAE_REG_KEY, name,
++                               RRF_RT_ANY | RRF_NOEXPAND, &previous_type, nullptr, &size);
++    const bool existed = status == ERROR_SUCCESS;
++    if (!existed && status != ERROR_FILE_NOT_FOUND) return false;
++    std::vector<BYTE> old(size);
++    if (existed && RegGetValueW(HKEY_CURRENT_USER, STELLAE_REG_KEY, name,
++          RRF_RT_ANY | RRF_NOEXPAND, &previous_type, old.data(), &size) != ERROR_SUCCESS)
 +      return false;
-+  }
-+  if (write_glyph) {
-+    const auto face = "Noto Sans CJK " + wtou8(prefs.glyph) +
-+        ", Microsoft YaHei, SimSun-ExtB:20000:2EBE0, SimSun-ExtG:2EBF0:2EE5D, "
-+        "SimSun-ExtG:30000:323AF, Jigmo2:20000:2EE5D, Jigmo2:2F800:2FA1D, Jigmo3:30000:33479";
-+    if (!WriteOptions(dir / L"stellae_glyph.yaml",
-+                      "patch:\n  style/font_face: \"" + face +
-+                      "\"\n  style/label_font_face: \"" + face +
-+                      "\"\n  style/comment_font_face: \"" + face + "\"\n"))
++    if (SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY, name, value, type) != ERROR_SUCCESS)
 +      return false;
++    undo_.emplace_back([name, old, previous_type, size, existed]() {
++      if (existed)
++        return RegSetKeyValueW(HKEY_CURRENT_USER, STELLAE_REG_KEY, name,
++                               previous_type, old.data(), size) == ERROR_SUCCESS;
++      return RegDeleteKeyValueW(HKEY_CURRENT_USER, STELLAE_REG_KEY, name) == ERROR_SUCCESS;
++    });
++    return true;
    }
 -  ret = SetRegKeyValue(HKEY_CURRENT_USER, KEY, L"RimeUserDir", user_dir.c_str(),
 -                       REG_SZ, false);
@@ -7658,66 +7743,12 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 -    MSG_BY_IDS(IDS_STR_ERR_WRITE_USER_DIR, IDS_STR_INSTALL_FAILED,
 -               MB_ICONERROR | MB_OK);
 -    return 1;
-+  auto put = [](const wchar_t* key, const std::wstring& value) {
-+    return SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY, key, value, REG_SZ)
-+           == ERROR_SUCCESS;
-+  };
-+  if (!(put(L"InputLanguage", LanguageTag(prefs.language)) &&
-+        put(L"OutputScript", prefs.traditional ? L"TC" : L"SC") &&
-+        put(L"GlyphRegion", prefs.glyph) && put(L"RimeUserDir", folder) &&
-+        SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY, L"InputLanguageId",
-+                       static_cast<DWORD>(prefs.language), REG_DWORD) == ERROR_SUCCESS))
-+    return false;
-+  RegDeleteKeyValueW(HKEY_CURRENT_USER, STELLAE_REG_KEY, L"Hant");
-+  return true;
-+}
 +
-+bool RunTool(const std::wstring& exe, const std::wstring& args) {
-+  auto command = L"\"" + exe + L"\" " + args;
-+  STARTUPINFOW si{sizeof(si)};
-+  PROCESS_INFORMATION pi{};
-+  if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE,
-+                      CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) return false;
-+  CloseHandle(pi.hThread);
-+  ATL::AtlWaitWithMessageLoop(pi.hProcess);
-+  DWORD exit = 1;
-+  GetExitCodeProcess(pi.hProcess, &exit);
-+  CloseHandle(pi.hProcess);
-+  return exit == 0;
-+}
-+
-+bool ProfilePolicy(const std::wstring& action, const std::wstring& state) {
-+  wchar_t windows[MAX_PATH];
-+  GetWindowsDirectoryW(windows, _countof(windows));
-+  const auto exe = std::wstring(windows) + (is_wow64() ? L"\\Sysnative" : L"\\System32") +
-+      L"\\WindowsPowerShell\\v1.0\\powershell.exe";
-+  return RunTool(exe, L"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" +
-+      install_dir() + L"\\InstallProfilePolicy.ps1\" -Action " + action +
-+      L" -StateFile \"" + state + L"\"");
-+}
-+
-+bool Apply(const InputPreferences& prefs, const InputPreferences& saved,
-+           bool bundle, bool install_files) {
-+  const bool move = saved.language != prefs.language;
-+  const bool new_dir = prefs.user_dir != saved.user_dir;
-+  const bool output = prefs.traditional != saved.traditional || new_dir || install_files;
-+  const bool glyph = prefs.explicit_glyph || new_dir;
-+  wchar_t temp[MAX_PATH], state[MAX_PATH] = {};
-+  const bool snapshot = !bundle && (move || install_files);
-+  if (snapshot && (!GetTempPathW(_countof(temp), temp) ||
-+                   !GetTempFileNameW(temp, L"sti", 0, state) ||
-+                   !ProfilePolicy(L"Capture", state)))
-+    return false;
-+  if (install_files || move) {
-+    if (!IsProcAdmin()) {
-+      // Keep the dialog, user settings and deployment in the calling account.
-+      // Only registering a new system TSF profile needs elevation.
-+      auto command = L"/register " + LanguageTag(prefs.language) + L" " +
-+                     LanguageTag(saved.language);
-+      if (RestartAsAdmin(command.data()) != 0) return false;
-+    } else if (install(install_dir(), prefs.language, saved.language, install_files)) {
-+      return false;
-+    }
++  bool Rollback() {
++    bool ok = true;
++    for (auto it = undo_.rbegin(); it != undo_.rend(); ++it)
++      if (!(*it)()) ok = false;
++    return ok;
    }
 -  ret = SetRegKeyValue(HKEY_CURRENT_USER, KEY, L"Hant", (hant ? 1 : 0),
 -                       REG_DWORD, false);
@@ -7725,12 +7756,18 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 -    MSG_BY_IDS(IDS_STR_ERR_WRITE_HANT, IDS_STR_INSTALL_FAILED,
 -               MB_ICONERROR | MB_OK);
 -    return 1;
-+  if (!SavePreferences(prefs, output, glyph)) return false;
-+  if (snapshot) {
-+    const bool placed = ProfilePolicy(L"Finalize", state);
-+    DeleteFileW(state);
-+    DeleteFileW((std::wstring(state) + L".result.json").c_str());
-+    if (!placed) return false;
++
++ private:
++  static bool Write(const fs::path& path, const std::string& data) {
++    wchar_t temp[MAX_PATH];
++    if (!GetTempFileNameW(path.parent_path().c_str(), L"stp", 0, temp)) return false;
++    std::ofstream file(temp, std::ios::binary | std::ios::trunc);
++    file << data;
++    file.close();
++    if (file && MoveFileExW(temp, path.c_str(), MOVEFILE_REPLACE_EXISTING))
++      return true;
++    DeleteFileW(temp);
++    return false;
    }
 -  if (_has_installed) {
 -    std::wstring dir(install_dir());
@@ -7747,25 +7784,154 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 -    th.detach();
 -    MSG_BY_IDS(IDS_STR_MODIFY_SUCCESS_INFO, IDS_STR_MODIFY_SUCCESS_CAP,
 -               MB_ICONINFORMATION | MB_OK);
-+  if (bundle || !(output || glyph)) return true;
-+  const auto dir = install_dir();
-+  if (new_dir) {
-+    RunTool(dir + L"\\" STELLAE_SERVER_EXE, L"/quit");
-+    ShellExecuteW(nullptr, nullptr, (dir + L"\\" STELLAE_SERVER_EXE).c_str(),
-+                  nullptr, nullptr, SW_SHOWNORMAL);
++
++  std::vector<std::function<bool()>> undo_;
++};
++
++bool SavePatches(const InputPreferences& prefs, const std::wstring& folder,
++                 bool write_output, bool write_glyph, PreferenceWrite& changes) {
++  const fs::path dir(folder);
++  std::error_code error;
++  if (!fs::create_directories(dir, error) && error) return false;
++  if (write_output) {
++    const auto reset = prefs.traditional ? "0" : "1";
++    if (!changes.Replace(dir / L"stellae_output.yaml",
++                      std::string("patch:\n  switches/@2/reset: ") + reset + "\n"))
++      return false;
++  }
++  if (write_glyph) {
++    const auto face = "Noto Sans CJK " + wtou8(prefs.glyph) +
++        ", Microsoft YaHei, SimSun-ExtB:20000:2EBE0, SimSun-ExtG:2EBF0:2EE5D, "
++        "SimSun-ExtG:30000:323AF, Jigmo2:20000:2EE5D, Jigmo2:2F800:2FA1D, Jigmo3:30000:33479";
++    if (!changes.Replace(dir / L"stellae_glyph.yaml",
++                      "patch:\n  style/font_face: \"" + face +
++                      "\"\n  style/label_font_face: \"" + face +
++                      "\"\n  style/comment_font_face: \"" + face + "\"\n"))
++      return false;
    }
-+  const wchar_t* action = new_dir || install_files ? L"/deploy"
-+                           : output ? L"/deploy-preferences"
-+                                    : L"/deploy-appearance";
-+  return RunTool(dir + L"\\" STELLAE_DEPLOYER_EXE, action);
++  return true;
 +}
  
 -  return 0;
++bool RunTool(const std::wstring& exe, const std::wstring& args) {
++  auto command = L"\"" + exe + L"\" " + args;
++  STARTUPINFOW si{sizeof(si)};
++  PROCESS_INFORMATION pi{};
++  if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE,
++                      CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) return false;
++  CloseHandle(pi.hThread);
++  ATL::AtlWaitWithMessageLoop(pi.hProcess);
++  DWORD exit = 1;
++  GetExitCodeProcess(pi.hProcess, &exit);
++  CloseHandle(pi.hProcess);
++  return exit == 0;
+ }
+ 
+-LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
+-  return (wcsncmp(lpCmdLine, prefix, wcslen(prefix)) == 0)
+-             ? (lpCmdLine + wcslen(prefix))
+-             : 0;
++bool ProfilePolicy(const std::wstring& action, const std::wstring& state, LANGID group = 0) {
++  wchar_t windows[MAX_PATH];
++  GetWindowsDirectoryW(windows, _countof(windows));
++  const auto exe = std::wstring(windows) + (is_wow64() ? L"\\Sysnative" : L"\\System32") +
++      L"\\WindowsPowerShell\\v1.0\\powershell.exe";
++  auto args = L"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" +
++      install_dir() + L"\\InstallProfilePolicy.ps1\" -Action " + action +
++      L" -StateFile \"" + state + L"\"";
++  if (group) args += L" -Group " + LanguageTag(group);
++  return RunTool(exe, args);
+ }
+ 
++int RegisterGroup(LANGID language, LANGID previous, bool copy) {
++  if (IsProcAdmin()) return install(install_dir(), language, previous, copy);
++  auto command = L"/register " + LanguageTag(language) + L" " + LanguageTag(previous);
++  return RestartAsAdmin(command.data());
++}
++
++bool RestartServer(const std::wstring& dir) {
++  const auto exe = dir + L"\\" STELLAE_SERVER_EXE;
++  if (!RunTool(exe, L"/quit")) return false;
++  return reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, nullptr, exe.c_str(),
++      nullptr, nullptr, SW_SHOWNORMAL)) > 32;
++}
++
++int Apply(const InputPreferences& prefs, const InputPreferences& saved,
++          const std::wstring& installer_state, bool install_files) {
++  const bool bundle = !installer_state.empty();
++  const bool move = saved.language != prefs.language;
++  const bool new_dir = prefs.user_dir != saved.user_dir;
++  const bool output = prefs.traditional != saved.traditional || new_dir || install_files;
++  const bool glyph = prefs.explicit_glyph || new_dir;
++  if (!(move || output || glyph)) return 0;
++  const auto dir = install_dir();
++  const auto folder = prefs.user_dir.empty() ? DefaultFolder() : prefs.user_dir;
++  const wchar_t* action = new_dir || install_files ? L"/deploy"
++                           : output ? L"/deploy-preferences"
++                                    : L"/deploy-appearance";
++  auto deploy = [&]() { return RunTool(dir + L"\\" STELLAE_DEPLOYER_EXE, action); };
++
++  PreferenceWrite changes;
++  std::wstring state = installer_state;
++  bool deployed = false;
++  bool registered = false;
++  bool restarted = false;
++  auto save = [&]() -> bool {
++    // Try both files before a UAC prompt or any change to the Windows group.
++    if (!SavePatches(prefs, folder, output, glyph, changes)) return false;
++    if ((new_dir || install_files) && !changes.Put(L"RimeUserDir", folder)) return false;
++    if (!bundle && (output || glyph)) {
++      if (new_dir) {
++        restarted = true;
++        if (!RestartServer(dir)) return false;
++      }
++      deployed = true;
++      if (!deploy()) return false;
++    }
++    if (move || install_files) {
++      if (!bundle) {
++        wchar_t temp[MAX_PATH], name[MAX_PATH];
++        if (!GetTempPathW(_countof(temp), temp) ||
++            !GetTempFileNameW(temp, L"sti", 0, name)) return false;
++        state = name;
++        if (!ProfilePolicy(L"Capture", state)) return false;
++      }
++      const int status = RegisterGroup(prefs.language, saved.language, install_files);
++      registered = status != -1 && status != ERROR_CANCELLED;
++      if (status || !ProfilePolicy(L"Finalize", state, prefs.language)) return false;
++    }
++    // Keep the old registration metadata until placement actually succeeded.
++    if (!changes.Put(L"InputLanguage", LanguageTag(prefs.language)) ||
++        !changes.Put(L"InputLanguageId", static_cast<DWORD>(prefs.language), REG_DWORD) ||
++        !changes.Put(L"OutputScript", std::wstring(prefs.traditional ? L"TC" : L"SC")) ||
++        !changes.Put(L"GlyphRegion", prefs.glyph)) return false;
++    RegDeleteKeyValueW(HKEY_CURRENT_USER, STELLAE_REG_KEY, L"Hant");
++    return true;
++  };
++
++  const bool success = save();
++  bool restored = true;
++  if (!success) {
++    restored = changes.Rollback();
++    if (registered && move && (!install_files || !Preference(L"InputLanguage").empty())) {
++      if (RegisterGroup(saved.language, prefs.language, false) ||
++          !ProfilePolicy(L"Finalize", state, saved.language)) restored = false;
++    }
++    if (restarted && !RestartServer(dir)) restored = false;
++    if (deployed && !deploy()) restored = false;
++  }
++  if (!bundle && !state.empty()) {
++    DeleteFileW(state.c_str());
++    DeleteFileW((state + L".result.json").c_str());
++  }
++  return success ? 0 : restored ? 1 : 3;
++}
++
 +int Configure(const std::vector<std::wstring>& args) {
 +  const auto saved = CurrentPreferences();
 +  auto prefs = saved;
 +  const bool choose = args.size() > 1 && args[1] == L"/choose";
-+  const bool bundle = args.size() == 3 && args[1] == L"/apply";
++  const bool bundle = args.size() == 4 && args[1] == L"/apply";
 +  bool show = args.size() == 1;
 +  if (bundle) {
 +    if (!ReadStaged(args[2], prefs)) return 2;
@@ -7782,6 +7948,11 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 +      } else if (!_wcsnicmp(arg.c_str(), L"/glyph:", 7)) {
 +        if (!SetGlyph(prefs, arg.substr(7))) return 2;
 +        prefs.explicit_glyph = true;
++      } else if (!choose && !_wcsnicmp(arg.c_str(), L"/userdir:", 9)) {
++        prefs.user_dir = arg.substr(9);
++        if (!prefs.user_dir.empty() && !fs::path(prefs.user_dir).is_absolute()) return 2;
++        if (!_wcsicmp(prefs.user_dir.c_str(), DefaultFolder().c_str()))
++          prefs.user_dir.clear();
 +      } else if (arg == L"/i" || (choose && arg == L"/interactive")) {
 +        show = true;
 +      } else if (!(choose && (arg == L"/NCRC" || arg.rfind(L"/D=", 0) == 0))) {
@@ -7790,24 +7961,27 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 +    }
 +  }
 +  if (show) {
-+    InstallOptionsDialog dlg(prefs);
++    const auto collection = fs::path(install_dir()).parent_path() /
++                            L"font-payload" / L"NotoSansCJK-Regular.ttc";
++    InstallOptionsDialog dlg(prefs, choose ? collection.wstring() : L"");
 +    if (dlg.DoModal() != IDOK) return ERROR_CANCELLED;
 +  }
 +  if (choose) return StagePreferences(prefs) ? 0 : 1;
-+  const bool success = Apply(prefs, saved, bundle, bundle || !has_installed());
-+  if (show && !success) {
-+    MSG_BY_IDS(IDS_STR_ERR_WRITE_USER_DIR, IDS_STR_PREFERENCES_CAP,
-+               MB_ICONERROR | MB_OK)
++  HANDLE writer = CreateMutexW(nullptr, TRUE, L"Local\\StellaePreferenceWrite");
++  if (!writer) return 1;
++  const bool busy = GetLastError() == ERROR_ALREADY_EXISTS;
++  const int status = busy ? 1 : Apply(prefs, saved, bundle ? args[3] : L"",
++                                      bundle || !has_installed());
++  if (!busy) ReleaseMutex(writer);
++  CloseHandle(writer);
++  if (show && status) {
++    MSG_BY_IDS(status == 3 ? IDS_STR_ERR_RESTORE : IDS_STR_ERR_WRITE_USER_DIR,
++               IDS_STR_PREFERENCES_CAP, MB_ICONERROR | MB_OK)
 +  }
-+  return success ? 0 : 1;
- }
++  return status;
++}
 +}  // namespace
- 
- LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
-   return (wcsncmp(lpCmdLine, prefix, wcslen(prefix)) == 0)
-@@ -149,99 +303,79 @@ LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
- }
- 
++
  static int Run(LPTSTR lpCmdLine) {
 -  constexpr bool silent = true;
 -  constexpr bool old_ime_support = false;
@@ -7851,6 +8025,19 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 -      return uninstall(silent);
 -    else
 -      return RestartAsAdmin(lpCmdLine);
++  if (!wcscmp(L"/languages", lpCmdLine)) {
++    std::wstring rows;
++    for (const auto& [id, name] : WindowsGroups())
++      rows += LanguageTag(id) + L"\t" + name + L"\n";
++    const auto utf8 = wtou8(rows);
++    DWORD written;
++    return WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), utf8.data(),
++                     static_cast<DWORD>(utf8.size()), &written, nullptr) ? 0 : 1;
+   }
+-
+-  if (auto res = GetParamByPrefix(lpCmdLine, L"/userdir:")) {
+-    return SetRegKeyValue(HKEY_CURRENT_USER, L"Software\\Rime\\weasel",
+-                          L"RimeUserDir", res, REG_SZ);
 +  if (!wcscmp(L"/repair", lpCmdLine)) {
 +    if (!IsProcAdmin()) return RestartAsAdmin(lpCmdLine);
 +    const auto prefs = CurrentPreferences();
@@ -7859,12 +8046,6 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 +  if (!wcscmp(L"/u", lpCmdLine)) {
 +    if (!IsProcAdmin()) return RestartAsAdmin(lpCmdLine);
 +    return uninstall(CurrentPreferences().language);
-   }
- 
-   if (auto res = GetParamByPrefix(lpCmdLine, L"/userdir:")) {
--    return SetRegKeyValue(HKEY_CURRENT_USER, L"Software\\Rime\\weasel",
-+    return SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY,
-                           L"RimeUserDir", res, REG_SZ);
    }
  
    if (!wcscmp(L"/ls", lpCmdLine)) {
@@ -7881,17 +8062,15 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
                            L"Language", L"eng", REG_SZ);
    }
  
-   if (!wcscmp(L"/eu", lpCmdLine)) {
+-  if (!wcscmp(L"/eu", lpCmdLine)) {
 -    return SetRegKeyValue(HKEY_CURRENT_USER, L"Software\\Rime\\weasel\\Updates",
-+    return SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY L"\\Updates",
-                           L"CheckForUpdates", L"1", REG_SZ);
-   }
-   if (!wcscmp(L"/du", lpCmdLine)) {
+-                          L"CheckForUpdates", L"1", REG_SZ);
+-  }
+-  if (!wcscmp(L"/du", lpCmdLine)) {
 -    return SetRegKeyValue(HKEY_CURRENT_USER, L"Software\\Rime\\weasel\\Updates",
-+    return SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY L"\\Updates",
-                           L"CheckForUpdates", L"0", REG_SZ);
-   }
- 
+-                          L"CheckForUpdates", L"0", REG_SZ);
+-  }
+-
    if (!wcscmp(L"/toggleime", lpCmdLine)) {
 -    return SetRegKeyValue(HKEY_CURRENT_USER, L"Software\\Rime\\weasel",
 +    return SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY,
@@ -7902,19 +8081,13 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 +    return SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY,
                            L"ToggleImeOnOpenClose", L"no", REG_SZ);
    }
-   if (!wcscmp(L"/testing", lpCmdLine)) {
+-  if (!wcscmp(L"/testing", lpCmdLine)) {
 -    return SetRegKeyValue(HKEY_CURRENT_USER, L"Software\\Rime\\weasel",
-+    return SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY,
-                           L"UpdateChannel", L"testing", REG_SZ);
-   }
-   if (!wcscmp(L"/release", lpCmdLine)) {
+-                          L"UpdateChannel", L"testing", REG_SZ);
+-  }
+-  if (!wcscmp(L"/release", lpCmdLine)) {
 -    return SetRegKeyValue(HKEY_CURRENT_USER, L"Software\\Rime\\weasel",
-+    return SetRegKeyValue(HKEY_CURRENT_USER, STELLAE_REG_KEY,
-                           L"UpdateChannel", L"release", REG_SZ);
-   }
- 
--  if (!IsProcAdmin()) {
--    return RestartAsAdmin(lpCmdLine);
+-                          L"UpdateChannel", L"release", REG_SZ);
 +  int argc = 0;
 +  auto argv = CommandLineToArgvW(GetCommandLineW(), &argc);
 +  if (!argv) return 2;
@@ -7926,6 +8099,10 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
 +    if (!IsProcAdmin() || !language || !old) return 2;
 +    return install(install_dir(), language, old, false);
    }
+-
+-  if (!IsProcAdmin()) {
+-    return RestartAsAdmin(lpCmdLine);
+-  }
 -
 -  bool hans = !wcscmp(L"/s", lpCmdLine);
 -  if (hans)
@@ -7940,7 +8117,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..4fa214ff0a3105672f8cf1cd202e91f4
  }
  
  // https://learn.microsoft.com/zh-cn/windows/win32/api/securitybaseapi/nf-securitybaseapi-checktokenmembership
-@@ -276,7 +410,7 @@ int RestartAsAdmin(LPTSTR lpCmdLine) {
+@@ -276,7 +495,7 @@ int RestartAsAdmin(LPTSTR lpCmdLine) {
    execInfo.hwnd = NULL;
    execInfo.hProcess = NULL;
    if (::ShellExecuteEx(&execInfo) && execInfo.hProcess != NULL) {
@@ -8405,96 +8582,94 @@ zH`cbzzaiz7&GUa;)-*qFm1F+R)eiYTtZ^<lAMN?8ex6Mb`ddSfHN{Xr{I+HI3sBXu
 Iat<W@ABfl}6951J
 
 diff --git a/WeaselSetup/WeaselSetup.rc b/WeaselSetup/WeaselSetup.rc
-index 1569d1d0eba63e60c31153992ee8ff8d8d5d54f9..9eb4dd6ed5dbf181bb27ef3a8ddf5b808d3c9178 100644
+index 1569d1d0eba63e60c31153992ee8ff8d8d5d54f9..33dfbf17a5bacd85dc538f78a147186b72ecaa07 100644
 GIT binary patch
-literal 26194
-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
+literal 25918
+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
 
 literal 26158
 zcmeHQUu>Mk5#K&kBoqWZmZ#$)R6|4jCx1v%O6Ay2;^N%dcXom?<?x@g<K|)qJ5KC2
@@ -19308,23 +19483,26 @@ index 696d3cce4b9c394d2420ff1cae7cbbdbcb527a49..4e168da7df6981e44eb02a2b43c139be
 +  // Keep logical language switching independent of this native state.
  };
 diff --git a/WeaselTSF/WeaselTSF.rc b/WeaselTSF/WeaselTSF.rc
-index 648bad1d09558829b6f53d375e5469e239cdf6c2..089d27900aab27cd19783d3f2bd96ef0d54ede3b 100644
+index 648bad1d09558829b6f53d375e5469e239cdf6c2..d5d5ff671d9c6d56b059e9c5c2fd79567fe8e00e 100644
 GIT binary patch
-delta 603
-zcmdl~^QM7u!xd)UVuliiRE8WNOk_x%e4n`-O(c<}To^?SgCj!_gYV>Q7Rkv>tX8P1
-zH@mYQXXOn>G4i9d=j0^rX_}r4c?<;%r9e3aAYBBsG!2MBbRI)8kSqp@YcQxWcuwBP
-zCp`HckBn#l&>~j`Hy{Slehkh)GI;VsDb3A4xR<eGvF4NT1b&PD)Ik4$+DMpThC-gg
-zSPYsxUq*Lxi%1ftF*o@q6KBNc`7**BlfS44a5^!BGI%ohFt|+KtWt?8vRPO4E)&a&
-zi1kgA1vLC7TN!apb}*2bY@jDLIYGw^%?}H85-00uZej%~SDO4$O?$I|)&)i)b#Gp%
-zBg}}<I$1!gZ*z%W0i$>jLncEmFn|?+L5v*N@AU%-x+i=xi{TwntR_r0)Yk`EQZ!jl
-Tm}_!?9>?T3HNMTOj5@dhOKPAL
+delta 611
+zcmdl~Go^OJ6=vRIh7yKUh8!SFWJsNSpSc`OB$1_D7)1?(BSR2_@8oP2$;nKtR;a2s
+zyR#l=<qbwL@}sop<Roq(?qr}fd0?5M$%Wi=1q*-{CNpF+6f-C=XfUWTcuwBPCp`Hc
+zj|{IbgFk}{Lnwm}gDXSu<cCt4n}2ZcW7!-e=);6*HivH4tY}@o!|{{<2)FUab*+y3
+zlHwW&GtyAVlN-sn$@67&H@ApPV%fY#(h8el`?~Y$;f9^<o*b8%6dHrWu+8&j_Onc0
+zBYAA|E~OuglfS44a5@29?Fn?Z%jC@}m8c?{bye>&v8;$#-!xf3!*8;c5!Yk~1BuB7
+zdSa6kbj;BFwNNK<vX15^R*-U~$sg6UHw$Q8U?fua=7l=Kj0mlh1+@A$m*^ERiU%=d
+zGUNhdK>--%$dUeDKaik%!Y8vB-Vw!W!em2zeV`>pll6qTCI{$oOpa6I+q}xCgBt*A
+C_pTBE
 
-delta 444
-zcmaFUz__Vq!xd)ka)wlfM22D@nKStzb2$n>l?9dmk|h#ZezQO8aaQhdBm=xfJSXRH
-zPuo0$XBj)1#LdmSL{m@&wPkN^o+bB!ozY<OY_&>8gU!0?cbVAuWBwGq&YsMt<tOUK
-z;K|^_;K~rs5C$ZJ7=nR(|H+Qr;*%F}b4*@fq=#aMppo%pK4X>1dfI!~A%-YTUZ`z3
-zIl&}l@;Y9Q$=6KyHZRigV5HmzK7HIaG#QjJqBx7+D3ElIEao#tHRYj^?&J@~e47(Y
-Gcz6J$Cw-&<
+delta 619
+zcmbPIyQyZw6=v>ohE#?`hGHO@Gx;HNISN0O1(pAjB@$VFvp?%`R^f1j0SqAwML@$U
+zCo3B3PX53zGC7A^XmStttj(KvR<LL~Gh_gjCNpF+C@`ck<O7u|FqASBFr)yrlmKOl
+zfqV@HHHOg16S*ZP-{X-Hb!PBjaAk02@MZ{Q2w-qwa0FW5y4g^$lnI}$To(PQfmd^M
+zyJkgC?&5CSEFn6DMQ~Bp)AS9g9z{Co2us|tTQGT{jMnD0l9u=_nGCjMUpLf}2w9*d
+z2Qo;r<gMafCPstFhgB+p<a|}h&3URvnArGZ{uI5=o}_6sImbX|@+1R^$u8U?lMfh}
+zaU%uw=KmVPj8LVMC#dU8t}-f`EXU8Wd5=~YOq`Gr_jRxvF-Nb3kr&A>28GH0HH`7O
+X1}GmsIm+-353(+hvo=>5N$~&xBha$U
 
 diff --git a/WeaselTSF/WeaselTSF.vcxproj b/WeaselTSF/WeaselTSF.vcxproj
 index 3257ea6..167ca0f 100644
@@ -30509,14 +30687,17 @@ index 892d1261e06690ee4c80965862c88fbd541ba232..00000000000000000000000000000000
 -                ImeEnumRegisterWord
 -                ImeSetCompositionString
 diff --git a/WeaselSetup/InstallOptionsDlg.cpp b/WeaselSetup/InstallOptionsDlg.cpp
-index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..8db43cb7dd8682f0de95bd5b2c4e44a7ff4ce5ff 100644
+index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1c77f915c 100644
 --- a/WeaselSetup/InstallOptionsDlg.cpp
 +++ b/WeaselSetup/InstallOptionsDlg.cpp
-@@ -4,49 +4,74 @@
+@@ -4,49 +4,125 @@
  #include <ShlObj.h>
  #pragma comment(lib, "Shell32.lib")
  
 -int uninstall(bool silent);
+-
+-InstallOptionsDialog::InstallOptionsDialog()
+-    : installed(false), hant(false), user_dir() {}
 +// A TSF profile takes a real LANGID. Locales sharing the custom LCID
 +// 0x1000 cannot be registered as separate Windows input groups.
 +LANGID SpecificLanguage(const wchar_t* name) {
@@ -30531,17 +30712,22 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..8db43cb7dd8682f0de95bd5b2c4e44a7
 +  return id;
 +}
  
--InstallOptionsDialog::InstallOptionsDialog()
--    : installed(false), hant(false), user_dir() {}
+-InstallOptionsDialog::~InstallOptionsDialog() {}
 +std::wstring LanguageTag(LANGID id) {
 +  wchar_t tag[LOCALE_NAME_MAX_LENGTH] = {};
 +  LCIDToLocaleName(MAKELCID(id, SORT_DEFAULT), tag, _countof(tag), 0);
 +  return tag;
 +}
  
--InstallOptionsDialog::~InstallOptionsDialog() {}
+-LRESULT InstallOptionsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
+-  cn_.Attach(GetDlgItem(IDC_RADIO_CN));
+-  tw_.Attach(GetDlgItem(IDC_RADIO_TW));
+-  remove_.Attach(GetDlgItem(IDC_REMOVE));
+-  default_dir_.Attach(GetDlgItem(IDC_RADIO_DEFAULT_DIR));
+-  custom_dir_.Attach(GetDlgItem(IDC_RADIO_CUSTOM_DIR));
+-  dir_.Attach(GetDlgItem(IDC_EDIT_DIR));
 +static BOOL CALLBACK AddGroup(LPWSTR name, DWORD, LPARAM context) {
-+  auto& box = *reinterpret_cast<CComboBox*>(context);
++  auto& groups = *reinterpret_cast<std::map<LANGID, std::wstring>*>(context);
 +  const auto id = SpecificLanguage(name);
 +  if (!id) return TRUE;
 +  const auto tag = LanguageTag(id);
@@ -30549,46 +30735,92 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..8db43cb7dd8682f0de95bd5b2c4e44a7
 +  wchar_t description[256] = {};
 +  GetLocaleInfoEx(tag.c_str(), LOCALE_SLOCALIZEDDISPLAYNAME, description,
 +                  _countof(description));
-+  const auto label = tag + L"   " + description;
-+  if (box.FindStringExact(-1, label.c_str()) == CB_ERR) {
-+    int index = box.AddString(label.c_str());
-+    if (index >= 0) box.SetItemData(index, id);
-+  }
++  groups.emplace(id, description);
 +  return TRUE;
 +}
  
- LRESULT InstallOptionsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
--  cn_.Attach(GetDlgItem(IDC_RADIO_CN));
--  tw_.Attach(GetDlgItem(IDC_RADIO_TW));
--  remove_.Attach(GetDlgItem(IDC_REMOVE));
--  default_dir_.Attach(GetDlgItem(IDC_RADIO_DEFAULT_DIR));
--  custom_dir_.Attach(GetDlgItem(IDC_RADIO_CUSTOM_DIR));
--  dir_.Attach(GetDlgItem(IDC_EDIT_DIR));
--
 -  CheckRadioButton(IDC_RADIO_CN, IDC_RADIO_TW,
 -                   (hant ? IDC_RADIO_TW : IDC_RADIO_CN));
 -  CheckRadioButton(
 -      IDC_RADIO_DEFAULT_DIR, IDC_RADIO_CUSTOM_DIR,
 -      (user_dir.empty() ? IDC_RADIO_DEFAULT_DIR : IDC_RADIO_CUSTOM_DIR));
 -  dir_.SetWindowTextW(user_dir.c_str());
--
++std::map<LANGID, std::wstring> WindowsGroups() {
++  std::map<LANGID, std::wstring> groups;
++  EnumSystemLocalesEx(AddGroup, LOCALE_SPECIFICDATA,
++                      reinterpret_cast<LPARAM>(&groups), nullptr);
++  return groups;
++}
+ 
 -  cn_.EnableWindow(!installed);
 -  tw_.EnableWindow(!installed);
 -  remove_.EnableWindow(installed);
 -  dir_.EnableWindow(user_dir.empty() ? FALSE : TRUE);
--
++InstallOptionsDialog::InstallOptionsDialog(InputPreferences& prefs,
++                                           const std::wstring& collection)
++    : prefs_(prefs) {
++  if (!collection.empty() && AddFontResourceExW(collection.c_str(), FR_PRIVATE, nullptr))
++    private_font_ = collection;
++}
+ 
 -  button_custom_dir_.Attach(GetDlgItem(IDC_BUTTON_CUSTOM_DIR));
 -  button_custom_dir_.EnableWindow(user_dir.empty() ? FALSE : TRUE);
--
++InstallOptionsDialog::~InstallOptionsDialog() {
++  if (!private_font_.empty())
++    RemoveFontResourceExW(private_font_.c_str(), FR_PRIVATE, nullptr);
++}
+ 
 -  ok_.Attach(GetDlgItem(IDOK));
 -  if (installed) {
 -    CString str;
 -    str.LoadStringW(IDS_STRING_MODIFY);
 -    ok_.SetWindowTextW(str);
++LRESULT InstallOptionsDialog::OnDrawPreview(UINT, WPARAM id, LPARAM data, BOOL& handled) {
++  if (id != IDC_GLYPH_PREVIEW) {
++    handled = FALSE;
++    return 0;
++  }
++  const auto& item = *reinterpret_cast<const DRAWITEMSTRUCT*>(data);
++  HDC dc = item.hDC;
++  RECT r = item.rcItem;
++  const int saved = ::SaveDC(dc);
++  ::FillRect(dc, &r, ::GetSysColorBrush(COLOR_WINDOW));
++  ::SetTextColor(dc, ::GetSysColor(COLOR_WINDOWTEXT));
++  ::SetBkMode(dc, TRANSPARENT);
++  const int selection = glyph_.IsWindow() ? glyph_.GetCurSel() : CB_ERR;
++  const auto face = std::wstring(L"Noto Sans CJK ") +
++      (selection == CB_ERR ? prefs_.glyph.c_str() : kGlyphCodes[selection]);
++  HFONT font = ::CreateFontW(-(r.bottom - r.top) * 3 / 5, 0, 0, 0,
++      FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
++      CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, face.c_str());
++  HGDIOBJ previous = font ? ::SelectObject(dc, font) : nullptr;
++  wchar_t actual[LF_FACESIZE] = {};
++  const UINT flags = DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX;
++  if (previous && ::GetTextFaceW(dc, LF_FACESIZE, actual) &&
++      !_wcsicmp(actual, face.c_str())) {
++    ::DrawTextW(dc, L"骨  直  令  返  海  花  雪  食", -1, &r, flags);
++  } else {
++    if (previous) ::SelectObject(dc, previous);
++    CString unavailable;
++    unavailable.LoadStringW(IDS_PREVIEW_UNAVAILABLE);
++    ::DrawTextW(dc, unavailable, -1, &r, flags);
+   }
++  ::RestoreDC(dc, saved);
++  if (font) ::DeleteObject(font);
++  return TRUE;
++}
+ 
+-  ime_.Attach(GetDlgItem(IDC_CHECK_INSTIME));
+-  if (installed)
+-    ime_.EnableWindow(FALSE);
++LRESULT InstallOptionsDialog::OnInitDialog(UINT, WPARAM, LPARAM, BOOL&) {
 +  group_.Attach(GetDlgItem(IDC_GROUP));
 +  glyph_.Attach(GetDlgItem(IDC_GLYPH));
-+  EnumSystemLocalesEx(AddGroup, LOCALE_SPECIFICDATA,
-+                      reinterpret_cast<LPARAM>(&group_), nullptr);
++  for (const auto& [id, name] : WindowsGroups()) {
++    const auto label = LanguageTag(id) + L"   " + name;
++    const int index = group_.AddString(label.c_str());
++    if (index >= 0) group_.SetItemData(index, id);
++  }
 +  for (int i = 0; i < group_.GetCount(); ++i) {
 +    if (group_.GetItemData(i) == prefs_.language) {
 +      group_.SetCurSel(i);
@@ -30598,16 +30830,10 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..8db43cb7dd8682f0de95bd5b2c4e44a7
 +  CheckRadioButton(IDC_OUTPUT_SC, IDC_OUTPUT_TC,
 +                   prefs_.traditional ? IDC_OUTPUT_TC : IDC_OUTPUT_SC);
 +  for (int i = 0; i < _countof(kGlyphCodes); ++i) {
-+    CString label;
-+    label.LoadStringW(IDS_GLYPH_SC + i);
-+    glyph_.AddString(label);
++    glyph_.AddString(kGlyphCodes[i]);
 +    if (prefs_.glyph == kGlyphCodes[i]) glyph_.SetCurSel(i);
-   }
++  }
  
--  ime_.Attach(GetDlgItem(IDC_CHECK_INSTIME));
--  if (installed)
--    ime_.EnableWindow(FALSE);
--
 +  dir_.Attach(GetDlgItem(IDC_EDIT_DIR));
 +  button_custom_dir_.Attach(GetDlgItem(IDC_BUTTON_CUSTOM_DIR));
 +  const bool custom = !prefs_.user_dir.empty();
@@ -30623,7 +30849,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..8db43cb7dd8682f0de95bd5b2c4e44a7
  }
  
  LRESULT InstallOptionsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
-@@ -54,42 +79,51 @@ LRESULT InstallOptionsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
+@@ -54,42 +130,52 @@ LRESULT InstallOptionsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
    return 0;
  }
  
@@ -30671,6 +30897,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..8db43cb7dd8682f0de95bd5b2c4e44a7
 -  remove_.EnableWindow(installed);
 +LRESULT InstallOptionsDialog::OnGlyphChange(WORD, WORD, HWND, BOOL&) {
 +  prefs_.explicit_glyph = true;
++  ::InvalidateRect(GetDlgItem(IDC_GLYPH_PREVIEW), nullptr, FALSE);
    return 0;
  }
  
@@ -30694,7 +30921,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..8db43cb7dd8682f0de95bd5b2c4e44a7
    CShellFileOpenDialog fileOpenDlg(
        NULL, FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_PICKFOLDERS);
    CStringW text;
-@@ -117,6 +151,6 @@ LRESULT InstallOptionsDialog::OnUseCustomDir(WORD, WORD code, HWND, BOOL&) {
+@@ -117,6 +203,6 @@ LRESULT InstallOptionsDialog::OnUseCustomDir(WORD, WORD code, HWND, BOOL&) {
        }
      }
    }
@@ -30703,18 +30930,19 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..8db43cb7dd8682f0de95bd5b2c4e44a7
    return 0;
  }
 diff --git a/WeaselSetup/InstallOptionsDlg.h b/WeaselSetup/InstallOptionsDlg.h
-index 4a7ba6ecb2b71020969089817109fffdd018904e..d271f4a5b4dad898e870158e06693066a5ebdebe 100644
+index 4a7ba6ecb2b71020969089817109fffdd018904e..a944d95e9cf0952042a8c51133cd100ee0d780ea 100644
 --- a/WeaselSetup/InstallOptionsDlg.h
 +++ b/WeaselSetup/InstallOptionsDlg.h
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,8 @@
  
  #include "resource.h"
  #include <atlstr.h>
++#include <map>
 +#include <WeaselUtility.h>
  
  #define MSG_BY_IDS(idInfo, idCap, uType)           \
    {                                                \
-@@ -12,25 +13,6 @@
+@@ -12,25 +14,6 @@
      MessageBoxExW(NULL, info, cap, uType, langID); \
    }
  
@@ -30740,39 +30968,40 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..d271f4a5b4dad898e870158e06693066
  template <typename T>
  LSTATUS SetRegKeyValue(HKEY rootKey,
                         const wchar_t* subpath,
-@@ -67,43 +49,50 @@ LSTATUS SetRegKeyValue(HKEY rootKey,
+@@ -67,43 +50,56 @@ LSTATUS SetRegKeyValue(HKEY rootKey,
    return ret;
  }
  
 -class InstallOptionsDialog : public CDialogImpl<InstallOptionsDialog> {
-- public:
--  enum { IDD = IDD_INSTALL_OPTIONS };
--
--  InstallOptionsDialog();
--  ~InstallOptionsDialog();
 +#include <CDialogDpiAware.h>
- 
--  bool installed;
--  bool hant;
--  bool old_ime_support;
++
 +struct InputPreferences {
 +  LANGID language = 0x0c04;
 +  bool traditional = false;
 +  std::wstring glyph = L"SC";
 +  bool explicit_glyph = false;
-   std::wstring user_dir;
++  std::wstring user_dir;
 +};
 +
 +inline constexpr const wchar_t* kGlyphCodes[] = {L"SC", L"TC", L"HK", L"JP", L"KR"};
 +
 +LANGID SpecificLanguage(const wchar_t* name);
 +std::wstring LanguageTag(LANGID id);
++std::map<LANGID, std::wstring> WindowsGroups();
 +
 +class InstallOptionsDialog : public CDialogDpiAware<InstallOptionsDialog> {
-+ public:
-+  enum { IDD = IDD_INSTALL_OPTIONS };
-+  explicit InstallOptionsDialog(InputPreferences& prefs) : prefs_(prefs) {}
+  public:
+   enum { IDD = IDD_INSTALL_OPTIONS };
+-
+-  InstallOptionsDialog();
++  InstallOptionsDialog(InputPreferences& prefs, const std::wstring& collection);
+   ~InstallOptionsDialog();
  
+-  bool installed;
+-  bool hant;
+-  bool old_ime_support;
+-  std::wstring user_dir;
+-
   protected:
    BEGIN_MSG_MAP(InstallOptionsDialog)
 -  MESSAGE_HANDLER(WM_INITDIALOG, OnInitDialog)
@@ -30785,6 +31014,7 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..d271f4a5b4dad898e870158e06693066
 +    CHAIN_MSG_MAP(CDialogDpiAware<InstallOptionsDialog>)
 +    MESSAGE_HANDLER(WM_INITDIALOG, OnInitDialog)
 +    MESSAGE_HANDLER(WM_CLOSE, OnClose)
++    MESSAGE_HANDLER(WM_DRAWITEM, OnDrawPreview)
 +    COMMAND_ID_HANDLER(IDOK, OnOK)
 +    COMMAND_ID_HANDLER(IDCANCEL, OnCancel)
 +    COMMAND_ID_HANDLER(IDC_RADIO_DEFAULT_DIR, OnUseDefaultDir)
@@ -30805,6 +31035,8 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..d271f4a5b4dad898e870158e06693066
 +  LRESULT OnUseCustomDir(WORD, WORD, HWND, BOOL&);
 +  LRESULT OnBrowse(WORD, WORD, HWND, BOOL&);
 +  LRESULT OnGlyphChange(WORD, WORD, HWND, BOOL&);
++
++  LRESULT OnDrawPreview(UINT, WPARAM, LPARAM, BOOL&);
  
 -  CButton cn_;
 -  CButton tw_;
@@ -30814,15 +31046,16 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..d271f4a5b4dad898e870158e06693066
 -  CButton ok_;
 -  CButton ime_;
 +  InputPreferences& prefs_;
++  std::wstring private_font_;
 +  CComboBox group_, glyph_;
    CButton button_custom_dir_;
    CEdit dir_;
  };
 diff --git a/WeaselSetup/resource.h b/WeaselSetup/resource.h
-index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..c643275220a9f8f644ba2d9b217b8fff5d43f1d8 100644
+index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..45d788c5130e3bd6412aa189454721860cdc34b1 100644
 --- a/WeaselSetup/resource.h
 +++ b/WeaselSetup/resource.h
-@@ -5,37 +5,31 @@
+@@ -5,37 +5,29 @@
  #define IDI_WEASELSETUP                 107
  #define IDR_WEASELSETUP                 107
  #define IDR_MAINFRAME                   128
@@ -30862,14 +31095,21 @@ index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..c643275220a9f8f644ba2d9b217b8fff
 +#define IDC_GROUP                       1005
 +#define IDC_GLYPH                       1006
  #define IDC_BUTTON_CUSTOM_DIR           1007
-+#define IDS_GLYPH_SC                    150
-+#define IDS_GLYPH_TC                    151
-+#define IDS_GLYPH_HK                    152
-+#define IDS_GLYPH_JP                    153
-+#define IDS_GLYPH_KR                    154
++#define IDC_GLYPH_PREVIEW               1008
++#define IDS_PREVIEW_UNAVAILABLE         150
++#define IDS_STR_ERR_RESTORE             151
  
  // Next default values for new objects
  // 
+@@ -43,7 +35,7 @@
+ #ifndef APSTUDIO_READONLY_SYMBOLS
+ #define _APS_NEXT_RESOURCE_VALUE        205
+ #define _APS_NEXT_COMMAND_VALUE         32775
+-#define _APS_NEXT_CONTROL_VALUE         1008
++#define _APS_NEXT_CONTROL_VALUE         1009
+ #define _APS_NEXT_SYMED_VALUE           101
+ #endif
+ #endif
 diff --git a/WeaselSetup/stdafx.h b/WeaselSetup/stdafx.h
 index 1fc659710eefbc3739a27167b82cfdcb05633350..58431d3d83ecbb38077ea7b84140ed065e6055fa 100644
 --- a/WeaselSetup/stdafx.h
@@ -31043,26 +31283,42 @@ index c248db4002129bcd816a31b6dd92f900ae5b8006..0189ed89dd52d4d5c2d5bc2d8eba3989
  		{A68C2A5C-D74D-4CB2-9E22-A4D2FC256A2D}.Debug|ARM64.ActiveCfg = Debug|ARM64
  		{A68C2A5C-D74D-4CB2-9E22-A4D2FC256A2D}.Debug|Win32.ActiveCfg = Debug|Win32
 diff --git a/WeaselServer/resource.h b/WeaselServer/resource.h
-index c6655b8c8f6c9f9796645d722723bb9fe372d36d..bda4346d29d12030a7b4a96dbfc7c0d3598fa6e5 100644
+index c6655b8c8f6c9f9796645d722723bb9fe372d36d..ef64fd0ebdb3a64022dc2b960c183482a9d0e6eb 100644
 --- a/WeaselServer/resource.h
 +++ b/WeaselServer/resource.h
-@@ -27,6 +27,7 @@
+@@ -14,7 +14,6 @@
+ #define IDS_STR_UNDER_MAINTENANCE       302
+ #define ID_WEASELTRAY_QUIT              40001
+ #define ID_WEASELTRAY_DEPLOY            40002
+-#define ID_WEASELTRAY_CHECKUPDATE       40003
+ #define ID_WEASELTRAY_FORUM             40004
+ #define ID_WEASELTRAY_HOMEPAGE          40005
+ #define ID_WEASELTRAY_INSTALLDIR        40006
+@@ -27,6 +26,7 @@
  #define ID_WEASELTRAY_DISABLE_ASCII     40014
  #define ID_WEASELTRAY_RERUN_SERVICE     40015
  #define ID_WEASELTRAY_LOGDIR            40016
-+#define ID_WEASELTRAY_PREFERENCES       40017
++#define ID_WEASELTRAY_MODULES           40017
  
  // Next default values for new objects
  // 
 diff --git a/include/resource.h b/include/resource.h
-index 3a40f51c74221a14a326a29867cc11345eba5a60..16c3e8afc76ccfe621f0bc3920fb38de12e242d2 100644
+index 3a40f51c74221a14a326a29867cc11345eba5a60..2f6701a5c536869e811912aea6064ee666281734 100644
 --- a/include/resource.h
 +++ b/include/resource.h
-@@ -27,6 +27,7 @@
+@@ -14,7 +14,6 @@
+ #define IDS_STR_UNDER_MAINTENANCE       302
+ #define ID_WEASELTRAY_QUIT              40001
+ #define ID_WEASELTRAY_DEPLOY            40002
+-#define ID_WEASELTRAY_CHECKUPDATE       40003
+ #define ID_WEASELTRAY_FORUM             40004
+ #define ID_WEASELTRAY_HOMEPAGE          40005
+ #define ID_WEASELTRAY_INSTALLDIR        40006
+@@ -27,6 +26,7 @@
  #define ID_WEASELTRAY_DISABLE_ASCII     40014
  #define ID_WEASELTRAY_RERUN_SERVICE     40015
  #define ID_WEASELTRAY_LOGDIR            40016
-+#define ID_WEASELTRAY_PREFERENCES       40017
++#define ID_WEASELTRAY_MODULES           40017
  
  // Next default values for new objects
  //

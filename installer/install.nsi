@@ -116,19 +116,16 @@ LangString BUNDLE_READY ${LANG_TRADCHINESE} "已安裝墨芯方案. 既有使用
 LangString OPEN_USER_FOLDER ${LANG_TRADCHINESE} "打開使用者資料夾"
 LangString DISPLAYNAME ${LANG_TRADCHINESE} "${STELLAE_DISPLAY_ZH}輸入法"
 LangString LNKFORMANUAL ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】說明書"
-LangString LNKFORSETTING ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】輸入法設定"
+LangString LNKFORSETTING ${LANG_TRADCHINESE} "墨芯設定中心"
 LangString LNKFORDICT ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】用戶詞典管理"
 LangString LNKFORSYNC ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】用戶資料同步"
 LangString LNKFORDEPLOY ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】重新部署"
 LangString LNKFORSERVER ${LANG_TRADCHINESE} "${STELLAE_DISPLAY_ZH}算法服務"
 LangString LNKFORUSERFOLDER ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】用戶文件夾"
 LangString LNKFORAPPFOLDER ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】程序文件夾"
-LangString LNKFORUPDATER ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】檢查新版本"
-LangString LNKFORSETUP ${LANG_TRADCHINESE} "${STELLAE_DISPLAY_ZH} - 輸入偏好"
 LangString LNKFORUNINSTALL ${LANG_TRADCHINESE} "卸載${STELLAE_DISPLAY_ZH}"
 LangString CONFIRMATION ${LANG_TRADCHINESE} "按確定繼續升級${STELLAE_DISPLAY_ZH}. 選好安裝目錄後, 按安裝即可替換現有版本."
 LangString SYSTEMVERSIONNOTOK ${LANG_TRADCHINESE} "您的系统不被支持，最低系統要求:Windows 8.1!"
-LangString AUTOCHKUPDATE ${LANG_TRADCHINESE} "自動檢查版本更新？"
 
 !insertmacro MUI_LANGUAGE "SimpChinese"
 LangString NO_SCHEMAS ${LANG_SIMPCHINESE} "本安装包未附输入方案. 请添加自己的方案后重新部署. 安装不会自动下载方案或搬入其他输入法资料."
@@ -138,19 +135,16 @@ LangString BUNDLE_READY ${LANG_SIMPCHINESE} "已安装墨芯方案. 已有用户
 LangString OPEN_USER_FOLDER ${LANG_SIMPCHINESE} "打开用户文件夹"
 LangString DISPLAYNAME ${LANG_SIMPCHINESE} "${STELLAE_DISPLAY_ZH}输入法"
 LangString LNKFORMANUAL ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】说明书"
-LangString LNKFORSETTING ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】输入法设定"
+LangString LNKFORSETTING ${LANG_SIMPCHINESE} "墨芯设置中心"
 LangString LNKFORDICT ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】用户词典管理"
 LangString LNKFORSYNC ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】用户资料同步"
 LangString LNKFORDEPLOY ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】重新部署"
 LangString LNKFORSERVER ${LANG_SIMPCHINESE} "${STELLAE_DISPLAY_ZH}算法服务"
 LangString LNKFORUSERFOLDER ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】用户文件夹"
 LangString LNKFORAPPFOLDER ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】程序文件夹"
-LangString LNKFORUPDATER ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】检查新版本"
-LangString LNKFORSETUP ${LANG_SIMPCHINESE} "${STELLAE_DISPLAY_ZH} - 输入偏好"
 LangString LNKFORUNINSTALL ${LANG_SIMPCHINESE} "卸载${STELLAE_DISPLAY_ZH}"
 LangString CONFIRMATION ${LANG_SIMPCHINESE} "按确定继续升级${STELLAE_DISPLAY_ZH}. 选好安装目录后, 按安装即可替换现有版本."
 LangString SYSTEMVERSIONNOTOK ${LANG_SIMPCHINESE} "您的系統不被支持，最低系统要求:Windows 8.1!"
-LangString AUTOCHKUPDATE ${LANG_SIMPCHINESE} "自动检查版本更新？"
 
 !insertmacro MUI_LANGUAGE "English"
 LangString NO_SCHEMAS ${LANG_ENGLISH} "No input schemes are bundled. Add your own scheme, then deploy. Installation does not download schemes or copy data from other input methods."
@@ -160,19 +154,16 @@ LangString BUNDLE_READY ${LANG_ENGLISH} "Stellae schemes are installed. Existing
 LangString OPEN_USER_FOLDER ${LANG_ENGLISH} "Open the user folder"
 LangString DISPLAYNAME ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME}"
 LangString LNKFORMANUAL ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Manual"
-LangString LNKFORSETTING ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Settings"
+LangString LNKFORSETTING ${LANG_ENGLISH} "Stellae Settings"
 LangString LNKFORDICT ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Dictionary Manager"
 LangString LNKFORSYNC ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Sync User Profile"
 LangString LNKFORDEPLOY ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Deploy"
 LangString LNKFORSERVER ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Server"
 LangString LNKFORUSERFOLDER ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} User Folder"
 LangString LNKFORAPPFOLDER ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} App Folder"
-LangString LNKFORUPDATER ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Check for Updates"
-LangString LNKFORSETUP ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} - Input preferences"
 LangString LNKFORUNINSTALL ${LANG_ENGLISH} "Uninstall ${STELLAE_PRODUCT_NAME}"
 LangString CONFIRMATION ${LANG_ENGLISH} "Press OK to continue upgrading ${STELLAE_PRODUCT_NAME}. After choosing the installation folder, select Install to replace the current version."
 LangString SYSTEMVERSIONNOTOK ${LANG_ENGLISH} "Your system not supported, minimium system required: Windows 8.1!"
-LangString AUTOCHKUPDATE ${LANG_ENGLISH} "Automatically check for updates?"
 
 ;--------------------------------
 
@@ -356,6 +347,12 @@ previous_directory_valid:
 prepare_files:
   InitPluginsDir
   SetOutPath "$PLUGINSDIR\profile-policy"
+!ifdef STELLAE_FONT_DLC
+  ; The chooser uses the same private collection that will be installed.
+  SetOutPath "$PLUGINSDIR\font-payload"
+  File "font-payload\NotoSansCJK-Regular.ttc"
+  SetOutPath "$PLUGINSDIR\profile-policy"
+!endif
   ; Resolve all choices before removing an earlier installation.
   File "${STELLAE_SETUP_EXE}"
   ${GetParameters} $R0
@@ -561,6 +558,9 @@ own_directory:
 program_files:
   File "LICENSE.txt"
   File "README.txt"
+!ifdef STELLAE_BUNDLE
+  File "StellaeSettings.exe"
+!endif
   File "LICENSE-DOCS"
   File "SOURCES.md"
   File "THIRD_PARTY_NOTICES.md"
@@ -580,10 +580,6 @@ program_files:
   File "7z.dll"
   File "7z.exe"
   File "COPYING-curl.txt"
-  File "curl.exe"
-  File "curl-ca-bundle.crt"
-  File "rime-install.bat"
-  File "rime-install-config.bat"
   File "start_service.bat"
   File "stop_service.bat"
   File "${STELLAE_BINARY_BASE}.dll"
@@ -679,7 +675,7 @@ program_files:
   Call PrepareUserDataUpgrade
   !insertmacro BundleTrace "program-copy-ready"
   ClearErrors
-  ExecWait '"$INSTDIR\${STELLAE_SETUP_EXE}" /apply "$PLUGINSDIR\profile-policy\input.ini"' $R4
+  ExecWait '"$INSTDIR\${STELLAE_SETUP_EXE}" /apply "$PLUGINSDIR\profile-policy\input.ini" "$PLUGINSDIR\profile-policy\input-before.json"' $R4
   IfErrors profile_setup_failed
   IntCmp $R4 0 profile_setup_ready
 profile_setup_failed:
@@ -687,14 +683,6 @@ profile_setup_failed:
   Abort "Rime stellae registration could not be completed."
 profile_setup_ready:
   !insertmacro BundleTrace "profile-setup-ready"
-  ClearErrors
-  ExecWait '"$ProfilePolicyPowerShell" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\profile-policy\InstallProfilePolicy.ps1" -Action Finalize -StateFile "$PLUGINSDIR\profile-policy\input-before.json"' $R4
-  IfErrors profile_placement_failed
-  IntCmp $R4 0 profile_placement_ready
-profile_placement_failed:
-  !insertmacro BundleTrace "profile-placement-failed exit=$R4"
-  Abort "Rime stellae was registered, but Windows input settings could not be retained."
-profile_placement_ready:
   !insertmacro BundleTrace "profile-placement-ready"
 
   ; Write the uninstall keys for Windows
@@ -747,7 +735,6 @@ bundle_install_ready:
     File "font-payload\font-manifest.json"
     File "font-payload\OFL.txt"
     File "font-payload\NOTICE.txt"
-    File "font-payload\NotoSansCJK-Regular.ttc"
     SetOutPath "$INSTDIR"
     ReadRegStr $R7 HKCU "${STELLAE_REG_KEY}" "RimeUserDir"
     ${If} $R7 == ""
@@ -854,9 +841,11 @@ math_index_ready:
   ; Start ${STELLAE_PRODUCT_NAME}Server
   Exec '"$INSTDIR\${STELLAE_SERVER_EXE}"'
 
-  ; No independent update channel has been configured for this product.
+  ; Retire obsolete updater preferences from older installations.
   SetRegView 32
-  WriteRegStr HKCU "${STELLAE_REG_KEY}\Updates" "CheckForUpdates" "0"
+  DeleteRegValue HKCU "${STELLAE_REG_KEY}" "UpdateChannel"
+  DeleteRegValue HKCU "${STELLAE_REG_KEY}\Updates" "CheckForUpdates"
+  DeleteRegKey /ifempty HKCU "${STELLAE_REG_KEY}\Updates"
 
   ; Prompt reboot
   StrCmp $PreviousInstallRoot "" +2
@@ -870,15 +859,18 @@ Section "Start Menu Shortcuts"
   SetShellVarContext all
   CreateDirectory "$SMPROGRAMS\$(DISPLAYNAME)"
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORMANUAL).lnk" "$INSTDIR\README.txt"
+!ifdef STELLAE_BUNDLE
+  CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORSETTING).lnk" "$INSTDIR\StellaeSettings.exe"
+  CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORDICT).lnk" "$INSTDIR\StellaeSettings.exe" "/dict"
+!else
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORSETTING).lnk" "$INSTDIR\${STELLAE_DEPLOYER_EXE}" "" "$SYSDIR\shell32.dll" 21
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORDICT).lnk" "$INSTDIR\${STELLAE_DEPLOYER_EXE}" "/dict" "$SYSDIR\shell32.dll" 6
+!endif
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORSYNC).lnk" "$INSTDIR\${STELLAE_DEPLOYER_EXE}" "/sync" "$SYSDIR\shell32.dll" 26
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORDEPLOY).lnk" "$INSTDIR\${STELLAE_DEPLOYER_EXE}" "/deploy" "$SYSDIR\shell32.dll" 144
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORSERVER).lnk" "$INSTDIR\${STELLAE_SERVER_EXE}" "" "$INSTDIR\${STELLAE_SERVER_EXE}" 0
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORUSERFOLDER).lnk" "$INSTDIR\${STELLAE_SERVER_EXE}" "/userdir" "$SYSDIR\shell32.dll" 126
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORAPPFOLDER).lnk" "$INSTDIR\${STELLAE_SERVER_EXE}" "/weaseldir" "$SYSDIR\shell32.dll" 19
-  CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORUPDATER).lnk" "$INSTDIR\${STELLAE_SERVER_EXE}" "/update" "$SYSDIR\shell32.dll" 13
-  CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORSETUP).lnk" "$INSTDIR\${STELLAE_SETUP_EXE}" "" "$SYSDIR\shell32.dll" 162
   CreateShortCut "$SMPROGRAMS\$(DISPLAYNAME)\$(LNKFORUNINSTALL).lnk" "$INSTDIR\uninstall.exe" "" "$INSTDIR\uninstall.exe" 0
 
 SectionEnd

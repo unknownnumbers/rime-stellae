@@ -1,0 +1,238 @@
+﻿// SPDX-License-Identifier: GPL-3.0-only
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Diagnostics;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Automation;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Stellae.Settings;
+
+namespace Stellae.Settings
+{
+    internal sealed partial class Center
+    {
+        internal bool WorkingNow { get { return busy; } }
+        internal bool ChangedNow { get { return dirty; } }
+        internal string Notice { get { return status.Text; } }
+        internal void ResetPage() { LoadPage(); }
+    }
+}
+
+internal class DemoPlatform : Platform
+{
+    internal string Fixture;
+    internal Preferences Data;
+    internal string[] LastArgs;
+    internal override Preferences Read() { return Data.Copy(); }
+    internal override IEnumerable<FontFamily> PreviewFamilies()
+    {
+        return Fonts.GetFontFamilies(new Uri(Fixture + "\\"), "./NotoSansCJK-Regular.ttc");
+    }
+    internal override Result Run(string file, params string[] args)
+    {
+        LastArgs = args;
+        if (args[0] == "/languages")
+            return new Result { Output = "fr-FR\tFrench (France)\nzh-CN\t中文 (简体)\nzh-HK\t中文 (香港)" };
+        if (args[0] == "/themes")
+            return new Result { Output = File.ReadAllText(Path.Combine(Fixture, "themes.tsv")) };
+        if (args[0] == "/dict" && args[1] == "list")
+            return new Result { Output = "cn_stellae\njp_stellae" };
+        if (args[0] == "/deploy") return new Result();
+        if (file == Setup)
+        {
+            foreach(var arg in args)
+            {
+                if (arg.StartsWith("/glyph:")) Data.Glyph = arg.Substring(7);
+                else if (arg == "/t") Data.Output = "TC";
+                else if (arg == "/s") Data.Output = "SC";
+                else if (arg.StartsWith("/group:")) Data.Group = arg.Substring(7);
+                else throw new Exception(arg);
+            }
+            return new Result();
+        }
+        throw new Exception("Unexpected operation");
+    }
+}
+
+internal static class SettingsSurface
+{
+    private static Center center;
+    private static string output;
+    private static int width = 976, height = 674;
+    private static void Pump()
+    {
+        var watch = Stopwatch.StartNew();
+        do
+        {
+            var frame = new DispatcherFrame();
+            Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false));
+            Dispatcher.PushFrame(frame);
+            if (watch.ElapsedMilliseconds > 480000) throw new Exception("waiting on UI");
+        } while (center.WorkingNow);
+        if (center.Notice.Contains("错误") || center.Notice.Contains("操作未完成") || center.Notice.StartsWith("Could not"))
+            throw new Exception(center.Notice);
+    }
+    private static void Capture(string name)
+    {
+        Pump();
+        var surface = (FrameworkElement)center.Window.Content;
+        surface.Measure(new Size(width, height));
+        surface.Arrange(new Rect(0, 0, width, height));
+        surface.UpdateLayout();
+        var render = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        render.Render(surface);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(render));
+        using (var file = File.Create(Path.Combine(output, name + ".png"))) encoder.Save(file);
+        Console.WriteLine(name + "  " + center.Notice);
+    }
+    private static FrameworkElement Find(DependencyObject parent, string id)
+    {
+        if (AutomationProperties.GetAutomationId(parent) == id) return parent as FrameworkElement;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); ++i)
+        {
+            var found = Find(VisualTreeHelper.GetChild(parent, i), id);
+            if (found != null) return found;
+        }
+        return null;
+    }
+    private static T Control<T>(string id) where T : FrameworkElement
+    {
+        T element = (T)Find((DependencyObject)center.Window.Content, id);
+        if (element == null) throw new Exception(id + " missing");
+        return element;
+    }
+    private static void Installed(string zip)
+    {
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
+            Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted")
+            throw new Exception("Installed runs require a disposable runner.");
+        var api = new Platform();
+        var initial = api.Read();
+        if (initial.Output != "SC" || initial.Glyph != "SC" || !initial.Group.EndsWith("-HK"))
+            throw new Exception("fresh defaults");
+        center = new Center(api);
+        center.Navigate(0);
+        Capture("fresh-input");
+        var groups = Control<ComboBox>("WindowsLanguage");
+        if (groups.SelectedIndex < 0 || groups.Items.Count < 100) throw new Exception("native language list");
+        foreach (var glyph in new[] { "SC", "TC", "HK", "JP", "KR" })
+        {
+            Control<RadioButton>("Glyph" + glyph).IsChecked = true;
+            Capture("sample-" + glyph);
+            if (!Control<TextBlock>("GlyphPreview").FontFamily.Source.EndsWith("CJK " + glyph))
+                throw new Exception("missing face " + glyph);
+            if (!api.Read().Matches(initial)) throw new Exception("preview wrote settings");
+        }
+        Control<RadioButton>("GlyphHK").IsChecked = true;
+        Control<RadioButton>("OutputTC").IsChecked = true;
+        Control<Button>("SaveInput").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("saved-input");
+        var saved = api.Read();
+        if (center.ChangedNow || saved.Glyph != "HK" || saved.Output != "TC" || saved.Group != initial.Group)
+            throw new Exception("independent output and glyph save");
+
+        center.Navigate(1);
+        Capture("themes");
+        foreach (string id in new[]{"reference_gray", "stellae_sakura", "stellae_lavender", "stellae_night", "stellae_crimson", "stellae_mono"})
+            Control<RadioButton>("Theme_" + id);
+        Control<RadioButton>("Theme_stellae_night").IsChecked = true;
+        Control<Button>("ApplyTheme").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("night");
+        if (center.ChangedNow || Control<RadioButton>("Theme_stellae_night").IsChecked != true)
+            throw new Exception("theme save");
+        center.Navigate(2);
+        Capture("packs");
+        var pack = Pack.Open(zip);
+        center.StagePacks(new [] { pack });
+        Capture("selected");
+        Control<Button>("ApplyPacks").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("deployed");
+        string cn = Path.Combine(saved.Folder, "build", "cn_stellae.schema.yaml");
+        if (center.ChangedNow || !pack.Same(Pack.Installed(saved.Folder, pack.Id)) ||
+            !File.ReadAllText(cn).Contains("stellae_dlc_" + pack.Id)) throw new Exception("pack not active");
+        Pack.Apply(saved.Folder, new[] { new Pack.Change(pack, null) }, () => api.Run(Platform.Deployer, "/deploy").Exit == 0);
+        center.ResetPage();
+        Capture("removed");
+        if (Pack.Installed(saved.Folder, pack.Id) != null || File.ReadAllText(cn).Contains("stellae_dlc_" + pack.Id))
+            throw new Exception("pack still active after removal");
+        center.Navigate(3);
+        Capture("dictionaries");
+        Control<Button>("Restore");
+        center.Navigate(4);
+        Capture("tools");
+        Control<Button>("Schemes");
+        if (!api.Read().Matches(saved)) throw new Exception("an unrelated page changed input preferences");
+    }
+
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        try
+        {
+            new Application();
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+            string fixture = Path.GetFullPath(args[0]);
+            string language = args[1];
+            output = Path.Combine(fixture, "views-" + language);
+            Directory.CreateDirectory(output);
+            if (language == "installed") { Installed(args[2]); return 0; }
+            if (args.Length >= 4) { width = Int32.Parse(args[2]); height = Int32.Parse(args[3]); }
+            string user = Path.Combine(fixture, "synthetic-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(user);
+            var api = new DemoPlatform { Fixture = fixture, Data = new Preferences {
+                Language = language, Group = "zh-HK", Output = "SC", Glyph = "SC", Folder = user
+            }};
+            center = new Center(api);
+            center.Navigate(0);
+            Capture("input-SC");
+            foreach (var glyph in new[] { "TC", "HK", "JP", "KR" })
+            {
+                Control<RadioButton>("Glyph" + glyph).IsChecked = true;
+                Capture("input-" + glyph);
+                if (!Control<TextBlock>("GlyphPreview").FontFamily.Source.EndsWith("CJK " + glyph)) throw new Exception("glyph " + glyph);
+                if (api.Data.Glyph != "SC" || !center.ChangedNow) throw new Exception("unexpected write");
+            }
+            Control<RadioButton>("OutputTC").IsChecked = true;
+            Control<ComboBox>("WindowsLanguage").SelectedIndex = 0;
+            Control<Button>("SaveInput").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump();
+            if (api.Data.Group != "fr-FR" || api.Data.Output != "TC" || api.Data.Glyph != "KR" || center.ChangedNow)
+                throw new Exception("combined save");
+            center.Navigate(1);
+            Capture("themes");
+            Control<RadioButton>("Theme_stellae_night").IsChecked = true;
+            if (!center.ChangedNow) throw new Exception("theme not selectable");
+            Control<RadioButton>("Theme_reference_gray").IsChecked = true;
+            center.Navigate(2);
+            Capture("packs");
+            var packs = Directory.GetFiles(Path.Combine(fixture, "packs"), "stellae-dlc-*.zip").Select(Pack.Open).ToArray();
+            center.StagePacks(packs);
+            Capture("packs-selected");
+            var mini = Control<CheckBox>("Use_poetry_mini");
+            mini.IsChecked = true;
+            mini.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+            Control<Button>("ApplyPacks").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Capture("packs-installed");
+            if (!Pack.Installed(user, "poetry").Mini || center.ChangedNow) throw new Exception("apply packs");
+            center.Navigate(3);
+            Capture("dictionaries");
+            center.Navigate(4);
+            Capture("tools");
+            Directory.Delete(user, true);
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.GetBaseException().Message);
+            Console.Error.WriteLine(ex.StackTrace);
+            return 1;
+        }
+    }
+}

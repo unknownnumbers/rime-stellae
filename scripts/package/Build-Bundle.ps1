@@ -90,6 +90,7 @@ $lookupBuild=Join-Path $output 'bracket-lookup'
 & (Join-Path $repo 'scripts/native/Build-BracketLookup.ps1') -Engine (Join-Path $stage 'rime.dll') -EngineSources (Join-Path $engineSourceDirectory 'engine-n01-x64-source.zip') -OutputDirectory $lookupBuild
 & python (Join-Path $PSScriptRoot 'stage_bracket_lookup.py') --stage $stage --image (Join-Path $lookupBuild 'stellae_bracket_lookup.dll') --source-ref $SourceRef
 if($LASTEXITCODE){throw 'Bracket lookup module staging failed'}
+& (Join-Path $repo 'scripts/settings/Build-Settings.ps1') -OutputDirectory $stage
 & python (Join-Path $PSScriptRoot 'render_installed_docs.py') --repository $repo --output-directory $stage --ref $SourceRef
 if($LASTEXITCODE){throw 'Documentation rendering failed'}
 & python (Join-Path $PSScriptRoot 'index_bundle.py') --stage $stage --ref $SourceRef

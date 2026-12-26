@@ -1,9 +1,9 @@
 {
   "format": "stellae-source-release-v1",
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
-  "bundleVersion": "2026.12.26.2",
+  "bundleVersion": "2026.12.27.1",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
   "productionInputSchemesIncluded": true,
@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 39610,
-      "sha256": "9651495ec6ba25d2e3ff8f1a104d1666529f8bacf1638414985682a3ccbe06ce"
+      "bytes": 41157,
+      "sha256": "4a5b2bb3ce4d2fc86ae08f5582ecd039acce9f296b353150d840ece4e06c8bee"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -52,18 +52,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 4631,
-      "sha256": "5ae6ffc22bd48c01a52d1c4e3c4253918db9e39c331396b2d9fee5a120f8d0a4"
+      "bytes": 4847,
+      "sha256": "3cd6abd30b011032cca9e036e0421ddd88567d01ed3612a9392a3c5352401343"
     },
     {
       "path": "README.md",
-      "bytes": 4087,
-      "sha256": "8e72071a05fa7f5c0cd90a16e71a0a40cf70f334ae98d16377fc818fe805a924"
+      "bytes": 4292,
+      "sha256": "ee70248cff041cb63f1e574906af99b74622c09cdc9418fe712314a03e598708"
     },
     {
       "path": "README.zh-SC.md",
-      "bytes": 4093,
-      "sha256": "28332e65bbd492b7466d58413bda9229f605e74e730149c698230aa3e716ab20"
+      "bytes": 4297,
+      "sha256": "e408782c9682070c3faf5dc93240120f04fff0eac45ed54c14361b335df6a864"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -117,8 +117,8 @@
     },
     {
       "path": "docs/PC.md",
-      "bytes": 2617,
-      "sha256": "bd326cd0af243875106a72fe0277e35c01dd5b7571545464530c7a48b08c5bae"
+      "bytes": 2629,
+      "sha256": "2a0ddc6ab8d377c1331b6cc783e7c3c2632489fd38f6b1ea96693c217c029d7f"
     },
     {
       "path": "docs/SOURCES.md",
@@ -127,18 +127,18 @@
     },
     {
       "path": "docs/manual/Manual.en.md",
-      "bytes": 30094,
-      "sha256": "9146fea39046cd1f9f057b07ebde14fc70165332158f477fcd632de2cee0fa3c"
+      "bytes": 30825,
+      "sha256": "6aa5cda1b78632de9e6e3386e2b7af693d8d4a840f1e05b491fa816b91429882"
     },
     {
       "path": "docs/manual/Manual.zh-SC.md",
-      "bytes": 27134,
-      "sha256": "f10e71c088750100136c09bf8464d8e429c0846b9a3b4ee7e1ef97a9c751575b"
+      "bytes": 27787,
+      "sha256": "5e05642d054f4f50bc3d48fa0f98258f40872c590e8edb6ae2a4fcb46b957948"
     },
     {
       "path": "docs/manual/Manual.zh-TC.md",
-      "bytes": 27088,
-      "sha256": "2d387fc42b1dd74dee5563312bafa4833cbf4e8e95b8b963d1ad6e7cbbab314e"
+      "bytes": 27729,
+      "sha256": "9faaae8e049816b339f7e22aaf36f18227af095b05a03997c2c85f379f444816"
     },
     {
       "path": "docs/rebuild/v0.17.4.61052.patch",
@@ -232,8 +232,8 @@
     },
     {
       "path": "installer/bundle-inputs.json",
-      "bytes": 10342,
-      "sha256": "fabf38ddfc766e419bd6ac874b4e1020a7e8a445c124911c04431316d21d67ef"
+      "bytes": 10477,
+      "sha256": "23245f89eff028da9150713472bf83cdde3342527095b009b9180c0a128215bf"
     },
     {
       "path": "installer/bundle.nsi",
@@ -262,8 +262,8 @@
     },
     {
       "path": "installer/install.nsi",
-      "bytes": 42044,
-      "sha256": "305a4a4f2d420316178674107dbe8812b81ebbb835d9ffae577fd41ad4d38b93"
+      "bytes": 40987,
+      "sha256": "2e3151860050d3b3f4b7b4e7ed0f2f478890c646f91603ca30466e9c908fb5b7"
     },
     {
       "path": "installer/migrations/source-layout.json",
@@ -307,8 +307,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 349651,
-      "sha256": "a6536dfb0015f2a3b7a20d5e29928fbdb716abc73f7e97db6035c512c1aa746e"
+      "bytes": 351636,
+      "sha256": "e6e5d63313f32561097224ef1b042a5936f246cf4c66de84981a936a2570ac34"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -618,7 +618,7 @@
     {
       "path": "native/frontend-source-files.json",
       "bytes": 27313,
-      "sha256": "5810faf0e2add654e91171bcb1bd58e655e15a128c4d9c884ec5e007c6925895"
+      "sha256": "843478920d86c104638e75758be3984fab626240de8c95139f1608286f216fb3"
     },
     {
       "path": "native/notification-inputs.json",
@@ -627,8 +627,8 @@
     },
     {
       "path": "native/source-manifest.json",
-      "bytes": 19278,
-      "sha256": "8446712a956cd7cfc969b298d748cf0d08fcc3f16ef42c03537b47c1ceaf1520"
+      "bytes": 19968,
+      "sha256": "2e2812a319bc365d7a891b1e01af6f5bf81584d9c55a9c6abb892a66c1e4e661"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -711,6 +711,16 @@
       "sha256": "e03488d6edac5f445d62caadf2f0a4c0a39f0c71cd22fb0a3265fb1b52aa0733"
     },
     {
+      "path": "native/tests/installer/SettingsPacks.cs",
+      "bytes": 5045,
+      "sha256": "52a3b013e639d893c4e95477609dcfc7f96732759e79ee345514b686f9ba1321"
+    },
+    {
+      "path": "native/tests/installer/SettingsSurface.cs",
+      "bytes": 11041,
+      "sha256": "f91e82ab84b10e7fb7903de91270d01b78676525112486b10924c322321754db"
+    },
+    {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
       "bytes": 14615,
       "sha256": "df19d9e0287c6ac492e616ec03cc8ed648079d1808400aa6a91e182a7c02153b"
@@ -767,8 +777,8 @@
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
-      "bytes": 11447,
-      "sha256": "ce85850914a4ca805781e5b7535bfe4e18c3062b7d07a4f464c43b8e6d1e32f8"
+      "bytes": 13877,
+      "sha256": "ed60902f82fc88380a0967ad5ee5d0bf729025a35d08e4f9aaa8ca74bf9fc5e8"
     },
     {
       "path": "native/tests/installer/Test-InstalledBundleReady.ps1",
@@ -792,13 +802,18 @@
     },
     {
       "path": "native/tests/installer/Test-PublicUpgrade.ps1",
-      "bytes": 15693,
-      "sha256": "e81b498e3f11187942c0930a5ce0f424960e0b96ea8150cb9e0248e9df425c98"
+      "bytes": 16315,
+      "sha256": "45744c2a749d93925274fa840f3b8279fe8e2cdb67c5b520e7db18e429377267"
     },
     {
       "path": "native/tests/installer/Test-PublicUpgradeLearning.ps1",
       "bytes": 5802,
       "sha256": "9b1901433fc42207a1ef34733618dd126ad2f51aa2cf829548cff08a990a8526"
+    },
+    {
+      "path": "native/tests/installer/Test-SettingsCenter.ps1",
+      "bytes": 7615,
+      "sha256": "b8122532d3a715bf59d540b5332b5c68bfdcc35f180604aa61edec9e4b93e0ed"
     },
     {
       "path": "native/tests/installer/Test-Win11EquivalentPolicy.ps1",
@@ -912,8 +927,8 @@
     },
     {
       "path": "native/tests/package/test_runtime_engines.py",
-      "bytes": 14032,
-      "sha256": "5ec9b81f82ade6baf2d15ccf2de176b7f64ede171d97c1938bd1f0c8198b8e4c"
+      "bytes": 14317,
+      "sha256": "95f80fd1d87ae496d38371ff9badda02608497981ddc66288b177296c94e32d3"
     },
     {
       "path": "native/tests/package/test_scheme_source.py",
@@ -977,8 +992,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1265712,
-      "sha256": "ace566e15a5a6e684f5c0baa4b5f7a109b77238dd3b21ae5d483b1d2cca78f5d"
+      "bytes": 1276921,
+      "sha256": "fd2857872128e192a8619c7617929096c9633d265fc4fc15a72475317d27d024"
     },
     {
       "path": "schemes/.gitattributes",
@@ -4347,8 +4362,8 @@
     },
     {
       "path": "scripts/package/Build-Bundle.ps1",
-      "bytes": 9861,
-      "sha256": "d477b00297b8347f8b9dcae1fc51048b023360ca4427e080e8e86ece7c7dbdfe"
+      "bytes": 9943,
+      "sha256": "6b7f6ef2b8b96e7d16dd9b7a0c45028bb6f043f38bb2814d1571d1980e20c06b"
     },
     {
       "path": "scripts/package/Prepare-Package.ps1",
@@ -4377,8 +4392,8 @@
     },
     {
       "path": "scripts/package/bundle_architecture.py",
-      "bytes": 2127,
-      "sha256": "4bef335ad4703c62b59cbd5bb5839f9772ba200305d72b308ddbaf4003913bfb"
+      "bytes": 2402,
+      "sha256": "3dd8a501c1fe6ec73ba277d558f8258cf8f388bef7b20641ccaa07ea15c92b0a"
     },
     {
       "path": "scripts/package/export_base_sources.py",
@@ -4387,8 +4402,8 @@
     },
     {
       "path": "scripts/package/index_bundle.py",
-      "bytes": 9415,
-      "sha256": "cd84c4db6b6aaeb5ade6a440ccd4a276e19a57408616b1d94b7c1be3e9510318"
+      "bytes": 9682,
+      "sha256": "9b9b7dad0fcee3a1be391a8dff985c80dd0b6a0e7249c04a2e764e5eaf3c6c54"
     },
     {
       "path": "scripts/package/index_payload.py",
@@ -4397,8 +4412,8 @@
     },
     {
       "path": "scripts/package/prepare_bundle.py",
-      "bytes": 19664,
-      "sha256": "6643c28b28ddd1d2b0021d6c5e9705825fb3f1b2108b27264437b53e01873ef7"
+      "bytes": 19742,
+      "sha256": "0d88e894f3833da9674233dce3068d9c8e3d38c0247e0b4ded6d4ded2d04090d"
     },
     {
       "path": "scripts/package/render_installed_docs.py",
@@ -4422,13 +4437,58 @@
     },
     {
       "path": "scripts/package/verify_bundle.py",
-      "bytes": 15340,
-      "sha256": "7d756cf1dba3b6b9da4b9f3b38524ba78c9cfd9bdc86de036ba6cdb5d94faa31"
+      "bytes": 16307,
+      "sha256": "debd0a3ef0acbbc6b0c0dcfc939a43952988621594aad03582b84cd1c95e49af"
     },
     {
       "path": "scripts/package/verify_pe.py",
       "bytes": 6321,
       "sha256": "9aa8d56d91b438be373d5c22dcdbb2ffa1171f25693e3189f1806e23d2df6f3a"
+    },
+    {
+      "path": "scripts/settings/Build-Settings.ps1",
+      "bytes": 2119,
+      "sha256": "4f78cd66c888bd14a547274b7d74b6d6f3cf4506f34007971549f99df10f7d0b"
+    },
+    {
+      "path": "scripts/settings/Center.cs",
+      "bytes": 13121,
+      "sha256": "e3e33cee1178f10fae1a0e2319446f18a60c722b9a31aeb71d1f4c28764096e5"
+    },
+    {
+      "path": "scripts/settings/Center.xaml",
+      "bytes": 12436,
+      "sha256": "b84102daa5816390106dca8da0d6d46a0385abf44f6f63da7e5a16eee35d9379"
+    },
+    {
+      "path": "scripts/settings/InputPage.cs",
+      "bytes": 7770,
+      "sha256": "2e5f57ba72be17a72b488c64fae26e07b1055758599cc4673efbef77feaaa9a8"
+    },
+    {
+      "path": "scripts/settings/PackPage.cs",
+      "bytes": 13732,
+      "sha256": "4ce2687565ffdba03097e7af1cbd7ad63a1847cac5ef3784e54b6474054ade97"
+    },
+    {
+      "path": "scripts/settings/Packs.cs",
+      "bytes": 15538,
+      "sha256": "c89c9173cc93dda2cc0364cd0406ed70e03a1f04645afa3c3a37a4103668dfad"
+    },
+    {
+      "path": "scripts/settings/Platform.cs",
+      "bytes": 4772,
+      "sha256": "94e3b9ade57c4f81ecca12dafc352e2130d7a0b37a784f80b47892b7e59464ff"
+    },
+    {
+      "path": "scripts/settings/Settings.manifest",
+      "bytes": 811,
+      "sha256": "4a4479283c552280d0969fd453231619db88fa63cf7c01d0c42abb443ee22037"
+    },
+    {
+      "path": "scripts/settings/ToolsPages.cs",
+      "bytes": 14207,
+      "sha256": "0a7ef106173a9e93f0c38989977182820897d57460048656cd391da027ce709a"
     },
     {
       "path": "scripts/verify_release.py",

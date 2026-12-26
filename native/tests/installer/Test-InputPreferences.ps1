@@ -79,6 +79,37 @@ Invoke-Tool $setup @('/group:no-such-locale') @(2)
 Invoke-Tool $setup @('/glyph:invalid') @(2)
 Invoke-Tool $setup @('/hk') @(2)
 
+foreach($removed in '/eu','/du','/testing','/release'){Invoke-Tool $setup @($removed) @(2)}
+Confirm-Result (-not (Test-Path -LiteralPath "$key/Updates")) 'No updater registration'
+$groups=Invoke-Tool $setup @('/languages') -ReadOutput
+Confirm-Result ($groups -match '(?m)^fr-FR\t' -and $groups -match '(?m)^zh-(Hant-)?HK\t') 'Settings center reads native Windows groups'
+$glyphPath=Join-Path $user 'stellae_glyph.yaml'
+$outputPath=Join-Path $user 'stellae_output.yaml'
+$oldOutput=[IO.File]::ReadAllText($outputPath)
+$oldGlyph=[IO.File]::ReadAllText($glyphPath)
+function Confirm-Rollback([string]$Label){
+  Confirm-Result ([IO.File]::ReadAllText($outputPath) -ceq $oldOutput -and [IO.File]::ReadAllText($glyphPath) -ceq $oldGlyph) "$Label restored both patches"
+  Confirm-Preferences $Label 0x0c04 SC TC
+}
+# Reject the second write while the first generated patch has already changed.
+$lock=[IO.File]::Open($glyphPath,'Open','Read','Read')
+try{Invoke-Tool $setup @('/group:fr-FR','/t','/glyph:JP') @(1)}finally{$lock.Dispose()}
+Confirm-Rollback 'locked-file'
+# A busy deployer also prevents the recovery deployment. The files must
+# still be restored and the caller must receive a distinct recovery status.
+$busy=[Threading.Mutex]::new($true,'RimeStellaeDeployerExclusiveMutex')
+try{Invoke-Tool $setup @('/group:fr-FR','/t','/glyph:JP') @(3)}finally{$busy.ReleaseMutex();$busy.Dispose()}
+Confirm-Rollback 'busy-deployer'
+# Exercise a failure after the OS accepted the new group, not just a bad
+# command line. Only modify this disposable runner's installed policy.
+$policy=Join-Path $program 'InstallProfilePolicy.ps1'
+$originalPolicy=[IO.File]::ReadAllBytes($policy)
+try{
+  Add-Content -LiteralPath $policy -Value ('if($Action -eq ''Finalize'' -and $Group -eq ''fr-FR''){exit 1}') -Encoding utf8
+  Invoke-Tool $setup @('/group:fr-FR','/t','/glyph:JP') @(1)
+}finally{[IO.File]::WriteAllBytes($policy,$originalPolicy)}
+Confirm-Rollback 'placement-failure'
+
 # Inspect the installed preference dialog using ordinary cross-process
 # control messages. Check that all three axes can actually be edited.
 Add-Type -TypeDefinition @"
@@ -92,6 +123,8 @@ public static class InputDialog {
   [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr window, int id);
   [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr window);
   [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr window, uint code, IntPtr w, IntPtr l);
+  [DllImport("user32.dll",EntryPoint="SendMessageW",CharSet=CharSet.Unicode,ExactSpelling=true)]
+  public static extern IntPtr ReadText(IntPtr window,uint code,IntPtr index,System.Text.StringBuilder text);
   [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr window, uint code, IntPtr w, IntPtr l);
 }
 "@
@@ -104,7 +137,7 @@ try {
     Start-Sleep -Milliseconds 100
   }
   $controls=@{}
-  foreach($id in 1000,1001,1005,1006){
+  foreach($id in 1000,1001,1005,1006,1008){
     $controls[$id]=[InputDialog]::GetDlgItem($window,$id)
     Confirm-Result ($controls[$id] -ne [IntPtr]::Zero -and [InputDialog]::IsWindowEnabled($controls[$id])) "Preference control $id is enabled after installation"
   }
@@ -113,6 +146,12 @@ try {
   Confirm-Result ([InputDialog]::SendMessageW($controls[1006],0x146,0,0).ToInt32() -eq 5) 'All five regional glyph choices'
   Confirm-Result ([InputDialog]::SendMessageW($controls[1006],0x147,0,0).ToInt32() -eq 1) 'Reopened glyph is TC'
   Confirm-Result ([InputDialog]::SendMessageW($controls[1000],0xF0,0,0).ToInt32() -eq 1) 'Reopened output is SC'
+  $options=for($i=0;$i -lt 5;$i++){
+    $label=[Text.StringBuilder]::new(256)
+    $null=[InputDialog]::ReadText($controls[1006],0x148,$i,$label)
+    $label.ToString()
+  }
+  Confirm-Result (($options -join ',') -ceq 'SC,TC,HK,JP,KR') 'Exact glyph labels and order'
   # Select French by the language ID stored in the combo box, independent
   # of the localized display name and the OS sort order.
   $fr=-1

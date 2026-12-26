@@ -4,7 +4,7 @@ param(
   [Parameter(Mandatory)][string]$NewInstaller,
   [Parameter(Mandatory)][string]$SchemeSource,
   [Parameter(Mandatory)][ValidateSet('Personal','ProductCopy')][string]$Configuration,
-  [ValidateSet('2026.11.24.1','2026.11.27.3','2026.12.02.1','2026.12.08.2','2026.12.10.1','2026.12.13.1','2026.12.20.1','2026.12.21.1','2026.12.24.1')][string]$PreviousVersion='2026.11.24.1',
+  [ValidateSet('2026.11.24.1','2026.11.27.3','2026.12.02.1','2026.12.08.2','2026.12.10.1','2026.12.13.1','2026.12.20.1','2026.12.21.1','2026.12.24.1','2026.12.26.2')][string]$PreviousVersion='2026.11.24.1',
   [Parameter(Mandatory)][string]$OutputDirectory
 )
 Set-StrictMode -Version Latest
@@ -68,6 +68,7 @@ try{
     '2026.12.20.1' = @('efb8a804ea611945d61979f65a2be89effb7c0a6405dc4c17344bc0ca0a8002f',121911414,'a4813d86671255231ffc89231b7e14d218487c04')
     '2026.12.21.1' = @('d6e519d3ea0e76b04ecd3badaf65c32aaa34d5961c505f4d58d87888ed65b898',122069023,'4f0f7c80df57fce6a0d03b1466d0ded859c6205e')
     '2026.12.24.1' = @('e5027aef9fb0182b679a199d1ca8952bb465ef0a3799e0f33fcea08b5d5a2677',122067205,'391eebad4811dc539e7490b7f7b530c469fa530e')
+    '2026.12.26.2' = @('fd68dab643554a323dc4b202a231f7f1cf6868ba74edb922da5e14d03cb3b0b0',122238365,'7dc713764409484d822a02811197d655d121c99b')
   }[$PreviousVersion]
   $report.previousSource=$previous[2]
   $releaseBase='https://github.com/unknownnumbers/rime-stellae/releases/download'
@@ -143,6 +144,11 @@ out.write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8')
   Run $new @('/S') 'published bundle coverage upgrade'
   Stop-Frontend
   $prefs=Get-ItemProperty -LiteralPath $key
+  Check 'Settings center is installed' (Test-Path -LiteralPath (Join-Path $program 'StellaeSettings.exe'))
+  Check 'Removed legacy download helpers' (-not (Test-Path -LiteralPath (Join-Path $program 'rime-install.bat')) -and -not (Test-Path -LiteralPath (Join-Path $program 'curl.exe')))
+  if($PreviousVersion -eq '2026.12.26.2'){
+    Check 'Current defaults survive the settings upgrade' ($prefs.InputLanguageId -eq 0x0c04 -and $prefs.GlyphRegion -ceq 'SC')
+  }
   if($null -ne $previousHant){
     $group=if($previousHant){0x0c04}else{0x0804}
     Check 'The original Windows group survives migration' ($prefs.InputLanguageId -eq $group)

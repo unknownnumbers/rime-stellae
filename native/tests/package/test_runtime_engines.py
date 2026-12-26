@@ -207,6 +207,7 @@ class RuntimeEngineTests(unittest.TestCase):
         inputs['nativeEngines'] = {'x64': 'engine-n01'}
         inputs['nativeFrontend']['clientOnlyArchitectures'] = ['x86']
         inputs['nativeFrontend']['tsfOnly'] = True
+        inputs['offlineSettings'] = True
         save(self.stage / 'bundle-inputs.json', inputs)
         provenance = overlay.load(self.stage / 'bundle-provenance.json')
         base = overlay.load(self.stage / 'base-package-license-index.json')
@@ -228,10 +229,12 @@ class RuntimeEngineTests(unittest.TestCase):
         self.select_x64_backend_and_compatibility_clients()
         proof = self.apply()
         self.assertEqual((len(proof['rebuiltImages']), len(proof['rebuiltRuntimeEngines'])), (5, 1))
-        self.assertEqual(proof['nativeImages'], 9)
+        self.assertEqual(proof['nativeImages'], 8)
         self.assertEqual(proof['backendArchitecture'], 'x64')
         self.assertEqual(proof['compatibilityClientArchitectures'], ['x86'])
         self.assertEqual(len(list(self.sources.glob('*.zip'))), 1)
+        self.assertFalse((self.stage / 'curl.exe').exists())
+        write(self.stage / 'StellaeSettings.exe', image(overlay.MACHINES['x64'], 'offline-center'))
         self.run_package_script('index_bundle.py', '--stage', self.stage, '--ref', REF)
         extracted = self.root / 'extracted-x64'
         shutil.copytree(self.stage, extracted)
@@ -240,6 +243,7 @@ class RuntimeEngineTests(unittest.TestCase):
                 '--engine-sources', self.sources)
         self.run_package_script('verify_bundle.py', *args)
         self.assertEqual(len(overlay.load(report)['rebuiltRuntimeEngines']), 1)
+        self.assertEqual(overlay.load(report)['settingsCenter']['sourceRef'], REF)
         self.assertFalse((self.stage / 'Win32/rime.dll').exists())
         self.assertFalse(list(self.stage.rglob('*.ime')))
         # Retained historical backend bytes must also be absent from the final

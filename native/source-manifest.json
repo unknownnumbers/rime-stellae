@@ -1,6 +1,6 @@
 {
   "schema": "stellae-native-sources/1",
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "status": "source-inputs-pinned; validation is recorded in docs/BUILD.md",
   "productComposition": {
     "frontend": "0.17.4.61052; x64 Server/Deployer with x64/x86 TSF clients and Win32 Setup",
@@ -77,7 +77,7 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "ace566e15a5a6e684f5c0baa4b5f7a109b77238dd3b21ae5d483b1d2cca78f5d",
+      "sha256": "fd2857872128e192a8619c7617929096c9633d265fc4fc15a72475317d27d024",
       "source": "weasel"
     },
     {
@@ -327,6 +327,16 @@
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
+      "path": "native/tests/installer/SettingsPacks.cs",
+      "sha256": "52a3b013e639d893c4e95477609dcfc7f96732759e79ee345514b686f9ba1321",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
+      "path": "native/tests/installer/SettingsSurface.cs",
+      "sha256": "f91e82ab84b10e7fb7903de91270d01b78676525112486b10924c322321754db",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
       "path": "native/tests/installer/Test-BundleNotices.ps1",
       "sha256": "512c52c06294545536f0652b499350b779bed914a2edabc1eb1cc45c98c8c649",
       "scope": "Current scheme notice ownership and bare-package upgrade regression fixture"
@@ -338,7 +348,7 @@
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
-      "sha256": "ce85850914a4ca805781e5b7535bfe4e18c3062b7d07a4f464c43b8e6d1e32f8",
+      "sha256": "ed60902f82fc88380a0967ad5ee5d0bf729025a35d08e4f9aaa8ca74bf9fc5e8",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -353,7 +363,12 @@
     },
     {
       "path": "native/tests/installer/Test-PublicUpgrade.ps1",
-      "sha256": "e81b498e3f11187942c0930a5ce0f424960e0b96ea8150cb9e0248e9df425c98",
+      "sha256": "45744c2a749d93925274fa840f3b8279fe8e2cdb67c5b520e7db18e429377267",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
+      "path": "native/tests/installer/Test-SettingsCenter.ps1",
+      "sha256": "b8122532d3a715bf59d540b5332b5c68bfdcc35f180604aa61edec9e4b93e0ed",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {

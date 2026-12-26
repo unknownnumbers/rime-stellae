@@ -4,6 +4,7 @@ SPDX-License-Identifier: GPL-3.0-only
 """
 
 ENGINES = {'x64': ('engine-n01', 'rime.dll'), 'x86': ('engine-r5', 'Win32/rime.dll')}
+DOWNLOAD_FILES = ('curl.exe', 'curl-ca-bundle.crt', 'rime-install.bat', 'rime-install-config.bat')
 LEGACY_IMM = ('stellae.ime', 'stellaex64.ime')
 LEGACY_X86_BACKEND = ('Win32/StellaeServer.exe', 'Win32/StellaeDeployer.exe', 'Win32/rime.dll')
 
@@ -21,6 +22,8 @@ def excluded_native_paths(inputs):
     result = set(LEGACY_X86_BACKEND) if client_architectures(inputs) else set()
     if inputs.get('nativeFrontend', {}).get('tsfOnly'):
         result.update(LEGACY_IMM)
+    if inputs.get('offlineSettings'):
+        result.add('curl.exe')
     return result
 
 
@@ -38,7 +41,8 @@ def runtime_engines(inputs):
 def excluded_native_records(inputs, base_files):
     excluded = excluded_native_paths(inputs)
     records = [{'installed_path': row['path'], 'sha256': row['sha256'],
-                'reason': ('TSF replaces the legacy IME' if row['path'] in LEGACY_IMM else
+                'reason': ('No download client in offline installations' if row['path'] == 'curl.exe' else
+                           'TSF replaces the legacy IME' if row['path'] in LEGACY_IMM else
                            'x86 application clients use the x64 backend')}
                for row in base_files if row['path'] in excluded]
     if {row['installed_path'] for row in records} != excluded or len(records) != len(excluded):
