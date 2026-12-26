@@ -222,8 +222,8 @@
     },
     {
       "path": "installer/InstallProfilePolicy.ps1",
-      "bytes": 8475,
-      "sha256": "f9e9b13ade81e1c59a8a9230dddc5629359575d70204c517feb3d05b9ea51e55"
+      "bytes": 9060,
+      "sha256": "f83cf3dde9789e2dc4ab9826a10fec92f8cfe383d683c5980427ebc763ff1fc8"
     },
     {
       "path": "installer/NativeProfileSnapshot.ps1",
@@ -628,7 +628,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 18652,
-      "sha256": "5e1172ab3e5130e974246440df3b93da0c606c9fcdb3d2e1be46310db6b2a91d"
+      "sha256": "b89af3333e4e9bd128504148e59f98ad8b01bd7c36360553bab0ccf8e046a001"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -787,8 +787,8 @@
     },
     {
       "path": "native/tests/installer/Test-Win11EquivalentPolicy.ps1",
-      "bytes": 8099,
-      "sha256": "b2ff90a9ad0e72f09599ceaa44cbc9cb0b96ce65cdaf1e8cd885a08e6bd44bd6"
+      "bytes": 9644,
+      "sha256": "a42d37d30183be89d2adde5a0e701adc7066a83f74988c4f2c0ef1a83f89112a"
     },
     {
       "path": "native/tests/jp-comment/Run-SchemaAliasTests.ps1",

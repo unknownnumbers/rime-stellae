@@ -115,39 +115,53 @@ foreach($tip in $expected){
   if($tip -notin @($current.Enabled.Id) -and -not [StellaeInstallerPolicy.Native]::InstallLayoutOrTip($tip,0)){throw "Could not preserve input profile: $tip"}
 }
 $current=Get-StellaeNativeProfileSnapshot
-$disabled=@()
-foreach($row in @($current.Enabled|Where-Object {$_.Id -notin $expected})) {
-  $rowLanguage=[string]$row.Language
-  if($row.Type -eq 1 -and $rowLanguage -in @('0404','0804','0C04') -and $row.Id -eq ($rowLanguage+':'+$ownClass+$ownProfile)){
-    if(-not [StellaeInstallerPolicy.Native]::InstallLayoutOrTip($row.Id,1)){throw "Could not remove the previous Stellae input profile: $($row.Id)"}
-    continue
-  }
-  $match=[regex]::Match($row.Id,('^'+$rowLanguage+':(0000[0-9A-Fa-f]{4})$'),[Text.RegularExpressions.RegexOptions]::IgnoreCase)
-  if($row.Type -ne 2 -or $rowLanguage -notin $affectedLanguages -or -not $match.Success){continue}
-  $klid=$match.Groups[1].Value
-  $layout=([uint64][Convert]::ToUInt32($klid,16) -shl 16) -bor [uint64][Convert]::ToUInt32($rowLanguage,16)
-  $dependent=@($current.Dependencies|Where-Object {([Convert]::ToUInt64($_.Layout,16) -band [uint64]4294967295) -eq $layout})
-  if(-not $current.QueriesComplete -or $dependent.Count){throw "A newly added layout has an unresolved dependency: $($row.Id)"}
-  if(-not [StellaeInstallerPolicy.Native]::InstallLayoutOrTip($row.Id,0x80)){throw "Could not disable new fallback layout: $($row.Id)"}
-  # Windows 11 can also leave a new language-to-layout alias in Preload.
-  # Remove only an alias absent in the capture and matching this new layout.
-  $alias=('0000'+$rowLanguage).ToLowerInvariant()
-  if(-not @($state.Substitutes|Where-Object {$_.Name -eq $alias}).Count) {
-    $sub=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Keyboard Layout\Substitutes',$true)
-    $pre=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Keyboard Layout\Preload',$true)
-    try{
-      if($sub -and [string]$sub.GetValue($alias) -eq $klid) {
-        if($pre){foreach($name in $pre.GetValueNames()){
-          if([string]$pre.GetValue($name) -eq $alias -and -not @($state.Preload|Where-Object {$_.Value -eq $alias}).Count){$pre.DeleteValue($name)}
-        }}
-        $sub.DeleteValue($alias)
-      }
-    }finally{if($pre){$pre.Dispose()};if($sub){$sub.Dispose()}}
-  }
-  $null=[StellaeInstallerPolicy.Native]::UnloadKeyboardLayout([IntPtr]::new([long]$layout))
-  $disabled+=$row.Id
+$oldTips=@($current.Enabled|Where-Object {
+  $_.Type -eq 1 -and $_.Language -in @('0404','0804','0C04') -and
+  $_.Id -ne $selected -and $_.Id -eq ($_.Language+':'+$ownClass+$ownProfile)
+})
+foreach($row in $oldTips) {
+  if(-not [StellaeInstallerPolicy.Native]::InstallLayoutOrTip($row.Id,1)){throw "Could not remove the previous Stellae input profile: $($row.Id)"}
 }
+if($oldTips.Count){$current=Get-StellaeNativeProfileSnapshot}
+
+function Remove-NewFallbackLayouts($Snapshot) {
+  foreach($row in @($Snapshot.Enabled|Where-Object {$_.Type -eq 2 -and $_.Id -notin $expected -and $_.Language -in $affectedLanguages})) {
+    $rowLanguage=[string]$row.Language
+    $match=[regex]::Match($row.Id,('^'+$rowLanguage+':(0000[0-9A-Fa-f]{4})$'),[Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if(-not $match.Success){continue}
+    $klid=$match.Groups[1].Value
+    $layout=([uint64][Convert]::ToUInt32($klid,16) -shl 16) -bor [uint64][Convert]::ToUInt32($rowLanguage,16)
+    $dependent=@($Snapshot.Dependencies|Where-Object {([Convert]::ToUInt64($_.Layout,16) -band [uint64]4294967295) -eq $layout})
+    if(-not $Snapshot.QueriesComplete -or $dependent.Count){throw "A newly added layout has an unresolved dependency: $($row.Id)"}
+    if(-not [StellaeInstallerPolicy.Native]::InstallLayoutOrTip($row.Id,0x80)){throw "Could not disable new fallback layout: $($row.Id)"}
+    # Windows 11 can also leave a new language-to-layout alias in Preload.
+    # Remove only an alias absent in the capture and matching this new layout.
+    $alias=('0000'+$rowLanguage).ToLowerInvariant()
+    if(-not @($state.Substitutes|Where-Object {$_.Name -eq $alias}).Count) {
+      $sub=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Keyboard Layout\Substitutes',$true)
+      $pre=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Keyboard Layout\Preload',$true)
+      try{
+        if($sub -and [string]$sub.GetValue($alias) -eq $klid) {
+          if($pre){foreach($name in $pre.GetValueNames()){
+            if([string]$pre.GetValue($name) -eq $alias -and -not @($state.Preload|Where-Object {$_.Value -eq $alias}).Count){$pre.DeleteValue($name)}
+          }}
+          $sub.DeleteValue($alias)
+        }
+      }finally{if($pre){$pre.Dispose()};if($sub){$sub.Dispose()}}
+    }
+    $null=[StellaeInstallerPolicy.Native]::UnloadKeyboardLayout([IntPtr]::new([long]$layout))
+    $row.Id
+  }
+}
+$disabled=@(Remove-NewFallbackLayouts $current)
 $after=Get-StellaeNativeProfileSnapshot
+# Windows can add a fallback after applying the language list. Handle a late
+# arrival once, using fresh dependency information and the same captured IDs.
+$late=@(Remove-NewFallbackLayouts $after)
+if($late.Count){
+  $disabled=@($disabled+$late|Sort-Object -Unique)
+  $after=Get-StellaeNativeProfileSnapshot
+}
 $actual=@($after.Enabled.Id)
 $missing=@($expected|Where-Object {$_ -notin $actual})
 $extra=@($actual|Where-Object {$_ -notin $expected})

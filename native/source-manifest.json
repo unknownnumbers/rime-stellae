@@ -346,7 +346,7 @@
     },
     {
       "path": "native/tests/installer/Test-Win11EquivalentPolicy.ps1",
-      "sha256": "b2ff90a9ad0e72f09599ceaa44cbc9cb0b96ce65cdaf1e8cd885a08e6bd44bd6",
+      "sha256": "a42d37d30183be89d2adde5a0e701adc7066a83f74988c4f2c0ef1a83f89112a",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {

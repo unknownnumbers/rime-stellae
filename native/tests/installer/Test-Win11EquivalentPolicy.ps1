@@ -93,6 +93,34 @@ try {
   Check 'Initial selected HK TIP is enabled' ($selected -in @(Ids $initial))
   Check 'Initial HK group contains selected TIP' (@($initial.Languages | Where-Object {$_.LanguageTag -in @('zh-Hant-HK','zh-HK') -and $selected -in $_.Tips}).Count -gt 0)
   Check 'Fresh fixture has neither added fallback' (@($fallbacks | Where-Object {$_ -in @(Ids $initial)}).Count -eq 0)
+  # Reproduce a layout arriving between the cleanup and verification reads.
+  # Keep the installer helper unchanged. Only the test copy of the probe
+  # introduces a real HK-US keyboard on the disposable desktop.
+  $lateDir=Join-Path $OutputDirectory 'late-layout'
+  $null=New-Item -ItemType Directory -Path $lateDir -Force
+  $lateHelper=Join-Path $lateDir 'InstallProfilePolicy.ps1'
+  $lateProbe=Join-Path $lateDir 'NativeProfileSnapshot.ps1'
+  $stateFile=Join-Path $OutputDirectory 'late-HK-US-policy-state.json'
+  Invoke-Policy 'Capture' $stateFile
+  Copy-Item -LiteralPath $HelperFile -Destination $lateHelper
+  Copy-Item -LiteralPath $SnapshotFile -Destination $lateProbe
+  Add-Content -LiteralPath $lateProbe -Encoding UTF8 -Value @'
+
+$script:readProfile=(Get-Item Function:\Get-StellaeNativeProfileSnapshot).ScriptBlock
+$script:reads=0
+function Get-StellaeNativeProfileSnapshot {
+  $script:reads++
+  if($script:reads -eq 3 -and -not [StellaeInstallerPolicy.Native]::InstallLayoutOrTip('0C04:00000409',0)){
+    throw 'Could not introduce the delayed HK-US layout'
+  }
+  & $script:readProfile
+}
+'@
+  Invoke-Child $lateHelper ('-Action Finalize -StateFile "'+$stateFile+'" -Hant 1')
+  $late=Get-Content -LiteralPath ($stateFile+'.result.json') -Raw|ConvertFrom-Json
+  Check 'Late HK-US fallback detected and removed' (($late.DisabledNewLayouts -join ',') -eq $fallbacks[0])
+  $restored=Read-Snapshot 'late-HK-US-after'
+  Check 'Late HK-US repair preserves every original profile' (((Ids $restored) -join ',') -eq ((Ids $initial) -join ','))
   foreach($name in @('both-fallbacks-new','preexisting-HK-US-preserved')) {
     if($name -eq 'preexisting-HK-US-preserved') {
       Set-FixtureLanguages $initial -AddExistingHkUs
