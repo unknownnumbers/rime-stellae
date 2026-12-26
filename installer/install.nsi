@@ -124,7 +124,7 @@ LangString LNKFORSERVER ${LANG_TRADCHINESE} "${STELLAE_DISPLAY_ZH}算法服務"
 LangString LNKFORUSERFOLDER ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】用戶文件夾"
 LangString LNKFORAPPFOLDER ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】程序文件夾"
 LangString LNKFORUPDATER ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】檢查新版本"
-LangString LNKFORSETUP ${LANG_TRADCHINESE} "【${STELLAE_DISPLAY_ZH}】安裝選項"
+LangString LNKFORSETUP ${LANG_TRADCHINESE} "${STELLAE_DISPLAY_ZH} - 輸入偏好"
 LangString LNKFORUNINSTALL ${LANG_TRADCHINESE} "卸載${STELLAE_DISPLAY_ZH}"
 LangString CONFIRMATION ${LANG_TRADCHINESE} "按確定繼續升級${STELLAE_DISPLAY_ZH}. 選好安裝目錄後, 按安裝即可替換現有版本."
 LangString SYSTEMVERSIONNOTOK ${LANG_TRADCHINESE} "您的系统不被支持，最低系統要求:Windows 8.1!"
@@ -146,7 +146,7 @@ LangString LNKFORSERVER ${LANG_SIMPCHINESE} "${STELLAE_DISPLAY_ZH}算法服务"
 LangString LNKFORUSERFOLDER ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】用户文件夹"
 LangString LNKFORAPPFOLDER ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】程序文件夹"
 LangString LNKFORUPDATER ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】检查新版本"
-LangString LNKFORSETUP ${LANG_SIMPCHINESE} "【${STELLAE_DISPLAY_ZH}】安装选项"
+LangString LNKFORSETUP ${LANG_SIMPCHINESE} "${STELLAE_DISPLAY_ZH} - 输入偏好"
 LangString LNKFORUNINSTALL ${LANG_SIMPCHINESE} "卸载${STELLAE_DISPLAY_ZH}"
 LangString CONFIRMATION ${LANG_SIMPCHINESE} "按确定继续升级${STELLAE_DISPLAY_ZH}. 选好安装目录后, 按安装即可替换现有版本."
 LangString SYSTEMVERSIONNOTOK ${LANG_SIMPCHINESE} "您的系統不被支持，最低系统要求:Windows 8.1!"
@@ -168,7 +168,7 @@ LangString LNKFORSERVER ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Server"
 LangString LNKFORUSERFOLDER ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} User Folder"
 LangString LNKFORAPPFOLDER ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} App Folder"
 LangString LNKFORUPDATER ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Check for Updates"
-LangString LNKFORSETUP ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} Installation Preference"
+LangString LNKFORSETUP ${LANG_ENGLISH} "${STELLAE_PRODUCT_NAME} - Input preferences"
 LangString LNKFORUNINSTALL ${LANG_ENGLISH} "Uninstall ${STELLAE_PRODUCT_NAME}"
 LangString CONFIRMATION ${LANG_ENGLISH} "Press OK to continue upgrading ${STELLAE_PRODUCT_NAME}. After choosing the installation folder, select Install to replace the current version."
 LangString SYSTEMVERSIONNOTOK ${LANG_ENGLISH} "Your system not supported, minimium system required: Windows 8.1!"
@@ -356,6 +356,24 @@ previous_directory_valid:
 prepare_files:
   InitPluginsDir
   SetOutPath "$PLUGINSDIR\profile-policy"
+  ; Resolve all choices before removing an earlier installation.
+  File "${STELLAE_SETUP_EXE}"
+  ${GetParameters} $R0
+  StrCpy $R2 ""
+  IfSilent +2
+  StrCpy $R2 "/interactive"
+  ClearErrors
+  ExecWait '"$PLUGINSDIR\profile-policy\${STELLAE_SETUP_EXE}" /choose $R2 $R0' $R4
+  IfErrors preferences_failed
+  IntCmp $R4 0 preferences_ready
+  IntCmp $R4 1223 preferences_cancelled
+preferences_failed:
+  !insertmacro BundleTrace "preferences-failed exit=$R4"
+  Abort "Use /s or /t, /group:fr-FR and /glyph:SC|TC|HK|JP|KR. Choose a Windows language with a distinct language ID."
+preferences_cancelled:
+  SetErrorLevel 1223
+  Quit
+preferences_ready:
   File "InstallProfilePolicy.ps1"
   File "NativeProfileSnapshot.ps1"
   File "AppearanceConfig.ps1"
@@ -548,6 +566,8 @@ program_files:
   File "THIRD_PARTY_NOTICES.md"
   File "package-manifest.json"
   File "package-license-index.json"
+  File "InstallProfilePolicy.ps1"
+  File "NativeProfileSnapshot.ps1"
   File "AppearanceConfig.ps1"
   File "LearningStore.ps1"
   File "LearningStoreNative.cs"
@@ -569,10 +589,6 @@ program_files:
   File "${STELLAE_BINARY_BASE}.dll"
   ${If} ${RunningX64}
     File "${STELLAE_BINARY_BASE}x64.dll"
-  ${EndIf}
-  File "${STELLAE_BINARY_BASE}.ime"
-  ${If} ${RunningX64}
-    File "${STELLAE_BINARY_BASE}x64.ime"
   ${EndIf}
 !ifdef STELLAE_X64_BACKEND
   ; Both application client architectures connect to this single x64 service.
@@ -615,7 +631,7 @@ program_files:
   ${Endif}
 
 !endif
-  File "${STELLAE_SETUP_EXE}"
+  CopyFiles /SILENT "$PLUGINSDIR\profile-policy\${STELLAE_SETUP_EXE}" "$INSTDIR"
 !ifndef STELLAE_BUNDLE
   ; shared data files
   SetOutPath $INSTDIR\data
@@ -657,40 +673,13 @@ program_files:
 
   SetOutPath $INSTDIR
 
-  ; /T selects the Traditional installation profile (HK).
   ; A new program can prepare retained user stores when no older program was
   ; installed. The singleton remains reserved before any engine deployment.
   StrCpy $LearningEngineDirectory $INSTDIR
   Call PrepareUserDataUpgrade
   !insertmacro BundleTrace "program-copy-ready"
-  StrCpy $R2 "/i"
-  ; Retain this product's registered language when upgrading silently.
-  ReadRegDWORD $R3 HKCU "${STELLAE_REG_KEY}" "Hant"
-  ${GetParameters} $R0
   ClearErrors
-  ${GetOptions} $R0 "/S" $R1
-  ; A fresh silent install uses TC (HK); keep an existing SC choice.
-  IfErrors +4 0
-  StrCpy $R2 "/t"
-  StrCmp $R3 "0" 0 +2
-  StrCpy $R2 "/s"
-  ${If} $R3 == 1
-    StrCpy $R2 "/t"
-  ${EndIf}
-!ifdef STELLAE_FONT_DLC
-  ; Allow unattended first installs to choose the SC profile explicitly.
-  ClearErrors
-  ${GetOptions} $R0 "/ProfileSC" $R1
-  IfErrors +2 0
-  StrCpy $R2 "/s"
-!endif
-  ClearErrors
-  ${GetOptions} $R0 "/T" $R1
-  IfErrors +2 0
-  StrCpy $R2 "/t"
-
-  ClearErrors
-  ExecWait '"$INSTDIR\${STELLAE_SETUP_EXE}" $R2' $R4
+  ExecWait '"$INSTDIR\${STELLAE_SETUP_EXE}" /apply "$PLUGINSDIR\profile-policy\input.ini"' $R4
   IfErrors profile_setup_failed
   IntCmp $R4 0 profile_setup_ready
 profile_setup_failed:
@@ -750,17 +739,9 @@ bundle_install_ready:
     StrCpy $R4 "selection"
     ${If} $FreshFontProfile == "1"
       ClearErrors
-      ReadRegDWORD $R3 HKCU "${STELLAE_REG_KEY}" "Hant"
-      ${If} ${Errors}
-        Goto default_font_failed
-      ${EndIf}
-      ${If} $R3 == "0"
-        StrCpy $R8 "-InitialPreset SC"
-      ${ElseIf} $R3 == "1"
-        StrCpy $R8 "-InitialPreset TC"
-      ${Else}
-        Goto default_font_failed
-      ${EndIf}
+      ReadRegStr $R3 HKCU "${STELLAE_REG_KEY}" "GlyphRegion"
+      IfErrors default_font_failed
+      StrCpy $R8 "-InitialPreset $R3"
     ${EndIf}
     SetOutPath "$PLUGINSDIR\font-payload"
     File "font-payload\font-manifest.json"

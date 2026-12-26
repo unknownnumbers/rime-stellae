@@ -114,11 +114,12 @@ function Invoke-SettingsComponent([string]$Name) {
 
 $server = $null
 try {
-  $arguments = if ($Profile -ceq 'SC') { @('/S', '/ProfileSC') } else { @('/S', '/T') }
+  $arguments = if ($Profile -ceq 'SC') { @('/S') } else { @('/S', '/t', '/glyph:TC') }
   Invoke-FixtureStep $installerPath $arguments 'install' 600000 @(0,3010)
-  $expectedHant = if ($Profile -ceq 'SC') { 0 } else { 1 }
-  if ((Get-ItemPropertyValue -LiteralPath 'HKCU:/Software/RimeStellae' -Name Hant) -ne $expectedHant) {
-    throw 'The installer did not preserve the selected output profile.'
+  $options = Get-ItemProperty -LiteralPath 'HKCU:/Software/RimeStellae'
+  if ($options.OutputScript -cne $Profile -or $options.GlyphRegion -cne $Profile -or
+      $options.InputLanguageId -ne 0x0C04) {
+    throw 'Script and font must be selectable without changing the HK language group.'
   }
   $fonts = Get-Content -LiteralPath (Join-Path $program 'font-notices/font-manifest.json') -Raw | ConvertFrom-Json
   $faceNames = @('Noto Sans CJK SC', 'Noto Sans CJK TC', 'Noto Sans CJK HK')

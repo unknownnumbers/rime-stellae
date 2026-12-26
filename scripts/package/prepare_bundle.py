@@ -235,7 +235,7 @@ def main():
         if any(line.strip() == '...' for line in text.splitlines()) or (
                 any(line.startswith('__patch:') for line in text.splitlines()) and not native_defaults):
             raise SystemExit('The fixed shared base needs a reviewed patch layout.')
-        font_layer = ('  - rymcp_candidate_font:/patch?\n  - stellae_candidate_font:/patch?\n'
+        font_layer = ('  - rymcp_candidate_font:/patch?\n  - stellae_glyph:/patch?\n  - stellae_candidate_font:/patch?\n'
                       if config == 'stellae' and a.default_font_directory is not None else '')
         extension = ('' if native_defaults else
                      '\n# Stellae defaults followed by optional user overrides.\n__patch:\n'

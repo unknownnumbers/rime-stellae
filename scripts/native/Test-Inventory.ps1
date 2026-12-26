@@ -6,7 +6,7 @@ if ($manifest.schema -cne 'stellae-native-sources/1') { throw 'Unknown native ma
 if ($manifest.variants.Count -ne 3 -or $manifest.patches.Count -ne 5) { throw 'Expected one complete frontend and two engine variants.' }
 $spec = $manifest.variants['stellae-61052']
 if ($spec.sourceVersion -cne '0.17.4.61052' -or $spec.buildNumber -cne '61052' -or
-    ($spec.platforms -join ',') -cne 'x64,Win32' -or $spec.products.Count -ne 9 -or
+    ($spec.platforms -join ',') -cne 'x64,Win32' -or $spec.products.Count -ne 7 -or $spec.products -like '*.ime' -or
     $spec.installerOverlaySeparate -ne $true) { throw 'Unexpected frontend product mapping.' }
 foreach ($patch in $manifest.patches) {
     $path = Get-NativeRepositoryPath $patch.path

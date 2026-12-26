@@ -383,7 +383,7 @@ jobs:
               $proof.candidateFontCollection.sha256 -cne 'b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a') {
             throw 'The package proof does not match this source snapshot'
           }
-          $required=@('stellaex64.dll','stellaex64.ime','StellaeDeployer.exe','StellaeServer.exe','stellae.dll','stellae.ime')
+          $required=@('stellaex64.dll','StellaeDeployer.exe','StellaeServer.exe','stellae.dll','StellaeSetup.exe')
           foreach ($name in $required) {
             if (@($proof.rebuiltImages | Where-Object { $_.path -ceq $name -and $_.sourceRef -ceq $env:GITHUB_SHA }).Count -ne 1) {
               throw "The installer did not verify a rebuilt appearance binary: $name"
@@ -531,7 +531,36 @@ jobs:
           path: |
             ${{ runner.temp }}/public-upgrade/**/*.json
             ${{ runner.temp }}/public-upgrade/*.log
+            ${{ github.workspace }}/policy-diagnostics/*.json
           if-no-files-found: warn
+          retention-days: 14
+
+  input-preferences:
+    name: Windows languages, script, glyphs and dictionary commands
+    needs: bundle
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: appearance-test-input
+          path: ${{ runner.temp }}/appearance-test-input
+      - name: Test French and Hong Kong placement, live preferences and a dictionary round trip
+        env:
+          STELLAE_INSTALLER_POLICY_TRACE: '1'
+        run: ./native/tests/installer/Test-InputPreferences.ps1 -Installer (Join-Path $env:RUNNER_TEMP 'appearance-test-input/stellae-installer.exe')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: input-preferences
+          path: |
+            ${{ runner.temp }}/input-preferences/*.json
+            ${{ runner.temp }}/input-preferences/*.log
+            ${{ github.workspace }}/policy-diagnostics/*.json
           retention-days: 14
 
   appearance-runtime:

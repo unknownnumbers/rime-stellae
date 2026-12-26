@@ -121,5 +121,6 @@ __patch:
   - stellae/english:/patch
   - stellae/tools:/patch
   - stellae/appearance:/chinese
+  - stellae_output:/patch?
   # Personal overrides apply after product defaults and optional modules.
   - cn_stellae.custom:/patch?

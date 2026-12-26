@@ -93,9 +93,9 @@ try {
     & cscript.exe //nologo render.js weasel.props BOOST_ROOT PLATFORM_TOOLSET VERSION_MAJOR VERSION_MINOR VERSION_PATCH WEASEL_BUILD PRODUCT_VERSION FILE_VERSION 2>&1 |
         Tee-Object -FilePath (Join-Path $logs 'generate-properties.log')
     if ($LASTEXITCODE -ne 0) { throw 'Frontend property generation failed.' }
-    # Build targets sequentially so TSF and legacy IME never share an active PDB.
+    # Build targets sequentially so projects never share an active PDB.
     foreach ($platform in @('x64','Win32')) {
-        foreach ($target in @('WeaselTSF','WeaselIME','WeaselServer','WeaselDeployer')) {
+        foreach ($target in @('WeaselTSF','WeaselServer','WeaselDeployer')) {
             & msbuild weasel.sln /m "/t:${target}:Rebuild" /p:Configuration=Release "/p:Platform=$platform" /v:minimal 2>&1 |
                 Tee-Object -FilePath (Join-Path $logs "$target-$platform-build.log")
             if ($LASTEXITCODE -ne 0) { throw "Frontend compilation failed: $target / $platform" }
@@ -116,7 +116,7 @@ New-Item -ItemType Directory -Path (Join-Path $output 'Win32') -Force | Out-Null
 $products = @()
 foreach ($name in $spec.products) {
     $path = Join-Path $source "output/$name"
-    $machine = if ($name.StartsWith('Win32/') -or $name -cin @('stellae.dll','stellae.ime','StellaeSetup.exe')) { 0x014c } else { 0x8664 }
+    $machine = if ($name.StartsWith('Win32/') -or $name -cin @('stellae.dll','StellaeSetup.exe')) { 0x014c } else { 0x8664 }
     Assert-NativePe $path $machine
     $actualVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileVersion
     if ($actualVersion -cne $spec.sourceVersion) { throw "Product version differs: $name" }

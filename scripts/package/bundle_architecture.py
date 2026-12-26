@@ -4,6 +4,7 @@ SPDX-License-Identifier: GPL-3.0-only
 """
 
 ENGINES = {'x64': ('engine-n01', 'rime.dll'), 'x86': ('engine-r5', 'Win32/rime.dll')}
+LEGACY_IMM = ('stellae.ime', 'stellaex64.ime')
 LEGACY_X86_BACKEND = ('Win32/StellaeServer.exe', 'Win32/StellaeDeployer.exe', 'Win32/rime.dll')
 
 
@@ -17,7 +18,10 @@ def client_architectures(inputs):
 def excluded_native_paths(inputs):
     # Manifests without the client-only declaration describe historical dual
     # runtime packages. Do not reinterpret their archived payload contracts.
-    return set(LEGACY_X86_BACKEND) if client_architectures(inputs) else set()
+    result = set(LEGACY_X86_BACKEND) if client_architectures(inputs) else set()
+    if inputs.get('nativeFrontend', {}).get('tsfOnly'):
+        result.update(LEGACY_IMM)
+    return result
 
 
 def runtime_engines(inputs):
@@ -34,8 +38,9 @@ def runtime_engines(inputs):
 def excluded_native_records(inputs, base_files):
     excluded = excluded_native_paths(inputs)
     records = [{'installed_path': row['path'], 'sha256': row['sha256'],
-                'reason': 'x86 application clients use the x64 backend'}
+                'reason': ('TSF replaces the legacy IME' if row['path'] in LEGACY_IMM else
+                           'x86 application clients use the x64 backend')}
                for row in base_files if row['path'] in excluded]
     if {row['installed_path'] for row in records} != excluded or len(records) != len(excluded):
-        raise ValueError('The original package is missing a declared legacy backend image')
+        raise ValueError('The original package is missing a declared legacy image')
     return sorted(records, key=lambda row: row['installed_path'])

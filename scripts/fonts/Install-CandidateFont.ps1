@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$SourceDirectory,
     [Parameter(Mandatory)][string]$UserDirectory,
-    [ValidateSet('TC','SC')][string]$InitialPreset,
+    [ValidateSet('SC','TC','HK','JP','KR')][string]$InitialPreset,
     [switch]$ValidateOnly
 )
 $ErrorActionPreference='Stop'

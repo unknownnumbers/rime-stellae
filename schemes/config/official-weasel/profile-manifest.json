@@ -1,7 +1,7 @@
 {
   "format": "rymcp-official-profile-v2",
-  "version": "2026.12.26.1",
-  "maintenance_source_manifest_sha256": "28d3d13da313fb4211d9b86b414d7e78a4248dbdd6165c0df3f86b1c8da00093",
+  "version": "2026.12.26.2",
+  "maintenance_source_manifest_sha256": "b72a138f4e583292b9d30f0dfc98a5d16cdc0dccc7957562987be6389dfb33be",
   "files": [
     {
       "path": "JAPANESE.md",
@@ -35,8 +35,8 @@
     },
     {
       "path": "cn_stellae.schema.yaml",
-      "bytes": 2760,
-      "sha256": "f9e965ff1454ef3e34cce2e8ba71ed4c0b9b3846bcedc682908fd25924103c78"
+      "bytes": 2788,
+      "sha256": "1bc592d4d985808481bebba08dac4155b14c6512638cae2bab4dc1824256e0eb"
     },
     {
       "path": "english_extensions.dict.yaml",

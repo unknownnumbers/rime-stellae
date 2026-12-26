@@ -3,7 +3,7 @@
   "date": "2026-12-26",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
-  "bundleVersion": "2026.12.26.1",
+  "bundleVersion": "2026.12.26.2",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
   "productionInputSchemesIncluded": true,
@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 38436,
-      "sha256": "07a1e18e0cb762cf15192b31351533d3e31a0a253c11ebd7c9a933e4f7d79792"
+      "bytes": 39552,
+      "sha256": "ab3d529aba013ad7e8b2b7ea2c98228985b23c8b8e566bc5576694860d137243"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -222,8 +222,8 @@
     },
     {
       "path": "installer/InstallProfilePolicy.ps1",
-      "bytes": 9060,
-      "sha256": "f83cf3dde9789e2dc4ab9826a10fec92f8cfe383d683c5980427ebc763ff1fc8"
+      "bytes": 10221,
+      "sha256": "810bda1728e91e188bd2694d2ac0fda76f17a6b8f2d222c9a50a3dbb745ec0c9"
     },
     {
       "path": "installer/NativeProfileSnapshot.ps1",
@@ -232,8 +232,8 @@
     },
     {
       "path": "installer/bundle-inputs.json",
-      "bytes": 7310,
-      "sha256": "d06fd3df08fcb779774713dd403a31d5142988dd069bb3910f1972b5db8fe9b3"
+      "bytes": 9939,
+      "sha256": "e0c8b294e6adb6456884097721a065e3bc2c3bd2fd548b48db4992549861092f"
     },
     {
       "path": "installer/bundle.nsi",
@@ -262,8 +262,8 @@
     },
     {
       "path": "installer/install.nsi",
-      "bytes": 42265,
-      "sha256": "97bce1cf5ecd7b3a90e92f897db8a0336fc85a525d8d1f5e3699061d57fcb1a0"
+      "bytes": 42044,
+      "sha256": "305a4a4f2d420316178674107dbe8812b81ebbb835d9ffae577fd41ad4d38b93"
     },
     {
       "path": "installer/migrations/source-layout.json",
@@ -307,8 +307,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 349109,
-      "sha256": "175d36a23cd20a9a15a660bd20426bd7cae771fc58dff0945fe81b39e3a49d90"
+      "bytes": 349651,
+      "sha256": "a6536dfb0015f2a3b7a20d5e29928fbdb716abc73f7e97db6035c512c1aa746e"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -607,8 +607,8 @@
     },
     {
       "path": "native/engine/librime-n01.patch",
-      "bytes": 20760,
-      "sha256": "f6c49ac86ac911e9a77d89a4897d6e098a9914db78cdbdb36d20ef0612ff6329"
+      "bytes": 22175,
+      "sha256": "a12812c7d70afbe8bd79a4843ab78b3c5a7df6a38fe6387f5b821777dd287609"
     },
     {
       "path": "native/engine/librime-r5-sdk.patch",
@@ -617,8 +617,8 @@
     },
     {
       "path": "native/frontend-source-files.json",
-      "bytes": 24005,
-      "sha256": "4207ba23c6ebd1f482708bb6f386e427eb3ccd6580dc6a0b334ab7eb72068e84"
+      "bytes": 26932,
+      "sha256": "af0749b4a6c9b72c1357ab5b70f47bbc14d9402163ed4571be615d19aef609b1"
     },
     {
       "path": "native/notification-inputs.json",
@@ -627,8 +627,8 @@
     },
     {
       "path": "native/source-manifest.json",
-      "bytes": 18652,
-      "sha256": "b89af3333e4e9bd128504148e59f98ad8b01bd7c36360553bab0ccf8e046a001"
+      "bytes": 19278,
+      "sha256": "858884016d999dba395c7b8e1fc8343cf12dda9fa9657ba0f4b38d4e690bf91d"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -647,8 +647,13 @@
     },
     {
       "path": "native/tests/appearance/Test-LiveFont.ps1",
-      "bytes": 12165,
-      "sha256": "ce99dba4aa3f306e8e6da2900cc56e18282a460db32cc5d047045f58a52b975f"
+      "bytes": 12218,
+      "sha256": "2ba3ad2fd41f8288c9924250898dd2760cc196ae09459e504a4e486ebc2295b8"
+    },
+    {
+      "path": "native/tests/input-position/DialogDpiTests.cpp",
+      "bytes": 2121,
+      "sha256": "b1b0a87c30a387d6448e15ac1ac70ddcf5ca01b4725024cb2812b128fa430a6f"
     },
     {
       "path": "native/tests/input-position/InputPositionTests.cpp",
@@ -659,6 +664,11 @@
       "path": "native/tests/input-position/PanelTests.cpp",
       "bytes": 10928,
       "sha256": "c3add755213777998baa615f65dd431682ac5be31bf73e0a205d7be5210a3708"
+    },
+    {
+      "path": "native/tests/input-position/PipeDeadlineTests.cpp",
+      "bytes": 3019,
+      "sha256": "defdbbebc914962dd3bded46530b7afe493f79949064108fc311f6ccd05f7fd3"
     },
     {
       "path": "native/tests/input-position/PresenterTests.cpp",
@@ -712,8 +722,8 @@
     },
     {
       "path": "native/tests/installer/Test-BundleInstaller.ps1",
-      "bytes": 20604,
-      "sha256": "c2cc1f942dd8e113f93cc223a92e6da601a3571a8bc3f5d0710dca69e3c1d19b"
+      "bytes": 20848,
+      "sha256": "cbc2b8d64e143efa9cb42b1efb77f64c749ef885408e998300a8cc5210f6a884"
     },
     {
       "path": "native/tests/installer/Test-BundleNotices.ps1",
@@ -756,6 +766,11 @@
       "sha256": "d0ffac7bd97bfb2391267925bcbf9b0f4b8b8da73131f594a2bc6d2b32698bc4"
     },
     {
+      "path": "native/tests/installer/Test-InputPreferences.ps1",
+      "bytes": 8784,
+      "sha256": "838a978bdc79bd0b64e74e6913c6859713a19eb8b08cabd752c63f835cfd3c9c"
+    },
+    {
       "path": "native/tests/installer/Test-InstalledBundleReady.ps1",
       "bytes": 5530,
       "sha256": "5539356f927e7c9df14e4d50491ca3b44b9e248a7976a5df7fd3f4c2db8d043b"
@@ -787,8 +802,8 @@
     },
     {
       "path": "native/tests/installer/Test-Win11EquivalentPolicy.ps1",
-      "bytes": 9644,
-      "sha256": "a42d37d30183be89d2adde5a0e701adc7066a83f74988c4f2c0ef1a83f89112a"
+      "bytes": 9654,
+      "sha256": "9b0525a29f80babb5e70de95df25e50bdd7ba9a4f3d6732d83fb63a5cfa472dd"
     },
     {
       "path": "native/tests/jp-comment/Run-SchemaAliasTests.ps1",
@@ -892,13 +907,13 @@
     },
     {
       "path": "native/tests/package/test_bundle_architecture.py",
-      "bytes": 8338,
-      "sha256": "67962b9614244e74209f342f10e6ab0991722c33fac057e22e4fb2d2eb551469"
+      "bytes": 8469,
+      "sha256": "f09ce269d05066f8d06b286547e31071fd5cb7cf10d1fafb1e11f2224a274a60"
     },
     {
       "path": "native/tests/package/test_runtime_engines.py",
-      "bytes": 13889,
-      "sha256": "d7257f28a970ae504b4cbf6fa24de48b0de3f9e6cd332b7459568faf584fb27a"
+      "bytes": 14032,
+      "sha256": "5ec9b81f82ade6baf2d15ccf2de176b7f64ede171d97c1938bd1f0c8198b8e4c"
     },
     {
       "path": "native/tests/package/test_scheme_source.py",
@@ -962,8 +977,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1155436,
-      "sha256": "c5655e088bc90cbb000545612990147115c78f77f555775ca0a59658046c2320"
+      "bytes": 1259146,
+      "sha256": "16bfe3b506fa7417a31c6e73abb9a9c3d6949c9f6043da639dd54acf396772cd"
     },
     {
       "path": "schemes/.gitattributes",
@@ -1037,8 +1052,8 @@
     },
     {
       "path": "schemes/config/official-weasel/cn_stellae.schema.yaml",
-      "bytes": 2760,
-      "sha256": "f9e965ff1454ef3e34cce2e8ba71ed4c0b9b3846bcedc682908fd25924103c78"
+      "bytes": 2788,
+      "sha256": "1bc592d4d985808481bebba08dac4155b14c6512638cae2bab4dc1824256e0eb"
     },
     {
       "path": "schemes/config/official-weasel/english_extensions.dict.yaml",
@@ -1658,7 +1673,7 @@
     {
       "path": "schemes/config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "fd1d950d4c15cd516d98595bf82b3e7afe0893d067da3465a0dc0cebe4d2beb8"
+      "sha256": "7ef8c56e2e6763f258a5db87c4ec5a292e05dd513b711837d2fda2c70557ba72"
     },
     {
       "path": "schemes/config/official-weasel/project_radical.dict.yaml",
@@ -2022,13 +2037,13 @@
     },
     {
       "path": "schemes/config/pc/cn_stellae.schema.yaml",
-      "bytes": 2760,
-      "sha256": "f9e965ff1454ef3e34cce2e8ba71ed4c0b9b3846bcedc682908fd25924103c78"
+      "bytes": 2788,
+      "sha256": "1bc592d4d985808481bebba08dac4155b14c6512638cae2bab4dc1824256e0eb"
     },
     {
       "path": "schemes/config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "28d3d13da313fb4211d9b86b414d7e78a4248dbdd6165c0df3f86b1c8da00093"
+      "sha256": "b72a138f4e583292b9d30f0dfc98a5d16cdc0dccc7957562987be6389dfb33be"
     },
     {
       "path": "schemes/config/pc/default.custom.yaml",
@@ -3908,7 +3923,7 @@
     {
       "path": "schemes/release-manifest.json",
       "bytes": 116495,
-      "sha256": "439c61ccd37b3df54eb7d25703b5e858373a25438d8683ea0bc707a0cdfb13b8"
+      "sha256": "affa32c2cdeb0a1e9b3d83bc17b688e7f87161652674e2f4367d71f92a700037"
     },
     {
       "path": "schemes/scripts/build_dlc.py",
@@ -4282,8 +4297,8 @@
     },
     {
       "path": "scripts/fonts/Install-CandidateFont.ps1",
-      "bytes": 10774,
-      "sha256": "87958199f20980d0ef3cddc8ea2959e8c6f4b2f12842cac330967e82b1e93b06"
+      "bytes": 10789,
+      "sha256": "b3f2b61f624f91195c6f088d82bfa9100f99f10bfba6e040fcd1f1023081a1fa"
     },
     {
       "path": "scripts/native/Apply-Patches.ps1",
@@ -4302,8 +4317,8 @@
     },
     {
       "path": "scripts/native/Build-FrontendOverlay.ps1",
-      "bytes": 7965,
-      "sha256": "2d53142d3f355dbf043c3f5173c73d2040328859da318e1e0202a0551e2749f9"
+      "bytes": 8959,
+      "sha256": "32b99333d8a32eb89add8f8952466392fcdfacd0bdcdc5f3d1798376d230df48"
     },
     {
       "path": "scripts/native/Build-ServerNotification.ps1",
@@ -4312,8 +4327,8 @@
     },
     {
       "path": "scripts/native/Build-Weasel.ps1",
-      "bytes": 9973,
-      "sha256": "d719773bba21f9926fc214236b4c609101354f8f40c28c95b59e015ee32605aa"
+      "bytes": 9937,
+      "sha256": "b3d525236d5d2d47528207817c9aea202348a840579ecf9815fe9a7a2f34d36f"
     },
     {
       "path": "scripts/native/Common.ps1",
@@ -4327,8 +4342,8 @@
     },
     {
       "path": "scripts/native/Test-Inventory.ps1",
-      "bytes": 2174,
-      "sha256": "e557c70a19fd4375d64db7c57f4425e1fddec5d9c6d0f8d15f69b25ec22f4f02"
+      "bytes": 2207,
+      "sha256": "13127598248cc443139326782208f9f8487749111449ffea9b09ffe6625bee83"
     },
     {
       "path": "scripts/package/Build-Bundle.ps1",
@@ -4337,13 +4352,13 @@
     },
     {
       "path": "scripts/package/Prepare-Package.ps1",
-      "bytes": 11467,
-      "sha256": "0517c6fdac220444ef4fb6e3c1d3b1db5addb4e85368c6705000c633169e889b"
+      "bytes": 11436,
+      "sha256": "4f30d6f4775ba4859aaaac3ce4691445bf3b1eb38eb716a88d3040578aa71e66"
     },
     {
       "path": "scripts/package/Update-Frontend.ps1",
-      "bytes": 12955,
-      "sha256": "fab6e5a181e54d38876ed2a08bfc45666af92c148a02600a4065ed3fc1d44cb2"
+      "bytes": 12689,
+      "sha256": "a6edec8f49aebdfeaf5dd2121369f952c6431c6e66c9593c635d600da9a0e868"
     },
     {
       "path": "scripts/package/Update-Settings.ps1",
@@ -4352,8 +4367,8 @@
     },
     {
       "path": "scripts/package/apply_frontend_overlays.py",
-      "bytes": 16122,
-      "sha256": "547269cd21c45afa4c1e3389ee4965a73a641ce499e1b1bdbf8719cde71db712"
+      "bytes": 16114,
+      "sha256": "4e7eb8cfc132e8b80747460d95e3d29e206fd96a7c8953cef374ba9fdfd1ccbb"
     },
     {
       "path": "scripts/package/apply_server_overlays.py",
@@ -4362,8 +4377,8 @@
     },
     {
       "path": "scripts/package/bundle_architecture.py",
-      "bytes": 1885,
-      "sha256": "811a9ef3583ec0f2bc7f0f24138b03360ba00cd5ecc863d7f4f2b69629ebb344"
+      "bytes": 2127,
+      "sha256": "4bef335ad4703c62b59cbd5bb5839f9772ba200305d72b308ddbaf4003913bfb"
     },
     {
       "path": "scripts/package/export_base_sources.py",
@@ -4372,8 +4387,8 @@
     },
     {
       "path": "scripts/package/index_bundle.py",
-      "bytes": 9470,
-      "sha256": "621e87886e5e98bc9551c42ff76bbc047b858133ad0388a459dba78a5a5b6fa8"
+      "bytes": 9415,
+      "sha256": "cd84c4db6b6aaeb5ade6a440ccd4a276e19a57408616b1d94b7c1be3e9510318"
     },
     {
       "path": "scripts/package/index_payload.py",
@@ -4382,8 +4397,8 @@
     },
     {
       "path": "scripts/package/prepare_bundle.py",
-      "bytes": 19637,
-      "sha256": "5b39f0aa9848ae37c63a6bae4c025f58b7e51c107c57a733e8ebc83c5ebfcd40"
+      "bytes": 19664,
+      "sha256": "6643c28b28ddd1d2b0021d6c5e9705825fb3f1b2108b27264437b53e01873ef7"
     },
     {
       "path": "scripts/package/render_installed_docs.py",
@@ -4397,8 +4412,8 @@
     },
     {
       "path": "scripts/package/stage_frontend_update.py",
-      "bytes": 5474,
-      "sha256": "7bacef33f149c982d218da17640459ac4c2cdfae46f358bba7f6d22177795a4e"
+      "bytes": 5463,
+      "sha256": "6db52661036b3f0b573318f5a1af1577f0353e6a4a29db8a60ae4d47a2557ef3"
     },
     {
       "path": "scripts/package/stage_settings_update.py",

@@ -13,10 +13,10 @@ from bundle_architecture import ENGINES, client_architectures, excluded_native_p
 
 
 PRODUCTS = {
-    'x64': ('stellaex64.dll', 'stellaex64.ime', 'StellaeServer.exe', 'StellaeDeployer.exe'),
-    'x86': ('stellae.dll', 'stellae.ime', 'Win32/StellaeServer.exe', 'Win32/StellaeDeployer.exe'),
+    'x64': ('stellaex64.dll', 'StellaeServer.exe', 'StellaeDeployer.exe'),
+    'x86': ('stellae.dll', 'StellaeSetup.exe', 'Win32/StellaeServer.exe', 'Win32/StellaeDeployer.exe'),
 }
-CLIENT_PRODUCTS = {'x86': ('stellae.dll', 'stellae.ime')}
+CLIENT_PRODUCTS = {'x86': ('stellae.dll', 'StellaeSetup.exe')}
 MACHINES = {'x64': 0x8664, 'x86': 0x014c}
 
 

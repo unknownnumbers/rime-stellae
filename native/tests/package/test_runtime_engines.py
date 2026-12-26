@@ -73,8 +73,9 @@ class RuntimeEngineTests(unittest.TestCase):
         paths = {name: arch for arch, names in overlay.PRODUCTS.items() for name in names}
         paths.update({name: arch for arch, (_, name) in overlay.ENGINES.items()})
         paths.update({name: 'x86' for name in (
-            '7z.dll', '7z.exe', 'curl.exe', 'StellaeSetup.exe',
+            '7z.dll', '7z.exe', 'curl.exe', 'stellae.ime',
         )})
+        paths['stellaex64.ime'] = 'x64'
         base, origins = [], []
         for name, arch in paths.items():
             raw = image(overlay.MACHINES[arch], 'original-' + name)
@@ -155,8 +156,8 @@ class RuntimeEngineTests(unittest.TestCase):
 
     def test_pins_sources_preserves_notices_and_verifies_both_extracted_engines(self):
         proof = self.apply()
-        self.assertEqual((len(proof['rebuiltImages']), len(proof['rebuiltRuntimeEngines'])), (8, 2))
-        self.assertEqual(proof['unchangedNativeImages'], 4)
+        self.assertEqual((len(proof['rebuiltImages']), len(proof['rebuiltRuntimeEngines'])), (7, 2))
+        self.assertEqual(proof['unchangedNativeImages'], 5)
         self.assertFalse(proof['runtimeEnginesPreserved'])
         for row in proof['rebuiltRuntimeEngines']:
             with ZipFile(self.sources / row['corresponding_source']) as source:
@@ -205,6 +206,7 @@ class RuntimeEngineTests(unittest.TestCase):
         inputs = overlay.load(self.stage / 'bundle-inputs.json')
         inputs['nativeEngines'] = {'x64': 'engine-n01'}
         inputs['nativeFrontend']['clientOnlyArchitectures'] = ['x86']
+        inputs['nativeFrontend']['tsfOnly'] = True
         save(self.stage / 'bundle-inputs.json', inputs)
         provenance = overlay.load(self.stage / 'bundle-provenance.json')
         base = overlay.load(self.stage / 'base-package-license-index.json')
@@ -225,8 +227,8 @@ class RuntimeEngineTests(unittest.TestCase):
     def test_x64_backend_with_x86_clients_has_one_engine_and_no_win32_service(self):
         self.select_x64_backend_and_compatibility_clients()
         proof = self.apply()
-        self.assertEqual((len(proof['rebuiltImages']), len(proof['rebuiltRuntimeEngines'])), (6, 1))
-        self.assertEqual(proof['nativeImages'], 11)
+        self.assertEqual((len(proof['rebuiltImages']), len(proof['rebuiltRuntimeEngines'])), (5, 1))
+        self.assertEqual(proof['nativeImages'], 9)
         self.assertEqual(proof['backendArchitecture'], 'x64')
         self.assertEqual(proof['compatibilityClientArchitectures'], ['x86'])
         self.assertEqual(len(list(self.sources.glob('*.zip'))), 1)
@@ -239,6 +241,7 @@ class RuntimeEngineTests(unittest.TestCase):
         self.run_package_script('verify_bundle.py', *args)
         self.assertEqual(len(overlay.load(report)['rebuiltRuntimeEngines']), 1)
         self.assertFalse((self.stage / 'Win32/rime.dll').exists())
+        self.assertFalse(list(self.stage.rglob('*.ime')))
         # Retained historical backend bytes must also be absent from the final
         # installer, even when the extractor renames duplicate filenames.
         write(extracted / 'StellaeServer_1.exe', image(overlay.MACHINES['x86'], 'original-Win32/StellaeServer.exe'))

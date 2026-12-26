@@ -1,4 +1,4 @@
-"""Stage six checked frontend images while leaving installed engines in place.
+"""Stage five checked frontend images while leaving installed engines in place.
 
 SPDX-License-Identifier: GPL-3.0-only
 """
@@ -16,8 +16,8 @@ from apply_frontend_overlays import checked_products, unique
 
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTS = {
-    'x64': ('stellaex64.dll', 'stellaex64.ime', 'StellaeServer.exe', 'StellaeDeployer.exe'),
-    'x86': ('stellae.dll', 'stellae.ime'),
+    'x64': ('stellaex64.dll', 'StellaeServer.exe', 'StellaeDeployer.exe'),
+    'x86': ('stellae.dll', 'StellaeSetup.exe'),
 }
 
 
@@ -48,7 +48,7 @@ def stage(x64_build, x86_build, source_ref, output):
         verified[arch] = checked_products(directory, directory, arch, inputs['frontendVersion'],
                                           source_files, client_only=arch == 'x86')
         if set(verified[arch]) != set(PRODUCTS[arch]):
-            raise ValueError('The component must contain exactly six frontend images')
+            raise ValueError('The component must contain exactly five frontend images')
         source_archives[arch] = unique(directory, 'candidate-source.zip')
         with ZipFile(source_archives[arch]) as archive:
             names = archive.namelist()

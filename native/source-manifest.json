@@ -3,7 +3,7 @@
   "date": "2026-12-26",
   "status": "source-inputs-pinned; validation is recorded in docs/BUILD.md",
   "productComposition": {
-    "frontend": "0.17.4.61052; x64 Server/Deployer with x64/x86 TSF and legacy IME application clients",
+    "frontend": "0.17.4.61052; x64 Server/Deployer with x64/x86 TSF clients and Win32 Setup",
     "runtimeEngineX64": "N01 on librime 1.19.0 with incremental Lua GC during input and collection on session release",
     "frontendBuildSdk": "Fixed librime C API headers and published x64 engine export tables; compatibility clients do not build an engine",
     "installerProvided": true,
@@ -77,13 +77,13 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "c5655e088bc90cbb000545612990147115c78f77f555775ca0a59658046c2320",
+      "sha256": "16bfe3b506fa7417a31c6e73abb9a9c3d6949c9f6043da639dd54acf396772cd",
       "source": "weasel"
     },
     {
       "id": "coreN01",
       "path": "native/engine/librime-n01.patch",
-      "sha256": "f6c49ac86ac911e9a77d89a4897d6e098a9914db78cdbdb36d20ef0612ff6329",
+      "sha256": "a12812c7d70afbe8bd79a4843ab78b3c5a7df6a38fe6387f5b821777dd287609",
       "source": "librime119"
     },
     {
@@ -119,7 +119,6 @@
       "buildNumber": "61052",
       "msbuildTargets": [
         "WeaselTSF",
-        "WeaselIME",
         "WeaselServer",
         "WeaselDeployer",
         "WeaselSetup"
@@ -131,8 +130,6 @@
       "products": [
         "stellae.dll",
         "stellaex64.dll",
-        "stellae.ime",
-        "stellaex64.ime",
         "StellaeServer.exe",
         "StellaeDeployer.exe",
         "StellaeSetup.exe",
@@ -275,6 +272,11 @@
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
+      "path": "native/tests/input-position/DialogDpiTests.cpp",
+      "sha256": "b1b0a87c30a387d6448e15ac1ac70ddcf5ca01b4725024cb2812b128fa430a6f",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
       "path": "native/tests/input-position/InputPositionTests.cpp",
       "sha256": "109b4d083d6bcd948f8fd13054500f929b1d474af715d365314a2b87458a8275",
       "scope": "Fixed synthetic native and installer regression fixture"
@@ -282,6 +284,11 @@
     {
       "path": "native/tests/input-position/PanelTests.cpp",
       "sha256": "c3add755213777998baa615f65dd431682ac5be31bf73e0a205d7be5210a3708",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
+      "path": "native/tests/input-position/PipeDeadlineTests.cpp",
+      "sha256": "defdbbebc914962dd3bded46530b7afe493f79949064108fc311f6ccd05f7fd3",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -330,6 +337,11 @@
       "sha256": "5d4534c09f613b37f71ab20b1691bd45980dc7df2810cc4e81707240c06aaaa5"
     },
     {
+      "path": "native/tests/installer/Test-InputPreferences.ps1",
+      "sha256": "838a978bdc79bd0b64e74e6913c6859713a19eb8b08cabd752c63f835cfd3c9c",
+      "scope": "Fixed synthetic native and installer regression fixture"
+    },
+    {
       "path": "native/tests/installer/Test-InstallerPolicy.ps1",
       "sha256": "39997a074be1bc79aa83b183a8ad32fe32a8d333153965e3463977f42dd3715e",
       "scope": "Fixed synthetic native and installer regression fixture"
@@ -346,7 +358,7 @@
     },
     {
       "path": "native/tests/installer/Test-Win11EquivalentPolicy.ps1",
-      "sha256": "a42d37d30183be89d2adde5a0e701adc7066a83f74988c4f2c0ef1a83f89112a",
+      "sha256": "9b0525a29f80babb5e70de95df25e50bdd7ba9a4f3d6732d83fb63a5cfa472dd",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -417,7 +429,7 @@
     {
       "path": "native/tests/package/test_bundle_architecture.py",
       "scope": "Current x64 backend, application-client and source-layout upgrade regression fixture",
-      "sha256": "67962b9614244e74209f342f10e6ab0991722c33fac057e22e4fb2d2eb551469"
+      "sha256": "f09ce269d05066f8d06b286547e31071fd5cb7cf10d1fafb1e11f2224a274a60"
     },
     {
       "path": "native/tests/package/test_source_privacy.py",

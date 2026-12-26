@@ -1,7 +1,7 @@
 {
   "schema": "stellae-frontend-source-files/1",
   "upstreamCommit": "9cc96e20dc71b80876b12f689bb5863c76c2a7ed",
-  "patchSha256": "c5655e088bc90cbb000545612990147115c78f77f555775ca0a59658046c2320",
+  "patchSha256": "16bfe3b506fa7417a31c6e73abb9a9c3d6949c9f6043da639dd54acf396772cd",
   "files": [
     {
       "path": "RimeWithWeasel/RimeWithWeasel.cpp",
@@ -17,32 +17,32 @@
     },
     {
       "path": "WeaselDeployer/Configurator.cpp",
-      "sha256": "8e3f505bc3262fb3daf41dadfc4444edb806d0916f3a94d33f189f42636a8a7e",
-      "bytes": 8570,
+      "sha256": "757d6c506a9cc7c0e6fca83bdb6ab4e33266e3b59071abf9483eed9b8c494a8c",
+      "bytes": 11474,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselDeployer/Configurator.h",
-      "sha256": "9ba9f1fb5e2b9adb3aa32ab6f347c3bb4f30c2a34e01abf11aaacbdf2d290d5b",
-      "bytes": 317,
+      "sha256": "1bf0e9740e118a055dc0aca0a016aaa006761881d19957c4426a47039541c674",
+      "bytes": 397,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselDeployer/DictManagementDialog.cpp",
-      "bytes": 12448,
-      "sha256": "d0617730eca11bc891a52aa02d2e98dd35b9faf3145a341782044c20fd5e1227",
+      "sha256": "57ab776e3cc465876bf5c6addc6fdc90a8e0b55b85ce382d6097921b2a2492c4",
+      "bytes": 12468,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselDeployer/DictManagementDialog.h",
-      "bytes": 1551,
-      "sha256": "68bf2e403d8e9a63c24948b2a86f4307ce78f648ad72c2d9d80f975bc4556264",
+      "sha256": "67ef3b1000277b2a1cd843019a2479356837446d536cd1f4ef62ffc3ec3211dd",
+      "bytes": 1643,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselDeployer/SwitcherSettingsDialog.cpp",
-      "sha256": "c2ac875dfd18b3fe448956cf88f0bca1f97b68bd68e745fd60f1e87d2b164c1a",
-      "bytes": 6786,
+      "sha256": "f2e11a8aed131b2f983e2bdbfba9db08c1a8ac10b8ac5833dd772d2b0c5c270b",
+      "bytes": 6806,
       "replayMatchesFrozen": true
     },
     {
@@ -59,20 +59,20 @@
     },
     {
       "path": "WeaselDeployer/UIStyleSettingsDialog.cpp",
-      "sha256": "f514373a39aecc4f895d292d8862d987099bf78a51c99379112797269471fb1e",
-      "bytes": 11756,
+      "sha256": "1be8732ffc5359135b2daf8865e207eaba8aeafcea499028d1ce22af96b0ae4e",
+      "bytes": 11776,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselDeployer/UIStyleSettingsDialog.h",
-      "sha256": "3147e042e1e20dfe90c6769150854d0d86928c1ed344b9a9d2eb775d4c7200f5",
-      "bytes": 2167,
+      "sha256": "0896c6872940837f83e3414b2eb5a6716a18655626b33996e0c4df50c01afcfa",
+      "bytes": 2260,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselDeployer/WeaselDeployer.cpp",
-      "sha256": "09bcffb1d43e0798e69dd991c00a9b9e81b31cd3380761656c25bb00c73368f3",
-      "bytes": 3214,
+      "sha256": "43b43df91ded155e672812f03853faa21d05857e4f248fac72f99a6bf963a358",
+      "bytes": 3690,
       "replayMatchesFrozen": true
     },
     {
@@ -83,7 +83,7 @@
     },
     {
       "path": "WeaselDeployer/WeaselDeployer.vcxproj",
-      "sha256": "e754b1e260c6c49c0fd2f614d31cb9057aefc53765194f8c1d7853a91be5a77f",
+      "sha256": "df3f10a652115a2961e36fd5ef9e4f4eaa8c30ea26fb78e8a8e304fca049c679",
       "bytes": 13436,
       "replayMatchesFrozen": true
     },
@@ -95,32 +95,28 @@
     },
     {
       "path": "WeaselDeployer/xmake.lua",
-      "sha256": "71fd6a11c281e24e25f85af1deda188b853b72daea597a8775fb8b0e6d7dcfc7",
+      "sha256": "67fca3dea9f720e4a8bc612e540247542bd5b2da0cfd2d473b9706edaa958598",
       "bytes": 1081,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselIME/WeaselIME.cpp",
-      "sha256": "70ec4485c121affaa9ba69561bc02bfd64f228141a524ab845580a742dc92259",
-      "bytes": 16437,
+      "deleted": true,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselIME/WeaselIME.rc",
-      "sha256": "36ce4255927fb1e6bd12c8e4c5185c02ab00cffed762bd345ec561de6767079b",
-      "bytes": 6592,
+      "deleted": true,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselIME/WeaselIME.vcxproj",
-      "sha256": "6d745d6ef717d8a63cb42f08e51c2c8de973ba381e5509dbef6fd2c944b37dd2",
-      "bytes": 28245,
+      "deleted": true,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselIME/xmake.lua",
-      "sha256": "03de28025b475898a4364fcc55044e2f02046aabc20aadfc203a1e15994ad412",
-      "bytes": 820,
+      "deleted": true,
       "replayMatchesFrozen": true
     },
     {
@@ -143,8 +139,8 @@
     },
     {
       "path": "WeaselIPC/PipeChannel.cpp",
-      "sha256": "4997659786c7c2e79ddf45dd53df1fe8e167edb9de80609e9bd7f6984fd77597",
-      "bytes": 4408,
+      "sha256": "8b7d129042a911d3a6d2f73e3afd1009234bf5ba8688375bb72c1fe7d911749b",
+      "bytes": 6128,
       "replayMatchesFrozen": true
     },
     {
@@ -161,14 +157,14 @@
     },
     {
       "path": "WeaselIPC/WeaselClientImpl.cpp",
-      "sha256": "317a9cc412ca677b21afce0ef716fc1584534839d467095c8f4a543e32bb9144",
-      "bytes": 11589,
+      "sha256": "167fc688435fe863bfd21125aff4b9b4b7e31190144f51a47d2b2f5bfd333eff",
+      "bytes": 11565,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselIPC/WeaselClientImpl.h",
-      "sha256": "ac84ccc996a17aac98180d12bdc71e3be16e935f7a5b8d7d43afa35011d8eabf",
-      "bytes": 1594,
+      "sha256": "d080ba717e030cd7595c37d5dd8cd4646cc637d3dc921ba4d1153aafec1b96ac",
+      "bytes": 1578,
       "replayMatchesFrozen": true
     },
     {
@@ -185,8 +181,8 @@
     },
     {
       "path": "WeaselServer/WeaselServer.cpp",
-      "sha256": "40a800bed137366440d642cf6f5e8996149e9ca10040954ee953502384c76014",
-      "bytes": 3670,
+      "sha256": "bcb87436ca28e90bb88b20f2cf8de35ee9df77bb458bc87225ccc8c7a38a7781",
+      "bytes": 3874,
       "replayMatchesFrozen": true
     },
     {
@@ -239,8 +235,8 @@
     },
     {
       "path": "WeaselSetup/WeaselSetup.cpp",
-      "sha256": "6b099154516b693b449555d678c1ba69d69b34e736d0c293e87251c7b6b68154",
-      "bytes": 9937,
+      "sha256": "7508db5c2e498005e0ba498ba7d2afc2100ae9be95a9c09a5883e245ed36ab9d",
+      "bytes": 15383,
       "replayMatchesFrozen": true
     },
     {
@@ -251,26 +247,26 @@
     },
     {
       "path": "WeaselSetup/WeaselSetup.rc",
-      "sha256": "42693a150946b61ca8acf9de308916b8ab0380244c685b722d303e5538a2e13c",
-      "bytes": 26422,
+      "sha256": "c5c3d28d2679116b2c1bd91bde7354d36c7b090d86e297627e66037ab6977a8b",
+      "bytes": 26228,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselSetup/WeaselSetup.vcxproj",
-      "sha256": "6252a16af653e7429b15df8dd1cdc6853a01845075ed67109bca260d8b978375",
-      "bytes": 8196,
+      "sha256": "c664a8cb9ab2057fbb10df3633b75e1f2bbc5b19759d6e15db7dee4c76a57f6c",
+      "bytes": 8176,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselSetup/imesetup.cpp",
-      "sha256": "f70cabdaac1561986e4d52c9df79c346d98ca72d0cd576336dda1472e06e186f",
-      "bytes": 26859,
+      "sha256": "f69c4a1df2d937edd716bec953cc20610002f977bf5df1ffa67e230d0ff8decb",
+      "bytes": 6114,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselSetup/xmake.lua",
-      "sha256": "41beff32f998c9f8aef6e5265ff9a430bae4275463e25a6f1037446dadfff446",
-      "bytes": 1399,
+      "sha256": "f3e0172f7b63c2d67df8c80fa2056c1b5fc62cbd9a6fb0a2f7d7443d558b475e",
+      "bytes": 1390,
       "replayMatchesFrozen": true
     },
     {
@@ -359,8 +355,8 @@
     },
     {
       "path": "WeaselTSF/Register.cpp",
-      "sha256": "f6701067ac44e464f6868625896c5bc0a48d47ad5031e4b0caa5570dd54907b7",
-      "bytes": 10223,
+      "sha256": "4b8c17b80f2d6aaacb0a989ee48db01df0d119d7ced1f18de5442228b2a7641f",
+      "bytes": 7182,
       "replayMatchesFrozen": true
     },
     {
@@ -503,14 +499,12 @@
     },
     {
       "path": "arm64x_wrapper/WeaselIME_arm64.def",
-      "sha256": "0adabf7b7770ff9016d2f71c9a8b074eeade3832e049abedd258c7168d09a0dd",
-      "bytes": 788,
+      "deleted": true,
       "replayMatchesFrozen": true
     },
     {
       "path": "arm64x_wrapper/WeaselIME_x64.def",
-      "sha256": "8c8b2a96b1cfd19fe907a2d2503652623aa8651f743f6d900bd9cc4fadd274cd",
-      "bytes": 758,
+      "deleted": true,
       "replayMatchesFrozen": true
     },
     {
@@ -527,14 +521,14 @@
     },
     {
       "path": "arm64x_wrapper/build.bat",
-      "sha256": "a1ff92f5233726285f7546f9df8ec7b0fd7891a9f97f570f3089364266d49978",
-      "bytes": 1787,
+      "sha256": "6814dd2dd23532ec75669d839b5d8408cd5a95367e291ce6f6dd7e4a64acb2f3",
+      "bytes": 1376,
       "replayMatchesFrozen": true
     },
     {
       "path": "build.bat",
-      "sha256": "df49330b6b3664e0d446c7d810905862a2de3a092e766154299568aa5b26b0b5",
-      "bytes": 10663,
+      "sha256": "481b2e2facd7891efd70f61deb62b4a6b45e358161e897af6c333b50fad199f9",
+      "bytes": 10615,
       "replayMatchesFrozen": true
     },
     {
@@ -551,8 +545,8 @@
     },
     {
       "path": "include/PipeChannel.h",
-      "sha256": "ac7b53f292d9e9f6b080d375ad25912b4c48a36686f93c734917154111851db3",
-      "bytes": 7501,
+      "sha256": "53d0c89a59e3e805b1e0d3e1f21a8e927b6db3125576186b15a213531a8cf5ad",
+      "bytes": 7856,
       "replayMatchesFrozen": true
     },
     {
@@ -575,8 +569,8 @@
     },
     {
       "path": "include/StellaeIdentity.h",
-      "sha256": "665df00b74dfa51219d3d9b53b8fc749e6377ef6185bd27a750fb81aa841a2ab",
-      "bytes": 2644,
+      "sha256": "22e77732c755167522b1267c2748d3279a7b89e20c6e2cea2487e564ac9b2b74",
+      "bytes": 2288,
       "replayMatchesFrozen": true
     },
     {
@@ -617,8 +611,8 @@
     },
     {
       "path": "output/install.nsi",
-      "sha256": "825c60d11964791adc831908294098c06c6b67f5c45b3dda45040974fafb498e",
-      "bytes": 17708,
+      "sha256": "785a5ab1b30a64abfa69e77be1165ee0f3c4520c005a3f74566adefdb5a59ffb",
+      "bytes": 17395,
       "replayMatchesFrozen": true
     },
     {
@@ -695,14 +689,14 @@
     },
     {
       "path": "xbuild.bat",
-      "sha256": "24c1c95994319c04c7de86e3d66e402a0944f6d8fa9abd3ea9bfe6fbc3917fe3",
-      "bytes": 6127,
+      "sha256": "eb1b236be0d01bad909de67f578b4629f3e497179ec0009dc3d3fae02a77ddb0",
+      "bytes": 6079,
       "replayMatchesFrozen": true
     },
     {
       "path": "xmake.lua",
-      "sha256": "9afc0ca73ec0f5998fb758a6b20f35a12a63c0e26185be11d0b0ee03102a636f",
-      "bytes": 3624,
+      "sha256": "5723198694c487d39b87dfce8f08d931f475133417abc9b9f3fc5ddfb9209790",
+      "bytes": 3611,
       "replayMatchesFrozen": true
     },
     {
@@ -727,6 +721,132 @@
       "path": "WeaselUI/CompositionPresenter.h",
       "sha256": "fce6212f08b1ea84123d5a49c5b662eb414d37d77cd0bf8ed1936b2b21627bf6",
       "bytes": 4941,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "9edb53fc5034673b00bf32114e93437c7c2b2bbbbf797f37a9e9aad930a044b5",
+      "bytes": 741,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselDeployer/SwitcherSettingsDialog.h",
+      "sha256": "bfe2d894e60169cafa9b64bbffb5057639ee193471b3db0b4d465aa4680d24b0",
+      "bytes": 1247,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/KeyEvent.cpp",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/ReadMe.txt",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/WeaselIME.h",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/WeaselIME.vcxproj.filters",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/dllmain.cpp",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/ime.cpp",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/immdev.h",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/resource.h",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/stdafx.cpp",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/stdafx.h",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/targetver.h",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselIME/weasel.def",
+      "deleted": true,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselSetup/InstallOptionsDlg.cpp",
+      "sha256": "01cd7a7dec3ce744275569336528ab817e0dd639bd1d965ede8aeb6e2c9932f1",
+      "bytes": 4950,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselSetup/InstallOptionsDlg.h",
+      "sha256": "6e9a45460d5e324e8794ef7abf951a038321d7db310d733bb71da083d26ad966",
+      "bytes": 3376,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselSetup/resource.h",
+      "sha256": "a679ce50eaa6a3e4a1ca940f1f0a2e5cc43ba5a93949d44eba6ab451d9bbc26d",
+      "bytes": 1722,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselSetup/stdafx.h",
+      "sha256": "4f0e35f3fa2d67d142b717ade5f085cddc148ef14208da41616b11f153332104",
+      "bytes": 1269,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "WeaselTSF/Globals.h",
+      "sha256": "e163e89d4b62dab1f1cc32ed6cbcfcb71d642766c777a7144a6c330c4000cc3e",
+      "bytes": 1101,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "clang-format.ps1",
+      "sha256": "824e7e7e6836a6566fdeb0d9254a0425d63b27b0f05664a8533661365e51b140",
+      "bytes": 1125,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "clang-format.sh",
+      "sha256": "c4ed00fc64be9caafb7021aa8dcb08435199ece14acd2fe01f185eff19fc89f6",
+      "bytes": 814,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "include/CDialogDpiAware.h",
+      "sha256": "5d59d19f1dc0c23a880c13e0025476647a24a1863fdcdfdc8e321330a283ee3c",
+      "bytes": 2978,
+      "replayMatchesFrozen": true
+    },
+    {
+      "path": "weasel.sln",
+      "sha256": "0085c4f04b2c332ba24eb3c351a5cf645c387a33d98a85d8c197d639511a76aa",
+      "bytes": 13100,
       "replayMatchesFrozen": true
     }
   ],

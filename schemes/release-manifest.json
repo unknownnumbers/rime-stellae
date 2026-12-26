@@ -79,8 +79,8 @@
     },
     {
       "path": "config/official-weasel/cn_stellae.schema.yaml",
-      "bytes": 2760,
-      "sha256": "f9e965ff1454ef3e34cce2e8ba71ed4c0b9b3846bcedc682908fd25924103c78"
+      "bytes": 2788,
+      "sha256": "1bc592d4d985808481bebba08dac4155b14c6512638cae2bab4dc1824256e0eb"
     },
     {
       "path": "config/official-weasel/english_extensions.dict.yaml",
@@ -700,7 +700,7 @@
     {
       "path": "config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "fd1d950d4c15cd516d98595bf82b3e7afe0893d067da3465a0dc0cebe4d2beb8"
+      "sha256": "7ef8c56e2e6763f258a5db87c4ec5a292e05dd513b711837d2fda2c70557ba72"
     },
     {
       "path": "config/official-weasel/project_radical.dict.yaml",
@@ -1064,13 +1064,13 @@
     },
     {
       "path": "config/pc/cn_stellae.schema.yaml",
-      "bytes": 2760,
-      "sha256": "f9e965ff1454ef3e34cce2e8ba71ed4c0b9b3846bcedc682908fd25924103c78"
+      "bytes": 2788,
+      "sha256": "1bc592d4d985808481bebba08dac4155b14c6512638cae2bab4dc1824256e0eb"
     },
     {
       "path": "config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "28d3d13da313fb4211d9b86b414d7e78a4248dbdd6165c0df3f86b1c8da00093"
+      "sha256": "b72a138f4e583292b9d30f0dfc98a5d16cdc0dccc7957562987be6389dfb33be"
     },
     {
       "path": "config/pc/default.custom.yaml",

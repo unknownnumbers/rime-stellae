@@ -12,7 +12,7 @@ from zipfile import ZipFile
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'scripts/package'))
 from apply_frontend_overlays import PRODUCTS, ENGINES
-from bundle_architecture import LEGACY_X86_BACKEND
+from bundle_architecture import LEGACY_IMM, LEGACY_X86_BACKEND
 sys.path.pop(0)
 REF = 'a' * 40
 
@@ -73,6 +73,7 @@ class BundleArchitectureStagingTests(unittest.TestCase):
             files = {name: ('original:' + name).encode()
                      for names in PRODUCTS.values() for name in names}
             files.update({name: ('original:' + name).encode() for _, name in ENGINES.values()})
+            files.update({name: name.encode() for name in LEGACY_IMM})
             files.update({name: name.encode() for name in ('7z.exe', '7z.dll', 'curl.exe', 'StellaeSetup.exe')})
             files.update({'data/default.yaml': b'config_version: synthetic\n',
                           'data/weasel.yaml': b'config_version: synthetic\n'})
@@ -109,7 +110,7 @@ class BundleArchitectureStagingTests(unittest.TestCase):
                 output.writestr('package-manifest.json', json.dumps(manifest))
             inputs = {'bundleVersion': 'synthetic', 'frontendVersion': '0.17.4.61052',
                       'schemes': {'sourceDirectory': 'schemes', 'profile': 'stellae', 'version': 'synthetic'},
-                      'nativeFrontend': {'clientOnlyArchitectures': ['x86']},
+                      'nativeFrontend': {'clientOnlyArchitectures': ['x86'], 'tsfOnly': True},
                       'nativeEngines': {'x64': 'engine-n01'}}
             input_path = root / 'inputs.json'
             save(input_path, json.dumps(inputs).encode())
@@ -117,9 +118,9 @@ class BundleArchitectureStagingTests(unittest.TestCase):
                             '--repository', str(REPO), '--base', str(base), '--official', str(official),
                             '--schemes', str(archive), '--source-ref', REF, '--inputs', str(input_path),
                             '--stage', str(stage)], check=True, capture_output=True, text=True)
-            for name in LEGACY_X86_BACKEND:
+            for name in LEGACY_X86_BACKEND + LEGACY_IMM:
                 self.assertFalse((stage / name).exists(), name)
-            for name in ('stellae.dll', 'stellae.ime', 'StellaeServer.exe', 'rime.dll'):
+            for name in ('stellae.dll', 'StellaeSetup.exe', 'StellaeServer.exe', 'rime.dll'):
                 self.assertEqual((stage / name).read_bytes(), files[name])
             default = (stage / 'shared-payload/data/default.yaml').read_text()
             self.assertEqual(default.count('__patch:'), 1)
@@ -134,7 +135,7 @@ class BundleArchitectureStagingTests(unittest.TestCase):
             self.assertTrue((stage / 'AppearanceConfig.ps1').is_file())
             provenance = json.loads((stage / 'bundle-provenance.json').read_text())
             self.assertEqual({row['installed_path'] for row in provenance['excludedNativeImages']},
-                             set(LEGACY_X86_BACKEND))
+                             set(LEGACY_X86_BACKEND + LEGACY_IMM))
             self.assertEqual((stage / 'bundle_architecture.nsh').read_text().count('!define STELLAE_X64_BACKEND'), 1)
             self.assertTrue((stage / 'shared-payload/migrations/source-layout.json').is_file())
 

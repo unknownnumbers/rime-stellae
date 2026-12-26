@@ -13,7 +13,7 @@ $program=[IO.Path]::GetFullPath($ProgramDirectory).TrimEnd([char[]]'\/')
 $payload=[IO.Path]::GetFullPath($PayloadDirectory).TrimEnd([char[]]'\/')
 $reportPath=[IO.Path]::GetFullPath($ReportFile)
 $reportDirectory=Split-Path $reportPath -Parent
-$allowed=@('stellaex64.dll','stellaex64.ime','StellaeServer.exe','StellaeDeployer.exe','stellae.dll','stellae.ime')
+$allowed=@('stellaex64.dll','StellaeServer.exe','StellaeDeployer.exe','stellae.dll','StellaeSetup.exe')
 $helperNames=@('Update-Frontend.ps1','profile-policy/InstallProfilePolicy.ps1','profile-policy/NativeProfileSnapshot.ps1')
 $phase='preflight'
 $script:helperStillRunning=$false
@@ -70,12 +70,12 @@ try{
  $spec=Get-Content -LiteralPath (Child $payload 'frontend-update-inputs.json') -Raw|ConvertFrom-Json
  $expected=Get-Content -LiteralPath $ExpectedCurrentManifest -Raw|ConvertFrom-Json
  if($spec.format -cne 'stellae-frontend-update-v1' -or $spec.sourceRef -cnotmatch '^[0-9a-f]{40}$' -or
-    $spec.componentVersion -cnotmatch '^[0-9]+(\.[0-9]+){2,3}$' -or $spec.runtimeEnginesIncluded -ne $false -or $spec.independent32BitBackendIncluded -ne $false){throw 'Invalid six-image frontend component manifest.'}
+    $spec.componentVersion -cnotmatch '^[0-9]+(\.[0-9]+){2,3}$' -or $spec.runtimeEnginesIncluded -ne $false -or $spec.independent32BitBackendIncluded -ne $false){throw 'Invalid five-image frontend component manifest.'}
  if($expected.format -cne 'stellae-frontend-current-v1' -or [IO.Path]::GetFullPath($expected.programDirectory).TrimEnd([char[]]'\/') -ine $program -or $expected.userSid -cne $identity.User.Value){throw 'The captured installation or Windows user differs.'}
  $names=@($spec.files|ForEach-Object {[string]$_.path})
  $currentNames=@($expected.files|ForEach-Object {[string]$_.path})
- if($names.Count -ne 6 -or @($names|Select-Object -Unique).Count -ne 6 -or (Compare-Object ($allowed|Sort-Object) ($names|Sort-Object)) -or
-    $currentNames.Count -ne 6 -or @($currentNames|Select-Object -Unique).Count -ne 6 -or (Compare-Object ($allowed|Sort-Object) ($currentNames|Sort-Object))){throw 'The component and capture must describe exactly six frontend images.'}
+ if($names.Count -ne $allowed.Count -or @($names|Select-Object -Unique).Count -ne $allowed.Count -or (Compare-Object ($allowed|Sort-Object) ($names|Sort-Object)) -or
+    $currentNames.Count -ne $allowed.Count -or @($currentNames|Select-Object -Unique).Count -ne $allowed.Count -or (Compare-Object ($allowed|Sort-Object) ($currentNames|Sort-Object))){throw 'The component and capture must describe exactly five frontend images.'}
  $helpers=@($spec.helpers|ForEach-Object {[string]$_.path})
  if($helpers.Count -ne 3 -or @($helpers|Select-Object -Unique).Count -ne 3 -or (Compare-Object ($helperNames|Sort-Object) ($helpers|Sort-Object))){throw 'The component must retain the existing installer input-profile helpers.'}
  foreach($entry in $spec.helpers){
@@ -85,7 +85,7 @@ try{
  $updater=@($spec.helpers|Where-Object path -CEQ 'Update-Frontend.ps1')[0]
  if((Hash $PSCommandPath) -cne $updater.sha256){throw 'The updater differs from the reviewed component.'}
  foreach($entry in $spec.files){
-  $machine=if($entry.path -cin @('stellae.dll','stellae.ime')){0x014c}else{0x8664}
+  $machine=if($entry.path -cin @('stellae.dll','StellaeSetup.exe')){0x014c}else{0x8664}
   $origin=Child $payload $entry.path;$target=Child $program $entry.path
   $before=@($expected.files|Where-Object path -CEQ $entry.path)[0]
   if($entry.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $before.sha256 -cnotmatch '^[0-9a-f]{64}$' -or
@@ -109,9 +109,6 @@ try{
   if((Get-Content -LiteralPath $frontendMarker -Raw|ConvertFrom-Json).format -cne 'stellae-frontend-component-v1'){throw 'An unrelated frontend marker is preserved.'}
  }
  Require-Stopped
- $base=[Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryView]::Registry32)
- try{$key=$base.OpenSubKey('Software\RimeStellae');if(-not $key){throw 'The installed output preference is missing.'};try{$hant=[int]$key.GetValue('Hant',-1)}finally{$key.Dispose()}}finally{$base.Dispose()}
- if($hant -notin @(0,1)){throw 'The installed output preference is unknown.'}
  $null=New-Item -ItemType Directory -Path $reportDirectory -Force
  $policy=Child $payload 'profile-policy/InstallProfilePolicy.ps1'
  $powershell=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
@@ -125,11 +122,14 @@ try{
   Write-Atomic (Child $program $entry.path) ([IO.File]::ReadAllBytes((Child $payload $entry.path)))
  }
  $phase='upstream-setup'
- try{Run-Hidden $setup @($(if($hant){'/t'}else{'/s'})) 'upstream-setup'}
+ foreach($helper in @('InstallProfilePolicy.ps1','NativeProfileSnapshot.ps1')){
+  Write-Atomic (Child $program $helper) ([IO.File]::ReadAllBytes((Child $payload ('profile-policy/'+$helper))))
+ }
+ try{Run-Hidden $setup @('/repair') 'upstream-setup'}
  finally{
   if(-not $script:helperStillRunning){
    $phase='restore-input-settings'
-   Run-Hidden $powershell @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',$policy,'-Action','Finalize','-StateFile',$state,'-Hant',([string]$hant)) 'input-finalize'
+   Run-Hidden $powershell @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',$policy,'-Action','Finalize','-StateFile',$state) 'input-finalize'
   }
  }
  $policyResult=Get-Content -LiteralPath ($state+'.result.json') -Raw|ConvertFrom-Json
@@ -144,7 +144,7 @@ try{
   $registered+=@([ordered]@{architecture=$view.Name;path=$dll;sha256=$record.sha256})
  }
  foreach($entry in $spec.files){if((Hash (Child $program $entry.path)) -cne $entry.sha256){throw 'An installed frontend image differs after upstream setup.'}}
- if((Hash $runtime) -cne $expected.runtimeSha256 -or (Hash $setup) -cne $expected.setupSha256 -or (Hash $package) -cne $expected.packageManifestSha256){throw 'An engine, setup or base-package file changed.'}
+ if((Hash $runtime) -cne $expected.runtimeSha256 -or (Hash $package) -cne $expected.packageManifestSha256){throw 'The engine or base package changed.'}
  $deployer=@($spec.files|Where-Object path -CEQ 'StellaeDeployer.exe')[0]
  $basePackage=Get-Content -LiteralPath $package -Raw|ConvertFrom-Json
  $marker=[ordered]@{format='stellae-frontend-component-v1';componentVersion=$spec.componentVersion;sourceRef=$spec.sourceRef;files=$spec.files;baseBundleVersion=$basePackage.bundleVersion;runtimeSha256=$expected.runtimeSha256}
@@ -156,7 +156,7 @@ try{
   Save-Json $settingsPath $settings
  }
  $phase='complete'
- $report=[ordered]@{passed=$true;sourceRef=$spec.sourceRef;componentVersion=$spec.componentVersion;frontendImages=6;registeredDlls=$registered;existingSetupReused=$true;inputSettingsPolicyPassed=$true;runtimeEngineHashUnchanged=$true;basePackageUnchanged=$true;independent32BitBackendUpdated=$false;profilesOrLearningUpdated=$false;runningApplicationImagesVerified=$false}
+ $report=[ordered]@{passed=$true;sourceRef=$spec.sourceRef;componentVersion=$spec.componentVersion;frontendImages=$allowed.Count;registeredDlls=$registered;existingSetupReused=$false;inputSettingsPolicyPassed=$true;runtimeEngineHashUnchanged=$true;basePackageUnchanged=$true;independent32BitBackendUpdated=$false;profilesOrLearningUpdated=$false;runningApplicationImagesVerified=$false}
  Save-Json $reportPath $report
  $report|ConvertTo-Json -Depth 10
 }catch{

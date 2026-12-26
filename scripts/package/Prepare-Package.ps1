@@ -32,7 +32,7 @@ if((Get-FileHash -LiteralPath $official -Algorithm SHA256).Hash.ToLowerInvariant
 $officialOutput=Join-Path $OutputDirectory 'official-input'
 & 7z.exe x $official "-o$officialOutput" 'data/*' 'rime-install.bat' 'rime-install-config.bat' '7z.exe' '7z.dll' '7-zip-license.txt' 'curl.exe' 'curl-ca-bundle.crt' 'COPYING-curl.txt' -y | Out-File (Join-Path $OutputDirectory 'extract-input.log')
 if($LASTEXITCODE){throw 'Fixed official input extraction failed.'}
-$products=@('stellae.dll','stellaex64.dll','stellae.ime','stellaex64.ime','StellaeServer.exe','StellaeDeployer.exe','StellaeSetup.exe','rime.dll','Win32/StellaeServer.exe','Win32/StellaeDeployer.exe','Win32/rime.dll')
+$products=@('stellae.dll','stellaex64.dll','StellaeServer.exe','StellaeDeployer.exe','StellaeSetup.exe','rime.dll','Win32/StellaeServer.exe','Win32/StellaeDeployer.exe','Win32/rime.dll')
 foreach($name in $products){
   $origin=Join-Path (Join-Path $FrontendOutput 'output') $name
   if(-not (Test-Path -LiteralPath $origin)){throw "Missing clean product: $name"}

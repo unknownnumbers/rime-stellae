@@ -25,11 +25,11 @@ $paths = if ($DeployerOnly) {
     if ($Architecture -cne 'x64') { throw 'The settings component targets x64 Windows.' }
     @('StellaeDeployer.exe')
 } elseif ($ClientOnly) {
-    @('stellae.dll','stellae.ime')
+    @('stellae.dll','StellaeSetup.exe')
 } elseif ($Architecture -ceq 'x64') {
-    @('stellaex64.dll','stellaex64.ime','StellaeServer.exe','StellaeDeployer.exe')
+    @('stellaex64.dll','StellaeServer.exe','StellaeDeployer.exe')
 } else {
-    @('stellae.dll','stellae.ime','Win32/StellaeServer.exe','Win32/StellaeDeployer.exe')
+    @('stellae.dll','StellaeSetup.exe','Win32/StellaeServer.exe','Win32/StellaeDeployer.exe')
 }
 foreach ($path in $paths) {
     if (Test-Path -LiteralPath (Join-Path $source "output/$path")) { throw 'Use a clean frontend source assembly.' }
@@ -108,9 +108,24 @@ Run $boostTool @('-j2','--with-filesystem','--with-json','--with-locale','--with
 Run 'cscript.exe' @('//nologo','render.js','weasel.props','BOOST_ROOT','PLATFORM_TOOLSET','VERSION_MAJOR','VERSION_MINOR','VERSION_PATCH','WEASEL_BUILD','PRODUCT_VERSION','FILE_VERSION') $source 'properties.log'
 $archive = Join-Path $release 'candidate-source.zip'
 $null = Export-NativeAssemblySource $source 'stellae-61052' $archive
-$targets = if ($DeployerOnly) { @('WeaselDeployer') } elseif ($ClientOnly) { @('WeaselTSF','WeaselIME') } else { @('WeaselTSF','WeaselIME','WeaselServer','WeaselDeployer') }
+$targets = if ($DeployerOnly) { @('WeaselDeployer') } elseif ($ClientOnly) { @('WeaselTSF','WeaselSetup') } else { @('WeaselTSF','WeaselServer','WeaselDeployer') }
 foreach ($target in $targets) {
     Run 'msbuild.exe' @('weasel.sln','/m',('/t:'+$target+':Rebuild'),'/p:Configuration=Release',('/p:Platform='+$platform),'/v:minimal') $source ($target+'.log')
+}
+if (-not $DeployerOnly) {
+    $deadlineTest = Join-Path $out 'PipeDeadlineTests.exe'
+    Run 'cl.exe' @('/nologo','/std:c++17','/EHsc','/MT','/utf-8','/DUNICODE','/D_UNICODE',
+        '/DBOOST_ALL_NO_LIB','/D_WIN32_WINNT=0x0603','/DWINVER=0x0603',
+        ('/I'+(Join-Path $source 'include')),('/I'+$env:BOOST_ROOT),
+        (Get-NativeRepositoryPath 'native/tests/input-position/PipeDeadlineTests.cpp'),
+        (Join-Path $source 'WeaselIPC/PipeChannel.cpp'),('/Fe:'+$deadlineTest)) $out 'pipe-build.log'
+    Run $deadlineTest @() $out 'pipe-test.log'
+    $dpiTest = Join-Path $out 'DialogDpiTests.exe'
+    Run 'cl.exe' @('/nologo','/std:c++17','/EHsc','/MT','/utf-8','/DUNICODE','/D_UNICODE',
+        ('/I'+(Join-Path $source 'include')),('/I'+(Join-Path $source 'WeaselSetup')),
+        (Get-NativeRepositoryPath 'native/tests/input-position/DialogDpiTests.cpp'),
+        ('/Fe:'+$dpiTest),'user32.lib','gdi32.lib','comctl32.lib','ole32.lib') $out 'dpi-build.log'
+    Run $dpiTest @() $out 'dpi-test.log'
 }
 $records = foreach ($relative in $paths) {
     $image = Join-Path $source "output/$relative"

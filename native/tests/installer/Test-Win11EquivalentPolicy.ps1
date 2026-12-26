@@ -50,7 +50,7 @@ function Read-Snapshot([string]$Stage) {
   Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
 }
 function Invoke-Policy([string]$Action,[string]$StateFile) {
-  Invoke-Child $HelperFile ('-Action '+$Action+' -StateFile "'+$StateFile+'" -Hant 1')
+  Invoke-Child $HelperFile ('-Action '+$Action+' -StateFile "'+$StateFile+'" -Group zh-HK')
 }
 function Ids($Snapshot) {
   @($Snapshot.Enabled | ForEach-Object {$_.Id.ToUpperInvariant()} | Sort-Object -Unique)
@@ -116,7 +116,7 @@ function Get-StellaeNativeProfileSnapshot {
   & $script:readProfile
 }
 '@
-  Invoke-Child $lateHelper ('-Action Finalize -StateFile "'+$stateFile+'" -Hant 1')
+  Invoke-Child $lateHelper ('-Action Finalize -StateFile "'+$stateFile+'" -Group zh-HK')
   $late=Get-Content -LiteralPath ($stateFile+'.result.json') -Raw|ConvertFrom-Json
   Check 'Late HK-US fallback detected and removed' (($late.DisabledNewLayouts -join ',') -eq $fallbacks[0])
   $restored=Read-Snapshot 'late-HK-US-after'

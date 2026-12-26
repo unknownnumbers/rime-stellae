@@ -3,7 +3,7 @@
 param(
   [Parameter(Mandatory)][ValidateSet('Capture','Finalize')][string]$Action,
   [Parameter(Mandatory)][string]$StateFile,
-  [ValidateRange(-1,1)][int]$Hant=-1
+  [string]$Group
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -39,22 +39,51 @@ function Test-SameLanguageList($Wanted,$Actual) {
   }
   return $true
 }
+function Get-PreviousStellaeLayouts {
+  # During an upgrade the previous Setup removes its classic layouts. Never
+  # re-add them while restoring unrelated keyboards and the current default.
+  $layouts=[Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SYSTEM\CurrentControlSet\Control\Keyboard Layouts')
+  try {
+    foreach($name in $layouts.GetSubKeyNames()){
+      if($name -notmatch '^E[0-9A-F]{3}(0404|0804|0C04)$'){continue}
+      $item=$layouts.OpenSubKey($name)
+      if($item){
+        try {
+          if($item.GetValue('Ime File') -eq 'stellae.ime'){$name.Substring(4)+':'+$name}
+        }finally{$item.Dispose()}
+      }
+    }
+  }finally{$layouts.Dispose()}
+}
 if($Action -eq 'Capture') {
   [ordered]@{
-    SchemaVersion=1;Before=(Get-StellaeNativeProfileSnapshot);DefaultTip=(Get-DefaultTip)
+    SchemaVersion=2;LegacyTips=@(Get-PreviousStellaeLayouts);Before=(Get-StellaeNativeProfileSnapshot);DefaultTip=(Get-DefaultTip)
     Preload=@(Read-KeyboardValues 'Preload');Substitutes=@(Read-KeyboardValues 'Substitutes')
   }|ConvertTo-Json -Depth 12|Set-Content -LiteralPath $StateFile -Encoding UTF8
   exit 0
 }
 $state=Get-Content -LiteralPath $StateFile -Raw|ConvertFrom-Json
-if($Hant -lt 0) {
+if($Group){
+  $id=[Globalization.CultureInfo]::GetCultureInfo($Group).LCID -band 65535
+}else{
   $base=[Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryView]::Registry32)
-  try{$key=$base.OpenSubKey('Software\RimeStellae');if(-not $key){throw 'The installed Stellae preference is missing'};try{$Hant=[int]$key.GetValue('Hant',-1)}finally{$key.Dispose()}}finally{$base.Dispose()}
+  try{
+    $key=$base.OpenSubKey('Software\RimeStellae')
+    if(-not $key){throw 'The installed Stellae preference is missing'}
+    try{
+      $Group=[string]$key.GetValue('InputLanguage','')
+      $id=[int]$key.GetValue('InputLanguageId',0)
+    }finally{$key.Dispose()}
+  }finally{$base.Dispose()}
 }
-if($Hant -notin @(0,1)){throw 'The installed Stellae profile is unknown'}
-$lang=if($Hant){'0C04'}else{'0804'}
-$tag=if($Hant){'zh-Hant-HK'}else{'zh-Hans-CN'}
-$aliases=if($Hant){@('zh-Hant-HK','zh-HK')}else{@('zh-Hans-CN','zh-CN')}
+if(-not $Group -or $id -in @(0,127,4096)){throw 'Select a Windows language with a distinct LANGID'}
+$lang=$id.ToString('X4')
+# Windows may expand a language tag (zh-HK -> zh-Hant-HK) for the list.
+$requested=New-WinUserLanguageList $Group
+$tag=$requested[0].LanguageTag
+$aliases=@($Group,$tag)
+if($Group -match '^zh-(CN|SG)$'){$aliases+='zh-Hans-'+$Matches[1]}
+if($Group -match '^zh-(HK|TW|MO)$'){$aliases+='zh-Hant-'+$Matches[1]}
 $selected=$lang+':'+$ownClass+$ownProfile
 $before=$state.Before
 $desired=New-WinUserLanguageList 'en-US'
@@ -67,7 +96,7 @@ foreach($row in @($before.Languages)) {
   $targetGroup=$entry.LanguageTag -in $aliases -and $null -eq $target
   if($targetGroup){$target=$entry}
   foreach($tip in $row.Tips){
-    if($tip -notmatch [regex]::Escape($ownClass)){$entry.InputMethodTips.Add([string]$tip)}
+    if($tip -notmatch [regex]::Escape($ownClass) -and $tip -notin $state.LegacyTips){$entry.InputMethodTips.Add([string]$tip)}
     elseif($targetGroup -and $selected -notin $entry.InputMethodTips){$entry.InputMethodTips.Add($selected)}
   }
   # Drop only a former group made empty by moving this product's own TIP.
@@ -86,7 +115,7 @@ if($selected -notin $target.InputMethodTips){$target.InputMethodTips.Add($select
 if(-not (Test-SameLanguageList $desired (Get-WinUserLanguageList))){
   Set-WinUserLanguageList -LanguageList $desired -Force
 }
-$defaultTip=if($state.DefaultTip -match [regex]::Escape($ownClass)){$selected}else{[string]$state.DefaultTip}
+$defaultTip=if($state.DefaultTip -match [regex]::Escape($ownClass) -or $state.DefaultTip -in $state.LegacyTips){$selected}else{[string]$state.DefaultTip}
 if($defaultTip -ne (Get-DefaultTip)){
   if($defaultTip){Set-WinDefaultInputMethodOverride -InputTip $defaultTip}
   else{Set-WinDefaultInputMethodOverride}
@@ -108,7 +137,7 @@ namespace StellaeInstallerPolicy {
 }
 '@
 }
-$expected=@($before.Enabled|Where-Object {$_.Id -notmatch [regex]::Escape($ownClass)}|ForEach-Object {$_.Id})+@($selected)
+$expected=@($before.Enabled|Where-Object {$_.Id -notmatch [regex]::Escape($ownClass) -and $_.Id -notin $state.LegacyTips}|ForEach-Object {$_.Id})+@($selected)
 $affectedLanguages=@(@($lang)+@($before.Enabled|Where-Object {$_.Id -match [regex]::Escape($ownClass)}|ForEach-Object {$_.Language})|Sort-Object -Unique)
 $current=Get-StellaeNativeProfileSnapshot
 foreach($tip in $expected){
@@ -116,7 +145,7 @@ foreach($tip in $expected){
 }
 $current=Get-StellaeNativeProfileSnapshot
 $oldTips=@($current.Enabled|Where-Object {
-  $_.Type -eq 1 -and $_.Language -in @('0404','0804','0C04') -and
+  $_.Type -eq 1 -and
   $_.Id -ne $selected -and $_.Id -eq ($_.Language+':'+$ownClass+$ownProfile)
 })
 foreach($row in $oldTips) {

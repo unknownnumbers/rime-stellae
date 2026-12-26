@@ -1,6 +1,6 @@
 {
   "format": "rymcp-public-config-v2",
-  "scheme_version": "2026.12.26.1",
+  "scheme_version": "2026.12.26.2",
   "allowlisted_source_files": 200,
   "source_files": [
     {
@@ -30,8 +30,8 @@
     },
     {
       "path": "cn_stellae.schema.yaml",
-      "bytes": 2760,
-      "sha256": "f9e965ff1454ef3e34cce2e8ba71ed4c0b9b3846bcedc682908fd25924103c78"
+      "bytes": 2788,
+      "sha256": "1bc592d4d985808481bebba08dac4155b14c6512638cae2bab4dc1824256e0eb"
     },
     {
       "path": "default.custom.yaml",

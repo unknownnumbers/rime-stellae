@@ -139,8 +139,12 @@ Check 'Bare unknown shared nested file preserved by migration' ((Get-Content -Li
 $migration=Get-Content -LiteralPath (Join-Path $root 'scheme-status.json') -Raw|ConvertFrom-Json
 Check 'Bare default is adopted while modified shared file is reported' ('default.yaml' -notin $migration.sharedConflicts -and 'symbols.yaml' -in $migration.sharedConflicts)
 Check 'User default and UI custom files remain reported after preset rename' ('default.custom.yaml' -in $migration.userOverrides -and 'stellae.custom.yaml' -in $migration.userOverrides)
+Check 'Only TSF client DLLs ship' (@(Get-ChildItem -LiteralPath $root -Filter '*.ime' -File).Count -eq 0)
+foreach($folder in 'System32','SysWOW64'){
+  Check ("No legacy Stellae IME in "+$folder) (-not (Test-Path -LiteralPath (Join-Path $env:windir "$folder\stellae.ime")))
+}
 Check 'Core frontend version remains 61052' ((Get-Item -LiteralPath (Join-Path $root 'StellaeServer.exe')).VersionInfo.FileVersion -eq '0.17.4.61052')
-foreach($name in @('stellae.dll','stellaex64.dll','stellae.ime','stellaex64.ime','StellaeServer.exe','StellaeDeployer.exe','StellaeSetup.exe','rime.dll')){
+foreach($name in @('stellae.dll','stellaex64.dll','StellaeServer.exe','StellaeDeployer.exe','StellaeSetup.exe','rime.dll')){
   Check ('Installed production bytes match pinned 61052 '+$name) ((Get-FileHash -LiteralPath (Join-Path $root $name)).Hash -ceq (Get-FileHash -LiteralPath (Join-Path $package ('stage/output/'+$name))).Hash)
 }
 Stop-Stellae $root

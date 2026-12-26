@@ -56,10 +56,10 @@ index 9caf3f2..ee1f433 100644
  
  }  // namespace rime
 diff --git a/src/rime/config/config_component.cc b/src/rime/config/config_component.cc
-index 36362ce..b35c24e 100644
+index 36362ce..2fbd553 100644
 --- a/src/rime/config/config_component.cc
 +++ b/src/rime/config/config_component.cc
-@@ -176,7 +176,8 @@ ConfigComponentBase::ConfigComponentBase(ResourceResolver* resource_resolver)
+@@ -176,20 +176,23 @@ ConfigComponentBase::ConfigComponentBase(ResourceResolver* resource_resolver)
  ConfigComponentBase::~ConfigComponentBase() = default;
  
  Config* ConfigComponentBase::Create(const string& file_name) {
@@ -69,7 +69,28 @@ index 36362ce..b35c24e 100644
  }
  
  an<ConfigData> ConfigComponentBase::GetConfigData(const string& file_name) {
-@@ -246,8 +247,9 @@ an<ConfigData> ConfigBuilder::LoadConfig(ResourceResolver* resource_resolver,
+   auto config_id = resource_resolver_->ToResourceId(file_name);
++  // held while loading, so that threads share one copy of the config data
++  std::lock_guard<std::mutex> lock(cache_mutex_);
+   // keep a weak reference to the shared config data in the component
+   weak<ConfigData>& wp(cache_[config_id]);
+-  if (wp.expired()) {  // create a new copy and load it
+-    auto data = LoadConfig(config_id);
+-    wp = data;
++  // obtain the shared copy; the last owner may release it at any time
++  if (auto data = wp.lock())
+     return data;
+-  }
+-  // obtain the shared copy
+-  return wp.lock();
++  // create a new copy and load it
++  auto data = LoadConfig(config_id);
++  wp = data;
++  return data;
+ }
+ 
+ an<ConfigData> ConfigLoader::LoadConfig(ResourceResolver* resource_resolver,
+@@ -246,8 +249,9 @@ an<ConfigData> ConfigBuilder::LoadConfig(ResourceResolver* resource_resolver,
    MultiplePlugins<decltype(plugins_)> multiple_plugins(plugins_);
    ConfigCompiler compiler(resource_resolver, &multiple_plugins);
    auto resource = compiler.Compile(config_id);
@@ -80,6 +101,27 @@ index 36362ce..b35c24e 100644
    }
    return resource->data;
  }
+diff --git a/src/rime/config/config_component.h b/src/rime/config/config_component.h
+index 7d10e50..0bf82f7 100644
+--- a/src/rime/config/config_component.h
++++ b/src/rime/config/config_component.h
+@@ -8,6 +8,7 @@
+ #define RIME_CONFIG_COMPONENT_H_
+ 
+ #include <iostream>
++#include <mutex>
+ #include <type_traits>
+ 
+ #include <rime/common.h>
+@@ -103,6 +104,8 @@ class ConfigComponentBase : public Config::Component {
+ 
+  private:
+   an<ConfigData> GetConfigData(const string& file_name);
++  // guards cache_; deployment tasks load configs on the work thread
++  std::mutex cache_mutex_;
+   map<string, weak<ConfigData>> cache_;
+ };
+ 
 diff --git a/src/rime/context.cc b/src/rime/context.cc
 index cb69a35..a54acd3 100644
 --- a/src/rime/context.cc
