@@ -1,7 +1,7 @@
 {
   "format": "rymcp-official-profile-v2",
   "version": "2026.12.26.2",
-  "maintenance_source_manifest_sha256": "b72a138f4e583292b9d30f0dfc98a5d16cdc0dccc7957562987be6389dfb33be",
+  "maintenance_source_manifest_sha256": "6b611f61fd5e79c1cb84978cd12e08d7b8db2fa684089d5ead5009ac34f3a2b5",
   "files": [
     {
       "path": "JAPANESE.md",
@@ -470,8 +470,8 @@
     },
     {
       "path": "lua/shared/pc_probe_global_mode.lua",
-      "bytes": 6764,
-      "sha256": "edd2b3530c1bddf7f611d9d381e8efd9157230a57b34fac0a560864b4c2d8670"
+      "bytes": 7003,
+      "sha256": "41ed8659b038394717a36932cdf1078d426ec0bcf30d492518fa89fc2d853e8e"
     },
     {
       "path": "lua/shared/pc_probe_greek_proxy.lua",

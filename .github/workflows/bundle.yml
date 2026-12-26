@@ -558,7 +558,7 @@ jobs:
         with:
           name: input-preferences
           path: |
-            ${{ runner.temp }}/input-preferences/*.json
+            ${{ runner.temp }}/input-preferences/**/*.json
             ${{ runner.temp }}/input-preferences/*.log
             ${{ github.workspace }}/policy-diagnostics/*.json
           retention-days: 14

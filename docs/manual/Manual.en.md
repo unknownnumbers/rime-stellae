@@ -2,7 +2,7 @@
 
 [English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows edition `2026.12.24.1`
+Windows edition `2026.12.26.2`
 
 [First word](#start) | [Chinese and English](#typing) | [Learning modes](#learning) | [Typing -ing and -eng](#spelling) | [Bracket selection](#brackets) | [Japanese](#japanese) | [Lookup and calculator](#tools)
 
@@ -16,15 +16,32 @@ Windows edition `2026.12.24.1`
 2. In Chinese mode, type `nihao`. The letters form a draft. Find **你好** in the candidate window.
 3. Press `Space` if **你好** is highlighted, or press the number beside it. **你好** now appears in the editor. Other words may move up the list as the input method learns.
 
-The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.24.1)
+The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download this edition](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.26.2)
 
 | Feature | Native Stellae | Official Weasel with the Stellae profile |
 | --- | --- | --- |
-| Install | Run `stellae-2026.12.24.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.24.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
+| Install | Run `stellae-2026.12.26.2-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.26.2-official-weasel-schemes.zip`. See [profile setup](#setup). |
 | Default candidate window | Chinese has 5 horizontal entries. English has 6 vertical entries. Japanese uses a vertical list. | 6 vertical entries across modes. |
 | Brackets on a complete Chinese word | Preview a span, change its width, or keep typing before committing. | `[` immediately commits the first Han character of the highlighted word. `]` commits the last. |
 
 In Firefox, the Stellae frontend keeps the candidate window near the caret when a long filename scrolls inside a narrow text field. Install the frontend update to get this fix.
+
+<a name="preferences"></a>
+
+### Windows language, output and glyphs
+
+Open **Input preferences** from the Stellae tray menu, language bar or Start menu to change any one setting after installation. You can keep Stellae under French (France), type traditional Chinese and see Hong Kong glyphs in the candidate window.
+
+- **Windows language group** Determines where Stellae appears in `Win+Space`. Choose any specific Windows locale with its own language ID. The default is Hong Kong (zh-HK).
+- **Default output** Choose simplified Chinese (SC) or traditional Chinese (TC). A fresh install starts in SC. `Ctrl+Shift+F` toggles the current session.
+- **Candidate glyphs** The Noto Sans CJK presets are mainland China (SC, default), Taiwan (TC), Hong Kong (HK), Japan (JP) and Korea (KR). Apps render inserted text using their own fonts.
+
+To set preferences from PowerShell, run these commands in the installation folder. Each option can be used on its own. The installer accepts the same options. Uppercase `/S` requests silent installation.
+
+```powershell
+.\StellaeSetup.exe /group:fr-FR /t /glyph:HK
+.\StellaeSetup.exe /s
+```
 
 <a name="typing"></a>
 
@@ -245,7 +262,7 @@ If you use both native Stellae and official Weasel, install the pack and redeplo
 - On Windows 10 version 1607 and later, the integrated native installer includes Noto Sans CJK Regular, so no download is needed.
 - If a rare character appears as a box, install the optional `Jigmo2.ttf` and `Jigmo3.ttf` fallback fonts in Windows. [Jigmo fonts](https://kamichikoichi.github.io/jigmo/)
 
-The native installer uses your initial SC or TC selection for the candidate font. To change only the candidate text font in official Weasel, add `"style/font_face": "Noto Sans CJK HK"` under the existing `patch:` in `weasel.custom.yaml`, keep the other entries and redeploy. The font must already be installed.
+In the native frontend, **Input preferences** sets the glyph preset. Individual font choices in **Settings > Appearance** take priority for their respective roles. To change only the candidate text font in official Weasel, add `"style/font_face": "Noto Sans CJK HK"` under the existing `patch:` in `weasel.custom.yaml`, keep the other entries and redeploy. The font must already be installed.
 
 Stellae saves personal settings in `stellae.custom.yaml`. Weasel uses `weasel.custom.yaml`. Both accept `style/font_face`, `style/label_font_face` and `style/comment_font_face`. Replace `_face` with `_point` to set the corresponding size.
 
@@ -291,13 +308,25 @@ Official Weasel's Stellae profile includes the same six named presets. To use Sa
 
 ## Upgrades and learned words
 
-To upgrade native Stellae, run the integrated installer that matches your edition. It keeps your learned words, your previous candidate font and your customizations. Back up your user folder first, and merge any conflicting custom files the installer reports. A scheme-only ZIP can also refresh an existing native installation. Bracket preview needs the matching frontend, so give each frontend its own user folder. The native scheme archive for this edition is `stellae-2026.12.24.1-schemes.zip`.
+To upgrade native Stellae, run the integrated installer that matches your edition. It keeps your learned words, your previous candidate font and your customizations. Back up your user folder first, and merge any conflicting custom files the installer reports. A scheme-only ZIP can also refresh an existing native installation. Bracket preview needs the matching frontend, so give each frontend its own user folder. The native scheme archive for this edition is `stellae-2026.12.26.2-schemes.zip`.
 
-**New Weasel setup.** Install stock Weasel 0.18.0. Copy the contents of `FreshUserProfile/` from `stellae-2026.12.24.1-official-weasel-schemes.zip` into Weasel's empty user folder. Redeploy once. **墨芯基底** (`cn_stellae`) is the default. Type `nihao` and check that **你好** appears first.
+**New Weasel setup.** Install stock Weasel 0.18.0. Copy the contents of `FreshUserProfile/` from `stellae-2026.12.26.2-official-weasel-schemes.zip` into Weasel's empty user folder. Redeploy once. **墨芯基底** (`cn_stellae`) is the default. Type `nihao` and check that **你好** appears first.
 
-**Existing Weasel setup.** Back up your user folder, keep your learned dictionaries and update the files from `payload/`. Merge the entries you need from `weasel.custom.yaml`, `default.custom.yaml` and `rime.lua` in `samples/`, then redeploy. For a much older profile, follow the offline migration instructions in `tools/upgrade/`. [Weasel setup and migration](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.24.1/schemes/docs/official-weasel.md)
+**Existing Weasel setup.** Back up your user folder, keep your learned dictionaries and update the files from `payload/`. Merge the entries you need from `weasel.custom.yaml`, `default.custom.yaml` and `rime.lua` in `samples/`, then redeploy. For a much older profile, follow the offline migration instructions in `tools/upgrade/`. [Weasel setup and migration](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.26.2/schemes/docs/official-weasel.md)
 
 **Dictionary Manager.** In native Stellae, open Dictionary Manager from the Start menu and select the dictionary you want, `cn_stellae` for Chinese, `en_intelligence` for English or `jp_kanji` for Japanese kanji. Use its backup to save a snapshot of that dictionary, or export and import a word list.
+
+To manage a dictionary from PowerShell, open the installation folder. Backup prints the snapshot path. Export and import use tab-separated lists. Replace the sample file names with your own.
+
+```powershell
+.\StellaeDeployer.exe /dict list
+$snapshot = .\StellaeDeployer.exe /dict backup cn_stellae
+.\StellaeDeployer.exe /dict export cn_stellae ".\words.txt"
+.\StellaeDeployer.exe /dict import cn_stellae ".\new-words.txt"
+.\StellaeDeployer.exe /dict restore "$snapshot"
+```
+
+Run these commands separately. Restore and import merge entries into your current dictionary. Run the deployer with `/dict` alone for the graphical manager.
 
 With learning on, `Shift+Del` and `Ctrl+Del` both act on the highlighted Chinese word at its current reading. **Stellae** resets that reading. Selecting it again counts as the first use. **Official Weasel** disables the learned entry and restores its previous count plus one on reselection. For example, deleting the learned entry for 明朝 under `minchao` leaves `minzhao` intact. The base dictionary still offers 明朝.
 

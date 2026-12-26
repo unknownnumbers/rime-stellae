@@ -10,14 +10,14 @@
 
 ## 安装与使用
 
-- [墨芯前端与完整方案安装器](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.24.1/stellae-2026.12.24.1-installer.exe).
-- [墨芯完整方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.24.1/stellae-2026.12.24.1-schemes.zip), 供已安装墨芯的用户更新方案. 更新候选窗请运行安装程序.
-- [官方 Weasel 0.18.0 方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.24.1/stellae-2026.12.24.1-official-weasel-schemes.zip), 依[安装与合并说明](schemes/docs/official-weasel.md)使用.
+- [墨芯前端与完整方案安装器](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.26.2/stellae-2026.12.26.2-installer.exe).
+- [墨芯完整方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.26.2/stellae-2026.12.26.2-schemes.zip), 供已安装墨芯的用户更新方案. 更新候选窗请运行安装程序.
+- [官方 Weasel 0.18.0 方案 ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.26.2/stellae-2026.12.26.2-official-weasel-schemes.zip), 依[安装与合并说明](schemes/docs/official-weasel.md)使用.
 - 诗词 DLC 下载. [poetry_mini (经典选本与常见引句)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | [poetry_standard (历代诗词完整词库)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip)
 - 支持 64-bit Windows, 并附 32-bit 应用兼容组件.
-- 前端版本为 `0.17.4.61052`. 整合包版本为 `2026.12.24.1`, 内含 `2026.12.21.1` 版方案基底.
-- 整合方案新装默认 SC 输出, 中文横排 5 项、英文直排 6 项, 保留 TC/SC 切换.
-- 安装器附 Noto Sans CJK Regular 字体合集. 首装选 SC 或 TC 会设定相应的候选窗字体. 可在墨芯外观设置切换 TC、HK、SC, 升级保留已选字体. [候选窗字体说明](docs/PC.md#候選窗字體)
+- 前端版本为 `0.17.4.61052`. 整合包版本为 `2026.12.26.2`, 内含 `2026.12.26.2` 版方案基底.
+- 安装时可分别选择 Windows 语言分组、默认输出和候选字形. 新装预选香港分组、简体输出和大陆字形. 安装后可从开始菜单打开 **输入偏好** 单独修改.
+- 32 位和 64 位应用均通过 TSF 输入. 整合包附 Noto Sans CJK Regular 字体合集. 中文横排 5 项、英文竖排 6 项. [候选窗字体说明](docs/PC.md#候選窗字體)
 - 配套方案的英文模式使用蓝色 En 状态图标.
 - `Ctrl+Space` 取消未上屏草稿并切换红色 A 与原有中文或英文模式. 已安装的旧版数学 DLC 可由整合安装器补齐英文拼写纠错索引.
 - 中文草稿末尾按一次 `Tab` 回到开头. 再按一次移到已选文字末尾, 尚未选字时移到第一个音节末尾. 在已选文字和余码之间按 `Backspace` 可撤销上一次选词, 保留完整拼音. 在草稿中间补输拼音后, 按 `Tab` 会向右移过一个音节.

@@ -4,7 +4,8 @@ param(
   [Parameter(Mandatory)][string]$SharedData,
   [Parameter(Mandatory)][string]$UserData,
   [Parameter(Mandatory)][string]$SchemeSource,
-  [Parameter(Mandatory)][string]$OutputDirectory
+  [Parameter(Mandatory)][string]$OutputDirectory,
+  [ValidateSet('SC','TC')][string]$ExpectedOutput='SC'
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -67,7 +68,11 @@ try{
   Check 'installed-session-created' ($session -ne [UIntPtr]::Zero)
   $buffer=New-Object byte[] 256
   Check 'installed-initial-Chinese-schema' ([bool][RimeProbe]::RimeGetCurrentSchema($session,$buffer,[UIntPtr]::new([uint32]256)) -and [Text.Encoding]::UTF8.GetString($buffer).Trim([char]0) -ceq 'cn_stellae')
-  Check 'installed-initial-SC-output' ([RimeProbe]::RimeGetOption($session,'simplification') -eq 1)
+  $simplified=[int]($ExpectedOutput -eq 'SC')
+  Check ('installed-initial-'+$ExpectedOutput+'-output') ([RimeProbe]::RimeGetOption($session,'simplification') -eq $simplified)
+  $word=if($simplified){([string][char]0x6c49)+[char]0x8bed}else{([string][char]0x6f22)+[char]0x8a9e}
+  $first=Query 'hanyu'
+  Check ('installed-'+$ExpectedOutput+'-candidate') ($first.Candidates -ccontains $word)
   $state=Query 'nihao'
   $helloChinese=([string][char]0x4f60)+[char]0x597d
   Check 'installed-Chinese-candidate' ($state.Candidates -ccontains $helloChinese)

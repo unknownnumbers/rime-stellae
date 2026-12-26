@@ -2,7 +2,7 @@
 
 [English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows 版 `2026.12.24.1`
+Windows 版 `2026.12.26.2`
 
 [打出第一个词](#start) | [中文和英文](#typing) | [学习模式](#learning) | [拼音改音](#spelling) | [括号取字](#brackets) | [日语](#japanese) | [查字和计算](#tools)
 
@@ -16,15 +16,32 @@ Windows 版 `2026.12.24.1`
 2. 在中文模式输入 `nihao`. 拼音先留在草稿里, 候选框会列出 **你好**.
 3. 如果 **你好** 已高亮, 按 `Space`. 也可以按词旁的数字. **你好** 这时才会写入编辑器. 输入法会记住选词习惯, 候选顺序可能有所不同.
 
-墨芯整合安装包适用于 64 位 Windows, 也支持 32 位应用程序. 首次安装可以按下表选择安装包. [下载此版本](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.24.1)
+墨芯整合安装包适用于 64 位 Windows, 也支持 32 位应用程序. 首次安装可以按下表选择安装包. [下载此版本](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.26.2)
 
 | 项目 | 墨芯前端 | 官方小狼毫搭配墨芯方案 |
 | --- | --- | --- |
-| 安装 | 运行 `stellae-2026.12.24.1-installer.exe`, 一次安装前端和方案. | 先安装小狼毫, 再使用 `stellae-2026.12.24.1-official-weasel-schemes.zip`. [设置步骤](#setup) |
+| 安装 | 运行 `stellae-2026.12.26.2-installer.exe`, 一次安装前端和方案. | 先安装小狼毫, 再使用 `stellae-2026.12.26.2-official-weasel-schemes.zip`. [设置步骤](#setup) |
 | 默认候选框 | 中文横排 5 项, 英文竖排 6 项, 日语竖排. | 各模式均为竖排 6 项. |
 | 对完整中文词按括号 | 可以先看取字范围, 再加宽、移动或续拼. | `[` 立即送出高亮词的首个汉字, `]` 立即送出末个汉字. |
 
 墨芯前端修复了 Firefox 窄输入框内长文件名横向滚动后候选窗消失的问题. 请使用整合安装器更新前端.
+
+<a name="preferences"></a>
+
+### 语言分组、简繁输出和候选字形
+
+安装后右键单击墨芯托盘图标, 或从开始菜单的墨芯组打开 **输入偏好**, 三项随时可单独修改. 例如, 把墨芯放在法语 (法国) 分组, 默认输出繁体, 候选窗选港标.
+
+- **Windows 语言分组** 决定墨芯在 `Win+Space` 里出现在哪个分组. 默认是中文 (香港), 可选 Windows 中有独立语言 ID 的具体语言和区域组合.
+- **默认输出** 选择简体 (SC, 默认) 或繁体 (TC). 在当前输入会话中按 `Ctrl+Shift+F` 可临时切换.
+- **候选字形** 可选 Noto Sans CJK 的大陆 (SC, 默认)、台湾 (TC)、香港 (HK)、日本 (JP) 或韩国 (KR) 字形. 文字上屏后由应用字体决定显示效果.
+
+在安装目录打开 PowerShell 即可用命令改设置. 每个参数都可单独使用, 安装程序也接受这三项参数. 大写 `/S` 表示静默安装.
+
+```powershell
+.\StellaeSetup.exe /group:fr-FR /t /glyph:HK
+.\StellaeSetup.exe /s
+```
 
 <a name="typing"></a>
 
@@ -245,7 +262,7 @@ SC 输出下, 输入 `kunjiao` 可以选 **困觉** 或 **睏觉**. 两种写法
 - 在 Windows 10 1607 及以上版本, 集成的原生安装程序已内置 Noto Sans CJK Regular, 不用另外下载.
 - 如果生僻字显示为方框, 可以在 Windows 另外安装后备字体 `Jigmo2.ttf` 和 `Jigmo3.ttf`. [下载 Jigmo 字体](https://kamichikoichi.github.io/jigmo/)
 
-原生安装程序会根据首次选择的 SC 或 TC 设置候选字体. 在官方小狼毫中, 如果只想更换候选文字的字体, 请在 `weasel.custom.yaml` 现有的 `patch:` 下添加 `"style/font_face": "Noto Sans CJK HK"`, 保留其他条目并重新部署. 该字体需要事先安装.
+原生墨芯在 **输入偏好** 中选择字形. 如果已在 **输入法设定 > 外观** 中单独指定字体, 对应的候选字、序号或注释优先使用个人设置. 在官方小狼毫中, 如果只想更换候选文字的字体, 请在 `weasel.custom.yaml` 现有的 `patch:` 下添加 `"style/font_face": "Noto Sans CJK HK"`, 保留其他条目并重新部署. 该字体需要事先安装.
 
 墨芯将个人设置写入 `stellae.custom.yaml`. 小狼毫使用 `weasel.custom.yaml`. 两边通用的字体字段是 `style/font_face`、`style/label_font_face`、`style/comment_font_face`, 对应字号字段把 `_face` 换成 `_point`.
 
@@ -291,13 +308,25 @@ patch:
 
 ## 升级和词典管理
 
-升级原生 Stellae 时, 运行与所用版本对应的集成安装程序. 已学习的词语、原来的候选字体和自定义设置都会保留. 建议先备份用户文件夹, 并合并安装程序提示冲突的自定义文件. 仅含方案的 ZIP 也可以刷新现有的原生安装. 方括号预览需要对应的前端, 两个前端请分别使用各自的用户文件夹. 本版墨芯的方案压缩包是 `stellae-2026.12.24.1-schemes.zip`.
+升级原生 Stellae 时, 运行与所用版本对应的集成安装程序. 已学习的词语、原来的候选字体和自定义设置都会保留. 建议先备份用户文件夹, 并合并安装程序提示冲突的自定义文件. 仅含方案的 ZIP 也可以刷新现有的原生安装. 方括号预览需要对应的前端, 两个前端请分别使用各自的用户文件夹. 本版墨芯的方案压缩包是 `stellae-2026.12.26.2-schemes.zip`.
 
-**首次在小狼毫使用墨芯.** 安装官方小狼毫 0.18.0 后, 打开 `stellae-2026.12.24.1-official-weasel-schemes.zip`, 将 `FreshUserProfile/` 中的内容复制到空的用户文件夹. 重新部署一次, 默认进入 **墨芯基底** (`cn_stellae`). 输入 `nihao`, 首选应为 **你好**.
+**首次在小狼毫使用墨芯.** 安装官方小狼毫 0.18.0 后, 打开 `stellae-2026.12.26.2-official-weasel-schemes.zip`, 将 `FreshUserProfile/` 中的内容复制到空的用户文件夹. 重新部署一次, 默认进入 **墨芯基底** (`cn_stellae`). 输入 `nihao`, 首选应为 **你好**.
 
-**更新已有的小狼毫.** 先备份用户文件夹, 保留已学习的词典, 然后用 `payload/` 中的文件更新. 从 `samples/` 里的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合并需要的条目, 再重新部署. 如果配置非常旧, 请参照 `tools/upgrade/` 中的离线迁移说明. [小狼毫安装与迁移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.24.1/schemes/docs/official-weasel.md)
+**更新已有的小狼毫.** 先备份用户文件夹, 保留已学习的词典, 然后用 `payload/` 中的文件更新. 从 `samples/` 里的 `weasel.custom.yaml`、`default.custom.yaml` 和 `rime.lua` 合并需要的条目, 再重新部署. 如果配置非常旧, 请参照 `tools/upgrade/` 中的离线迁移说明. [小狼毫安装与迁移](https://github.com/unknownnumbers/rime-stellae/blob/v2026.12.26.2/schemes/docs/official-weasel.md)
 
 **用户词典管理.** 在原生 Stellae 中, 从开始菜单打开用户词典管理, 选择要处理的词典, 中文选 `cn_stellae`, 英文选 `en_intelligence`, 日文汉字选 `jp_kanji`. 可以用备份功能保存词典快照, 也可以导出或导入词语列表.
+
+要用命令管理词典, 在安装目录打开 PowerShell. 备份命令会输出快照路径. 导出和导入使用制表符分隔的词条文件. 示例中的文件名可以替换.
+
+```powershell
+.\StellaeDeployer.exe /dict list
+$snapshot = .\StellaeDeployer.exe /dict backup cn_stellae
+.\StellaeDeployer.exe /dict export cn_stellae ".\words.txt"
+.\StellaeDeployer.exe /dict import cn_stellae ".\new-words.txt"
+.\StellaeDeployer.exe /dict restore "$snapshot"
+```
+
+按需单独执行这些命令. 恢复和导入会合并到当前词典. 单独使用 `/dict` 可打开图形界面.
 
 在留痕模式下, `Shift+Del` 和 `Ctrl+Del` 都只处理当前高亮中文词的这个读音. **墨芯**重置该读音的学习, 再选时从第一次算起. **官方 Weasel** 停用该条学习, 再选时恢复原次数并加一. 例如删除 `minchao` 下的明朝学习记录, `minzhao` 下的记录会保留. 基础词典仍提供明朝.
 

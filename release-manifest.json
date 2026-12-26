@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 39552,
-      "sha256": "ab3d529aba013ad7e8b2b7ea2c98228985b23c8b8e566bc5576694860d137243"
+      "bytes": 39555,
+      "sha256": "5a0f7eaa1f23edb4fbe7a563d63ab38e16f7ec0fa84d651850262f1e4a4bc883"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -52,18 +52,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 4599,
-      "sha256": "1c3ac22c58eb3b964f63a1173f202bd3843bebe78e607b98290477fc3cc47453"
+      "bytes": 4631,
+      "sha256": "5ae6ffc22bd48c01a52d1c4e3c4253918db9e39c331396b2d9fee5a120f8d0a4"
     },
     {
       "path": "README.md",
-      "bytes": 4019,
-      "sha256": "29b60a260b2065851bc65300410e114e7d2abb5ea19a09ac5996ccc2635e29b0"
+      "bytes": 4087,
+      "sha256": "8e72071a05fa7f5c0cd90a16e71a0a40cf70f334ae98d16377fc818fe805a924"
     },
     {
       "path": "README.zh-SC.md",
-      "bytes": 4034,
-      "sha256": "49fa41f3075a13b2e73d6b747c35b96c412c11b0fafb83cf73b89fab149ffc6b"
+      "bytes": 4093,
+      "sha256": "28332e65bbd492b7466d58413bda9229f605e74e730149c698230aa3e716ab20"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -112,33 +112,33 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 11638,
-      "sha256": "2277e2ceeb524ae6de23621b6b02e654ddaa5c7c9b182b436d06894f166ddd93"
+      "bytes": 11954,
+      "sha256": "b9d93bd5d1be0d634e153548bd9b462d1cf9813ece02ba3c400ff3f0ab56547f"
     },
     {
       "path": "docs/PC.md",
-      "bytes": 2251,
-      "sha256": "6927bc8ae607448a523154943791fd8ea71d7b71e096ddfcad84a84a2e33675f"
+      "bytes": 2617,
+      "sha256": "bd326cd0af243875106a72fe0277e35c01dd5b7571545464530c7a48b08c5bae"
     },
     {
       "path": "docs/SOURCES.md",
-      "bytes": 2006,
-      "sha256": "aa79e2941b0c8d00958b296d5903b84df833f0f85db6b82cf17d7b17d046a39b"
+      "bytes": 2135,
+      "sha256": "67231e9c8d8d23b3f2610c94352df9d8601e35bbc4c07aede00523bcf8361343"
     },
     {
       "path": "docs/manual/Manual.en.md",
-      "bytes": 28255,
-      "sha256": "19596e7ed164999536c8cf51c8d6d4504bb555666043a2fb8b236ff40423c0c9"
+      "bytes": 30094,
+      "sha256": "9146fea39046cd1f9f057b07ebde14fc70165332158f477fcd632de2cee0fa3c"
     },
     {
       "path": "docs/manual/Manual.zh-SC.md",
-      "bytes": 25433,
-      "sha256": "522748fb7ae497daf66e6c6336302e9b18805a80c85a5cf151d7866bf3fbca56"
+      "bytes": 27134,
+      "sha256": "f10e71c088750100136c09bf8464d8e429c0846b9a3b4ee7e1ef97a9c751575b"
     },
     {
       "path": "docs/manual/Manual.zh-TC.md",
-      "bytes": 25336,
-      "sha256": "3b0f1b274013bdfc9aeb706c7c202d404f5b6e67a2a073c61aca63b3a4df5511"
+      "bytes": 27088,
+      "sha256": "2d387fc42b1dd74dee5563312bafa4833cbf4e8e95b8b963d1ad6e7cbbab314e"
     },
     {
       "path": "docs/rebuild/v0.17.4.61052.patch",
@@ -232,8 +232,8 @@
     },
     {
       "path": "installer/bundle-inputs.json",
-      "bytes": 9939,
-      "sha256": "e0c8b294e6adb6456884097721a065e3bc2c3bd2fd548b48db4992549861092f"
+      "bytes": 10342,
+      "sha256": "49e01678572e81ac4d57c9a35a0cd7b4e42f97d30b4c70d9c34cceec700ef438"
     },
     {
       "path": "installer/bundle.nsi",
@@ -617,8 +617,8 @@
     },
     {
       "path": "native/frontend-source-files.json",
-      "bytes": 26932,
-      "sha256": "af0749b4a6c9b72c1357ab5b70f47bbc14d9402163ed4571be615d19aef609b1"
+      "bytes": 27313,
+      "sha256": "3ee9187202ed52bbeb3d2f2dea61f22676e7d98f1da0884896b71637031dc0a3"
     },
     {
       "path": "native/notification-inputs.json",
@@ -628,7 +628,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 19278,
-      "sha256": "858884016d999dba395c7b8e1fc8343cf12dda9fa9657ba0f4b38d4e690bf91d"
+      "sha256": "5790bf4142ab526cd729b0c2554dac0031955a37f0e4b6e81a2c7fdab9f90058"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -767,18 +767,18 @@
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
-      "bytes": 8784,
-      "sha256": "838a978bdc79bd0b64e74e6913c6859713a19eb8b08cabd752c63f835cfd3c9c"
+      "bytes": 9243,
+      "sha256": "a593f24278f68965622897a9b22d3e33fcc90e5daa173c5b21eb047ef3dd440a"
     },
     {
       "path": "native/tests/installer/Test-InstalledBundleReady.ps1",
-      "bytes": 5530,
-      "sha256": "5539356f927e7c9df14e4d50491ca3b44b9e248a7976a5df7fd3f4c2db8d043b"
+      "bytes": 5875,
+      "sha256": "84b593ec66690f41be955d4ac529f2c1e375c14c12e6d7ee5d8a0eb48cfd1c64"
     },
     {
       "path": "native/tests/installer/Test-InstallerPolicy.ps1",
-      "bytes": 14814,
-      "sha256": "39997a074be1bc79aa83b183a8ad32fe32a8d333153965e3463977f42dd3715e"
+      "bytes": 15081,
+      "sha256": "c22a07f9dbd04e33bafcd85ec14c6bf7195845072ae624d74e59c8127f2eb9e9"
     },
     {
       "path": "native/tests/installer/Test-LearningStore.ps1",
@@ -977,8 +977,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1259146,
-      "sha256": "16bfe3b506fa7417a31c6e73abb9a9c3d6949c9f6043da639dd54acf396772cd"
+      "bytes": 1261344,
+      "sha256": "0152bc6c5572a8a91d36cef36cde09ddc94e576960c59ab2beaae6179784c1c3"
     },
     {
       "path": "schemes/.gitattributes",
@@ -1487,8 +1487,8 @@
     },
     {
       "path": "schemes/config/official-weasel/lua/shared/pc_probe_global_mode.lua",
-      "bytes": 6764,
-      "sha256": "edd2b3530c1bddf7f611d9d381e8efd9157230a57b34fac0a560864b4c2d8670"
+      "bytes": 7003,
+      "sha256": "41ed8659b038394717a36932cdf1078d426ec0bcf30d492518fa89fc2d853e8e"
     },
     {
       "path": "schemes/config/official-weasel/lua/shared/pc_probe_greek_proxy.lua",
@@ -1673,7 +1673,7 @@
     {
       "path": "schemes/config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "7ef8c56e2e6763f258a5db87c4ec5a292e05dd513b711837d2fda2c70557ba72"
+      "sha256": "44b6c6a7024cc6ee605c60ebb355d61bfa7f225919855bd7b9de1a6df68aa6c9"
     },
     {
       "path": "schemes/config/official-weasel/project_radical.dict.yaml",
@@ -2043,7 +2043,7 @@
     {
       "path": "schemes/config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "b72a138f4e583292b9d30f0dfc98a5d16cdc0dccc7957562987be6389dfb33be"
+      "sha256": "6b611f61fd5e79c1cb84978cd12e08d7b8db2fa684089d5ead5009ac34f3a2b5"
     },
     {
       "path": "schemes/config/pc/default.custom.yaml",
@@ -2497,8 +2497,8 @@
     },
     {
       "path": "schemes/config/pc/lua/shared/pc_probe_global_mode.lua",
-      "bytes": 6764,
-      "sha256": "edd2b3530c1bddf7f611d9d381e8efd9157230a57b34fac0a560864b4c2d8670"
+      "bytes": 7003,
+      "sha256": "41ed8659b038394717a36932cdf1078d426ec0bcf30d492518fa89fc2d853e8e"
     },
     {
       "path": "schemes/config/pc/lua/shared/pc_probe_greek_proxy.lua",
@@ -3923,7 +3923,7 @@
     {
       "path": "schemes/release-manifest.json",
       "bytes": 116495,
-      "sha256": "affa32c2cdeb0a1e9b3d83bc17b688e7f87161652674e2f4367d71f92a700037"
+      "sha256": "c507c34c90ef1857f3eee89f603a21943aa36de8d04f0a124b79961f51207d69"
     },
     {
       "path": "schemes/scripts/build_dlc.py",
@@ -4317,8 +4317,8 @@
     },
     {
       "path": "scripts/native/Build-FrontendOverlay.ps1",
-      "bytes": 8959,
-      "sha256": "32b99333d8a32eb89add8f8952466392fcdfacd0bdcdc5f3d1798376d230df48"
+      "bytes": 9021,
+      "sha256": "de7c911b4a3843424ed7efc77add771e98f660f14e481a16e9dcb3d367f3c1de"
     },
     {
       "path": "scripts/native/Build-ServerNotification.ps1",
@@ -4352,8 +4352,8 @@
     },
     {
       "path": "scripts/package/Prepare-Package.ps1",
-      "bytes": 11436,
-      "sha256": "4f30d6f4775ba4859aaaac3ce4691445bf3b1eb38eb716a88d3040578aa71e66"
+      "bytes": 11381,
+      "sha256": "170f37619e9a0b274330140cf27e25018d0425658e4a1b9650340c2041aa5886"
     },
     {
       "path": "scripts/package/Update-Frontend.ps1",

@@ -1657,7 +1657,7 @@ index 9a07343..76c3f16 100644
  }
  
 diff --git a/WeaselDeployer/Configurator.cpp b/WeaselDeployer/Configurator.cpp
-index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824adc22e40 100644
+index 15023226746b715a55935d8d043762348b3acc42..dcfcda7a4dd4bbd3146eafbb1d7a7dcc4c43095b 100644
 --- a/WeaselDeployer/Configurator.cpp
 +++ b/WeaselDeployer/Configurator.cpp
 @@ -1,4 +1,5 @@
@@ -1728,8 +1728,9 @@ index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824
    return 0;
  }
  
- int Configurator::UpdateWorkspace(bool report_errors) {
+-int Configurator::UpdateWorkspace(bool report_errors) {
 -  HANDLE hMutex = CreateMutex(NULL, TRUE, L"WeaselDeployerMutex");
++int Configurator::UpdateWorkspace(bool report_errors, bool preferences_only) {
 +  HANDLE hMutex = CreateMutex(NULL, TRUE, STELLAE_DEPLOYER_MUTEX);
    if (!hMutex) {
 -    LOG(ERROR) << "Error creating WeaselDeployerMutex.";
@@ -1737,7 +1738,7 @@ index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824
      return 1;
    }
    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-@@ -134,17 +146,13 @@ int Configurator::UpdateWorkspace(bool report_errors) {
+@@ -134,17 +146,18 @@ int Configurator::UpdateWorkspace(bool report_errors) {
  
    weasel::Client client;
    if (client.Connect()) {
@@ -1754,12 +1755,17 @@ index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824
 -    rime->deploy_config_file("weasel.yaml", "config_version");
 -  }
 +  RimeApi* rime = rime_get_api();
-+  const bool deployed =
-+      rime->deploy() && rime->deploy_config_file("stellae.yaml", "config_version");
++  // A script switch changes only the compiled Chinese config. Leave
++  // dictionary indexes and Japanese input resources untouched.
++  const bool ready = preferences_only
++      ? rime->deploy_config_file("cn_stellae.schema.yaml", "schema/version")
++      : rime->deploy();
++  const bool deployed = ready &&
++      rime->deploy_config_file("stellae.yaml", "config_version");
  
    CloseHandle(hMutex);  // should be closed before resuming service.
  
-@@ -152,13 +160,92 @@ int Configurator::UpdateWorkspace(bool report_errors) {
+@@ -152,13 +165,92 @@ int Configurator::UpdateWorkspace(bool report_errors) {
      LOG(INFO) << "Resuming service.";
      client.EndMaintenance();
    }
@@ -1855,7 +1861,7 @@ index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824
      return 1;
    }
    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-@@ -166,6 +253,7 @@ int Configurator::DictManagement() {
+@@ -166,6 +258,7 @@ int Configurator::DictManagement() {
      CloseHandle(hMutex);
      // MessageBox(NULL, L"正在執行另一項部署任務，請稍候再試。", L"【小狼毫】",
      // MB_OK | MB_ICONINFORMATION);
@@ -1863,7 +1869,7 @@ index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824
      MSG_BY_IDS(IDS_STR_DEPLOYING_WAIT, IDS_STR_WEASEL,
                 MB_OK | MB_ICONINFORMATION);
      return 1;
-@@ -173,7 +261,7 @@ int Configurator::DictManagement() {
+@@ -173,7 +266,7 @@ int Configurator::DictManagement() {
  
    weasel::Client client;
    if (client.Connect()) {
@@ -1872,7 +1878,7 @@ index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824
      client.StartMaintenance();
    }
  
-@@ -182,8 +270,13 @@ int Configurator::DictManagement() {
+@@ -182,8 +275,13 @@ int Configurator::DictManagement() {
      if (RIME_API_AVAILABLE(rime, run_task)) {
        rime->run_task("installation_update");  // setup user data sync dir
      }
@@ -1888,7 +1894,7 @@ index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824
    }
  
    CloseHandle(hMutex);  // should be closed before resuming service.
-@@ -192,13 +285,13 @@ int Configurator::DictManagement() {
+@@ -192,13 +290,13 @@ int Configurator::DictManagement() {
      LOG(INFO) << "Resuming service.";
      client.EndMaintenance();
    }
@@ -1905,7 +1911,7 @@ index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824
      return 1;
    }
    if (GetLastError() == ERROR_ALREADY_EXISTS) {
-@@ -213,7 +306,7 @@ int Configurator::SyncUserData() {
+@@ -213,7 +311,7 @@ int Configurator::SyncUserData() {
  
    weasel::Client client;
    if (client.Connect()) {
@@ -1915,7 +1921,7 @@ index 15023226746b715a55935d8d043762348b3acc42..96601ce90a307a9589cbffee4bd4c824
    }
  
 diff --git a/WeaselDeployer/Configurator.h b/WeaselDeployer/Configurator.h
-index ac14091d600f8662d45df5f1f09d5e03babfb45e..839bd235e42ffd8f51265eb3cc84c1ae60da252d 100644
+index ac14091d600f8662d45df5f1f09d5e03babfb45e..703caa372c4b944ace55b9f2aa87e1ecb3d6dd56 100644
 --- a/WeaselDeployer/Configurator.h
 +++ b/WeaselDeployer/Configurator.h
 @@ -1,14 +1,17 @@
@@ -1932,8 +1938,9 @@ index ac14091d600f8662d45df5f1f09d5e03babfb45e..839bd235e42ffd8f51265eb3cc84c1ae
  
    void Initialize();
    int Run(bool installing);
-   int UpdateWorkspace(bool report_errors = false);
+-  int UpdateWorkspace(bool report_errors = false);
 -  int DictManagement();
++  int UpdateWorkspace(bool report_errors = false, bool preferences_only = false);
 +  int UpdateAppearance();
 +  int DictManagement(const std::vector<std::wstring>& args = {});
    int SyncUserData();
@@ -2969,7 +2976,7 @@ index e81aad77b5e2fdd662a7281e9bcf4a8677a0b9c8..470f0b65d6668363bccc7fa47c0b2474
 +  bool theme_changed_ = false;
  };
 diff --git a/WeaselDeployer/WeaselDeployer.cpp b/WeaselDeployer/WeaselDeployer.cpp
-index a57801435a7cd33247884614f650a230e7b9f0a3..b835699e6bdeeb8c29db0e748f198a62015cf0a5 100644
+index a57801435a7cd33247884614f650a230e7b9f0a3..adf245b0a702045f5ad93844dacb9ddaecb1e544 100644
 --- a/WeaselDeployer/WeaselDeployer.cpp
 +++ b/WeaselDeployer/WeaselDeployer.cpp
 @@ -1,6 +1,7 @@
@@ -3024,7 +3031,7 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..b835699e6bdeeb8c29db0e748f198a62
    }
  
    if (hMutex) {
-@@ -58,24 +66,30 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
+@@ -58,24 +66,33 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
    return ret;
  }
  
@@ -3035,10 +3042,13 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..b835699e6bdeeb8c29db0e748f198a62
 +  const bool dictionaries = !_wcsicmp(lpCmdLine, L"/dict");
 +  if (argc > 2 && !dictionaries) return 2;
 +  const bool appearance_only = !wcscmp(L"/deploy-appearance", lpCmdLine);
-+  Configurator configurator(!appearance_only && !dictionaries);
++  const bool preferences_only = !wcscmp(L"/deploy-preferences", lpCmdLine);
++  Configurator configurator(!appearance_only && !preferences_only && !dictionaries);
    configurator.Initialize();
 +  if (appearance_only)
 +    return configurator.UpdateAppearance();
++  if (preferences_only)
++    return configurator.UpdateWorkspace(false, true);
  
    if (!wcscmp(L"/?", lpCmdLine) || !wcscmp(L"/help", lpCmdLine)) {
      WCHAR msg[1024] = {0};
@@ -3061,7 +3071,7 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..b835699e6bdeeb8c29db0e748f198a62
      }
      return 0;
    }
-@@ -85,9 +99,8 @@ static int Run(LPTSTR lpCmdLine) {
+@@ -85,9 +102,8 @@ static int Run(LPTSTR lpCmdLine) {
      return configurator.UpdateWorkspace();
    }
  
@@ -3073,7 +3083,7 @@ index a57801435a7cd33247884614f650a230e7b9f0a3..b835699e6bdeeb8c29db0e748f198a62
    }
  
    bool sync_user_dict = !wcscmp(L"/sync", lpCmdLine);
-@@ -96,5 +109,6 @@ static int Run(LPTSTR lpCmdLine) {
+@@ -96,5 +112,6 @@ static int Run(LPTSTR lpCmdLine) {
    }
  
    bool installing = !wcscmp(L"/install", lpCmdLine);
@@ -6638,25 +6648,28 @@ index b4cf8b2f16149a9afc0707e0d848895645ebb0d6..98d184d1839a16e13d27b20136d3ebb0
    SetThreadUILanguage(langId);
    SetThreadLocale(langId);
 diff --git a/WeaselServer/WeaselServer.rc b/WeaselServer/WeaselServer.rc
-index 53fcadd45ddf3bd25a067c053c65aefe67d366fe..0f6168423454470dc81547c4e774679bca98c763 100644
+index 53fcadd45ddf3bd25a067c053c65aefe67d366fe..9ede8d41361e0c3140af8219c7fdada741d4b023 100644
 GIT binary patch
-delta 541
-zcmbQRiSgWW#tmhh>;?>AIGL3@6VCq26OY7JoXo)=0po9eEwGhwa*L1vrxQacgC~Oz
+delta 733
+zcmbQRiE+Ye#tmhh>;?>AIGL3@6VCq26OY7JoXo)=0po9eEwGhwa*L1vrxQacgC~Oz
 zgUjTFLY1f@o27-XGV!d4Sl=|g`f3hu`of^e2gGzHYl+EBb};6e9N;c7IZ8roa)Y56
-zZ!kj%Ln=cK5GFFDPCjUuK3PgU3Qe?LJe~z)7|4*#0uuY!QRO$^l)uW0>HsWGdhM*t
-zG}*^s6OyxT67Q^os8&u!agu{)4-=aFO?l7F|4fUBaTYVPWDr9pLoP5F6c~z;gM&c<
-m7$BBJ1zYT7DUTL3Hvruziq+)F6UA*e`+3%3bF_lb2Oa?RO_yu{
+zZ!kj%Ln=cK5GFFDPCjUuK3PgU3Qe?LJe~z)7|4*#0uuY!(d2K+-{ha%pBm^NP#dYh
+zpuwQV;5k`QNqcgEzno|QLlA>2gBuWoXg>yLAQ?RQqQB<k07aI~+Z2BApgJ9kXI?ui
+zGfnm}*o5Svo5XwQAev)QJmcWm!-OV(Q{Hp(Khp{P7NmM;bD!BGVm!mlEE&X*$&d>S
+zb_IrF<ltve07if%QPC7TS<0gY&E-I!iDET*@<egl&3>MB*u1LXGeOgnA&;Sep%my8
+o1t47nbXXb?gXlblWFT1#6o<vC@Z^R-862^?F;IK+CZ9MS0MWX{hyVZp
 
-delta 1986
-zcmX@NoN>Y?#tmhh_2vvF3}y@#3_1)73<eAp4CX)*BnIOfF{CjVGbF<K<_tzam<H#Y
+delta 2084
+zcmbQRnsLG=#tmhh_2vvF3}y@#3_1)73<eAp4CX)*BnIOfF{CjVGbF<K<_tzam<H#Y
 zF{A+XTf+H945>iADVz_IGXt6kGY@1JlKJ&ONh6>DL<27a7tk3H2yzTaGsr-gW{|~Z
 zD3+T7^%}wDK^B`aB*XdUK&P8A7{d7w{m7212N{5H9l8dPVKCodI?fO!Bp@MY0JjWe
-zu^G?-Fvo*@4Kg3Ww_q?5Lh>ENvXse<0m73faE6UW&7h2$NnAdIDP}NJB{5kBk-yPX
-zr5QN?BIjpNmP6zaP;LPFA0dD{%V0W<3K<5JU-+P96;g(o#Kkwcgezh+W(Hl%O#Y>}
-zX7W9?Z;S?$7xGjx8f>oD=x5w~h|i6YjX&m3(d+EVJOTleH)%^u{vsqY`GK|>cQ`PP
-z6B&wuWX|Mlr`X92I$V?O1fx*IKkCFowQs)QtjD<7On46)vVzV3C9m=#S$UNSW?O_d
-zA=^@r4VsK%(+(ySx&M-$o0ANRkSwxeW=2sl(=i;6-yWi<1=@tdzv!U5xk0xF)5?2p
-GA9w&Op*>#!
+zu^G?-Fvo*@4Kg3Ww_q?5Lh>ENvXsfSoSCE1GWeq9Eob~-iWbb|NK9TqWNh^0Xa>%>
+z$Qc=w*AQ6)lnsFXM+o4~E0|8BLQVl?6h3Gn1<NUKITa_Da7Bzp%fLp91ZuP}fa2ek
+z!H>aZ^M19}jEn}87xGjB$#_l4&3c+;jGGVfxiPZw$NVXJojsXHAVAcO!IQxUs3V>s
+z3`hns1Oxg0lRpZHPre{1Hn~Sffjb-+`-u$2Kr(0YPM!40c7jnTV(q%|><|N$CSTOj
+z-mKxu#JJf^cn=$js)O#HlRcy+Y|fMZ!-M9kJxnkMz0)S$K?hN+!E{Uy6N&<mJAN2U
+z*eqxC2;CiAOq0(!KHx?2FM|Tm$Ci^F1Y}4Kr`X9~oLf+A209Iezfntklinh9*WKJ~
+I;F-V!0C5;g^Z)<=
 
 diff --git a/WeaselServer/WeaselServer.vcxproj b/WeaselServer/WeaselServer.vcxproj
 index 8e3cc1f..24b699d 100644
@@ -6744,10 +6757,10 @@ index 8e3cc1f..24b699d 100644
        <GenerateDebugInformation>false</GenerateDebugInformation>
        <SubSystem>Windows</SubSystem>
 diff --git a/WeaselServer/WeaselServerApp.cpp b/WeaselServer/WeaselServerApp.cpp
-index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..62dc15dc396b294380b969dc3c71f6511dbc10c3 100644
+index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..418ce0d1d13e02afbbbec07cd20d9a4e4b804b7a 100644
 --- a/WeaselServer/WeaselServerApp.cpp
 +++ b/WeaselServer/WeaselServerApp.cpp
-@@ -1,76 +1,69 @@
+@@ -1,76 +1,72 @@
 -#include "stdafx.h"
 -#include "WeaselServerApp.h"
 -#include <filesystem>
@@ -6874,6 +6887,9 @@ index e09c4c5ed2a5f716a4d8b4b112eb49e441be3633..62dc15dc396b294380b969dc3c71f651
 +  m_server.AddMenuHandler(
 +      ID_WEASELTRAY_SETTINGS,
 +      std::bind(execute, dir / STELLAE_DEPLOYER_EXE, std::wstring()));
++  m_server.AddMenuHandler(
++      ID_WEASELTRAY_PREFERENCES,
++      std::bind(execute, dir / STELLAE_SETUP_EXE, std::wstring()));
 +  m_server.AddMenuHandler(
 +      ID_WEASELTRAY_DICT_MANAGEMENT,
 +      std::bind(execute, dir / STELLAE_DEPLOYER_EXE, std::wstring(L"/dict")));
@@ -7366,7 +7382,7 @@ index 78b99b0..9d99e05 100644
 +  end)
 +
 diff --git a/WeaselSetup/WeaselSetup.cpp b/WeaselSetup/WeaselSetup.cpp
-index 9b2a240f1219a7474cca46c8dc5af472690f8df0..184d668faf98cb244b35263aa2cd506bca2db96f 100644
+index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8875368c8c888c38435f7a0e925d50c5f833f71c 100644
 --- a/WeaselSetup/WeaselSetup.cpp
 +++ b/WeaselSetup/WeaselSetup.cpp
 @@ -1,11 +1,15 @@
@@ -7406,7 +7422,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..184d668faf98cb244b35263aa2cd506b
  bool has_installed();
  
  static std::wstring install_dir() {
-@@ -54,93 +59,235 @@ static std::wstring install_dir() {
+@@ -54,93 +59,238 @@ static std::wstring install_dir() {
    return dir;
  }
  
@@ -7570,7 +7586,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..184d668faf98cb244b35263aa2cd506b
 -               MB_ICONERROR | MB_OK);
 -    return 1;
 +  if (write_glyph) {
-+    const auto face = "Noto Sans CJK " + std::string(prefs.glyph.begin(), prefs.glyph.end()) +
++    const auto face = "Noto Sans CJK " + wtou8(prefs.glyph) +
 +        ", Microsoft YaHei, SimSun-ExtB:20000:2EBE0, SimSun-ExtG:2EBF0:2EE5D, "
 +        "SimSun-ExtG:30000:323AF, Jigmo2:20000:2EE5D, Jigmo2:2F800:2FA1D, Jigmo3:30000:33479";
 +    if (!WriteOptions(dir / L"stellae_glyph.yaml",
@@ -7667,7 +7683,10 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..184d668faf98cb244b35263aa2cd506b
 +    ShellExecuteW(nullptr, nullptr, (dir + L"\\" STELLAE_SERVER_EXE).c_str(),
 +                  nullptr, nullptr, SW_SHOWNORMAL);
    }
-+  return RunTool(dir + L"\\" STELLAE_DEPLOYER_EXE, L"/deploy");
++  const wchar_t* action = new_dir || install_files ? L"/deploy"
++                           : output ? L"/deploy-preferences"
++                                    : L"/deploy-appearance";
++  return RunTool(dir + L"\\" STELLAE_DEPLOYER_EXE, action);
 +}
  
 -  return 0;
@@ -7719,7 +7738,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..184d668faf98cb244b35263aa2cd506b
  
  LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
    return (wcsncmp(lpCmdLine, prefix, wcslen(prefix)) == 0)
-@@ -149,99 +296,73 @@ LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
+@@ -149,99 +299,73 @@ LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
  }
  
  static int Run(LPTSTR lpCmdLine) {
@@ -19206,20 +19225,23 @@ index 696d3cce4b9c394d2420ff1cae7cbbdbcb527a49..4e168da7df6981e44eb02a2b43c139be
 +  // Keep logical language switching independent of this native state.
  };
 diff --git a/WeaselTSF/WeaselTSF.rc b/WeaselTSF/WeaselTSF.rc
-index 648bad1d09558829b6f53d375e5469e239cdf6c2..689b813e4f764379bc33c411a8ae629a2462f00c 100644
+index 648bad1d09558829b6f53d375e5469e239cdf6c2..089d27900aab27cd19783d3f2bd96ef0d54ede3b 100644
 GIT binary patch
-delta 430
-zcmdl~v#NH(6=vRIh7yKUh8!SFWJsNSpSc`OB$1_D7)1?(BSR2_@8oP2$;nKtR;a2s
-zyR#l=<qbwL@}sop<|J+#4lKf-guk$(3UB@>eUM}F7Zm|cCx%c4PX-?bm&uz|Dp5r?
-z>#E*mVp$QfzG<?6hTmi>Bd*B~1`?AE^u#77=$N4zIC-H?;$$7oO{^g0N|QgTX>S(L
-zy1+=J?#&Bzgc%W9CktrxZ7$I(U=$Bx$YjU`hMNKdO4v+(uOCRzJ>ipC4DX0yHDR)$
-bzCO^BqRD!~T$2OzI3~xb@oipZ)WHn^JWhF$
+delta 603
+zcmdl~^QM7u!xd)UVuliiRE8WNOk_x%e4n`-O(c<}To^?SgCj!_gYV>Q7Rkv>tX8P1
+zH@mYQXXOn>G4i9d=j0^rX_}r4c?<;%r9e3aAYBBsG!2MBbRI)8kSqp@YcQxWcuwBP
+zCp`HckBn#l&>~j`Hy{Slehkh)GI;VsDb3A4xR<eGvF4NT1b&PD)Ik4$+DMpThC-gg
+zSPYsxUq*Lxi%1ftF*o@q6KBNc`7**BlfS44a5^!BGI%ohFt|+KtWt?8vRPO4E)&a&
+zi1kgA1vLC7TN!apb}*2bY@jDLIYGw^%?}H85-00uZej%~SDO4$O?$I|)&)i)b#Gp%
+zBg}}<I$1!gZ*z%W0i$>jLncEmFn|?+L5v*N@AU%-x+i=xi{TwntR_r0)Yk`EQZ!jl
+Tm}_!?9>?T3HNMTOj5@dhOKPAL
 
-delta 435
-zcmZ2gyQyZw6=v>ohE#?`hGHO@Gx;HNISN0O1(pAjB@$VFvp?%`R_<^l1O7{UZqDJh
-z;lL35C;WvSS#a}z>4O}M29s~9R5BWD&Q`t4#Ks@<r|5O|<NyOdQ8xxp1|J4jhIocB
-zAQ{9E4CMPycH|bH{D6mJa)Acl<TnNi$i_|fH!z;;W2iDYM{^H5#2}@~2Mx3*PcSN)
-uET_)3`HEHuBXw->(Zz1V7QH4$6esx_1d`{G#Xg3pCIxEfZk}Ky#RC96=6-Ad
+delta 444
+zcmaFUz__Vq!xd)ka)wlfM22D@nKStzb2$n>l?9dmk|h#ZezQO8aaQhdBm=xfJSXRH
+zPuo0$XBj)1#LdmSL{m@&wPkN^o+bB!ozY<OY_&>8gU!0?cbVAuWBwGq&YsMt<tOUK
+z;K|^_;K~rs5C$ZJ7=nR(|H+Qr;*%F}b4*@fq=#aMppo%pK4X>1dfI!~A%-YTUZ`z3
+zIl&}l@;Y9Q$=6KyHZRigV5HmzK7HIaG#QjJqBx7+D3ElIEao#tHRYj^?&J@~e47(Y
+Gcz6J$Cw-&<
 
 diff --git a/WeaselTSF/WeaselTSF.vcxproj b/WeaselTSF/WeaselTSF.vcxproj
 index 3257ea6..167ca0f 100644
@@ -30936,3 +30958,27 @@ index c248db4002129bcd816a31b6dd92f900ae5b8006..0189ed89dd52d4d5c2d5bc2d8eba3989
  		{A68C2A5C-D74D-4CB2-9E22-A4D2FC256A2D}.Debug|ARM.ActiveCfg = Debug|ARM
  		{A68C2A5C-D74D-4CB2-9E22-A4D2FC256A2D}.Debug|ARM64.ActiveCfg = Debug|ARM64
  		{A68C2A5C-D74D-4CB2-9E22-A4D2FC256A2D}.Debug|Win32.ActiveCfg = Debug|Win32
+diff --git a/WeaselServer/resource.h b/WeaselServer/resource.h
+index c6655b8c8f6c9f9796645d722723bb9fe372d36d..bda4346d29d12030a7b4a96dbfc7c0d3598fa6e5 100644
+--- a/WeaselServer/resource.h
++++ b/WeaselServer/resource.h
+@@ -27,6 +27,7 @@
+ #define ID_WEASELTRAY_DISABLE_ASCII     40014
+ #define ID_WEASELTRAY_RERUN_SERVICE     40015
+ #define ID_WEASELTRAY_LOGDIR            40016
++#define ID_WEASELTRAY_PREFERENCES       40017
+ 
+ // Next default values for new objects
+ // 
+diff --git a/include/resource.h b/include/resource.h
+index 3a40f51c74221a14a326a29867cc11345eba5a60..16c3e8afc76ccfe621f0bc3920fb38de12e242d2 100644
+--- a/include/resource.h
++++ b/include/resource.h
+@@ -27,6 +27,7 @@
+ #define ID_WEASELTRAY_DISABLE_ASCII     40014
+ #define ID_WEASELTRAY_RERUN_SERVICE     40015
+ #define ID_WEASELTRAY_LOGDIR            40016
++#define ID_WEASELTRAY_PREFERENCES       40017
+ 
+ // Next default values for new objects
+ //

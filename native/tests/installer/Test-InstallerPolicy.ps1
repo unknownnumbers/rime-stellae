@@ -101,11 +101,13 @@ function Profile([string]$View,[string]$Class,[string]$Guid,[string]$Lang){
   $id='0x{0:x8}' -f [Convert]::ToUInt32($Lang,16)
   return Reg LocalMachine $View "Software\Microsoft\CTF\TIP\$Class\LanguageProfile\$id\$Guid" 'Enable'
 }
-function Assert-Stellae([string]$Stage,[int]$Hant){
-  Check "$Stage saved Hant" ((Reg CurrentUser Registry32 $stellaeKey 'Hant') -eq $Hant)
+function Assert-Stellae([string]$Stage,[string]$OutputScript){
+  Check "$Stage saved output" ((Reg CurrentUser Registry32 $stellaeKey 'OutputScript') -ceq $OutputScript)
+  Check "$Stage HK group" ((Reg CurrentUser Registry32 $stellaeKey 'InputLanguageId') -eq 0x0C04)
+  Check "$Stage mainland glyphs" ((Reg CurrentUser Registry32 $stellaeKey 'GlyphRegion') -ceq 'SC')
   foreach($view in @('Registry32','Registry64')){
-    Check "$Stage $view HK profile" ((Profile $view $clsid $profile '0C04') -eq $Hant)
-    Check "$Stage $view SC profile" ((Profile $view $clsid $profile '0804') -eq (1-$Hant))
+    Check "$Stage $view HK profile" ((Profile $view $clsid $profile '0C04') -eq 1)
+    Check "$Stage $view CN available for official Weasel" ($null -eq (Profile $view $clsid $profile '0804'))
     Check "$Stage $view TSF version" ((Get-Item -LiteralPath (Reg LocalMachine $view "Software\Classes\CLSID\$clsid\InprocServer32")).VersionInfo.FileVersion -eq '0.17.4.61052')
   }
   $root=[string](Reg LocalMachine Registry32 $stellaeKey 'WeaselRoot')
@@ -121,15 +123,15 @@ function Official-State {
 }
 try{
   Check 'Stellae starts uninstalled' ($null -eq (Reg LocalMachine Registry32 $stellaeKey 'WeaselRoot'))
-  Check 'Stellae starts without saved Hant' ($null -eq (Reg CurrentUser Registry32 $stellaeKey 'Hant'))
+  Check 'Stellae starts without saved output' ($null -eq (Reg CurrentUser Registry32 $stellaeKey 'OutputScript'))
   Run $OfficialInstaller '/S' 'official-SC-install'
   $deadline=[DateTime]::UtcNow.AddSeconds(5)
   while(-not (Get-Process WeaselServer -ErrorAction SilentlyContinue) -and [DateTime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 100}
   $officialBefore=Official-State
   Check 'Official SC installed in both views' ($officialBefore.Profile32 -eq 1 -and $officialBefore.Profile64 -eq 1)
   Check 'Official service is running' ($officialBefore.ServerPids.Count -gt 0)
-  Run $StellaeInstaller '/S' 'fresh-default-TC-HK'
-  Assert-Stellae 'fresh-default' 1
+  Run $StellaeInstaller '/S' 'fresh-default-SC-HK'
+  Assert-Stellae 'fresh-default' 'SC'
   $stellaeUser=Join-Path $env:APPDATA 'RimeStellae'
   $stellaeRoot=[string](Reg LocalMachine Registry32 $stellaeKey 'WeaselRoot')
   Check 'Fresh installed payload has no schemas or dictionaries' (@(Get-ChildItem -LiteralPath (Join-Path $stellaeRoot 'data') -Recurse -File | Where-Object {$_.Name -match '\.(schema|dict)\.yaml$|\.(gram|lua)$' -or $_.Name -eq 'essay.txt'}).Count -eq 0)
@@ -155,19 +157,19 @@ try{
   if($LASTEXITCODE){throw 'Synthetic learning baseline export failed.'}
   $protectedBefore=@(foreach($name in $protected){[ordered]@{Name=$name;Sha256=(Get-FileHash -LiteralPath (Join-Path $stellaeUser $name)).Hash}})
   Run $StellaeInstaller '/S' 'same-HK-upgrade'
-  Assert-Stellae 'same-HK-upgrade' 1
+  Assert-Stellae 'same-HK-upgrade' 'SC'
   $stellaeUser=Join-Path $env:APPDATA 'RimeStellae'
   $null=New-Item -ItemType Directory -Path $stellaeUser -Force
   $sentinel=Join-Path $stellaeUser 'installer-fixture.txt'
   [IO.File]::WriteAllText($sentinel,'public fixture retained across independent upgrades')
-  # The explicit setup SC route establishes the existing user choice. /S must retain it.
+  # The explicit setup TC route establishes the existing user choice. /S must retain it.
   $stellaeRoot=[string](Reg LocalMachine Registry32 $stellaeKey 'WeaselRoot')
-  Run (Join-Path $stellaeRoot 'StellaeSetup.exe') '/s' 'explicit-setup-SC'
-  Assert-Stellae 'explicit-SC' 0
-  Run $StellaeInstaller '/S' 'upgrade-preserves-SC'
-  Assert-Stellae 'saved-SC' 0
-  Run $StellaeInstaller '/S /T' 'explicit-TC-HK-override'
-  Assert-Stellae 'explicit-TC-HK' 1
+  Run (Join-Path $stellaeRoot 'StellaeSetup.exe') '/t' 'explicit-setup-TC'
+  Assert-Stellae 'explicit-TC' 'TC'
+  Run $StellaeInstaller '/S' 'upgrade-preserves-TC'
+  Assert-Stellae 'saved-TC' 'TC'
+  Run $StellaeInstaller '/S /s' 'explicit-SC-HK-override'
+  Assert-Stellae 'explicit-SC-HK' 'SC'
   foreach($entry in $protectedBefore){Check ('Upgrade retains synthetic config and learning: '+$entry.Name) ((Get-FileHash -LiteralPath (Join-Path $stellaeUser $entry.Name)).Hash -ceq $entry.Sha256)}
   Run (Join-Path $stellaeRoot 'StellaeServer.exe') '/quit' 'post-upgrade-stop-before-export'
   Wait-StellaeStopped

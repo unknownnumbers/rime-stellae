@@ -1,6 +1,6 @@
 -- Same-process coordinator; no schema switching or persistent mode file.
 local M = {}
-local G = {next_id=0, records={}, values={research_english=false, simplification=true},
+local G = {next_id=0, records={}, values={research_english=false},
            busy=false, held_printable={}}
 
 -- ToUnicodeEx may report '+' on keydown but '=' after Shift is released.
@@ -102,6 +102,11 @@ end
 
 local function arm(record)
   if record.armed then return end
+  -- The first initialized Chinese session owns the configured script.
+  -- Later windows inherit the live choice, including Ctrl+Shift+F.
+  if G.values.simplification == nil then
+    G.values.simplification = record.context:get_option('simplification')
+  end
   guarded(function() sync(record) end)
   record.armed = true
 end

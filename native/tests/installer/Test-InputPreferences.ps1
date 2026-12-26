@@ -146,4 +146,9 @@ $quit=[Diagnostics.ProcessStartInfo]::new($server,'/quit ')
 $quit.UseShellExecute=$false
 $child=[Diagnostics.Process]::Start($quit)
 Confirm-Result ($child.WaitForExit(10000) -and $running.WaitForExit(10000)) 'Server accepts /quit with trailing whitespace'
+$probe=Join-Path $PSScriptRoot 'Test-InstalledBundleReady.ps1'
+Invoke-Tool (Get-Process -Id $PID).Path @('-NoProfile','-File',$probe,'-EngineDll',(Join-Path $program 'rime.dll'),
+  '-SharedData',(Join-Path $program 'data'),'-UserData',$user,'-SchemeSource',(Join-Path $PSScriptRoot '../../../schemes'),
+  '-OutputDirectory',(Join-Path $out 'live-output'),'-ExpectedOutput','TC')
+Confirm-Result $true 'Traditional output in a new session without redeployment'
 [ordered]@{passed=$true;checks=$checks}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $out 'result.json') -Encoding utf8

@@ -115,10 +115,11 @@ foreach ($target in $targets) {
 if (-not $DeployerOnly) {
     $deadlineTest = Join-Path $out 'PipeDeadlineTests.exe'
     Run 'cl.exe' @('/nologo','/std:c++17','/EHsc','/MT','/utf-8','/DUNICODE','/D_UNICODE',
-        '/DBOOST_ALL_NO_LIB','/D_WIN32_WINNT=0x0603','/DWINVER=0x0603',
+        '/DBOOST_USE_WINAPI_VERSION=0x0603','/DWINVER=0x0603',
         ('/I'+(Join-Path $source 'include')),('/I'+$env:BOOST_ROOT),
         (Get-NativeRepositoryPath 'native/tests/input-position/PipeDeadlineTests.cpp'),
-        (Join-Path $source 'WeaselIPC/PipeChannel.cpp'),('/Fe:'+$deadlineTest)) $out 'pipe-build.log'
+        (Join-Path $source 'WeaselIPC/PipeChannel.cpp'),('/Fe:'+$deadlineTest),
+        '/link',('/LIBPATH:'+(Join-Path $env:BOOST_ROOT 'stage/lib'))) $out 'pipe-build.log'
     Run $deadlineTest @() $out 'pipe-test.log'
     $dpiTest = Join-Path $out 'DialogDpiTests.exe'
     Run 'cl.exe' @('/nologo','/std:c++17','/EHsc','/MT','/utf-8','/DUNICODE','/D_UNICODE',

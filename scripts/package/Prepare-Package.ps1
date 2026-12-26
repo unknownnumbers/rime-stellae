@@ -78,7 +78,7 @@ $null=New-Item -ItemType Directory -Path $resource
 Copy-Item -LiteralPath (Join-Path $SourcePath 'resource/weasel.ico') -Destination $resource
 $forbidden=@(Get-ChildItem -LiteralPath $data -Recurse -File|Where-Object {$_.Name -match '\.(schema|dict)\.yaml$|\.(txt|gram|lua)$'})
 if($forbidden.Count){throw 'Input schemes or dictionaries reached the package stage.'}
-$files=@(Get-ChildItem -LiteralPath $payload -Recurse -File|Where-Object {$_.Name -notin @('install.nsi','InstallProfilePolicy.ps1','NativeProfileSnapshot.ps1','stellae_identity.nsh')}|Sort-Object FullName|ForEach-Object{
+$files=@(Get-ChildItem -LiteralPath $payload -Recurse -File|Where-Object {$_.Name -notin @('install.nsi','stellae_identity.nsh')}|Sort-Object FullName|ForEach-Object{
   [ordered]@{path=[IO.Path]::GetRelativePath($payload,$_.FullName).Replace('\','/');bytes=$_.Length;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
 })
 [ordered]@{version='0.17.4.61052';commit=$env:GITHUB_SHA;run=$env:GITHUB_RUN_ID;inputSchemesBundled=$false;runtimeX64='N01';runtimeX86='R5';officialInputSha256=$asset[0].sha256;files=$files}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $payload 'package-manifest.json') -Encoding utf8

@@ -514,8 +514,8 @@
     },
     {
       "path": "config/official-weasel/lua/shared/pc_probe_global_mode.lua",
-      "bytes": 6764,
-      "sha256": "edd2b3530c1bddf7f611d9d381e8efd9157230a57b34fac0a560864b4c2d8670"
+      "bytes": 7003,
+      "sha256": "41ed8659b038394717a36932cdf1078d426ec0bcf30d492518fa89fc2d853e8e"
     },
     {
       "path": "config/official-weasel/lua/shared/pc_probe_greek_proxy.lua",
@@ -700,7 +700,7 @@
     {
       "path": "config/official-weasel/profile-manifest.json",
       "bytes": 31852,
-      "sha256": "7ef8c56e2e6763f258a5db87c4ec5a292e05dd513b711837d2fda2c70557ba72"
+      "sha256": "44b6c6a7024cc6ee605c60ebb355d61bfa7f225919855bd7b9de1a6df68aa6c9"
     },
     {
       "path": "config/official-weasel/project_radical.dict.yaml",
@@ -1070,7 +1070,7 @@
     {
       "path": "config/pc/config-source-manifest.json",
       "bytes": 32671,
-      "sha256": "b72a138f4e583292b9d30f0dfc98a5d16cdc0dccc7957562987be6389dfb33be"
+      "sha256": "6b611f61fd5e79c1cb84978cd12e08d7b8db2fa684089d5ead5009ac34f3a2b5"
     },
     {
       "path": "config/pc/default.custom.yaml",
@@ -1524,8 +1524,8 @@
     },
     {
       "path": "config/pc/lua/shared/pc_probe_global_mode.lua",
-      "bytes": 6764,
-      "sha256": "edd2b3530c1bddf7f611d9d381e8efd9157230a57b34fac0a560864b4c2d8670"
+      "bytes": 7003,
+      "sha256": "41ed8659b038394717a36932cdf1078d426ec0bcf30d492518fa89fc2d853e8e"
     },
     {
       "path": "config/pc/lua/shared/pc_probe_greek_proxy.lua",
