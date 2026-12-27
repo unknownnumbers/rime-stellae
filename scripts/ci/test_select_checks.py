@@ -155,14 +155,22 @@ class RoutingTests(unittest.TestCase):
     @patch("select_checks.subprocess.check_output")
     @patch("select_checks.changed")
     def test_installer_reuse(self, diff, request):
-        run = {"id": 7, "head_sha": "same"}
+        run = {"id": 7, "head_sha": "same", "conclusion": "failure"}
         def try_reuse(expired=False):
             request.side_effect = [json.dumps({"workflow_runs": [run]}),
                                    json.dumps({"artifacts": [{"workflow_run": {"id": 7}, "expired": expired}]})]
             return previous_installer("owner/repo", "ci/settings-test")
         diff.return_value = {"native/tests/installer/Test-InputPreferences.ps1", "release-manifest.json"}
         self.assertEqual(try_reuse(), run)
+        self.assertNotIn("status=success", request.call_args_list[-2].args[0][-1])
         self.assertIsNone(try_reuse(expired=True))
+        run["conclusion"] = "cancelled"
+        self.assertIsNone(try_reuse())
+        run["conclusion"] = None
+        request.side_effect = [json.dumps({"workflow_runs": [run]}),
+                               json.dumps({"artifacts": [{"workflow_run": {"id": 7}, "expired": False}]}),
+                               json.dumps({"artifacts": []})]
+        self.assertIsNone(previous_installer("owner/repo", "ci/settings-test", standard=True))
         diff.return_value = {".github/workflows/bundle.yml", "scripts/ci/select_checks.py"}
         self.assertEqual(try_reuse(), run)
         diff.return_value = {"native/tests/appearance/Add-PaintTrace.ps1"}

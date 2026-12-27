@@ -188,17 +188,24 @@ def installer_input(path):
     return not path.startswith(("native/tests/", "schemes/tests/", "scripts/ci/"))
 
 
-def previous_installer(repo, branch):
-    """Reuse only a successful push on this branch with unchanged installer inputs."""
+def previous_installer(repo, branch, standard=False):
+    """Use a verified test artifact from this branch, independent of downstream test results."""
     def api(endpoint):
         return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/actions/{endpoint}"]))
 
-    params = urlencode(dict(branch=branch, event="push", status="success", per_page=30))
+    params = urlencode(dict(branch=branch, event="push", per_page=30))
     runs = api("workflows/bundle.yml/runs?" + params)["workflow_runs"]
-    artifacts = api("artifacts?name=appearance-test-input&per_page=50")["artifacts"]
-    available = {item["workflow_run"]["id"] for item in artifacts if not item["expired"]}
+    # The workflow only uploads these inputs after validating the packaged binaries.
+    # A test-only fix can consume the same installer while unrelated tests are running.
+    def available_runs(name):
+        artifacts = api(f"artifacts?name={name}&per_page=50")["artifacts"]
+        return {item["workflow_run"]["id"] for item in artifacts if not item["expired"]}
+
+    available = available_runs("appearance-test-input")
+    if standard:
+        available &= available_runs("standard-test-input")
     for run in runs:
-        if run["id"] not in available:
+        if run["id"] not in available or run.get("conclusion") == "cancelled":
             continue
         ref = run["head_sha"]
         if any(installer_input(path) for path in changed(ref)):
@@ -259,7 +266,7 @@ def main():
     reuse = None
     if jobs & INSTALLED and "bundle" not in jobs:
         try:
-            reuse = previous_installer(env["GITHUB_REPOSITORY"], branch)
+            reuse = previous_installer(env["GITHUB_REPOSITORY"], branch, "settings-center" in jobs)
         except subprocess.CalledProcessError:
             print("Installer unavailable. Building the required inputs.")
         if not reuse:

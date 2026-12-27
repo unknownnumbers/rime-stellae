@@ -67,7 +67,8 @@ $null=New-Item -Path $key
 Set-ItemProperty -LiteralPath $key -Name InstallRomanFont -Value '0'
 $fontKey='HKCU:/Software/Microsoft/Windows NT/CurrentVersion/Fonts'
 function Get-TrialFont([string]$Name) {
-  Get-ItemPropertyValue -LiteralPath $fontKey -Name "$Name (OpenType)" -ErrorAction SilentlyContinue
+  $fonts=Get-Item -LiteralPath $fontKey -ErrorAction SilentlyContinue
+  if ($fonts) { $fonts.GetValue("$Name (OpenType)", $null) }
 }
 $romanBefore=Get-TrialFont 'Latin Modern Roman 10'
 Invoke-Tool $Installer @('/S','/group:fr-FR','/t','/glyph:HK') @(0,3010)

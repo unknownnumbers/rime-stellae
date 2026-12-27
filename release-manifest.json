@@ -797,8 +797,8 @@
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
-      "bytes": 15528,
-      "sha256": "ddb2506fcc6d08a28c39d81641554377645ff4006f58abf9ce4f08402fe6d160"
+      "bytes": 15558,
+      "sha256": "dfa684d5e1ac5f101443c8d30feb0b0015e2cedd3a97028e25474998441a3c79"
     },
     {
       "path": "native/tests/installer/Test-InstalledBundleReady.ps1",
@@ -4352,13 +4352,13 @@
     },
     {
       "path": "scripts/ci/select_checks.py",
-      "bytes": 13776,
-      "sha256": "da1f11f06e1e69de6d3a7d4a5c646f0a5f33c4a99f8e809d6152383e1c775a9b"
+      "bytes": 14176,
+      "sha256": "79684046c76442c3cfe9fa40b5546ade9195e8f14a164be8d9fb1d5a96d269d1"
     },
     {
       "path": "scripts/ci/test_select_checks.py",
-      "bytes": 10639,
-      "sha256": "6617a6997cb1a5f97b37dfbbe11015f4dd25ad6192c6fce12aa59373efb158c6"
+      "bytes": 11192,
+      "sha256": "28c5034007a9b572db45caf2b8738ceed7c78152c61bbdc968993bb0b535eac2"
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",
