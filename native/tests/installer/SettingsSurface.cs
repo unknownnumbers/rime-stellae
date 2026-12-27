@@ -21,6 +21,13 @@ namespace Stellae.Settings
         internal bool ChangedNow { get { return dirty; } }
         internal string Notice { get { return status.Text; } }
         internal void ResetPage() { LoadPage(); }
+        internal void ReviewFonts(FontAsset.UserFile[] files, Func<string, bool> confirm)
+        {
+            int keep = appearanceTab == "Library" ? 1 : 0;
+            body.Children.RemoveRange(keep, body.Children.Count - keep);
+            actions.Children.Clear();
+            ShowFontLibrary(files, confirm);
+        }
     }
 }
 
@@ -145,6 +152,127 @@ internal static class SettingsSurface
         }
     }
 
+    // Exercise Windows-owned rows without installing or removing any system font.
+    private static void CheckExternalFonts(Platform api)
+    {
+        string id = "StellaeFontTest-" + Guid.NewGuid().ToString("N");
+        string folder = Directory.CreateDirectory(Path.Combine(output, id)).FullName;
+        string first = Path.Combine(folder, "renamed.otf"), second = Path.Combine(folder, "second.otf");
+        string source = Path.Combine(FontAsset.Library, "lmroman10-regular.otf");
+        string subkey = @"Software\" + id;
+        try
+        {
+            File.Copy(source, first);
+            File.Copy(source, second);
+            using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(subkey))
+            {
+                key.SetValue("first", first);
+                key.SetValue("second", second);
+                key.SetValue("outside", source);
+                var files = FontAsset.UserFiles(key, folder).ToArray();
+                if (files.Length != 2 || files.Any(f => f.Managed || f.Font.Id != "roman"))
+                    throw new Exception("per-user font identification");
+                center = new Center(api);
+                string prompt = null;
+                center.ReviewFonts(files, text => { prompt = text; return false; });
+                Capture("windows-font");
+                var check = Control<CheckBox>("Manage_roman");
+                var state = Control<TextBlock>("FontState_roman");
+                if (!check.IsEnabled || check.IsChecked != true || !state.Text.EndsWith(" (Windows)"))
+                    throw new Exception("external font state");
+                check.IsChecked = false;
+                check.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                if (!state.Text.EndsWith(" (Windows)") || !center.ChangedNow) throw new Exception("pending removal");
+                Control<Button>("ApplyFontPack").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if (prompt == null || !prompt.Contains("Latin Modern Roman 10 (Windows)") ||
+                    !prompt.Contains("Regular") || !files.All(f => f.Matches(key)))
+                    throw new Exception("cancelling the external font warning");
+                key.SetValue(files[1].Name, source);
+                try { FontAsset.Unregister(key, files); throw new Exception("stale font removal accepted"); }
+                catch (IOException) { if (!files[0].Matches(key)) throw; }
+                key.SetValue(files[1].Name, files[1].FilePath);
+                if (!FontAsset.Unregister(key, files) || key.ValueCount != 1 || File.Exists(first) ||
+                    File.Exists(second) || !File.Exists(source)) throw new Exception("external file removal scope");
+                if (!files[0].Font.Available())
+                {
+                    center = new Center(api);
+                    center.Navigate(6);
+                    Capture("roman-available");
+                    check = Control<CheckBox>("Manage_roman");
+                    if (!check.IsEnabled || check.IsChecked == true) throw new Exception("Roman reinstallation blocked");
+                    check.IsChecked = true;
+                    check.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                    Capture("roman-reinstall");
+                    if (!center.ChangedNow || !Control<Button>("ApplyFontPack").IsEnabled)
+                        throw new Exception("Roman reinstallation not staged");
+                    Control<Button>("RevertFontPack").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Pump();
+                }
+            }
+        }
+        finally
+        {
+            Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(subkey, false);
+            File.Delete(first);
+            File.Delete(second);
+            Directory.Delete(folder);
+        }
+    }
+
+    private static void TestFontCycle(Platform api)
+    {
+        if (Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted")
+            throw new Exception("The font test requires a disposable runner.");
+        var core = FontAsset.All.Where(f => f.Core).ToArray();
+        if (!core.All(f => f.Managed())) throw new Exception("Three bundled fonts required");
+        var selected = api.ReadScriptFonts();
+        center = new Center(api);
+        center.Window.ShowActivated = false;
+        center.Window.ShowInTaskbar = false;
+        center.Window.Show();
+        center.Navigate(5);
+        Capture("before");
+        for (int i = 0; i < 4; ++i)
+        {
+            bool install = (i % 2) != 0;
+            string stage = (i + 1) + (install ? "-reinstalled" : "-removed");
+            Console.WriteLine(stage + " open library");
+            Control<RadioButton>("AppearanceLibrary").IsChecked = true;
+            Pump();
+            // Leave the real tab selection and Apply handler intact. Only the
+            // confirmation dialog is answered by the fixture.
+            if (!install)
+            {
+                var managed = FontAsset.UserFiles().Where(f => f.Font.Core && f.Managed).ToArray();
+                if (managed.Length != core.Length) throw new Exception("Unexpected font registration");
+                center.ReviewFonts(managed, text => true);
+                Pump();
+            }
+            foreach (var asset in core)
+            {
+                var box = Control<CheckBox>("Manage_" + asset.Id);
+                if (!box.IsEnabled || box.IsChecked == install) throw new Exception("Cannot change " + asset.Family);
+                box.IsChecked = install;
+                box.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+            }
+            Console.WriteLine(stage + " apply");
+            Control<Button>("ApplyFontPack").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump();
+            Console.WriteLine(stage + " switch to Script fonts");
+            Control<RadioButton>("AppearanceFonts").IsChecked = true;
+            Capture(stage);
+            if (!center.Window.IsVisible || center.ChangedNow || !selected.SequenceEqual(api.ReadScriptFonts()))
+                throw new Exception("Window closed or script choices changed");
+            foreach (var font in core)
+                if (font.Managed() != install || font.Available() != install)
+                    throw new Exception(stage + " wrong state for " + font.Family);
+            foreach (string group in new[] { "Latin", "Greek", "Math" })
+                Console.WriteLine(group + " preview " + Control<TextBlock>("Preview" + group).FontFamily.Source);
+            Console.WriteLine(stage + " passed");
+        }
+        center.Window.Close();
+    }
+
     private static void CheckFonts(Platform api)
     {
         center.Navigate(5);
@@ -226,13 +354,14 @@ internal static class SettingsSurface
         if (initial.Output != "SC" || initial.Glyph != "SC" || !initial.Group.EndsWith("-HK"))
             throw new Exception("fresh defaults");
         CheckExtras(api);
+        CheckExternalFonts(api);
         if (!File.Exists(FontAsset.LocalPack)) throw new Exception("Missing Standard pack");
         var trialFont = FontAsset.All.Single(f => f.Id == "inconsolata");
         if (!trialFont.Available())
         {
             trialFont.Install(FontAsset.LocalPack);
             if (!trialFont.Managed() || !trialFont.Available()) throw new Exception("optional font installation");
-            trialFont.Remove();
+            FontAsset.Remove(FontAsset.UserFiles().Where(f => f.Font == trialFont && f.Managed).ToArray());
             if (trialFont.Managed()) throw new Exception("optional font removal");
         }
         center = new Center(api);
@@ -312,6 +441,18 @@ internal static class SettingsSurface
             var api = new DemoPlatform { Fixture = fixture, Data = new Preferences {
                 Language = language, Group = "zh-HK", Output = "SC", Glyph = "SC", Folder = user
             }};
+            if (args.Contains("--font-cycle"))
+            {
+                TestFontCycle(api);
+                Directory.Delete(user);
+                return 0;
+            }
+            if (args.Contains("--font-library"))
+            {
+                CheckExternalFonts(api);
+                Directory.Delete(user);
+                return 0;
+            }
             CheckExtras(api);
             center = new Center(api);
             CheckFonts(api);

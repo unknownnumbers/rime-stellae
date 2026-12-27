@@ -21,6 +21,11 @@
       "sha256": "446fe9294405f8c0184bf166d67121ace5f3094528969d0abfc2f90993d309cc"
     },
     {
+      "path": ".github/workflows/font-roundtrip.yml",
+      "bytes": 974,
+      "sha256": "740dd13fd2f68dc1480a72b666835a7616b256d9525936c47b6a533c7eb01785"
+    },
+    {
       "path": ".github/workflows/native.yml",
       "bytes": 8280,
       "sha256": "b78f3e621412c777ef1cb4d62f390efab776c5b9e89aa9331f9925ac3e5f38b6"
@@ -127,18 +132,18 @@
     },
     {
       "path": "docs/manual/Manual.en.md",
-      "bytes": 32179,
-      "sha256": "ae4dc737e1f8162d5c48cfce8e66fcad1ee0b78d6bd13b8d51fd12944826fb9a"
+      "bytes": 32612,
+      "sha256": "795cdb41a3eccde831e4a5ef73d65f0879403c138ea73096988788e4cc1a4a9e"
     },
     {
       "path": "docs/manual/Manual.zh-SC.md",
-      "bytes": 29037,
-      "sha256": "816f7b34ce99ed57877fbadf8e8ddc5ec7e4030f218afb36f060fd6ad6e08a30"
+      "bytes": 29415,
+      "sha256": "8d7ef1b8a5e1f9f28e78be0911d245f7b02b6210f69acd8f60563fecc959604e"
     },
     {
       "path": "docs/manual/Manual.zh-TC.md",
-      "bytes": 29006,
-      "sha256": "51989f7e6a2670e8850715793ef4ce1b2dd9020083de8034166100cc8a74cd33"
+      "bytes": 29393,
+      "sha256": "2726314ca74ff5d112d5b68a39c752182da90bad4c3ac2c31c684e6677f23442"
     },
     {
       "path": "docs/rebuild/v0.17.4.61052.patch",
@@ -327,8 +332,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 356138,
-      "sha256": "d89a4c30b8eb7f3688f6f4c4cb3bef41a8bc0f63d1fdeb5ecc8a88d7642768c7"
+      "bytes": 356485,
+      "sha256": "ee9e119ef5da5ae17172bc4217e54f222b0a7f2cb5a50330bddf3f5b02b5036a"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -737,8 +742,8 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "bytes": 18555,
-      "sha256": "aac808ff0073f27a4b4bedff36911a2403cee489986970f234a2b2d408378198"
+      "bytes": 26022,
+      "sha256": "f891848fceeaf07d3bfb10cb44d9f38c5ae626fc9184cf0d95372a5d24f79b35"
     },
     {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
@@ -794,6 +799,11 @@
       "path": "native/tests/installer/Test-FontPresetPriority.ps1",
       "bytes": 5399,
       "sha256": "d0ffac7bd97bfb2391267925bcbf9b0f4b8b8da73131f594a2bc6d2b32698bc4"
+    },
+    {
+      "path": "native/tests/installer/Test-FontRoundTrip.ps1",
+      "bytes": 1529,
+      "sha256": "d5729dd5581c63bd483cae0060b4a2efce69e0bcbf8a30c9561e0beaadd78285"
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
@@ -4362,8 +4372,8 @@
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",
-      "bytes": 2960,
-      "sha256": "c3561249c318ab397386d700fb5d17b654ab87b33a90e233c955b52af4d3dcd6"
+      "bytes": 4611,
+      "sha256": "a1643696fbea13a9c134f9dea85e7ee21833743545d745479695bff524f20d98"
     },
     {
       "path": "scripts/fonts/Generate-ThemePreview.ps1",
@@ -4377,8 +4387,8 @@
     },
     {
       "path": "scripts/fonts/Install-CandidateFont.ps1",
-      "bytes": 10364,
-      "sha256": "9fdc9bce67985fd28c29e58ba5d5e0ea414343594663f9b740b4ef4ab51b16a2"
+      "bytes": 10372,
+      "sha256": "172b3c59e65bfc4c0723f2a28efe3780d5255781a68ff4760eb8d5c9ae037485"
     },
     {
       "path": "scripts/fonts/build_font_pack.py",
@@ -4532,8 +4542,8 @@
     },
     {
       "path": "scripts/settings/Center.cs",
-      "bytes": 14795,
-      "sha256": "264a12a89d8bd1d79c6dc176906ca0ff366fce1806bb4d72d95bbac974268411"
+      "bytes": 14801,
+      "sha256": "9ffb142162ede4b8ee22c50cdded40eb2a329af7dc8047269b34afa9ccf9efc6"
     },
     {
       "path": "scripts/settings/Center.xaml",
@@ -4542,13 +4552,13 @@
     },
     {
       "path": "scripts/settings/FontAsset.cs",
-      "bytes": 8092,
-      "sha256": "a07dc8bac1358801867995e3f773ecc27270ebedaa296e51e800e705eb32b4c9"
+      "bytes": 13223,
+      "sha256": "40e6cd1f3842dd780c3400a645afa454e102c2facc890875ffe90d4efa90618d"
     },
     {
       "path": "scripts/settings/FontLibrary.cs",
-      "bytes": 7684,
-      "sha256": "6871f12c2c2b87851203d8d8afe83b2440103663d5654fb5fbe834ba7fe5640d"
+      "bytes": 10711,
+      "sha256": "2e45a5d79291aea7b8e5e27919b6913c457f8653f8fcc399bbc67c16d44d9a70"
     },
     {
       "path": "scripts/settings/InputPage.cs",
@@ -4582,8 +4592,8 @@
     },
     {
       "path": "scripts/settings/SetupExtras.cs",
-      "bytes": 6800,
-      "sha256": "63247bc052c0c6bdaf20baaccf14c760a68740e024fc743304f43531d144562c"
+      "bytes": 6771,
+      "sha256": "bdeb138ee2844d2c2a26f0d52198eff6381e474a2bc52de42328f8028e948592"
     },
     {
       "path": "scripts/settings/ToolsPages.cs",

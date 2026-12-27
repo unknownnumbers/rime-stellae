@@ -824,6 +824,15 @@
       ]
     },
     {
+      "path": ".github/workflows/font-roundtrip.yml",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": ".github/workflows/native.yml",
       "source_ids": [
         "project-code"
@@ -2018,6 +2027,15 @@
     },
     {
       "path": "native/tests/installer/Test-FontPresetPriority.ps1",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "native/tests/installer/Test-FontRoundTrip.ps1",
       "source_ids": [
         "project-code"
       ],

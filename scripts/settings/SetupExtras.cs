@@ -84,8 +84,7 @@ namespace Stellae.Settings
                 check.IsEnabled = !font.Available();
                 check.Click += delegate { count(); };
                 choices[font.Id] = check;
-                AddFontLine(list, font, check, Text(check.IsEnabled ? "" :
-                    T("已安装", "已安裝", "Installed"), 13, "#126D63"));
+                AddFontLine(list, font, check, Text(check.IsEnabled ? "" : InstalledLabel(!font.Managed()), 13, "#126D63"));
             }
             count();
             Report(T("未选项目保留原状.", "未選項目維持原狀.", "Unchecked items stay as they are."));

@@ -69,14 +69,14 @@ function Write-InitialFontPreset {
 }
 
 function Assert-FontFamilies([string[]]$Families) {
-    $missing=[StellaeCandidateFontNative]::GetMissingFamilies($families)
+    $missing=[StellaeCandidateFontNative]::GetMissingRegularFaces($families)
     if ($missing.Count) {throw ('Windows did not expose these fonts to DirectWrite: '+($missing -join ', '))}
 }
 
 function Install-UserFont([string]$Source,[string]$Registration,[string[]]$Families,
                           [string]$Digest,[switch]$Cjk) {
     $name=[IO.Path]::GetFileName($Source)
-    if (-not [StellaeCandidateFontNative]::GetMissingFamilies($Families).Count) {
+    if (-not [StellaeCandidateFontNative]::GetMissingRegularFaces($Families).Count) {
         if ($Cjk) {Write-InitialFontPreset}
         Write-FontTrace "candidate-font-reused name=$name"
         return
