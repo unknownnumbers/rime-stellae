@@ -203,7 +203,7 @@ namespace Stellae.Settings
             var order = new List<ScriptFont>();
             var byName = fonts.ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
             Action draw = null;
-            Action preview = () => {
+            Action drawSample = () => {
                 specimen.Inlines.Clear();
                 specimen.FontFamily = order.Where(x => x.Family != null).Select(x => x.Family).FirstOrDefault() ?? inherit;
                 var substitutes = new List<string>();
@@ -242,6 +242,23 @@ namespace Stellae.Settings
                 }
                 warning.Text = T("备用字体", "備用字型", "Fallback") + "  " + String.Join(", ", substitutes);
                 warning.Visibility = substitutes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            };
+            Action preview = () => {
+                try
+                {
+                    drawSample();
+                    // WPF defers loading font metrics until layout. Resolve them
+                    // here, before a missing file can reach the render dispatcher.
+                    specimen.Measure(new Size(Double.PositiveInfinity, Double.PositiveInfinity));
+                }
+                catch (FileNotFoundException)
+                {
+                    specimen.Inlines.Clear();
+                    specimen.FontFamily = SystemFonts.MessageFontFamily;
+                    specimen.Text = sample;
+                    warning.Text = T("备用字体", "備用字型", "Fallback") + "  " + specimen.FontFamily.Source;
+                    warning.Visibility = Visibility.Visible;
+                }
             };
             Action save = () => {
                 write(order.Count == 0 ? ScriptFont.Inherit : String.Join("\t", order.Select(x => x.Name)));

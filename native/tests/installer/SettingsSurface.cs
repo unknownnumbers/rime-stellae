@@ -219,7 +219,7 @@ internal static class SettingsSurface
         }
     }
 
-    private static void TestFontCycle(Platform api)
+    private static void TestFontCycle(Platform api, bool cold)
     {
         if (Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted")
             throw new Exception("The font test requires a disposable runner.");
@@ -230,18 +230,18 @@ internal static class SettingsSurface
         center.Window.ShowActivated = false;
         center.Window.ShowInTaskbar = false;
         center.Window.Show();
-        center.Navigate(5);
-        Capture("before");
-        for (int i = 0; i < 4; ++i)
+        center.Navigate(cold ? 6 : 5);
+        Capture(cold ? "cold-library" : "before");
+        for (int i = 0; i < (cold ? 2 : 4); ++i)
         {
             bool install = (i % 2) != 0;
-            string stage = (i + 1) + (install ? "-reinstalled" : "-removed");
+            string stage = (cold ? "cold-" : "") + (i + 1) + (install ? "-reinstalled" : "-removed");
             Console.WriteLine(stage + " open library");
             if (i == 1)
             {
                 var link = Control<TextBlock>("ScriptStatusLatin0").Inlines.OfType<System.Windows.Documents.Hyperlink>().Single();
                 link.RaiseEvent(new RoutedEventArgs(System.Windows.Documents.Hyperlink.ClickEvent));
-                Capture("install-review");
+                Capture(cold ? "cold-review" : "install-review");
                 if (!center.ChangedNow || Control<CheckBox>("Manage_roman").IsChecked != true || core.Any(a => a.Managed()))
                     throw new Exception("Install must stage the selected font without applying it");
             }
@@ -267,14 +267,19 @@ internal static class SettingsSurface
             Console.WriteLine(stage + " apply");
             Control<Button>("ApplyFontPack").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Pump();
+            Console.WriteLine("Apply result " + center.Notice);
             Console.WriteLine(stage + " switch to Script fonts");
             Control<RadioButton>("AppearanceFonts").IsChecked = true;
             Capture(stage);
             if (!center.Window.IsVisible || center.ChangedNow || !selected.SequenceEqual(api.ReadScriptFonts()))
                 throw new Exception("Window closed or script choices changed");
             foreach (var font in core)
-                if (font.Managed() != install || font.Available() != install)
+            {
+                bool exists = File.Exists(font.InstalledPath);
+                Console.WriteLine(font.Id + " registered=" + font.Managed() + " file=" + exists);
+                if (font.Managed() != install || font.Available() != install || exists != install)
                     throw new Exception(stage + " wrong state for " + font.Family);
+            }
             foreach (string group in new[] { "Latin", "Greek", "Math" })
             {
                 var picked = (ScriptFont)Control<ComboBox>("Font" + group + "0").SelectedItem;
@@ -479,7 +484,7 @@ internal static class SettingsSurface
             }};
             if (args.Contains("--font-cycle"))
             {
-                TestFontCycle(api);
+                TestFontCycle(api, args.Contains("--cold"));
                 Directory.Delete(user);
                 return 0;
             }

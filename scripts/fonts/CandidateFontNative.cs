@@ -91,13 +91,20 @@ public static class StellaeCandidateFontNative {
             return states.TryGetValue(name, out state) ? state : FaceState.Missing;
         }
 
+        private void Add(IntPtr collection, uint index, string name) {
+            try {
+                if (name == null) name = ReadFamilyName(collection, index);
+                states[name] = HasRegularFace(collection, index) ? FaceState.Installed : FaceState.RegularMissing;
+            } catch (System.IO.FileNotFoundException) {
+                // A family can remain enumerable while its backing file is gone.
+                if (name != null) states[name] = FaceState.Missing;
+            }
+        }
+
         internal FontSnapshot(IntPtr collection, string[] requested, bool listAll) {
             if (listAll) {
                 int count = Method<GetCount>(collection, 3)(collection);
-                for (uint i = 0; i < count; ++i) {
-                    string name = ReadFamilyName(collection, i);
-                    states[name] = HasRegularFace(collection, i) ? FaceState.Installed : FaceState.RegularMissing;
-                }
+                for (uint i = 0; i < count; ++i) Add(collection, i, null);
             }
             var lookup = Method<FindFamily>(collection, 5);
             foreach (string name in requested) {
@@ -105,8 +112,7 @@ public static class StellaeCandidateFontNative {
                 uint index;
                 int exists;
                 Marshal.ThrowExceptionForHR(lookup(collection, name, out index, out exists));
-                if (exists != 0) states[name] = HasRegularFace(collection, index) ?
-                    FaceState.Installed : FaceState.RegularMissing;
+                if (exists != 0) Add(collection, index, name);
             }
         }
     }

@@ -742,8 +742,8 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "bytes": 28233,
-      "sha256": "7ac987b6dd00acee11ff64ae9d658a63927f2bef88e707d44437efa9442d74cd"
+      "bytes": 28638,
+      "sha256": "9b2e4d6bf80d23b7b21271d5f7235df006762a37b41c3038b3e30da44fce4763"
     },
     {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
@@ -802,8 +802,8 @@
     },
     {
       "path": "native/tests/installer/Test-FontRoundTrip.ps1",
-      "bytes": 1529,
-      "sha256": "d5729dd5581c63bd483cae0060b4a2efce69e0bcbf8a30c9561e0beaadd78285"
+      "bytes": 1604,
+      "sha256": "2dfd451a9c3691f5c6d7b841e39cc1e6e5e045730d05414eff900e5f48424053"
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
@@ -4372,8 +4372,8 @@
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",
-      "bytes": 7571,
-      "sha256": "ce15a04076f6e8b6e885ac58487b909eed8f7a7f61593147600bd1aa6f80ad4d"
+      "bytes": 7819,
+      "sha256": "e52bdccd035fd36e45d709c5702bec66b69a88a5ade8a08418705ad152027b5f"
     },
     {
       "path": "scripts/fonts/Generate-ThemePreview.ps1",
@@ -4587,8 +4587,8 @@
     },
     {
       "path": "scripts/settings/ScriptFonts.cs",
-      "bytes": 16847,
-      "sha256": "fdbf614b7caa4983d0f949d58d78d13971f9d2c47087dd14f84cdfe59b7aa37d"
+      "bytes": 17680,
+      "sha256": "1d0feacba29822eb324fead95471199ce96129e7497a2433940b76dde0e6e12f"
     },
     {
       "path": "scripts/settings/Settings.manifest",

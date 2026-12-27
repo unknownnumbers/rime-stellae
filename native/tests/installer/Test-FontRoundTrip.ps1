@@ -17,6 +17,8 @@ foreach ($name in 'lmroman10-regular.otf','latinmodern-math.otf') {
 }
 & (Join-Path $repo 'scripts/settings/Build-Settings.ps1') -OutputDirectory $OutputDirectory -TestSource (Join-Path $PSScriptRoot 'SettingsSurface.cs')
 & (Join-Path $repo 'scripts/fonts/Install-CandidateFont.ps1') -SourceDirectory $library -UserDirectory (Join-Path $OutputDirectory 'user') -InstallRoman -InstallMath
-& (Join-Path $OutputDirectory 'SettingsSurface.exe') $OutputDirectory eng 976 674 --font-cycle 2>&1 |
-    Tee-Object -FilePath (Join-Path $OutputDirectory 'cycle.log')
-if ($LASTEXITCODE) { throw "Settings exited with $LASTEXITCODE during a font change" }
+foreach ($mode in '--cold','--warm') {
+    & (Join-Path $OutputDirectory 'SettingsSurface.exe') $OutputDirectory eng 976 674 --font-cycle $mode 2>&1 |
+        Tee-Object -FilePath (Join-Path $OutputDirectory 'cycle.log') -Append
+    if ($LASTEXITCODE) { throw "Settings exited with $LASTEXITCODE during a font change ($mode)" }
+}
