@@ -3,7 +3,10 @@ import json
 import unittest
 from unittest.mock import patch
 
-from select_checks import BUNDLE, FULL, PROFILES, changed, previous_installer, select
+from select_checks import (
+    BUNDLE, FULL, LIFECYCLE, NATIVE, PROFILES, changed, compare, plan,
+    previous_installer, select, upgrades,
+)
 
 
 class RoutingTests(unittest.TestCase):
@@ -37,34 +40,88 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(select(["native/tests/installer/Test-InputPreferences.ps1"]), {"input-preferences"})
         self.assertEqual(select(["native/tests/appearance/Test-LiveFont.ps1"]), {"appearance-runtime"})
         self.assertEqual(select(["native/tests/installer/Test-PublicUpgrade.ps1"]), {"public-upgrade"})
-        self.assertEqual(select(["native/tests/installer/Test-BundleInstaller.ps1"]), BUNDLE)
+        self.assertEqual(select(["native/tests/installer/Test-BundleInstaller.ps1"]), LIFECYCLE)
 
     def test_fixture_scripts_do_not_need_an_installer(self):
         for case in ("BundleData", "BundleNotices", "BundleSourceLayout", "AppearanceConfig", "DlcNamespace"):
             self.assertEqual(select([f"native/tests/installer/Test-{case}.ps1"]), {"fixtures"})
-        self.assertEqual(select(["schemes/scripts/upgrade/DlcNamespace.ps1"]), FULL)
+        self.assertEqual(select(["schemes/scripts/upgrade/DlcNamespace.ps1"]),
+                         BUNDLE | {"fixtures", "public-upgrade"})
 
     def test_mixed_push_builds_once(self):
         paths = ["schemes/config/pc/default.yaml", "installer/bundle-inputs.json", "native/tests/package/test_x.py"]
-        self.assertEqual(select(paths), FULL)
-        self.assertEqual(select(["native/weasel/stellae-61052.patch"]), FULL)
-        self.assertEqual(select(["unknown"]), FULL)
+        self.assertEqual(select(paths), NATIVE | {"official-scheme"})
+        self.assertEqual(select(["native/weasel/stellae-61052.patch"]),
+                         NATIVE | {"input-preferences", "appearance-runtime"})
+        self.assertEqual(select(["unknown"]), {"package"})
 
-    def test_manual_and_release(self):
-        self.assertEqual(select(["README.md"], event="workflow_dispatch"), FULL)
-        self.assertEqual(select(["README.md"], branch="release/stellae-next"), FULL)
+    def test_settings_and_migration(self):
+        self.assertEqual(select(["scripts/settings/PackPage.cs"]), BUNDLE | {"settings-center"})
+        self.assertEqual(select(["scripts/settings/InputPage.cs"]),
+                         BUNDLE | {"settings-center", "input-preferences"})
+        self.assertEqual(select(["schemes/scripts/upgrade/LearningStore.lua"]),
+                         BUNDLE | {"public-upgrade", "learning"})
+
+    def test_dictionary_routes(self):
+        self.assertEqual(select(["schemes/config/pc/cn_stellae.dict.yaml",
+                                 "schemes/config/official-weasel/cn_stellae.dict.yaml",
+                                 "schemes/release-manifest.json", "release-manifest.json"]), PROFILES)
+        self.assertEqual(select(["schemes/scripts/data/rebuild_base.py"]), PROFILES | {"base-data"})
+        self.assertEqual(select(["schemes/dlc/sources/poetry/mini-selection.txt",
+                                 "schemes/tests/data/test_poetry_mini.py"]), {"vocabulary"})
+
+    def test_major_and_manual(self):
+        for env in [{"GITHUB_REF_NAME": "release/stellae-major-2027"},
+                    {"GITHUB_REF_NAME": "main", "CHECK_SCOPE": "full"}]:
+            jobs, base = plan(env)
+            self.assertEqual((jobs, base), (FULL, "full"))
+            self.assertEqual(len(upgrades(jobs)), 11)
+            self.assertTrue({"vocabulary", "base-data", "installer-lifecycle", "compatibility-client",
+                             "settings-center", "input-preferences", "appearance-runtime",
+                             "public-upgrade", "official-scheme", "bundled-scheme"} <= jobs)
+        self.assertEqual(upgrades({"public-upgrade"}),
+                         [{"configuration": "Personal", "previous": "2026.12.26.2"}])
+
+    @patch("select_checks.subprocess.run")
+    @patch("select_checks.subprocess.check_output", return_value="v1\n")
+    @patch("select_checks.changed")
+    def test_release_and_manual_auto_use_published_base(self, diff, request, check):
+        env = {"GITHUB_REPOSITORY": "owner/project", "GITHUB_REF_NAME": "release/stellae-next",
+               "BEFORE": "last-push"}
+        for event in ["push", "workflow_dispatch"]:
+            env["GITHUB_EVENT_NAME"] = event
+            diff.return_value = {".github/workflows/bundle.yml", ".github/workflows/schemes.yml",
+                                 "scripts/ci/select_checks.py", "release-manifest.json", "docs/BUILD.md"}
+            self.assertEqual(plan(env), (set(), "refs/tags/v1"))
+            diff.assert_called_with("refs/tags/v1", "HEAD")
+            diff.return_value = {"schemes/config/pc/cn_stellae.dict.yaml"}
+            self.assertEqual(plan(env), (PROFILES, "refs/tags/v1"))
+
+    @patch("select_checks.changed", return_value={"README.md"})
+    def test_ci_push_uses_previous_tip(self, diff):
+        self.assertEqual(plan({"GITHUB_EVENT_NAME": "push", "GITHUB_REF_NAME": "ci/schemes-a",
+                               "BEFORE": "old"}), (set(), "old"))
+
+    @patch("select_checks.git")
+    def test_version_bump_packages_without_extra_tests(self, git):
+        paths = "installer/bundle-inputs.json\0schemes/config/pc/cn_stellae.dict.yaml\0"
+        git.side_effect = [paths, '{"bundleVersion":"a","schemes":{"version":"a"}}',
+                           '{"bundleVersion":"b","schemes":{"version":"b"}}']
+        self.assertEqual(compare("base"), BUNDLE | {"bundled-scheme", "official-scheme"})
+        git.side_effect = [paths, '{"frontendVersion":"a"}', '{"frontendVersion":"b"}']
+        self.assertEqual(compare("base"), NATIVE | {"official-scheme"})
 
     @patch("select_checks.git")
     def test_native_metadata(self, git):
         git.side_effect = ["native/source-manifest.json\0native/tests/mode-icon/test.cpp\0",
                            '{"tests":[1],"date":"old"}', '{"tests":[2],"date":"new"}']
-        self.assertEqual(select(changed("base")), {"frontend-images"})
+        self.assertEqual(select(changed("base")), {"frontend-images", "frontend-tests"})
         git.side_effect = ["native/source-manifest.json\0", '{"sources":[1]}', '{"sources":[2]}']
-        self.assertEqual(select(changed("base")), FULL)
+        self.assertEqual(select(changed("base")), NATIVE | {"appearance-runtime", "input-preferences"})
 
     @patch("select_checks.git", return_value="installer/old.ps1\0schemes/tests/new.ps1\0")
     def test_rename_cannot_hide_deleted_product_input(self, git):
-        self.assertEqual(select(changed("base")), FULL)
+        self.assertEqual(select(changed("base")), LIFECYCLE | {"public-upgrade", "input-preferences", "official-scheme"})
         self.assertIn("--no-renames", git.call_args.args)
 
     @patch("select_checks.subprocess.check_output")

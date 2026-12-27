@@ -46,22 +46,27 @@ After a reviewed source change, update the file license index with `python licen
 
 [Source inputs](SOURCES.md) | [User guide](PC.md)
 
-## Test branches
+## Release and test checks
 
-Push to `ci/settings-*` or `ci/schemes-*` for change-based checks. The first job compares both ends of the push, including deleted files. On a new branch it uses the common ancestor with `main`. The job summary lists the selected checks and any reused installer.
+Use `release/stellae-*` for a patch. The default `auto` mode compares the complete release against the latest published GitHub release tag, including deletions and renames. A missing or unrelated base stops selection. Check the tag or select `full` explicitly. For a major release, push `release/stellae-major-*` or run **Build and validate Stellae** with `scope=full`. Dates and version increments alone do not select the full suite.
 
-Every push checks script syntax, routing and exact dictionary spelling. The spelling test reads the same syllable table and calls the same helper as the full dictionary probe. It does not deploy the full vocabulary catalog.
+Push daily changes to `ci/settings-*` or `ci/schemes-*`. These branches compare both ends of the push, using the common ancestor with `main` on the first push. The job summary reports the comparison base, selected checks and any reused installer. Every run checks routing, test syntax and exact spelling.
 
-| Changed inputs | Additional checks |
+| Changed inputs in auto mode | Additional work |
 | --- | --- |
-| Documentation, spelling fixtures or generated inventory entries alone | None |
-| Shared scheme configuration, profile builder or input probes | Stellae on the released N01 engine and the official adapter on a fresh Weasel 0.18.0 installation |
-| Official profile files only | Derivation check, official engine and fresh installation |
-| Vocabulary tools, package tests or synthetic installer fixtures | Corresponding unit or fixture suite |
-| Settings, input preferences, live appearance or public upgrade tests | Corresponding installed test suite using a matching build from the same branch when available |
-| Product code, build inputs or unclassified changes | Full build and installed test suites |
+| Documentation, workflow routing, spelling fixtures or generated inventories alone | Quick checks only |
+| Shared configuration, word weights, profile builder or shared probes | Both scheme ZIPs and checks on N01 and stock Weasel 0.18.0 |
+| Official profile only | Official ZIP, derivation and fresh Weasel installation |
+| Base dictionary sources or optional vocabulary modules | Rebuild the affected data group. Module archives are independent of the base dictionary rebuild |
+| Package, data, fixture or installed test scripts | The corresponding suite. Installed tests reuse a matching successful build from the same branch when available |
+| Settings or fonts | Installer build and relevant settings, input or appearance checks |
+| Migration rules | Migration checks and one pinned predecessor upgrade |
+| Installer lifecycle | Installation, upgrade and uninstall checks |
+| Frontend or engine | Native build and applicable frontend, engine and compatibility checks |
 
-A scheme-only run extracts the N01 engine and bracket lookup DLL from the pinned public installer on the runner. Full builds use the freshly compiled engine. A missing reusable installer triggers a rebuild for the requested installed tests. Manual runs of `bundle.yml` and pushes to `release/stellae-*` keep the complete bundle checks. The separate `schemes.yml` workflow builds the full vocabulary archives.
+Bump `bundleVersion` and `schemes.version` in `installer/bundle-inputs.json` when shipping the installer and both ZIPs. This builds the required native inputs and checks the package. It does not add unrelated installed tests. A scheme-only run uses the pinned public N01 binaries. A combined run checks the same scheme once on the newly built engine.
+
+The full suite includes both schemes, native checks, installed tests, all supported upgrade paths, base data and optional vocabulary archives. To rebuild vocabulary separately, run **Build Stellae vocabulary modules** and select the required groups. Wait for all selected jobs to pass before publishing. A targeted package report records its scope separately from installer lifecycle results. These workflows only produce artifacts.
 
 Run the quick checks locally from the repository root with Python and PowerShell 7.
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Choose checks for a test-branch push. Releases and manual builds stay complete."""
+"""Select the checks and packaging inputs needed by a push or release."""
 import json
 import os
 from pathlib import Path
@@ -9,9 +9,16 @@ from urllib.parse import urlencode
 GENERATED = {"release-manifest.json", "licenses/file-licenses.json"}
 GENERATED |= {"schemes/" + path for path in GENERATED}
 INSTALLED = {"settings-center", "input-preferences", "appearance-runtime", "public-upgrade"}
-BUNDLE = {"frontend-images", "runtime-engines", "compatibility-client", "official-scheme", "bundle"}
-FULL = BUNDLE | INSTALLED
+BUNDLE = {"frontend-images", "runtime-engines", "bundle"}
 PROFILES = {"stellae-scheme", "official-scheme"}
+NATIVE = BUNDLE | {"compatibility-client", "frontend-tests", "deployment", "bundled-scheme"}
+LIFECYCLE = BUNDLE | {"installer-lifecycle", "fixtures", "learning", "bundled-scheme"}
+FULL = NATIVE | LIFECYCLE | INSTALLED | {"official-scheme", "base-data", "vocabulary", "upgrade-history"}
+# Versions supported by Test-PublicUpgrade.ps1, in release order.
+PREDECESSORS = (
+    "2026.11.24.1", "2026.11.27.3", "2026.12.02.1", "2026.12.08.2", "2026.12.10.1",
+    "2026.12.13.1", "2026.12.20.1", "2026.12.21.1", "2026.12.24.1", "2026.12.26.2",
+)
 FIXTURES = {"BundleData", "BundleNotices", "BundleSourceLayout", "AppearanceConfig", "DlcNamespace"}
 FIXTURE_TESTS = {f"native/tests/installer/Test-{case}.ps1" for case in FIXTURES}
 
@@ -19,8 +26,8 @@ FIXTURE_TESTS = {f"native/tests/installer/Test-{case}.ps1" for case in FIXTURES}
 def checks_for(path):
     if path in GENERATED or path.endswith(".md"):
         return set()
-    if path == ".github/workflows/bundle.yml":
-        return PROFILES
+    if path.startswith(".github/workflows/"):
+        return set()
     if path == "scripts/ci/Test-StellaeScheme.ps1":
         return {"stellae-scheme"}
     if path == "scripts/ci/Test-InstallerFixtures.ps1" or path in FIXTURE_TESTS:
@@ -30,54 +37,96 @@ def checks_for(path):
     if path.startswith("scripts/ci/"):
         return set()
     if path.startswith("schemes/scripts/upgrade/"):
-        return FULL
+        return BUNDLE | {"public-upgrade", "learning" if "LearningStore" in path else "fixtures"}
     if path.startswith("schemes/"):
         if path.startswith(("schemes/tests/schemes/Test-DlcProfile.", "schemes/tests/schemes/DlcSpelling.",
                             "schemes/tests/schemes/Test-DlcSpelling.")):
             return set()  # The quick job exercises the shared spelling helper.
         if path.startswith(("schemes/config/official-weasel/", "schemes/tests/schemes/Test-Official")):
             return {"official-scheme"}
-        if path.startswith(("schemes/tests/data/", "schemes/dlc/", "schemes/scripts/data/dlc_",
-                            "schemes/scripts/build_dlc.", "schemes/scripts/data/poetry_cleaner.")):
+        if path.startswith("schemes/tests/data/"):
             return {"data"}
+        if path.startswith(("schemes/dlc/", "schemes/scripts/data/dlc_", "schemes/scripts/build_dlc.",
+                            "schemes/scripts/data/build_dlc_", "schemes/scripts/data/poetry_cleaner.",
+                            "schemes/scripts/data/rebuild_poetry_", "schemes/scripts/data/rebuild_terminology_")):
+            return {"vocabulary"}
         if path.startswith(("schemes/sources/", "schemes/scripts/data/")):
-            return PROFILES | {"data"}
-        if path.startswith(("schemes/config/", "schemes/scripts/", "schemes/tests/")):
-            return PROFILES
-        return FULL  # Native patches and unclassified inputs need a source build.
+            return PROFILES | {"base-data"}
+        if path.startswith("schemes/native/"):
+            return NATIVE
+        return PROFILES
     if path.startswith("native/tests/"):
         if path.startswith("native/tests/package/"):
             return {"package"}
-        if path == "native/tests/installer/Test-OfficialWeasel.ps1":
+        if path.startswith(("native/tests/installer/Test-Official", "native/tests/installer/Probe-Official")):
             return {"official-scheme"}
         if path == "native/tests/installer/Test-ConfigDeployment.ps1":
-            return {"runtime-engines"}
+            return {"runtime-engines", "deployment"}
         if path.startswith(("native/tests/installer/Test-SettingsCenter.", "native/tests/installer/Settings")):
             return {"settings-center"}
         if path == "native/tests/installer/Test-InputPreferences.ps1":
             return {"input-preferences"}
-        if path.startswith(("native/tests/appearance/Test-LiveFont.", "native/tests/settings/")):
+        if path.startswith(("native/tests/appearance/", "native/tests/settings/")):
             return {"appearance-runtime"}
         if path.startswith("native/tests/installer/Test-PublicUpgrade"):
             return {"public-upgrade"}
+        if path == "native/tests/installer/Test-LearningStore.ps1":
+            return BUNDLE | {"learning"}
         if path.startswith("native/tests/installer/"):
-            return BUNDLE
+            return LIFECYCLE
         if path.startswith("native/tests/key-pairing/"):
             return {"frontend-images", "runtime-engines", "compatibility-client"}
-        return {"frontend-images"}
-    return FULL
+        return {"frontend-images", "frontend-tests"}
+    if path.startswith("scripts/settings/"):
+        checks = BUNDLE | {"settings-center"}
+        if path.endswith(("/InputPage.cs", "/Platform.cs")):
+            checks.add("input-preferences")
+        if path.endswith("/ToolsPages.cs"):
+            checks.add("appearance-runtime")  # Includes dictionary commands.
+        return checks
+    if path.startswith(("scripts/fonts/", "installer/default-fonts/", "installer/AppearanceConfig.",
+                        "installer/default.yaml")):
+        return BUNDLE | {"appearance-runtime", "fixtures"}
+    if path.startswith(("installer/migrations/", "installer/BundleData.")):
+        return BUNDLE | {"public-upgrade", "fixtures", "learning"}
+    if path == "installer/bundle-inputs.json":
+        return NATIVE
+    if path.startswith("installer/"):
+        return LIFECYCLE | {"public-upgrade", "input-preferences"}
+    if path.startswith(("native/", "scripts/native/")):
+        if path.startswith(("native/engine/", "native/brackets/", "scripts/native/Build-Engine.",
+                            "scripts/native/Build-BracketLookup.")):
+            return BUNDLE | {"deployment", "bundled-scheme", "compatibility-client"}
+        return NATIVE | {"appearance-runtime", "input-preferences"}
+    if path.startswith("scripts/package/"):
+        return BUNDLE | {"fixtures"}
+    return {"package"}  # Other source and license changes still check package boundaries.
 
 
-def select(paths, event="push", branch="ci/settings-test"):
-    if event != "push" or not branch.startswith("ci/"):
-        return FULL.copy()
+def normalize(checks):
+    if "bundle" in checks:
+        if "stellae-scheme" in checks:
+            checks.remove("stellae-scheme")
+            checks.add("bundled-scheme")  # Use the newly built N01 once.
+        checks.discard("package")  # Already checked by the installer build.
+    if checks & {"base-data", "vocabulary"}:
+        checks.discard("data")
+    return checks
+
+
+def select(paths):
     checks = set()
     for path in paths:
         checks.update(checks_for(path))
-    if "bundle" in checks:
-        checks.discard("stellae-scheme")  # Covered by the fresh N01 in bundle.
-        checks -= {"package", "fixtures"}
-    return checks
+    return normalize(checks)
+
+
+def upgrades(jobs):
+    versions = PREDECESSORS if "upgrade-history" in jobs else PREDECESSORS[-1:]
+    rows = [{"configuration": "Personal", "previous": version} for version in versions]
+    if "upgrade-history" in jobs:
+        rows.append({"configuration": "ProductCopy", "previous": PREDECESSORS[0]})
+    return rows
 
 
 def git(*args):
@@ -91,6 +140,13 @@ def native_inputs(ref):
     return inputs
 
 
+def bundle_inputs(ref):
+    inputs = json.loads(git("show", ref + ":installer/bundle-inputs.json"))
+    inputs.pop("bundleVersion", None)
+    inputs.get("schemes", {}).pop("version", None)
+    return inputs
+
+
 def changed(base, head="HEAD"):
     # Treat a rename as a deletion and an addition, including across product/test paths.
     files = set(git("diff", "--no-renames", "--name-only", "-z", base, head).split("\0")) - {""}
@@ -99,11 +155,20 @@ def changed(base, head="HEAD"):
     return files
 
 
+def compare(base, head="HEAD"):
+    paths = changed(base, head)
+    if "installer/bundle-inputs.json" in paths and bundle_inputs(base) == bundle_inputs(head):
+        # A version bump requests fresh distributables without widening the test plan.
+        paths.remove("installer/bundle-inputs.json")
+        return normalize(select(paths) | BUNDLE)
+    return select(paths)
+
+
 def installer_input(path):
     # The traced server is part of the reusable input alongside the real installer.
-    if path == "native/tests/appearance/Add-PaintTrace.ps1":
+    if path.startswith(("native/tests/appearance/Add-PaintTrace.", "native/tests/appearance/PaintTrace.")):
         return True
-    if path in GENERATED or path == ".github/workflows/bundle.yml" or path.endswith(".md"):
+    if path in GENERATED or path.startswith(".github/workflows/") or path.endswith(".md"):
         return False
     return not path.startswith(("native/tests/", "schemes/tests/", "scripts/ci/"))
 
@@ -127,23 +192,28 @@ def previous_installer(repo, branch):
     return None
 
 
+def plan(env):
+    branch = env["GITHUB_REF_NAME"]
+    if env.get("CHECK_SCOPE") == "full" or branch.startswith("release/stellae-major-"):
+        return FULL.copy(), "full"
+    if env["GITHUB_EVENT_NAME"] == "push" and branch.startswith("ci/"):
+        base = env.get("BEFORE")
+        if not base or base == "0" * 40:
+            base = git("merge-base", "origin/main", "HEAD").strip()
+    else:
+        # A release must cover all commits since publication, even on a later push.
+        repo = env["GITHUB_REPOSITORY"]
+        tag = subprocess.check_output(["gh", "api", f"repos/{repo}/releases/latest",
+                                       "--jq", ".tag_name"], text=True).strip()
+        base = "refs/tags/" + tag
+        subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], check=True)
+    return compare(base), base
+
+
 def main():
     env = os.environ
-    branch, event = env["GITHUB_REF_NAME"], env["GITHUB_EVENT_NAME"]
-    before = env.get("BEFORE")
-    paths = set()
-    if event == "push" and branch.startswith("ci/"):
-        try:
-            if not before or before == "0" * 40:
-                before = git("merge-base", "origin/main", "HEAD").strip()
-            paths = changed(before)
-            jobs = select(paths, event, branch)
-        except subprocess.CalledProcessError:
-            print("No comparable base revision. Using the complete build.")
-            jobs = FULL.copy()
-    else:
-        jobs = FULL.copy()
-
+    branch = env["GITHUB_REF_NAME"]
+    jobs, base = plan(env)
     reuse = None
     if jobs & INSTALLED and "bundle" not in jobs:
         try:
@@ -151,15 +221,20 @@ def main():
         except subprocess.CalledProcessError:
             print("Installer unavailable. Building the required inputs.")
         if not reuse:
-            jobs |= BUNDLE
-            jobs -= {"stellae-scheme", "package", "fixtures"}
+            jobs = normalize(jobs | BUNDLE)
 
-    output = {"jobs": json.dumps(sorted(jobs)), "run": reuse["id"] if reuse else "",
-              "revision": reuse["head_sha"] if reuse else env["GITHUB_SHA"]}
+    output = {
+        "jobs": json.dumps(sorted(jobs)),
+        "installed": str(bool(jobs & INSTALLED)).lower(),
+        "upgrades": json.dumps(upgrades(jobs)),
+        "run": reuse["id"] if reuse else "",
+        "revision": reuse["head_sha"] if reuse else env["GITHUB_SHA"],
+    }
     with open(env["GITHUB_OUTPUT"], "a") as dest:
         for key, value in output.items():
             print(f"{key}={value}", file=dest)
-    summary = "Always run script checks and exact spelling tests.\n\n"
+    summary = ("Full suite" if base == "full" else f"Changes since `{base}`") + ".\n\n"
+    summary += "Script checks and exact spelling tests.\n\n"
     summary += "Additional jobs: " + (", ".join(sorted(jobs)) or "none") + "."
     if reuse:
         summary += f"\n\nInstaller from [run {reuse['id']}]({reuse['html_url']})."

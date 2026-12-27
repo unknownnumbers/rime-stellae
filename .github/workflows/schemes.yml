@@ -1,9 +1,24 @@
 name: Build Stellae vocabulary modules
 
 on:
-  push:
-    branches: ['release/stellae-*']
+  workflow_call:
+    inputs:
+      check-base:
+        type: boolean
+        default: true
+      build-modules:
+        type: boolean
+        default: true
   workflow_dispatch:
+    inputs:
+      check-base:
+        description: Rebuild base dictionaries and verify both profiles
+        type: boolean
+        default: true
+      build-modules:
+        description: Build optional vocabulary archives
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -27,26 +42,32 @@ jobs:
       - name: Check public data transformations
         run: python -m unittest discover -s tests/data -p 'test_*.py'
       - name: Rebuild fixed public base data
+        if: inputs.check-base
         run: |
           python scripts/data/rebuild_base.py
           git diff --exit-code -- config sources/base-build.json
       - name: Verify scheme sources and generated profiles
+        if: inputs.check-base
         run: |
           python scripts/verify_release.py --require-yaml
           python scripts/rebuild_profiles.py --check
           python config/pc/tools/validate-japanese-base.py --directory config/pc
           python scripts/data/rebuild_japanese_family_q.py --check
       - name: Read the release version
+        if: inputs.build-modules
         id: version
         run: |
           python -c "import json,os; from pathlib import Path; v=json.loads(Path('../installer/bundle-inputs.json').read_text())['bundleVersion']; print('version='+v, file=open(os.environ['GITHUB_OUTPUT'],'a'))"
       - name: Build fixed-source vocabulary archives
+        if: inputs.build-modules
         run: python scripts/build_dlc.py --version '${{ steps.version.outputs.version }}'
       - name: Record archive hashes
+        if: inputs.build-modules
         run: |
           cd out/dlc
           sha256sum *.zip > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
+        if: inputs.build-modules
         with:
           name: stellae-vocabulary-${{ steps.version.outputs.version }}
           if-no-files-found: error

@@ -4,6 +4,12 @@ on:
   push:
     branches: ['release/stellae-*', 'ci/settings-*', 'ci/schemes-*']
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Choose changes since the latest release or the full suite
+        type: choice
+        options: [auto, full]
+        default: auto
 
 permissions:
   contents: read
@@ -24,6 +30,8 @@ jobs:
     timeout-minutes: 8
     outputs:
       jobs: ${{ steps.plan.outputs.jobs }}
+      upgrades: ${{ steps.plan.outputs.upgrades }}
+      installed: ${{ steps.plan.outputs.installed }}
       installer-run: ${{ steps.plan.outputs.run }}
       installer-ref: ${{ steps.plan.outputs.revision }}
     steps:
@@ -37,13 +45,15 @@ jobs:
             /scripts/ci/
             /native/tests/
             /native/source-manifest.json
+            /installer/bundle-inputs.json
             /schemes/tests/
             /schemes/config/pc/lua/data/cn_forms.lua
       - id: plan
-        name: Select jobs for the complete push
+        name: Select checks for this revision
         shell: bash
         env:
           BEFORE: ${{ github.event.before }}
+          CHECK_SCOPE: ${{ inputs.scope }}
           GH_TOKEN: ${{ github.token }}
         run: python scripts/ci/select_checks.py
       - name: Test routing and compile Python tests
@@ -54,12 +64,20 @@ jobs:
       - name: Check PowerShell and exercise dictionary spelling
         run: ./scripts/ci/Test-Scripts.ps1
 
+  vocabulary:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'base-data') || contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary')
+    uses: ./.github/workflows/schemes.yml
+    with:
+      check-base: ${{ contains(fromJSON(needs.scope.outputs.jobs), 'base-data') }}
+      build-modules: ${{ contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') }}
+
   unit-tests:
     needs: scope
     if: >-
       contains(fromJSON(needs.scope.outputs.jobs), 'data') ||
       contains(fromJSON(needs.scope.outputs.jobs), 'package') ||
-      contains(fromJSON(needs.scope.outputs.jobs), 'fixtures')
+      (contains(fromJSON(needs.scope.outputs.jobs), 'fixtures') && !contains(fromJSON(needs.scope.outputs.jobs), 'bundle'))
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
@@ -72,7 +90,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install PyYAML==6.0.2
       - name: Check synthetic installer fixtures
-        if: contains(fromJSON(needs.scope.outputs.jobs), 'fixtures')
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'fixtures') && !contains(fromJSON(needs.scope.outputs.jobs), 'bundle')
         run: ./scripts/ci/Test-InstallerFixtures.ps1 -WorkDirectory $env:RUNNER_TEMP
       - name: Check vocabulary tools
         if: contains(fromJSON(needs.scope.outputs.jobs), 'data')
@@ -109,6 +127,12 @@ jobs:
           & 7z.exe e $package -r rime.dll stellae_bracket_lookup.dll "-o$env:RUNNER_TEMP/n01" -y
       - name: Test Stellae input and English vocabulary
         run: ./scripts/ci/Test-StellaeScheme.ps1 -Engine "$env:RUNNER_TEMP/n01/rime.dll" -Lookup "$env:RUNNER_TEMP/n01/stellae_bracket_lookup.dll" -WorkDirectory $env:RUNNER_TEMP
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stellae-scheme
+          path: ${{ runner.temp }}/scheme-input/*.zip
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -148,6 +172,7 @@ jobs:
       - name: Compile and test the runtime engine
         run: ./scripts/native/Build-Engine.ps1 -Variant '${{ matrix.variant }}' -Architecture '${{ matrix.architecture }}' -SourcePath (Join-Path $env:RUNNER_TEMP 'runtime-source') -CacheDirectory (Join-Path $env:RUNNER_TEMP 'runtime-cache') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'runtime-output')
       - name: Test configuration deployment and recovery
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'deployment')
         run: ./native/tests/installer/Test-ConfigDeployment.ps1 -Engine "$env:RUNNER_TEMP/runtime-output/dist/lib/rime.dll" -OutputDirectory "$env:RUNNER_TEMP/config-deployment-test"
       - uses: actions/upload-artifact@v4
         with:
@@ -180,25 +205,28 @@ jobs:
       - name: Assemble pinned frontend source
         run: ./scripts/native/Prepare-Sources.ps1 -Variant stellae-61052 -Destination "$env:RUNNER_TEMP/frontend-source"
       - name: Test mode hint coordinates across monitors
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'frontend-tests')
         run: python native/tests/input-position/Run-InputPositionTests.py --source-root "$env:RUNNER_TEMP/frontend-source" --output "$env:RUNNER_TEMP/input-position-test"
       - name: Test candidate responses, caret placement, DPI and GDI lifetime
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'frontend-tests')
         run: python native/tests/input-position/Run-PanelTests.py --source-root "$env:RUNNER_TEMP/frontend-source" --output "$env:RUNNER_TEMP/panel-tests"
       - name: Verify mode-specific icons, spacing and comment size overrides
-        if: matrix.architecture == 'x64'
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'frontend-tests') && matrix.architecture == 'x64'
         run: ./native/tests/mode-icon/Run-ModeIconTests.ps1 -SourceRoot "$env:RUNNER_TEMP/frontend-source" -OutputDirectory "$env:RUNNER_TEMP/mode-icon-test"
       - name: Test tray refresh while the shell is busy
-        if: matrix.architecture == 'x64'
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'frontend-tests') && matrix.architecture == 'x64'
         run: python native/tests/tray/Run-TrayRefreshTests.py --source-root "$env:RUNNER_TEMP/frontend-source" --output "$env:RUNNER_TEMP/tray-test"
       - name: Compile the x64 backend or x86 compatibility clients
         env:
           APPEARANCE_ARCHITECTURE: ${{ matrix.architecture }}
+          BUILD_TEST_INPUT: ${{ needs.scope.outputs.installed }}
         run: |
           $source = Join-Path $env:RUNNER_TEMP 'frontend-source'
           $out = Join-Path $env:RUNNER_TEMP 'frontend-output'
           $role = @{}
           if ($env:APPEARANCE_ARCHITECTURE -ceq 'x86') { $role.ClientOnly = $true }
           ./scripts/native/Build-FrontendOverlay.ps1 -Architecture $env:APPEARANCE_ARCHITECTURE @role -SourcePath $source -CacheDirectory "$env:RUNNER_TEMP/frontend-cache" -OutputDirectory $out
-          if ($env:APPEARANCE_ARCHITECTURE -cne 'x64') { return }
+          if ($env:APPEARANCE_ARCHITECTURE -cne 'x64' -or $env:BUILD_TEST_INPUT -ne 'true') { return }
 
           # The clean release directory was copied by Build-FrontendOverlay.
           # This second link is used only by the isolated Windows test.
@@ -231,7 +259,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: matrix.architecture == 'x64'
+        if: matrix.architecture == 'x64' && needs.scope.outputs.installed == 'true'
         with:
           name: appearance-test-server
           path: ${{ runner.temp }}/frontend-output/appearance-test-server
@@ -344,6 +372,13 @@ jobs:
             ReportDirectory = Join-Path $env:RUNNER_TEMP 'official-installed'
           }
           ./native/tests/installer/Test-OfficialWeasel.ps1 @arguments
+      - uses: actions/upload-artifact@v4
+        if: ${{ !contains(fromJSON(needs.scope.outputs.jobs), 'bundle') }}
+        with:
+          name: official-weasel-scheme
+          path: ${{ runner.temp }}/official-adapter/*.zip
+          if-no-files-found: error
+          retention-days: 14
       - name: Retain the official scheme checks
         if: always()
         uses: actions/upload-artifact@v4
@@ -359,7 +394,7 @@ jobs:
           retention-days: 14
 
   bundle:
-    needs: [scope, frontend-images, runtime-engines, compatibility-client, official-scheme]
+    needs: [scope, frontend-images, runtime-engines]
     if: contains(fromJSON(needs.scope.outputs.jobs), 'bundle')
     runs-on: windows-2022
     timeout-minutes: 90
@@ -406,16 +441,20 @@ jobs:
           python schemes/scripts/build_scheme_packages.py --profile official-weasel --version $spec.bundleVersion --output-dir $schemeOutput --source-ref $env:GITHUB_SHA
           if ($LASTEXITCODE) { throw 'Official Weasel scheme archive build failed.' }
       - name: Verify the base scheme with the freshly built N01 engine
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'bundled-scheme')
         run: |
           $engine=Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib/rime.dll'
           $lookup=Join-Path $env:RUNNER_TEMP 'profile-lookup'
           ./scripts/native/Build-BracketLookup.ps1 -Engine $engine -EngineSources (Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/assembled-source.zip') -OutputDirectory $lookup
           ./scripts/ci/Test-StellaeScheme.ps1 -Engine $engine -Lookup (Join-Path $lookup 'stellae_bracket_lookup.dll') -WorkDirectory $env:RUNNER_TEMP
       - name: Check synthetic installer fixtures
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'fixtures')
         run: ./scripts/ci/Test-InstallerFixtures.ps1 -WorkDirectory $env:RUNNER_TEMP
       - name: Test native learning store migration with PowerShell 7
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'learning')
         run: ./native/tests/installer/Test-LearningStore.ps1 -EngineDirectory (Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'learning-store-policy')
       - name: Test native learning store migration with Windows PowerShell 5
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'learning')
         run: |
           $ps5=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
           & $ps5 -NoProfile -NonInteractive -ExecutionPolicy Bypass -File native/tests/installer/Test-LearningStore.ps1 -EngineDirectory (Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'learning-store-policy-ps5')
@@ -446,10 +485,12 @@ jobs:
           ./scripts/package/Build-Bundle.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'bundle') -NativeProductDirectory $overlays -NativeSourceDirectory $overlays -NativeEngineDirectory (Join-Path $env:RUNNER_TEMP 'runtime-engines') -SchemeArchive $schemeArchive
           Copy-Item -Path (Join-Path $env:RUNNER_TEMP 'scheme-input/*.zip') -Destination (Join-Path $env:RUNNER_TEMP 'bundle/release')
       - uses: actions/download-artifact@v4
+        if: needs.scope.outputs.installed == 'true'
         with:
           name: appearance-test-server
           path: ${{ runner.temp }}/appearance-test-server
       - name: Stage the reviewed test inputs
+        if: needs.scope.outputs.installed == 'true'
         run: |
           $bundle=Join-Path $env:RUNNER_TEMP 'bundle'
           $out=Join-Path $env:RUNNER_TEMP 'appearance-test-input'
@@ -494,6 +535,7 @@ jobs:
           })
           [ordered]@{sourceRef=$env:GITHUB_SHA;files=$files} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $out 'input-proof.json') -Encoding utf8NoBOM
       - uses: actions/upload-artifact@v4
+        if: needs.scope.outputs.installed == 'true'
         with:
           name: appearance-test-input
           path: ${{ runner.temp }}/appearance-test-input
@@ -502,12 +544,12 @@ jobs:
           compression-level: 0
 
       - name: Test actual installation, shared-only input, upgrades and uninstall
-        if: ${{ !startsWith(github.ref_name, 'ci/settings-') }}
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle')
         env:
           STELLAE_INSTALLER_POLICY_TRACE: '1'
         run: ./native/tests/installer/Test-BundleInstaller.ps1 -PackageDirectory (Join-Path $env:RUNNER_TEMP 'bundle') -SchemeSource (Join-Path $env:GITHUB_WORKSPACE 'frontend/schemes') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'installer-validation')
-      - name: Record finite release validation
-        if: ${{ !startsWith(github.ref_name, 'ci/settings-') }}
+      - name: Record installer lifecycle validation
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle')
         run: |
           $checks=@((Join-Path $env:RUNNER_TEMP 'shared-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'installer-validation/result.json'),(Join-Path $env:RUNNER_TEMP 'installer-validation/installed-ready/result.json'),(Join-Path $env:RUNNER_TEMP 'profile-policy/win11-equivalent-policy-result.json'),(Join-Path $env:RUNNER_TEMP 'bundle/stage/output/server-overlay-verification.json'),(Join-Path $env:RUNNER_TEMP 'source-profile-tests/proof.json'))
           $checks+=@((Join-Path $env:RUNNER_TEMP 'appearance-config-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'appearance-config-policy-ps5/result.json'))
@@ -518,17 +560,29 @@ jobs:
           $overlay=Get-Content -LiteralPath (Join-Path $release 'frontend-overlay-verification.json') -Raw|ConvertFrom-Json
           if ($overlay.runtimeEnginesPreserved -ne $false -or $overlay.rebuiltRuntimeEngines.Count -ne 1 -or $overlay.backendArchitecture -cne 'x64') { throw 'The installer must contain only the rebuilt x64 backend.' }
           $spec=Get-Content -LiteralPath installer/bundle-inputs.json -Raw|ConvertFrom-Json
-          [ordered]@{passed=$true;bundleVersion=$spec.bundleVersion;frontendVersion=$spec.frontendVersion;sourceRef=$env:GITHUB_SHA;backendArchitecture='x64';compatibilityClientArchitectures=@('x86');rebuiltImages=$overlay.rebuiltImages.Count;rebuiltRuntimeEngines=$overlay.rebuiltRuntimeEngines.Count;unchangedNativeImages=$overlay.unchangedNativeImages;sourceDerivedN01Checks=[int]$env:STELLAE_N01_CHECKS;sharedOnlyN01InputTested=$true;bundlePresetAndUserPriorityTested=$true;actualInstalledProfileReadyWithoutTestRedeploy=$true;bare61052UpgradeTested=$true;installedUpgradeAndUninstallTested=$true;physicalKeyboardTested=$false;actualWindows11Tested=$false}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $release 'validation.json') -Encoding UTF8
-          Get-ChildItem -LiteralPath $release -File|Where-Object {$_.Name -ne 'SHA256SUMS.txt'}|Sort-Object Name|ForEach-Object{(Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant()+'  '+$_.Name}|Set-Content -LiteralPath (Join-Path $release 'SHA256SUMS.txt') -Encoding ASCII
-      - name: Record settings trial validation
-        if: startsWith(github.ref_name, 'ci/settings-')
+          [ordered]@{passed=$true;validationScope='installer-lifecycle';bundleVersion=$spec.bundleVersion;frontendVersion=$spec.frontendVersion;sourceRef=$env:GITHUB_SHA;backendArchitecture='x64';compatibilityClientArchitectures=@('x86');rebuiltImages=$overlay.rebuiltImages.Count;rebuiltRuntimeEngines=$overlay.rebuiltRuntimeEngines.Count;unchangedNativeImages=$overlay.unchangedNativeImages;sourceDerivedN01Checks=[int]$env:STELLAE_N01_CHECKS;sharedOnlyN01InputTested=$true;bundlePresetAndUserPriorityTested=$true;actualInstalledProfileReadyWithoutTestRedeploy=$true;bare61052UpgradeTested=$true;installedUpgradeAndUninstallTested=$true;physicalKeyboardTested=$false;actualWindows11Tested=$false}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $release 'validation.json') -Encoding UTF8
+      - name: Record targeted package validation
+        if: ${{ !contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle') }}
+        env:
+          SELECTED: ${{ needs.scope.outputs.jobs }}
         run: |
-          foreach($relative in @('shared-policy/result.json','notices-policy/result.json','source-profile-tests/proof.json')) {
-            $result=Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP $relative) -Raw|ConvertFrom-Json
-            if(-not $result.passed){throw 'A required settings trial check failed'}
-          }
           $release=Join-Path $env:RUNNER_TEMP 'bundle/release'
-          [ordered]@{passed=$true;validationScope='settings-trial';sourceRef=$env:GITHUB_SHA;sourceDerivedN01Checks=[int]$env:STELLAE_N01_CHECKS;fullInstallerMatrixTested=$false;appearanceAndDraftCheckedInSeparateJobs=$true}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $release 'validation.json') -Encoding utf8NoBOM
+          $proof=Get-Content -LiteralPath (Join-Path $release 'payload-verification.json') -Raw|ConvertFrom-Json
+          if (-not $proof.passed -or $proof.sourceRef -cne $env:GITHUB_SHA) { throw 'Invalid package evidence' }
+          [ordered]@{
+            passed=$true
+            validationScope='targeted'
+            bundleVersion=(Get-Content installer/bundle-inputs.json -Raw | ConvertFrom-Json).bundleVersion
+            sourceRef=$env:GITHUB_SHA
+            selectedChecks=($env:SELECTED | ConvertFrom-Json -NoEnumerate)
+            rebuiltImages=$proof.rebuiltImages.Count
+            rebuiltRuntimeEngines=$proof.rebuiltRuntimeEngines.Count
+            sourceDerivedN01Checks=[int]$env:STELLAE_N01_CHECKS
+            fullInstallerMatrixTested=$false
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $release 'validation.json') -Encoding utf8NoBOM
+      - name: Index release artifacts
+        run: |
+          $release=Join-Path $env:RUNNER_TEMP 'bundle/release'
           Get-ChildItem -LiteralPath $release -File|Where-Object {$_.Name -ne 'SHA256SUMS.txt'}|Sort-Object Name|ForEach-Object{(Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant()+'  '+$_.Name}|Set-Content -LiteralPath (Join-Path $release 'SHA256SUMS.txt') -Encoding ASCII
       - uses: actions/upload-artifact@v4
         with:
@@ -576,18 +630,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {configuration: Personal, previous: '2026.11.24.1'}
-          - {configuration: ProductCopy, previous: '2026.11.24.1'}
-          - {configuration: Personal, previous: '2026.11.27.3'}
-          - {configuration: Personal, previous: '2026.12.02.1'}
-          - {configuration: Personal, previous: '2026.12.08.2'}
-          - {configuration: Personal, previous: '2026.12.10.1'}
-          - {configuration: Personal, previous: '2026.12.13.1'}
-          - {configuration: Personal, previous: '2026.12.20.1'}
-          - {configuration: Personal, previous: '2026.12.21.1'}
-          - {configuration: Personal, previous: '2026.12.24.1'}
-          - {configuration: Personal, previous: '2026.12.26.2'}
+        include: ${{ fromJSON(needs.scope.outputs.upgrades) }}
     name: Published bundle upgrade (${{ matrix.previous }}, ${{ matrix.configuration }})
     steps:
       - uses: actions/checkout@v4

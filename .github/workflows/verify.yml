@@ -16,12 +16,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install PyYAML==6.0.2
       - run: python licenses/build_index.py --check
       - run: python scripts/verify_release.py --require-yaml
-      - run: python -m unittest discover -s native/tests/package -p 'test_*.py'
-      - shell: pwsh
+      - name: Select source checks
+        id: scope
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ -n "$BEFORE" ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --no-renames --name-only "$BEFORE" HEAD > "$RUNNER_TEMP/changed"
+            grep -Eq '^(installer/|native/tests/package/|scripts/(package|settings|fonts)/)' "$RUNNER_TEMP/changed" || echo "package=skip" >> "$GITHUB_OUTPUT"
+            grep -Eq '^(native/|scripts/native/)' "$RUNNER_TEMP/changed" || echo "native=skip" >> "$GITHUB_OUTPUT"
+          fi
+      - run: python -m unittest discover -s scripts/ci
+      - if: steps.scope.outputs.package != 'skip'
+        run: python -m unittest discover -s native/tests/package -p 'test_*.py'
+      - if: steps.scope.outputs.native != 'skip'
+        shell: pwsh
         run: ./scripts/native/Test-Inventory.ps1
