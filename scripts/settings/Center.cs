@@ -64,7 +64,7 @@ namespace Stellae.Settings
             status = Find<TextBlock>("Status");
             Find<TextBlock>("Brand").Text = T("墨芯", "墨芯", "Stellae");
             Find<TextBlock>("BrandNote").Text = T("设置中心", "設定中心", "Settings");
-            Find<TextBlock>("Version").Text = "Stellae " + Assembly.GetExecutingAssembly().GetName().Version;
+            Find<TextBlock>("Version").Text = "Stellae " + Platform.BundleVersion();
             titles = new[] {
                 T("输入偏好", "輸入偏好", "Input preferences"),
                 T("外观与字体", "外觀與字型", "Appearance"),

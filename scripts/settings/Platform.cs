@@ -35,6 +35,18 @@ namespace Stellae.Settings
         internal const string Setup = "StellaeSetup.exe";
         internal const string Deployer = "StellaeDeployer.exe";
         internal static string Home { get { return AppDomain.CurrentDomain.BaseDirectory; } }
+        internal static string BundleVersion()
+        {
+            // A scheme-only release can carry a settings executable built for an earlier bundle.
+            string path = Path.Combine(Home, "bundle-inputs.json");
+            if (File.Exists(path))
+            {
+                var version = Regex.Match(File.ReadAllText(path), @"""bundleVersion""\s*:\s*""([0-9.]+)""");
+                if (version.Success) return version.Groups[1].Value;
+            }
+            return typeof(Platform).Assembly.GetName().Version.ToString();
+        }
+
         internal static string DefaultFolder
         {
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RimeStellae"); }

@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 10477,
-      "sha256": "c132767b2392bf6510a96e6cc77b4ee787c9a8a6f82d3db9536e515dd889c2db"
+      "sha256": "db2c96fdf5adafb96c241eb7828ac09737530347e43f6320fed9bc3408c4d941"
     },
     {
       "path": "installer/bundle.nsi",
@@ -638,7 +638,7 @@
     {
       "path": "native/frontend-source-files.json",
       "bytes": 27313,
-      "sha256": "d2417c730a8f53c85be865c27cf9d9ba9ef57ad80e518efc5bf5187f05ecfe8c"
+      "sha256": "8355ac6fd25f9b7db51d6fd98903a52cf5f12c49f3a8fac2dc2b3f2c75e15bfb"
     },
     {
       "path": "native/notification-inputs.json",
@@ -648,7 +648,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 19968,
-      "sha256": "9ba68549e3ad504227deed11fa66cc6a818f06248090a2e520899623095134e5"
+      "sha256": "35c10411d15acbb4d08689a2bd0e1ef3660e95cb7df3148b5c0872a3a806f721"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -1012,8 +1012,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1287245,
-      "sha256": "e748e6f3ebdcbc0a9d75fc7ebbdb72a8d73f6d9e22231927153284016da81c4e"
+      "bytes": 1287303,
+      "sha256": "0ba60973a76645a098b254ebe94904c6910bba337e1c105ec73848990372ecb6"
     },
     {
       "path": "schemes/.gitattributes",
@@ -4517,8 +4517,8 @@
     },
     {
       "path": "scripts/settings/Center.cs",
-      "bytes": 14078,
-      "sha256": "5cdf5d599da20258c7b2462b3267124b511a6fe856a5fbb90721f45cae9d6551"
+      "bytes": 14053,
+      "sha256": "ef743b3144257b771439bb65de9ac0ae28168b672309b40c50ae216dde4a5ac8"
     },
     {
       "path": "scripts/settings/Center.xaml",
@@ -4542,8 +4542,8 @@
     },
     {
       "path": "scripts/settings/Platform.cs",
-      "bytes": 5213,
-      "sha256": "5afd9295834bf6141173feaa9b9ff18765a3d2dc54eeda3ea742709ae4f7c0ea"
+      "bytes": 5763,
+      "sha256": "f55c5c8408338af8c8565fba01599bf26fad1998aaf00fc0aae9e582eedffc31"
     },
     {
       "path": "scripts/settings/ScriptFonts.cs",

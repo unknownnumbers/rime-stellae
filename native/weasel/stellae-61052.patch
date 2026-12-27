@@ -19863,10 +19863,10 @@ index e13d9be..bda3522 100644
 +    os.cp(path.join(target:targetdir(), "stellae*.pdb"), "$(projectdir)/output")
 +  end)
 diff --git a/WeaselUI/DirectWriteResources.cpp b/WeaselUI/DirectWriteResources.cpp
-index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..8a41c97c28bb6bc9796275b423d22646417b6c59 100644
+index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..e8f02b07f3cbb12438b188b5cd5d174a08fd32ce 100644
 --- a/WeaselUI/DirectWriteResources.cpp
 +++ b/WeaselUI/DirectWriteResources.cpp
-@@ -1,278 +1,427 @@
+@@ -1,278 +1,429 @@
 -#include "stdafx.h"
 -#include <string>
 -#include <algorithm>
@@ -20217,13 +20217,15 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..8a41c97c28bb6bc9796275b423d22646
 +  wstring names[] = {L"Latin Modern Roman 10\tSegoe UI",
 +                     L"Latin Modern Math\tCambria Math",
 +                     L"Latin Modern Math\tCambria Math"};
-+  constexpr DWORD flags = RRF_RT_REG_MULTI_SZ | RRF_SUBKEY_WOW6432KEY;
++  ATL::CRegKey key;
 +  DWORD bytes = 0;
-+  if (RegGetValueW(HKEY_CURRENT_USER, STELLAE_REG_KEY, L"ScriptFonts", flags,
-+                   nullptr, nullptr, &bytes) == ERROR_SUCCESS) {
++  if (key.Open(HKEY_CURRENT_USER, STELLAE_REG_KEY,
++               KEY_QUERY_VALUE | KEY_WOW64_32KEY) == ERROR_SUCCESS &&
++      RegGetValueW(key, nullptr, L"ScriptFonts", RRF_RT_REG_MULTI_SZ, nullptr,
++                   nullptr, &bytes) == ERROR_SUCCESS) {
 +    vector<wchar_t> saved(bytes / sizeof(wchar_t) + 1);
-+    if (RegGetValueW(HKEY_CURRENT_USER, STELLAE_REG_KEY, L"ScriptFonts", flags,
-+                     nullptr, saved.data(), &bytes) == ERROR_SUCCESS) {
++    if (RegGetValueW(key, nullptr, L"ScriptFonts", RRF_RT_REG_MULTI_SZ, nullptr,
++                     saved.data(), &bytes) == ERROR_SUCCESS) {
 +      const wchar_t* p = saved.data();
 +      for (auto& name : names) {
 +        if (!*p) break;
