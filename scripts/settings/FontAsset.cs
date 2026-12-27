@@ -178,6 +178,19 @@ namespace Stellae.Settings
                 return key != null && String.Equals(key.GetValue(Name) as string, FilePath, StringComparison.OrdinalIgnoreCase)
                     && File.Exists(FilePath) && File.GetLastWriteTimeUtc(FilePath) == modified;
             }
+
+            internal bool Referenced(RegistryKey key)
+            {
+                return key.GetValueNames().Any(n => String.Equals(key.GetValue(n) as string, FilePath, StringComparison.OrdinalIgnoreCase));
+            }
+
+            internal bool DeleteUnregistered(RegistryKey key)
+            {
+                if (Referenced(key) || File.GetLastWriteTimeUtc(FilePath) != modified) return true;
+                try { File.Delete(FilePath); return true; }
+                catch (IOException) { return false; }
+                catch (UnauthorizedAccessException) { return false; }
+            }
         }
 
         private static UserFile IdentifyFile(string name, string path)
@@ -247,24 +260,24 @@ namespace Stellae.Settings
             foreach (var file in files)
                 if (!file.Matches(key)) throw new IOException("Font changed. Refresh the list and try again. " + file.Font.Family);
 
-            var unloaded = new List<string>();
+            var unloaded = new List<UserFile>();
             foreach (var file in files)
             {
                 key.DeleteValue(file.Name);
-                if (key.GetValueNames().Any(name => String.Equals(key.GetValue(name) as string, file.FilePath, StringComparison.OrdinalIgnoreCase)))
-                    continue;
+                if (file.Referenced(key)) continue;
                 StellaeCandidateFontNative.UnloadFont(file.FilePath);
-                unloaded.Add(file.FilePath);
+                unloaded.Add(file);
             }
             // Let consumers release their old font collection before deleting files.
             if (notify != null) notify();
+            var held = unloaded.Where(file => !file.DeleteUnregistered(key)).ToArray();
+            if (held.Length == 0) return true;
+            // The Windows font cache can briefly retain a mapping after WM_FONTCHANGE.
+            // Refresh and retry only those files once on the Apply worker.
+            StellaeCandidateFontNative.Snapshot(held.SelectMany(f => f.Font.Families).ToArray());
+            System.Threading.Thread.Sleep(250);
             bool released = true;
-            foreach (var path in unloaded)
-            {
-                try { File.Delete(path); }
-                catch (IOException) { released = false; }
-                catch (UnauthorizedAccessException) { released = false; }
-            }
+            foreach (var file in held) released &= file.DeleteUnregistered(key);
             return released;
         }
 

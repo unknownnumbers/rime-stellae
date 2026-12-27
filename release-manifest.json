@@ -4552,8 +4552,8 @@
     },
     {
       "path": "scripts/settings/FontAsset.cs",
-      "bytes": 13731,
-      "sha256": "2fa212931d992e43ce0c5f5458688519a9eb1252658ec1dcb25627df9df62963"
+      "bytes": 14476,
+      "sha256": "dc1e68855e8aeab680747d51522519bf0e211794790f41d35a6ec5e214bf1ef8"
     },
     {
       "path": "scripts/settings/FontCatalog.cs",
