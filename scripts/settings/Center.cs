@@ -21,9 +21,9 @@ namespace Stellae.Settings
         private readonly RadioButton[] pages = new RadioButton[5];
         private readonly string[] titles, intros;
         private readonly string language;
-        private bool busy, dirty;
+        private bool busy, dirty, showFonts;
         private int page = -1;
-        private static readonly string[] Routes = { "/input", "/appearance", "/modules", "/dict", "/tools" };
+        private static readonly string[] Routes = { "/input", "/appearance", "/modules", "/dict", "/tools", "/fonts" };
 
         [STAThread]
         public static int Main(string[] args)
@@ -138,13 +138,13 @@ namespace Stellae.Settings
             return row;
         }
 
-        private StackPanel Card(int vertical = 17)
+        private StackPanel Card(int vertical = 17, int gap = 13)
         {
             var panel = new StackPanel();
             body.Children.Add(new Border {
                 Background = Brushes.White, BorderBrush = ColorBrush("#DCE5EC"), BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(11), Child = panel, Padding = new Thickness(20, vertical, 20, vertical),
-                Margin = new Thickness(0, 0, 0, 13)
+                Margin = new Thickness(0, 0, 0, gap)
             });
             return panel;
         }
@@ -227,11 +227,16 @@ namespace Stellae.Settings
             finally { Working(false); }
         }
 
-        internal void Navigate(int index) { pages[index].IsChecked = true; }
+        internal void Navigate(int index)
+        {
+            if (index == 5) { showFonts = true; index = 1; }
+            pages[index].IsChecked = true;
+        }
         private void SelectPage(int index)
         {
             if (index == page) return;
             if (busy || !CanDiscard()) { if (page >= 0) Navigate(page); return; }
+            if (index != 1) showFonts = false;
             page = index;
             LoadPage();
         }
@@ -253,7 +258,26 @@ namespace Stellae.Settings
             switch (page)
             {
                 case 0: await InputPage(); break;
-                case 1: await AppearancePage(); break;
+                case 1:
+                    UniformGrid switcher = null;
+                    switcher = Options("Appearance", new[] { "Themes", "Fonts" },
+                        new[] { T("主题与配色", "主題與配色", "Themes and colors"),
+                                T("分组字体", "分組字型", "Script fonts") },
+                        showFonts ? "Fonts" : "Themes", tab => {
+                            if (showFonts == (tab == "Fonts")) return;
+                            if (!CanDiscard())
+                            {
+                                ((RadioButton)switcher.Children[showFonts ? 1 : 0]).IsChecked = true;
+                                return;
+                            }
+                            showFonts = tab == "Fonts";
+                            LoadPage();
+                        });
+                    switcher.Margin = new Thickness(-3, 0, -3, 8);
+                    body.Children.Add(switcher);
+                    if (showFonts) ScriptFontsPage();
+                    else await AppearancePage();
+                    break;
                 case 2: PacksPage(); break;
                 case 3: await DictionaryPage(); break;
                 case 4: ToolsPage(); break;

@@ -35,6 +35,13 @@ font_sources={
         'evidence':['font-notices/font-manifest.json'],
     } for entry in font_records.values()
 }
+if (root/'script-fonts').is_dir():
+    font_sources['latin-modern'] = {
+        'name':'Latin Modern 2.005 and Latin Modern Math 1.959',
+        'license':'GUST Font License (LPPL-1.3c or later)',
+        'notices':['script-fonts/GUST-FONT-LICENSE.txt', 'script-fonts/NOTICE.txt'],
+        'evidence':['script-fonts/NOTICE.txt'],
+    }
 records=[]
 excluded={'install.nsi','bundle.nsi','bundle_architecture.nsh','stellae_identity.nsh'}
 
@@ -114,6 +121,11 @@ for path in sorted(root.rglob('*')):
             'references': [math+'LICENSE-CC-BY-SA-4.0.txt', math+'NOTICE.txt', math+'SOURCE.json'],
             'source_archive': source['url'], 'source_archive_sha256': source['sha256'],
         }
+    elif relative.startswith('script-fonts/'):
+        source=font_sources['latin-modern']
+        row['license_record']={'terms':source['license'], 'references':source['notices']}
+        row['source_ids']=['latin-modern']
+        row['installation_scope']='Application directory'
     elif relative.startswith('font-payload/') and path.name in font_records:
         entry=font_records[path.name]
         if digest != entry['sha256'] or row['bytes'] != entry['size']:

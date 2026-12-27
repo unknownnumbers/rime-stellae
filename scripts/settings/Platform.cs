@@ -2,7 +2,6 @@
 using Microsoft.Win32;
 using System;
 using System.Diagnostics;
-using System.Globalization;
 using System.Collections.Generic;
 using System.Windows.Media;
 using System.IO;
@@ -47,13 +46,7 @@ namespace Stellae.Settings
             using (var key = user.OpenSubKey(@"Software\RimeStellae"))
             {
                 if (key == null) throw new InvalidOperationException("Stellae is not installed.");
-                var language = key.GetValue("Language", "") as string;
-                if (language != "chs" && language != "cht" && language != "eng")
-                {
-                    var ui = CultureInfo.CurrentUICulture.LCID;
-                    language = ui == 0x804 || ui == 0x1004 ? "chs" :
-                               ui == 0x404 || ui == 0xc04 || ui == 0x1404 ? "cht" : "eng";
-                }
+                var language = key.GetValue("Language", "eng") as string;
                 var path = key.GetValue("RimeUserDir", "") as string;
                 return new Preferences {
                     Language = language,
@@ -77,6 +70,23 @@ namespace Stellae.Settings
                         yield return family;
             }
             foreach (var family in Fonts.SystemFontFamilies) yield return family;
+        }
+
+        internal virtual string[] ReadScriptFonts()
+        {
+            using (var user = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry32))
+            using (var key = user.OpenSubKey(@"Software\RimeStellae"))
+            {
+                var names = key == null ? null : key.GetValue("ScriptFonts") as string[];
+                return names != null && names.Length == 3 ? names : ScriptFont.Defaults();
+            }
+        }
+
+        internal virtual void SetScriptFonts(string[] names)
+        {
+            using (var user = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry32))
+            using (var key = user.OpenSubKey(@"Software\RimeStellae", true))
+                key.SetValue("ScriptFonts", names, RegistryValueKind.MultiString);
         }
 
         private static string Quote(string text)

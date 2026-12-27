@@ -261,6 +261,8 @@ If you use both native Stellae and official Weasel, install the pack and redeplo
 3. Compare the live horizontal Chinese and vertical Japanese samples. Choose **Match candidate** to link a label or comment to the candidate font. **Auto** sets comments to 12 pt in Chinese and 14 pt in English. A specific size stays in effect when you switch modes.
 4. Select **OK** to apply your changes, **Revert changes** to keep experimenting, or **Cancel** to leave.
 
+Open **Stellae Settings > Appearance > Script fonts** to select separate Windows fonts for Latin letters, Greek letters and math symbols. Latin letters default to Latin Modern Roman 10. Greek letters and math symbols default to Latin Modern Math. Compare `φ` and `ϕ` in the live preview, then select **Apply fonts**. Use **Add font** and the arrows to set the order for each group. Each character uses the first font that has it. Missing characters and empty lists use the existing candidate font. These settings leave the text you enter and your CJK glyph preferences unchanged.
+
 ![The same six characters in the default, SC, TC and HK candidate fonts](../../schemes/config/pc/preview/candidate_font.png)
 
 - The font controls how candidates look. Press `Ctrl+Shift+F` to change the output between SC and TC.

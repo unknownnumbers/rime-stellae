@@ -1,0 +1,22 @@
+Latin Modern fonts for Stellae
+
+The following two unmodified OpenType files are included as an application-local
+selection from the original Latin Modern distributions. Other weights, sizes,
+typesetting support files and documentation are omitted. The complete packages,
+including their manifests, are available from the links below.
+
+lmroman10-regular.otf
+Latin Modern 2.005, based on Computer Modern by Donald E. Knuth
+Copyright 2003-2021 B. Jackowski and J. M. Nowacki on behalf of TeX Users Groups.
+https://ctan.org/pkg/lm
+https://mirrors.ctan.org/fonts/lm.zip
+
+latinmodern-math.otf
+Latin Modern Math 1.959
+Copyright 2012-2014 B. Jackowski, P. Strzelczyk and P. Pianowski
+on behalf of TeX Users Groups.
+https://ctan.org/pkg/lm-math
+https://mirrors.ctan.org/fonts/lm-math.zip
+
+Both fonts are provided under the GUST Font License. See GUST-FONT-LICENSE.txt
+and https://www.latex-project.org/lppl/lppl-1-3c/ for the terms.

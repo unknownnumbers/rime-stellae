@@ -51,7 +51,7 @@ if(-not $DefaultFontDirectory){
        $font.source -cnotmatch '^https://raw\.githubusercontent\.com/notofonts/noto-cjk/[0-9a-f]{40}/Sans/OTC/NotoSansCJK-Regular\.ttc$'){
       throw 'The font collection source must be pinned to the upstream TTC'
     }
-    Invoke-WebRequest $font.source -OutFile (Join-Path $DefaultFontDirectory $font.file)
+    Invoke-WebRequest $font.source -MaximumRetryCount 2 -RetryIntervalSec 3 -OutFile (Join-Path $DefaultFontDirectory $font.file)
   }
 }
 $DefaultFontDirectory=(Resolve-Path -LiteralPath $DefaultFontDirectory).ProviderPath
@@ -61,7 +61,7 @@ function Fetch($Spec,[string]$Name,[string]$ReviewedArchive=''){
   if($Spec.url -notmatch '^https://github.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/download/[^/]+/[^/]+$'){throw 'Expected a public pinned release URL'}
   $path=Join-Path $cache $Name
   if($ReviewedArchive){Copy-Item -LiteralPath $ReviewedArchive -Destination $path}
-  else{Invoke-WebRequest $Spec.url -OutFile $path}
+  else{Invoke-WebRequest $Spec.url -MaximumRetryCount 2 -RetryIntervalSec 3 -OutFile $path}
   if((Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -cne $Spec.sha256){throw 'Public input SHA256 differs'}
   return $path
 }

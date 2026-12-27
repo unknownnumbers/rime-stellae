@@ -84,9 +84,11 @@ def checks_for(path):
         checks = BUNDLE | {"settings-center"}
         if path.endswith(("/InputPage.cs", "/Platform.cs")):
             checks.add("input-preferences")
-        if path.endswith("/ToolsPages.cs"):
-            checks.add("appearance-runtime")  # Includes dictionary commands.
+        if path.endswith(("/ToolsPages.cs", "/ScriptFonts.cs")):
+            checks.add("appearance-runtime")
         return checks
+    if path.startswith("installer/script-fonts/"):
+        return BUNDLE | {"settings-center", "appearance-runtime", "fixtures"}
     if path.startswith(("scripts/fonts/", "installer/default-fonts/", "installer/AppearanceConfig.",
                         "installer/default.yaml")):
         return BUNDLE | {"appearance-runtime", "fixtures"}
@@ -160,6 +162,16 @@ def changed(base, head="HEAD"):
 
 def compare(base, head="HEAD"):
     paths = changed(base, head)
+    if "installer/install.nsi" in paths:
+        # Font payload entries only. Changes to installer logic still select lifecycle tests.
+        patch = git("diff", "-U0", base, head, "--", "installer/install.nsi")
+        lines = [s[1:].strip() for s in patch.splitlines()
+                 if s.startswith(("+", "-")) and not s.startswith(("+++ ", "--- "))]
+        if lines and all(re.fullmatch(
+                r'(?:File /r "script-fonts\\\*"|(?:SetOutPath|RMDir) "\$(?:R1|INSTDIR)\\script-fonts"'
+                r'|Delete "\$(?:R1|INSTDIR)\\script-fonts\\[\w.-]+")', s) for s in lines):
+            paths.remove("installer/install.nsi")
+            paths.add("installer/script-fonts/")
     if "installer/bundle-inputs.json" in paths and bundle_inputs(base) == bundle_inputs(head):
         # A version bump requests fresh distributables without widening the test plan.
         paths.remove("installer/bundle-inputs.json")

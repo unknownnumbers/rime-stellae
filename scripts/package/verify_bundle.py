@@ -65,9 +65,13 @@ if (a.stage/'font-payload/font-manifest.json').is_file():
     font_extensions = {'.otf', '.ttf', '.ttc', '.otc'}
     staged_fonts = [row['path'] for row in manifest['files'] if Path(row['path']).suffix.lower() in font_extensions]
     extracted_fonts = [path.name for path in files if path.suffix.lower() in font_extensions]
-    if staged_fonts != [font_path] or extracted_fonts != [DEFAULT_FONT_NAME]:
-        raise SystemExit('The installer must contain exactly one static Regular font collection.')
+    private_fonts = ['lmroman10-regular.otf', 'latinmodern-math.otf']
+    expected_fonts = [font_path] + ['script-fonts/' + name for name in private_fonts]
+    if (sorted(staged_fonts) != sorted(expected_fonts)
+            or sorted(extracted_fonts) != sorted([DEFAULT_FONT_NAME, *private_fonts])):
+        raise SystemExit('Expected the Noto collection and two private Latin Modern fonts.')
     required_font_files = {*FONT_INSTALLER_HELPERS, 'font-notices/font-manifest.json',
+                           'script-fonts/GUST-FONT-LICENSE.txt', 'script-fonts/NOTICE.txt',
                            'font-notices/OFL.txt', 'font-notices/NOTICE.txt'}
     if not required_font_files.issubset(installed):
         raise SystemExit('The font collection installation helper or notices are missing.')

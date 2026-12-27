@@ -2,6 +2,12 @@
   "format": "stellae-package-license-sources-v1",
   "scope": "Mappings for the actual generated installer payload. Resolve every payload path to sources and retain per-file hashes in the generated package index.",
   "sources": {
+    "latin-modern": {
+      "origin": "GUST, Latin Modern 2.005 and Latin Modern Math 1.959",
+      "retained_terms": ["GUST Font License (LPPL-1.3c or later)"],
+      "notices": ["installer/script-fonts/GUST-FONT-LICENSE.txt", "installer/script-fonts/NOTICE.txt"],
+      "evidence": ["installer/script-fonts/NOTICE.txt"]
+    },
     "project-code": {
       "origin": "Rime Stellae contributors",
       "retained_terms": [

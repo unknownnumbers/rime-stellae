@@ -29,6 +29,9 @@ internal class DemoPlatform : Platform
     internal string Fixture;
     internal Preferences Data;
     internal string[] LastArgs;
+    private string[] scriptFonts = ScriptFont.Defaults();
+    internal override string[] ReadScriptFonts() { return (string[])scriptFonts.Clone(); }
+    internal override void SetScriptFonts(string[] names) { scriptFonts = (string[])names.Clone(); }
     internal override Preferences Read() { return Data.Copy(); }
     internal override IEnumerable<FontFamily> PreviewFamilies()
     {
@@ -44,7 +47,7 @@ internal class DemoPlatform : Platform
             return new Result { Output = File.ReadAllText(Path.Combine(Fixture, "themes.tsv")) };
         if (args[0] == "/dict" && args[1] == "list")
             return new Result { Output = "cn_stellae\njp_stellae" };
-        if (args[0] == "/deploy") return new Result();
+        if (args[0] == "/deploy" || args[0] == "/deploy-appearance") return new Result();
         if (file == Setup)
         {
             foreach(var arg in args)
@@ -109,6 +112,66 @@ internal static class SettingsSurface
         if (element == null) throw new Exception(id + " missing");
         return element;
     }
+    private static void CheckFonts(Platform api)
+    {
+        center.Navigate(5);
+        Capture("script-fonts");
+        var groups = new[] { "Latin", "Greek", "Math" };
+        var picks = new[] { "Times New Roman", "Segoe UI", "Segoe UI Symbol" };
+        var defaults = ScriptFont.Defaults();
+        var expected = picks.Select((p, i) => p + "\t" + defaults[i].Split('\t')[1]).ToArray();
+        for (int i = 0; i < groups.Length; ++i)
+        {
+            var list = Control<ComboBox>("Font" + groups[i] + "0");
+            var sample = Control<TextBlock>("Preview" + groups[i]);
+            if (!sample.FontFamily.Source.EndsWith(defaults[i].Split('\t')[0]))
+                throw new Exception("initial font " + sample.FontFamily.Source);
+            list.SelectedItem = list.Items.Cast<ScriptFont>().First(f => f.Name == picks[i]);
+            if (sample.FontFamily.Source != picks[i] || !center.ChangedNow ||
+                !api.ReadScriptFonts().SequenceEqual(defaults)) throw new Exception("script preview");
+        }
+        Capture("script-preview");
+        Control<Button>("AddGreek").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("script-add");
+        var extra = Control<ComboBox>("FontGreek2");
+        extra.SelectedItem = extra.Items.Cast<ScriptFont>().First(f => f.Name == "Latin Modern Math");
+        Capture("script-added");
+        Control<Button>("FontUpGreek2").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("script-moved");
+        Control<Button>("FontRemoveGreek0").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("script-removed");
+        if (!Control<TextBlock>("PreviewGreek").FontFamily.Source.EndsWith("Latin Modern Math"))
+            throw new Exception("font order");
+        Control<Button>("FontRemoveGreek0").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("script-single");
+        Control<Button>("FontRemoveGreek0").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("script-inherit");
+        Control<Button>("UndoScriptFonts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("script-revert");
+        if (center.ChangedNow || !api.ReadScriptFonts().SequenceEqual(defaults))
+            throw new Exception("revert script font choices");
+        for (int i = 0; i < groups.Length; ++i)
+        {
+            var list = Control<ComboBox>("Font" + groups[i] + "0");
+            list.SelectedItem = list.Items.Cast<ScriptFont>().First(f => f.Name == picks[i]);
+        }
+        Control<Button>("FontDownGreek0").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        expected[1] = "Cambria Math\t" + picks[1];
+        Capture("script-reorder");
+        Control<Button>("ApplyScriptFonts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("script-saved");
+        if (center.ChangedNow || !api.ReadScriptFonts().SequenceEqual(expected))
+            throw new Exception("persist script font choices");
+        for (int i = 0; i < groups.Length; ++i)
+            if (Control<TextBlock>("Preview" + groups[i]).FontFamily.Source != expected[i].Split('\t')[0])
+                throw new Exception("reload script font choices");
+        Control<Button>("DefaultScriptFonts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Control<Button>("ApplyScriptFonts").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("script-restored");
+        if (center.ChangedNow || !api.ReadScriptFonts().SequenceEqual(defaults))
+            throw new Exception("script font defaults");
+    }
+
     private static void Installed(string zip)
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
@@ -119,6 +182,7 @@ internal static class SettingsSurface
         if (initial.Output != "SC" || initial.Glyph != "SC" || !initial.Group.EndsWith("-HK"))
             throw new Exception("fresh defaults");
         center = new Center(api);
+        CheckFonts(api);
         center.Navigate(0);
         Capture("fresh-input");
         var groups = Control<ComboBox>("WindowsLanguage");
@@ -141,6 +205,10 @@ internal static class SettingsSurface
 
         center.Navigate(1);
         Capture("themes");
+        Control<RadioButton>("AppearanceFonts").IsChecked = true;
+        Capture("script-entry");
+        Control<RadioButton>("AppearanceThemes").IsChecked = true;
+        Pump();
         foreach (string id in new[]{"reference_gray", "stellae_sakura", "stellae_lavender", "stellae_night", "stellae_crimson", "stellae_mono"})
             Control<RadioButton>("Theme_" + id);
         Control<RadioButton>("Theme_stellae_night").IsChecked = true;
@@ -191,6 +259,8 @@ internal static class SettingsSurface
                 Language = language, Group = "zh-HK", Output = "SC", Glyph = "SC", Folder = user
             }};
             center = new Center(api);
+            CheckFonts(api);
+            if (args.Contains("--fonts")) { Directory.Delete(user); return 0; }
             center.Navigate(0);
             Capture("input-SC");
             foreach (var glyph in new[] { "TC", "HK", "JP", "KR" })
@@ -208,6 +278,10 @@ internal static class SettingsSurface
                 throw new Exception("combined save");
             center.Navigate(1);
             Capture("themes");
+            Control<RadioButton>("AppearanceFonts").IsChecked = true;
+            Capture("script-entry");
+            Control<RadioButton>("AppearanceThemes").IsChecked = true;
+            Pump();
             Control<RadioButton>("Theme_stellae_night").IsChecked = true;
             if (!center.ChangedNow) throw new Exception("theme not selectable");
             Control<RadioButton>("Theme_reference_gray").IsChecked = true;

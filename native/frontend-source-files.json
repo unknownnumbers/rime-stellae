@@ -1,12 +1,12 @@
 {
   "schema": "stellae-frontend-source-files/1",
   "upstreamCommit": "9cc96e20dc71b80876b12f689bb5863c76c2a7ed",
-  "patchSha256": "c12b253f31240ff47e95913bf1e709e5b1bf0166b19bb031251b20c907ffb0aa",
+  "patchSha256": "e748e6f3ebdcbc0a9d75fc7ebbdb72a8d73f6d9e22231927153284016da81c4e",
   "files": [
     {
       "path": "RimeWithWeasel/RimeWithWeasel.cpp",
-      "sha256": "ce5c78ada2dfbece21f7aa7bbc00cfc0c4dcbbe064e2c68780a9c7991cec2de7",
-      "bytes": 56160,
+      "sha256": "bca579a51d31e5c2db49e419e9687b0427feb6bd9e7e91976bb944da9cc7e353",
+      "bytes": 56188,
       "replayMatchesFrozen": true
     },
     {
@@ -415,8 +415,8 @@
     },
     {
       "path": "WeaselUI/DirectWriteResources.cpp",
-      "sha256": "252d9855a189be40403f3e62dcf64de4c53d2edc7a7ff7db8155afbca7ee8b53",
-      "bytes": 14855,
+      "sha256": "b559c2670c0c14466b764ca0b73695d97e1d4845e4fdcd737eda829765392257",
+      "bytes": 19205,
       "replayMatchesFrozen": true
     },
     {
@@ -475,20 +475,20 @@
     },
     {
       "path": "WeaselUI/WeaselPanel.cpp",
-      "sha256": "5a653821fad76df0f3fd36146e75cf90525455103ed77edd05ecab138c9ab498",
-      "bytes": 56179,
+      "sha256": "cb05e9d7d4fbe7a13e9c66981487f4ceca1872fd8b24e0be463a6c713bc9b43c",
+      "bytes": 56239,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselUI/WeaselPanel.h",
-      "sha256": "e2c8f3672798e6b5d431d30b17b3abd9863b6b68028aefe85a7ac4b5269afb39",
-      "bytes": 5759,
+      "sha256": "1e3d2ea20009b7b8fcbee86574bc1bc4a241c692bc0faeaf04d1d57c4483face",
+      "bytes": 5842,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselUI/WeaselUI.cpp",
-      "sha256": "ccc177e3cd388fb42e396a830f9c5ac43a1c8adf470299f7df45396a4eb1574a",
-      "bytes": 5011,
+      "sha256": "ccb688acfd812a73e562bc60fad778b83b237e953619f2a85e50a49413ef7d50",
+      "bytes": 5094,
       "replayMatchesFrozen": true
     },
     {
@@ -593,8 +593,8 @@
     },
     {
       "path": "include/WeaselUI.h",
-      "sha256": "83565b3b73c0e5f0794d3d005853e50eb78a45f37ca62dafe5c3a6fe5d128c06",
-      "bytes": 6595,
+      "sha256": "ed5945089d13a1cf41f4ed25d86465b7b7d4f1ce5e2e05d6b611d917be03cf1f",
+      "bytes": 6667,
       "replayMatchesFrozen": true
     },
     {

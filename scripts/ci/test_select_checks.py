@@ -131,6 +131,15 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(compare("base"), NATIVE | {"official-scheme"})
 
     @patch("select_checks.git")
+    def test_font_payload_and_mixed_installer_changes(self, git):
+        fonts = '+  SetOutPath "$INSTDIR\\script-fonts"\n+  File /r "script-fonts\\*"\n' \
+                '-  Delete "$R1\\script-fonts\\old.otf"\n-  RMDir "$R1\\script-fonts"'
+        git.side_effect = ["installer/install.nsi\0", fonts]
+        self.assertEqual(compare("base"), BUNDLE | {"fixtures", "appearance-runtime", "settings-center"})
+        git.side_effect = ["installer/install.nsi\0", fonts + '\n+  Call Migrate']
+        self.assertIn("installer-lifecycle", compare("base"))
+
+    @patch("select_checks.git")
     def test_native_metadata(self, git):
         git.side_effect = ["native/source-manifest.json\0native/tests/mode-icon/test.cpp\0",
                            '{"tests":[1],"date":"old"}', '{"tests":[2],"date":"new"}']

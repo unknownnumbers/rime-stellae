@@ -56,7 +56,9 @@ def main():
             record = {'path': name, 'source_ids': [], 'references': [],
                       'notice_record': name}
         else:
-            if name == 'installer/default-fonts/NOTICE.txt':
+            if name.startswith('installer/script-fonts/'):
+                ids = ['latin-modern']
+            elif name == 'installer/default-fonts/NOTICE.txt':
                 ids = ['project-docs', 'candidate-font']
             elif path.suffix == '.md' or name in {'LICENSE-DOCS'}:
                 ids = ['project-docs']
