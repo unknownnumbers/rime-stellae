@@ -242,19 +242,26 @@ namespace Stellae.Settings
             }
         }
 
-        internal static bool Unregister(RegistryKey key, UserFile[] files)
+        internal static bool Unregister(RegistryKey key, UserFile[] files, Action notify = null)
         {
             foreach (var file in files)
                 if (!file.Matches(key)) throw new IOException("Font changed. Refresh the list and try again. " + file.Font.Family);
 
-            bool released = true;
+            var unloaded = new List<string>();
             foreach (var file in files)
             {
                 key.DeleteValue(file.Name);
                 if (key.GetValueNames().Any(name => String.Equals(key.GetValue(name) as string, file.FilePath, StringComparison.OrdinalIgnoreCase)))
                     continue;
                 StellaeCandidateFontNative.UnloadFont(file.FilePath);
-                try { File.Delete(file.FilePath); }
+                unloaded.Add(file.FilePath);
+            }
+            // Let consumers release their old font collection before deleting files.
+            if (notify != null) notify();
+            bool released = true;
+            foreach (var path in unloaded)
+            {
+                try { File.Delete(path); }
                 catch (IOException) { released = false; }
                 catch (UnauthorizedAccessException) { released = false; }
             }
@@ -266,8 +273,7 @@ namespace Stellae.Settings
             if (files.Length == 0) return true;
             bool released;
             using (var key = Registry.CurrentUser.OpenSubKey(FontKey, true))
-                released = Unregister(key, files);
-            StellaeCandidateFontNative.NotifyFontChange();
+                released = Unregister(key, files, StellaeCandidateFontNative.NotifyFontChange);
             foreach (var font in files.Select(f => f.Font).Distinct()) font.Remember(false);
             return released;
         }

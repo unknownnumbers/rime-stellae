@@ -276,10 +276,10 @@ internal static class SettingsSurface
             foreach (var font in core)
             {
                 bool exists = File.Exists(font.InstalledPath);
-                Console.WriteLine(font.Id + " registered=" + font.Managed() + " file=" + exists);
-                if (font.Managed() != install || font.Available() != install || exists != install)
-                    throw new Exception(stage + " wrong state for " + font.Family);
+                Console.WriteLine(font.Id + " registered=" + font.Managed() + " file=" + exists + " DirectWrite=" + font.Available());
             }
+            if (core.Any(f => f.Managed() != install || f.Available() != install || File.Exists(f.InstalledPath) != install))
+                throw new Exception(stage + " default font state differs from the requested state");
             foreach (string group in new[] { "Latin", "Greek", "Math" })
             {
                 var picked = (ScriptFont)Control<ComboBox>("Font" + group + "0").SelectedItem;

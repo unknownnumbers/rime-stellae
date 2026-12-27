@@ -742,8 +742,8 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "bytes": 28638,
-      "sha256": "9b2e4d6bf80d23b7b21271d5f7235df006762a37b41c3038b3e30da44fce4763"
+      "bytes": 28719,
+      "sha256": "b06d9bae32fffe351094489d16a3bed247afd9ab374c51c07f6f665d21036c90"
     },
     {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
@@ -802,8 +802,8 @@
     },
     {
       "path": "native/tests/installer/Test-FontRoundTrip.ps1",
-      "bytes": 1604,
-      "sha256": "2dfd451a9c3691f5c6d7b841e39cc1e6e5e045730d05414eff900e5f48424053"
+      "bytes": 1772,
+      "sha256": "7825ef845f4b85cb3dcb2a3f06bf9318c4ecd6dba12d86bafd2b2f26c95a3d4a"
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
@@ -4552,8 +4552,8 @@
     },
     {
       "path": "scripts/settings/FontAsset.cs",
-      "bytes": 13441,
-      "sha256": "0bdc4bf7cd60048c299d64e3584be4dbd804f03fc5bbba85ae483b70ba2219e3"
+      "bytes": 13731,
+      "sha256": "2fa212931d992e43ce0c5f5458688519a9eb1252658ec1dcb25627df9df62963"
     },
     {
       "path": "scripts/settings/FontCatalog.cs",

@@ -16,7 +16,9 @@ foreach ($name in 'lmroman10-regular.otf','latinmodern-math.otf') {
     Copy-Item -LiteralPath (Join-Path $repo "installer/script-fonts/$name") -Destination $library
 }
 & (Join-Path $repo 'scripts/settings/Build-Settings.ps1') -OutputDirectory $OutputDirectory -TestSource (Join-Path $PSScriptRoot 'SettingsSurface.cs')
-& (Join-Path $repo 'scripts/fonts/Install-CandidateFont.ps1') -SourceDirectory $library -UserDirectory (Join-Path $OutputDirectory 'user') -InstallRoman -InstallMath
+# Match setup, where the installer and its font handles exit before Settings runs.
+& pwsh -NoProfile -File (Join-Path $repo 'scripts/fonts/Install-CandidateFont.ps1') -SourceDirectory $library -UserDirectory (Join-Path $OutputDirectory 'user') -InstallRoman -InstallMath
+if ($LASTEXITCODE) { throw 'Could not install default fonts' }
 foreach ($mode in '--cold','--warm') {
     & (Join-Path $OutputDirectory 'SettingsSurface.exe') $OutputDirectory eng 976 674 --font-cycle $mode 2>&1 |
         Tee-Object -FilePath (Join-Path $OutputDirectory 'cycle.log') -Append
