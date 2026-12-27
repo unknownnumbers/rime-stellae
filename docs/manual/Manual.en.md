@@ -263,6 +263,8 @@ If you use both native Stellae and official Weasel, install the pack and redeplo
 
 Open **Stellae Settings > Appearance > Script fonts** to select separate Windows fonts for Latin letters, Greek letters and math symbols. Latin letters default to Latin Modern Roman 10. Greek letters and math symbols default to Latin Modern Math. Compare `φ` and `ϕ` in the live preview, then select **Apply fonts**. Use **Add font** and the arrows to set the order for each group. Each character uses the first font that has it. Missing characters and empty lists use the existing candidate font. These settings leave the text you enter and your CJK glyph preferences unchanged.
 
+**Missing** means Windows cannot find the family. **Regular missing** means other styles remain. Your selections keep their order. **Fallback** names the next font used in the sample. For a bundled font, choose **Install** to review it in **Font library**, then choose **Apply changes**. The next time you open **Script fonts**, the preview uses the updated list.
+
 Under **Appearance > Font library**, check fonts to install for your Windows account. Standard includes Source Han Sans SC, Source Han Serif SC, Noto Sans, Inconsolata, Sarasa Fixed SC and LXGW WenKai GB. All six start unchecked. Mini accepts `stellae-dlc-fonts-VERSION.zip` through **Open font ZIP** or beside the matching installer.
 
 **Installed** marks fonts installed by Stellae. **Installed (Windows)** marks fonts installed separately. To remove a font from your account, clear its checkbox and select **Apply changes**. Review the listed styles before confirming. Other apps that use these fonts will also be affected. If the status is a link, select it to open Windows font settings.

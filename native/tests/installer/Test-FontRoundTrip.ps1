@@ -19,7 +19,7 @@ foreach ($name in 'lmroman10-regular.otf','latinmodern-math.otf') {
 # Match setup, where the installer and its font handles exit before Settings runs.
 & pwsh -NoProfile -File (Join-Path $repo 'scripts/fonts/Install-CandidateFont.ps1') -SourceDirectory $library -UserDirectory (Join-Path $OutputDirectory 'user') -InstallRoman -InstallMath
 if ($LASTEXITCODE) { throw 'Could not install default fonts' }
-foreach ($mode in '--cold','--warm') {
+foreach ($mode in '--cold','--warm','--combined') {
     & (Join-Path $OutputDirectory 'SettingsSurface.exe') $OutputDirectory eng 976 674 --font-cycle $mode 2>&1 |
         Tee-Object -FilePath (Join-Path $OutputDirectory 'cycle.log') -Append
     if ($LASTEXITCODE) { throw "Settings exited with $LASTEXITCODE during a font change ($mode)" }

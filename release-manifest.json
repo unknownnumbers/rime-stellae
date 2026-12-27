@@ -132,18 +132,18 @@
     },
     {
       "path": "docs/manual/Manual.en.md",
-      "bytes": 32612,
-      "sha256": "795cdb41a3eccde831e4a5ef73d65f0879403c138ea73096988788e4cc1a4a9e"
+      "bytes": 32977,
+      "sha256": "293806d85f9d446d45df200dec39c869e0c23adf8f448d0bcb650371e3c58b5a"
     },
     {
       "path": "docs/manual/Manual.zh-SC.md",
-      "bytes": 29415,
-      "sha256": "8d7ef1b8a5e1f9f28e78be0911d245f7b02b6210f69acd8f60563fecc959604e"
+      "bytes": 29758,
+      "sha256": "bc243dc3003af28ad1d97bbca552be6fffbd1dffb9a1b289b79508cbd468d648"
     },
     {
       "path": "docs/manual/Manual.zh-TC.md",
-      "bytes": 29393,
-      "sha256": "2726314ca74ff5d112d5b68a39c752182da90bad4c3ac2c31c684e6677f23442"
+      "bytes": 29730,
+      "sha256": "227033df55ba0efb2714d0559bbcbd84c2230e5d001858b2cf46e4bb988b11d0"
     },
     {
       "path": "docs/rebuild/v0.17.4.61052.patch",
@@ -742,8 +742,8 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "bytes": 28719,
-      "sha256": "b06d9bae32fffe351094489d16a3bed247afd9ab374c51c07f6f665d21036c90"
+      "bytes": 29065,
+      "sha256": "736cfc12142d09a84ea4b0c1fb937b7f26c4896147e7af9b2994119482a1cac4"
     },
     {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
@@ -802,8 +802,8 @@
     },
     {
       "path": "native/tests/installer/Test-FontRoundTrip.ps1",
-      "bytes": 1772,
-      "sha256": "7825ef845f4b85cb3dcb2a3f06bf9318c4ecd6dba12d86bafd2b2f26c95a3d4a"
+      "bytes": 1785,
+      "sha256": "5811db92ee38d9b6aa0376288745f9abb49a16cd595ddfbc3432c21016d44706"
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
