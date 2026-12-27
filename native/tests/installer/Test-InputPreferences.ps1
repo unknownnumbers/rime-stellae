@@ -62,11 +62,29 @@ function Confirm-Preferences([string]$Label,[int]$Id,[string]$Script,[string]$Gl
 }
 
 $baseline=Get-Snapshot 'before'
+# Simulate the user's last installer choice on this disposable runner.
+$null=New-Item -Path $key
+Set-ItemProperty -LiteralPath $key -Name InstallRomanFont -Value '0'
+$fontKey='HKCU:/Software/Microsoft/Windows NT/CurrentVersion/Fonts'
+function Get-TrialFont([string]$Name) {
+  Get-ItemPropertyValue -LiteralPath $fontKey -Name "$Name (OpenType)" -ErrorAction SilentlyContinue
+}
+$romanBefore=Get-TrialFont 'Latin Modern Roman 10'
 Invoke-Tool $Installer @('/S','/group:fr-FR','/t','/glyph:HK') @(0,3010)
 Confirm-Preferences 'french' 0x040c TC HK
+$mathBefore=Get-TrialFont 'Latin Modern Math'
+Confirm-Result ((Get-TrialFont 'Latin Modern Roman 10') -eq $romanBefore -and
+  (Get-ItemPropertyValue -LiteralPath $key -Name InstallRomanFont) -eq '0') 'Skip the unselected Roman font'
+Confirm-Result ($mathBefore -and (Test-Path -LiteralPath $mathBefore)) 'Install the selected math font'
+Set-ItemProperty -LiteralPath $key -Name InstallCjkFont -Value '0'
+Set-ItemProperty -LiteralPath $key -Name InstallMathFont -Value '0'
 # A subsequent silent update must reuse all three independent preferences.
 Invoke-Tool $Installer @('/S') @(0,3010)
 Confirm-Preferences 'upgrade' 0x040c TC HK
+$choices=Get-ItemProperty -LiteralPath $key
+Confirm-Result ($choices.InstallCjkFont -eq '0' -and $choices.InstallRomanFont -eq '0' -and
+  $choices.InstallMathFont -eq '0') 'Silent upgrade keeps all three opt-outs'
+Confirm-Result ((Get-TrialFont 'Latin Modern Math') -eq $mathBefore -and (Test-Path -LiteralPath $mathBefore)) 'Opt-out retains installed Windows fonts'
 $glyphPath=Join-Path $user 'stellae_glyph.yaml'
 $outputPath=Join-Path $user 'stellae_output.yaml'
 [IO.File]::AppendAllText($glyphPath,"`n# local glyph note`n")

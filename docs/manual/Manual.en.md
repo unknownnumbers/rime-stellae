@@ -267,7 +267,7 @@ Open **Stellae Settings > Appearance > Script fonts** to select separate Windows
 
 - The font controls how candidates look. Press `Ctrl+Shift+F` to change the output between SC and TC.
 - Changing only the font refreshes the candidate window and keeps your draft. Upgrades keep the font you chose.
-- On Windows 10 version 1607 and later, the integrated native installer includes Noto Sans CJK Regular, so no download is needed.
+- On Windows 10 version 1607 or later, the offline installer preselects three fonts for the current Windows user. Noto Sans CJK Regular provides the five CJK glyph variants, Latin Modern Roman 10 covers Latin letters, and Latin Modern Math covers both Greek letters and math symbols. Each group starts with one font. Clear a checkbox to skip installation. Existing fonts remain available to all your apps. Upgrades remember your choices.
 - If a rare character appears as a box, install the optional `Jigmo2.ttf` and `Jigmo3.ttf` fallback fonts in Windows. [Jigmo fonts](https://kamichikoichi.github.io/jigmo/)
 
 In the native frontend, **Input preferences** sets the glyph preset. Individual font choices in **Stellae Settings > Appearance > Fonts and colors** take priority for their respective roles. To change only the candidate text font in official Weasel, add `"style/font_face": "Noto Sans CJK HK"` under the existing `patch:` in `weasel.custom.yaml`, keep the other entries and redeploy. The font must already be installed.

@@ -23,7 +23,7 @@
 
 ## 候選窗字體
 
-Windows 10 1607 或更新版本會隨墨芯離線安裝 Noto Sans CJK Regular 字體合集. 新裝預選 zh-HK 分組、簡體輸出和 SC 字形. 三項可分別修改. 可另外將 Jigmo2/3 罕字後備字體安裝到 Windows.
+在 Windows 10 1607 或更新版本, 安裝墨芯時可勾選 Noto Sans CJK Regular、Latin Modern Roman 10 和 Latin Modern Math. 三項預設勾選, 離線安裝至目前 Windows 使用者的字型庫. 已有字型可直接使用, 取消勾選會略過安裝. 新裝預選 zh-HK 分組、簡體輸出和 SC 字形. 三項可分別修改. 可另外將 Jigmo2/3 罕字後備字體安裝到 Windows.
 
 在 **墨芯設定中心 > 輸入偏好** 可即時預覽 SC、TC、HK、JP、KR 字形. 在 **外觀與字型 > 字型與配色** 可單獨指定候選字、序號和註釋字型, 個人設定優先. 單獨修改字體會重新載入候選窗外觀並保留草稿. 升級保留字體選擇.
 

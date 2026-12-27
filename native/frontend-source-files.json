@@ -1,7 +1,7 @@
 {
   "schema": "stellae-frontend-source-files/1",
   "upstreamCommit": "9cc96e20dc71b80876b12f689bb5863c76c2a7ed",
-  "patchSha256": "98d341ebc22c1bcd34cfdaf4b2dafc321d3944f58d16fc190d33f32fe857b953",
+  "patchSha256": "37fcaa0a3df942211315fedab6c13db97bb95baa733b3222b873b3bb360cbc10",
   "files": [
     {
       "path": "RimeWithWeasel/RimeWithWeasel.cpp",
@@ -235,8 +235,8 @@
     },
     {
       "path": "WeaselSetup/WeaselSetup.cpp",
-      "sha256": "a4684a32a4347b540359fe2e8a2beb1230074d43989e01848e1054940b3e1946",
-      "bytes": 20083,
+      "sha256": "d1cad458c0c329c7578c694300e096d013b1eb561f6fdf27d5ceb9c653533965",
+      "bytes": 20542,
       "replayMatchesFrozen": true
     },
     {
@@ -247,8 +247,8 @@
     },
     {
       "path": "WeaselSetup/WeaselSetup.rc",
-      "sha256": "a514018d1ff796b8c96f29598fb9198021c0317d5ad7a8dc6fecb0f57390053c",
-      "bytes": 26118,
+      "sha256": "4b343c3f03967ea67511ac2e146afbe5d61da30a49c36f7cabb3bcb98e477ffe",
+      "bytes": 29082,
       "replayMatchesFrozen": true
     },
     {
@@ -415,8 +415,8 @@
     },
     {
       "path": "WeaselUI/DirectWriteResources.cpp",
-      "sha256": "dee6f1dc5a53a757ea4ba826ea5e7dc47c32431d9ca5a880bec4627c7af0aea3",
-      "bytes": 21268,
+      "sha256": "32832998bd4fb6b71b1ce2309af1a533e4dceae647325430d50865bd94e2be58",
+      "bytes": 19457,
       "replayMatchesFrozen": true
     },
     {
@@ -797,20 +797,20 @@
     },
     {
       "path": "WeaselSetup/InstallOptionsDlg.cpp",
-      "sha256": "8442014f922d1d09beb7a608e7d3d951d2eda584d8bdfb34ad1a05555fa539c5",
-      "bytes": 7090,
+      "sha256": "e5d5563c78af87caf24baee8339a0a4f5e1dfe65857df9175d7d524deeb1772f",
+      "bytes": 8482,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselSetup/InstallOptionsDlg.h",
-      "sha256": "85cbaf5bed35773ff96f18e0cd447b31cb0c64e0b3192a4ac0977e802a5c1ef0",
-      "bytes": 3604,
+      "sha256": "848424b0dfdf42100d3a3ef08fbc0227320355a408da57cdae890c61c4b3813d",
+      "bytes": 3714,
       "replayMatchesFrozen": true
     },
     {
       "path": "WeaselSetup/resource.h",
-      "sha256": "5621566b161478b1c6db81fbd53585784b2e8c415df7ff5c8a09d0a568174963",
-      "bytes": 1585,
+      "sha256": "ceafaf816fc130bfb7c4d596de4e19bdaa8a3b84cf4b261311903cc578cbb7f2",
+      "bytes": 1769,
       "replayMatchesFrozen": true
     },
     {

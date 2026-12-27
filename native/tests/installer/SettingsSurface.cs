@@ -123,12 +123,14 @@ internal static class SettingsSurface
         var groups = new[] { "Latin", "Greek", "Math" };
         var picks = new[] { "Times New Roman", "Segoe UI", "Segoe UI Symbol" };
         var defaults = ScriptFont.Defaults();
-        var expected = picks.Select((p, i) => p + "\t" + defaults[i].Split('\t')[1]).ToArray();
+        if (!defaults.SequenceEqual(new[] { "Latin Modern Roman 10", "Latin Modern Math", "Latin Modern Math" }))
+            throw new Exception("expected one installed default per group");
+        var expected = (string[])picks.Clone();
         for (int i = 0; i < groups.Length; ++i)
         {
             var list = Control<ComboBox>("Font" + groups[i] + "0");
             var sample = Control<TextBlock>("Preview" + groups[i]);
-            if (!sample.FontFamily.Source.EndsWith(defaults[i].Split('\t')[0]))
+            if (!sample.FontFamily.Source.EndsWith(defaults[i]))
                 throw new Exception("initial font " + sample.FontFamily.Source);
             list.SelectedItem = list.Items.Cast<ScriptFont>().First(f => f.Name == picks[i]);
             if (sample.FontFamily.Source != picks[i] || !center.ChangedNow ||
@@ -139,13 +141,11 @@ internal static class SettingsSurface
             throw new Exception("unexpected shift in Segoe UI Symbol");
         Control<Button>("AddGreek").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Capture("script-add");
-        var extra = Control<ComboBox>("FontGreek2");
+        var extra = Control<ComboBox>("FontGreek1");
         extra.SelectedItem = extra.Items.Cast<ScriptFont>().First(f => f.Name == "Latin Modern Math");
         Capture("script-added");
-        Control<Button>("FontUpGreek2").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Control<Button>("FontUpGreek1").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Capture("script-moved");
-        Control<Button>("FontRemoveGreek0").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Capture("script-removed");
         if (!Control<TextBlock>("PreviewGreek").FontFamily.Source.EndsWith("Latin Modern Math"))
             throw new Exception("font order");
         Control<Button>("FontRemoveGreek0").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -161,6 +161,11 @@ internal static class SettingsSurface
             var list = Control<ComboBox>("Font" + groups[i] + "0");
             list.SelectedItem = list.Items.Cast<ScriptFont>().First(f => f.Name == picks[i]);
         }
+        Control<Button>("AddGreek").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Capture("script-add-second");
+        extra = Control<ComboBox>("FontGreek1");
+        extra.SelectedItem = extra.Items.Cast<ScriptFont>().First(f => f.Name == "Cambria Math");
+        Capture("script-second");
         Control<Button>("FontDownGreek0").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         expected[1] = "Cambria Math\t" + picks[1];
         Capture("script-reorder");

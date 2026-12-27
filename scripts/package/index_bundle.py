@@ -125,7 +125,7 @@ for path in sorted(root.rglob('*')):
         source=font_sources['latin-modern']
         row['license_record']={'terms':source['license'], 'references':source['notices']}
         row['source_ids']=['latin-modern']
-        row['installation_scope']='Application directory'
+        row['installation_scope']='Current Windows user' if path.suffix == '.otf' else 'Application directory'
     elif relative.startswith('font-payload/') and path.name in font_records:
         entry=font_records[path.name]
         if digest != entry['sha256'] or row['bytes'] != entry['size']:

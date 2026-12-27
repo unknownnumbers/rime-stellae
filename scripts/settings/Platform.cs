@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using System.Windows.Media;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -98,7 +99,10 @@ namespace Stellae.Settings
         {
             using (var user = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry32))
             using (var key = user.OpenSubKey(@"Software\RimeStellae", true))
-                key.SetValue("ScriptFonts", names, RegistryValueKind.MultiString);
+            {
+                if (names.SequenceEqual(ScriptFont.Defaults())) key.DeleteValue("ScriptFonts", false);
+                else key.SetValue("ScriptFonts", names, RegistryValueKind.MultiString);
+            }
         }
 
         private static string Quote(string text)

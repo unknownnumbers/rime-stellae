@@ -7610,7 +7610,7 @@ index 78b99b0..9d99e05 100644
 +  end)
 +
 diff --git a/WeaselSetup/WeaselSetup.cpp b/WeaselSetup/WeaselSetup.cpp
-index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d37aebd6e 100644
+index 9b2a240f1219a7474cca46c8dc5af472690f8df0..cfb2fc0ab3bed570e796176922bb7a06e15b6ebf 100644
 --- a/WeaselSetup/WeaselSetup.cpp
 +++ b/WeaselSetup/WeaselSetup.cpp
 @@ -1,11 +1,17 @@
@@ -7652,7 +7652,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
  bool has_installed();
  
  static std::wstring install_dir() {
-@@ -54,194 +61,412 @@ static std::wstring install_dir() {
+@@ -54,194 +61,420 @@ static std::wstring install_dir() {
    return dir;
  }
  
@@ -7760,6 +7760,9 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +         put(L"Output", prefs.traditional ? L"TC" : L"SC") &&
 +         put(L"Glyph", prefs.glyph) &&
 +         put(L"ExplicitGlyph", prefs.explicit_glyph ? L"1" : L"0") &&
++         put(L"InstallCjkFont", prefs.install_cjk ? L"1" : L"0") &&
++         put(L"InstallRomanFont", prefs.install_roman ? L"1" : L"0") &&
++         put(L"InstallMathFont", prefs.install_math ? L"1" : L"0") &&
 +         put(L"UserDir", prefs.user_dir);
 +}
 +
@@ -7906,8 +7909,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
    }
 +  return true;
 +}
- 
--  return 0;
++
 +bool RunTool(const std::wstring& exe, const std::wstring& args) {
 +  auto command = L"\"" + exe + L"\" " + args;
 +  STARTUPINFOW si{sizeof(si)};
@@ -7920,12 +7922,8 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +  GetExitCodeProcess(pi.hProcess, &exit);
 +  CloseHandle(pi.hProcess);
 +  return exit == 0;
- }
- 
--LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
--  return (wcsncmp(lpCmdLine, prefix, wcslen(prefix)) == 0)
--             ? (lpCmdLine + wcslen(prefix))
--             : 0;
++}
++
 +bool ProfilePolicy(const std::wstring& action, const std::wstring& state, LANGID group = 0) {
 +  wchar_t windows[MAX_PATH];
 +  GetWindowsDirectoryW(windows, _countof(windows));
@@ -7936,21 +7934,26 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +      L" -StateFile \"" + state + L"\"";
 +  if (group) args += L" -Group " + LanguageTag(group);
 +  return RunTool(exe, args);
- }
- 
++}
++
 +int RegisterGroup(LANGID language, LANGID previous, bool copy) {
 +  if (IsProcAdmin()) return install(install_dir(), language, previous, copy);
 +  auto command = L"/register " + LanguageTag(language) + L" " + LanguageTag(previous);
 +  return RestartAsAdmin(command.data());
 +}
-+
+ 
+-  return 0;
 +bool RestartServer(const std::wstring& dir) {
 +  const auto exe = dir + L"\\" STELLAE_SERVER_EXE;
 +  if (!RunTool(exe, L"/quit")) return false;
 +  return reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, nullptr, exe.c_str(),
 +      nullptr, nullptr, SW_SHOWNORMAL)) > 32;
-+}
-+
+ }
+ 
+-LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
+-  return (wcsncmp(lpCmdLine, prefix, wcslen(prefix)) == 0)
+-             ? (lpCmdLine + wcslen(prefix))
+-             : 0;
 +int Apply(const InputPreferences& prefs, const InputPreferences& saved,
 +          const std::wstring& installer_state, bool install_files) {
 +  const bool bundle = !installer_state.empty();
@@ -8025,12 +8028,17 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +    DeleteFileW((state + L".result.json").c_str());
 +  }
 +  return success ? 0 : restored ? 1 : 3;
-+}
-+
+ }
+ 
 +int Configure(const std::vector<std::wstring>& args) {
 +  const auto saved = CurrentPreferences();
 +  auto prefs = saved;
 +  const bool choose = args.size() > 1 && args[1] == L"/choose";
++  if (choose) {
++    prefs.install_cjk = Preference(L"InstallCjkFont") != L"0";
++    prefs.install_roman = Preference(L"InstallRomanFont") != L"0";
++    prefs.install_math = Preference(L"InstallMathFont") != L"0";
++  }
 +  const bool bundle = args.size() == 4 && args[1] == L"/apply";
 +  bool show = args.size() == 1;
 +  if (bundle) {
@@ -8063,7 +8071,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +  if (show) {
 +    const auto collection = fs::path(install_dir()).parent_path() /
 +                            L"font-payload" / L"NotoSansCJK-Regular.ttc";
-+    InstallOptionsDialog dlg(prefs, choose ? collection.wstring() : L"");
++    InstallOptionsDialog dlg(prefs, choose && fs::exists(collection) ? collection.wstring() : L"");
 +    if (dlg.DoModal() != IDOK) return ERROR_CANCELLED;
 +  }
 +  if (choose) return StagePreferences(prefs) ? 0 : 1;
@@ -8217,7 +8225,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
  }
  
  // https://learn.microsoft.com/zh-cn/windows/win32/api/securitybaseapi/nf-securitybaseapi-checktokenmembership
-@@ -276,7 +501,7 @@ int RestartAsAdmin(LPTSTR lpCmdLine) {
+@@ -276,7 +509,7 @@ int RestartAsAdmin(LPTSTR lpCmdLine) {
    execInfo.hwnd = NULL;
    execInfo.hProcess = NULL;
    if (::ShellExecuteEx(&execInfo) && execInfo.hProcess != NULL) {
@@ -8682,95 +8690,104 @@ zH`cbzzaiz7&GUa;)-*qFm1F+R)eiYTtZ^<lAMN?8ex6Mb`ddSfHN{Xr{I+HI3sBXu
 Iat<W@ABfl}6951J
 
 diff --git a/WeaselSetup/WeaselSetup.rc b/WeaselSetup/WeaselSetup.rc
-index 1569d1d0eba63e60c31153992ee8ff8d8d5d54f9..1e35ad208f1306e96e7a6117f6e5a9c238071797 100644
+index 1569d1d0eba63e60c31153992ee8ff8d8d5d54f9..35fe53d37aed0acdad3deaff40a8fc8cd1d57c67 100644
 GIT binary patch
-literal 26118
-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
+literal 29082
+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
 
 literal 26158
 zcmeHQUu>Mk5#K&kBoqWZmZ#$)R6|4jCx1v%O6Ay2;^N%dcXom?<?x@g<K|)qJ5KC2
@@ -19863,10 +19880,10 @@ index e13d9be..bda3522 100644
 +    os.cp(path.join(target:targetdir(), "stellae*.pdb"), "$(projectdir)/output")
 +  end)
 diff --git a/WeaselUI/DirectWriteResources.cpp b/WeaselUI/DirectWriteResources.cpp
-index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..c4321b381da3eefe5b4ed4da445b503e6b476c5d 100644
+index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..ec8bc454cfa810185105d56aaf55798f906c4c5f 100644
 --- a/WeaselUI/DirectWriteResources.cpp
 +++ b/WeaselUI/DirectWriteResources.cpp
-@@ -1,278 +1,469 @@
+@@ -1,278 +1,431 @@
 -#include "stdafx.h"
 -#include <string>
 -#include <algorithm>
@@ -20179,44 +20196,9 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..c4321b381da3eefe5b4ed4da445b503e
 +    {0x2308, 0x230b}, {0x25a1, 0x25a1}, {0x25b3, 0x25b3},
 +    {0x27c0, 0x27ff}, {0x2900, 0x2aff}, {0x1d400, 0x1d7ff}};
 +
-+// Load just the requested Latin Modern face from the application directory.
-+// The font is private to this DirectWrite collection, never installed globally.
-+ComPtr<IDWriteFontCollection1> AppFont(IDWriteFactory2* factory,
-+                                       const wstring& family) {
-+  const wchar_t* file = nullptr;
-+  if (family == L"Latin Modern Roman 10")
-+    file = L"lmroman10-regular.otf";
-+  else if (family == L"Latin Modern Math")
-+    file = L"latinmodern-math.otf";
-+  else
-+    return nullptr;
-+  wchar_t path[MAX_PATH];
-+  const DWORD length = GetModuleFileNameW(nullptr, path, _countof(path));
-+  if (!length || length >= _countof(path)) return nullptr;
-+  wstring folder(path, length);
-+  folder.resize(folder.find_last_of(L'\\') + 1);
-+  const auto full = folder + L"script-fonts\\" + file;
-+  ComPtr<IDWriteFactory3> modern;
-+  ComPtr<IDWriteFontFaceReference> face;
-+  ComPtr<IDWriteFontSetBuilder> builder;
-+  ComPtr<IDWriteFontSet> fonts;
-+  ComPtr<IDWriteFontCollection1> collection;
-+  if (FAILED(factory->QueryInterface(IID_PPV_ARGS(modern.GetAddressOf()))) ||
-+      FAILED(modern->CreateFontFaceReference(full.c_str(), nullptr, 0,
-+                 DWRITE_FONT_SIMULATIONS_NONE, &face)) ||
-+      FAILED(modern->CreateFontSetBuilder(&builder)) ||
-+      FAILED(builder->AddFontFaceReference(face.Get())) ||
-+      FAILED(builder->CreateFontSet(&fonts)) ||
-+      FAILED(modern->CreateFontCollectionFromFontSet(fonts.Get(), &collection)))
-+    return nullptr;
-+  return collection;
-+}
-+
 +ComPtr<IDWriteFontFallback> ScriptFonts(IDWriteFactory2* factory) {
 +  // REG_MULTI_SZ has one tab-delimited priority list per character group.
-+  wstring names[] = {L"Latin Modern Roman 10\tSegoe UI",
-+                     L"Latin Modern Math\tCambria Math",
-+                     L"Latin Modern Math\tCambria Math"};
++  wstring names[] = {L"Latin Modern Roman 10", L"Latin Modern Math", L"Latin Modern Math"};
 +  ATL::CRegKey key;
 +  DWORD bytes = 0;
 +  if (key.Open(HKEY_CURRENT_USER, STELLAE_REG_KEY,
@@ -20236,16 +20218,13 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..c4321b381da3eefe5b4ed4da445b503e
 +  }
 +  ComPtr<IDWriteFontFallbackBuilder> builder;
 +  HR(factory->CreateFontFallbackBuilder(&builder));
-+  std::map<wstring, ComPtr<IDWriteFontCollection1>> collections;
 +  auto add = [&](const wstring& list, const DWRITE_UNICODE_RANGE* ranges,
 +                 UINT32 count) {
 +    if (list == L"@inherit") return;
 +    for (const auto& family : ws_split(list, L"\t")) {
 +      if (family.empty()) continue;
-+      if (collections.find(family) == collections.end())
-+        collections[family] = AppFont(factory, family);
 +      const wchar_t* face = family.c_str();
-+      HR(builder->AddMapping(ranges, count, &face, 1, collections[family].Get()));
++      HR(builder->AddMapping(ranges, count, &face, 1));
 +    }
 +  };
 +  add(names[0], kLatin, _countof(kLatin));
@@ -30969,10 +30948,10 @@ index 892d1261e06690ee4c80965862c88fbd541ba232..00000000000000000000000000000000
 -                ImeEnumRegisterWord
 -                ImeSetCompositionString
 diff --git a/WeaselSetup/InstallOptionsDlg.cpp b/WeaselSetup/InstallOptionsDlg.cpp
-index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1c77f915c 100644
+index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..48349684e035466c991ef50f7d7df725c2cd6d25 100644
 --- a/WeaselSetup/InstallOptionsDlg.cpp
 +++ b/WeaselSetup/InstallOptionsDlg.cpp
-@@ -4,49 +4,125 @@
+@@ -4,49 +4,148 @@
  #include <ShlObj.h>
  #pragma comment(lib, "Shell32.lib")
  
@@ -31040,7 +31019,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
 -  dir_.EnableWindow(user_dir.empty() ? FALSE : TRUE);
 +InstallOptionsDialog::InstallOptionsDialog(InputPreferences& prefs,
 +                                           const std::wstring& collection)
-+    : prefs_(prefs) {
++    : prefs_(prefs), installing_(!collection.empty()) {
 +  if (!collection.empty() && AddFontResourceExW(collection.c_str(), FR_PRIVATE, nullptr))
 +    private_font_ = collection;
 +}
@@ -31124,6 +31103,29 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
 +  dir_.SetWindowTextW(prefs_.user_dir.c_str());
 +  dir_.EnableWindow(custom);
 +  button_custom_dir_.EnableWindow(custom);
++  if (installing_) {
++    CheckDlgButton(IDC_INSTALL_CJK, prefs_.install_cjk ? BST_CHECKED : BST_UNCHECKED);
++    CheckDlgButton(IDC_INSTALL_ROMAN, prefs_.install_roman ? BST_CHECKED : BST_UNCHECKED);
++    CheckDlgButton(IDC_INSTALL_MATH, prefs_.install_math ? BST_CHECKED : BST_UNCHECKED);
++  } else {
++    // The preferences-only dialog cannot install fonts.
++    for (int id : {IDC_INSTALL_FONTS, IDC_INSTALL_CJK, IDC_INSTALL_ROMAN, IDC_INSTALL_MATH})
++      ::ShowWindow(GetDlgItem(id), SW_HIDE);
++    RECT gap{0, 0, 0, 65};
++    ::MapDialogRect(m_hWnd, &gap);
++    for (int id : {IDOK, IDCANCEL}) {
++      HWND button = GetDlgItem(id);
++      RECT rect;
++      ::GetWindowRect(button, &rect);
++      ::MapWindowPoints(HWND_DESKTOP, m_hWnd, reinterpret_cast<POINT*>(&rect), 2);
++      ::SetWindowPos(button, nullptr, rect.left, rect.top - gap.bottom, 0, 0,
++                     SWP_NOSIZE | SWP_NOZORDER);
++    }
++    RECT bounds;
++    GetWindowRect(&bounds);
++    SetWindowPos(nullptr, 0, 0, bounds.right - bounds.left,
++                 bounds.bottom - bounds.top - gap.bottom, SWP_NOMOVE | SWP_NOZORDER);
++  }
 +  InitCtrlRects();
    CenterWindow();
 -  return 0;
@@ -31131,7 +31133,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
  }
  
  LRESULT InstallOptionsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
-@@ -54,42 +130,52 @@ LRESULT InstallOptionsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
+@@ -54,42 +153,57 @@ LRESULT InstallOptionsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
    return 0;
  }
  
@@ -31161,6 +31163,11 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
    } else {
 -    user_dir.clear();
 +    prefs_.user_dir.clear();
++  }
++  if (installing_) {
++    prefs_.install_cjk = IsDlgButtonChecked(IDC_INSTALL_CJK) == BST_CHECKED;
++    prefs_.install_roman = IsDlgButtonChecked(IDC_INSTALL_ROMAN) == BST_CHECKED;
++    prefs_.install_math = IsDlgButtonChecked(IDC_INSTALL_MATH) == BST_CHECKED;
    }
    EndDialog(IDOK);
    return 0;
@@ -31203,7 +31210,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
    CShellFileOpenDialog fileOpenDlg(
        NULL, FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_PICKFOLDERS);
    CStringW text;
-@@ -117,6 +203,6 @@ LRESULT InstallOptionsDialog::OnUseCustomDir(WORD, WORD code, HWND, BOOL&) {
+@@ -117,6 +231,6 @@ LRESULT InstallOptionsDialog::OnUseCustomDir(WORD, WORD code, HWND, BOOL&) {
        }
      }
    }
@@ -31212,7 +31219,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
    return 0;
  }
 diff --git a/WeaselSetup/InstallOptionsDlg.h b/WeaselSetup/InstallOptionsDlg.h
-index 4a7ba6ecb2b71020969089817109fffdd018904e..a944d95e9cf0952042a8c51133cd100ee0d780ea 100644
+index 4a7ba6ecb2b71020969089817109fffdd018904e..9598e3370b661b05f6fcdb677a912670a2404e7a 100644
 --- a/WeaselSetup/InstallOptionsDlg.h
 +++ b/WeaselSetup/InstallOptionsDlg.h
 @@ -2,6 +2,8 @@
@@ -31250,7 +31257,7 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..a944d95e9cf0952042a8c51133cd100e
  template <typename T>
  LSTATUS SetRegKeyValue(HKEY rootKey,
                         const wchar_t* subpath,
-@@ -67,43 +50,56 @@ LSTATUS SetRegKeyValue(HKEY rootKey,
+@@ -67,43 +50,60 @@ LSTATUS SetRegKeyValue(HKEY rootKey,
    return ret;
  }
  
@@ -31262,6 +31269,9 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..a944d95e9cf0952042a8c51133cd100e
 +  bool traditional = false;
 +  std::wstring glyph = L"SC";
 +  bool explicit_glyph = false;
++  bool install_cjk = true;
++  bool install_roman = true;
++  bool install_math = true;
 +  std::wstring user_dir;
 +};
 +
@@ -31328,16 +31338,17 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..a944d95e9cf0952042a8c51133cd100e
 -  CButton ok_;
 -  CButton ime_;
 +  InputPreferences& prefs_;
++  const bool installing_;
 +  std::wstring private_font_;
 +  CComboBox group_, glyph_;
    CButton button_custom_dir_;
    CEdit dir_;
  };
 diff --git a/WeaselSetup/resource.h b/WeaselSetup/resource.h
-index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..45d788c5130e3bd6412aa189454721860cdc34b1 100644
+index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..e7a295f491f51f4f070108c6cbc18163e06167cc 100644
 --- a/WeaselSetup/resource.h
 +++ b/WeaselSetup/resource.h
-@@ -5,37 +5,29 @@
+@@ -5,37 +5,33 @@
  #define IDI_WEASELSETUP                 107
  #define IDR_WEASELSETUP                 107
  #define IDR_MAINFRAME                   128
@@ -31378,17 +31389,21 @@ index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..45d788c5130e3bd6412aa18945472186
 +#define IDC_GLYPH                       1006
  #define IDC_BUTTON_CUSTOM_DIR           1007
 +#define IDC_GLYPH_PREVIEW               1008
++#define IDC_INSTALL_FONTS               1009
++#define IDC_INSTALL_CJK                 1010
++#define IDC_INSTALL_ROMAN               1011
++#define IDC_INSTALL_MATH                1012
 +#define IDS_PREVIEW_UNAVAILABLE         150
 +#define IDS_STR_ERR_RESTORE             151
  
  // Next default values for new objects
  // 
-@@ -43,7 +35,7 @@
+@@ -43,7 +39,7 @@
  #ifndef APSTUDIO_READONLY_SYMBOLS
  #define _APS_NEXT_RESOURCE_VALUE        205
  #define _APS_NEXT_COMMAND_VALUE         32775
 -#define _APS_NEXT_CONTROL_VALUE         1008
-+#define _APS_NEXT_CONTROL_VALUE         1009
++#define _APS_NEXT_CONTROL_VALUE         1013
  #define _APS_NEXT_SYMED_VALUE           101
  #endif
  #endif

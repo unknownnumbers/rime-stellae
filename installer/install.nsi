@@ -23,6 +23,9 @@ Var BundleTraceFile
 !ifdef STELLAE_FONT_DLC
 Var FreshFontProfile
 Var ResumeInitialFont
+Var InstallCjkFont
+Var InstallRomanFont
+Var InstallMathFont
 !endif
 !macro BundleTrace TEXT
 !ifdef STELLAE_BUNDLE
@@ -348,10 +351,12 @@ prepare_files:
   InitPluginsDir
   SetOutPath "$PLUGINSDIR\profile-policy"
 !ifdef STELLAE_FONT_DLC
-  ; The chooser uses the same private collection that will be installed.
-  SetOutPath "$PLUGINSDIR\font-payload"
-  File "font-payload\NotoSansCJK-Regular.ttc"
-  SetOutPath "$PLUGINSDIR\profile-policy"
+  ; Preview the collection before the user decides whether to install it.
+  ${If} ${AtLeastBuild} 14393
+    SetOutPath "$PLUGINSDIR\font-payload"
+    File "font-payload\NotoSansCJK-Regular.ttc"
+    SetOutPath "$PLUGINSDIR\profile-policy"
+  ${EndIf}
 !endif
   ; Resolve all choices before removing an earlier installation.
   File "${STELLAE_SETUP_EXE}"
@@ -371,6 +376,11 @@ preferences_cancelled:
   SetErrorLevel 1223
   Quit
 preferences_ready:
+!ifdef STELLAE_FONT_DLC
+  ReadINIStr $InstallCjkFont "$PLUGINSDIR\profile-policy\input.ini" "Input" "InstallCjkFont"
+  ReadINIStr $InstallRomanFont "$PLUGINSDIR\profile-policy\input.ini" "Input" "InstallRomanFont"
+  ReadINIStr $InstallMathFont "$PLUGINSDIR\profile-policy\input.ini" "Input" "InstallMathFont"
+!endif
   File "InstallProfilePolicy.ps1"
   File "NativeProfileSnapshot.ps1"
   File "AppearanceConfig.ps1"
@@ -666,8 +676,10 @@ program_files:
   SetOutPath "$INSTDIR\font-notices"
   File /r "font-notices\*"
   SetOutPath "$INSTDIR\script-fonts"
-  File /r "script-fonts\*"
+  File "script-fonts\NOTICE.txt"
+  File "script-fonts\GUST-FONT-LICENSE.txt"
   ${If} ${AtLeastBuild} 14393
+  ${AndIf} $InstallCjkFont == "1"
   ${AndIf} $FreshFontProfile == "1"
     WriteRegDWORD HKCU "${STELLAE_REG_KEY}" "InitialFontPending" "1"
   ${EndIf}
@@ -732,7 +744,9 @@ bundle_install_ready:
   ${If} ${AtLeastBuild} 14393
     StrCpy $R8 ""
     StrCpy $R4 "selection"
-    ${If} $FreshFontProfile == "1"
+    ${If} $InstallCjkFont != "1"
+      StrCpy $R8 "-SkipCjk"
+    ${ElseIf} $FreshFontProfile == "1"
       ClearErrors
       ReadRegStr $R3 HKCU "${STELLAE_REG_KEY}" "GlyphRegion"
       IfErrors default_font_failed
@@ -742,7 +756,16 @@ bundle_install_ready:
     File "font-payload\font-manifest.json"
     File "font-payload\OFL.txt"
     File "font-payload\NOTICE.txt"
+    ${If} $InstallRomanFont == "1"
+      File "script-fonts\lmroman10-regular.otf"
+      StrCpy $R8 "$R8 -InstallRoman"
+    ${EndIf}
+    ${If} $InstallMathFont == "1"
+      File "script-fonts\latinmodern-math.otf"
+      StrCpy $R8 "$R8 -InstallMath"
+    ${EndIf}
     SetOutPath "$INSTDIR"
+    StrCmp $R8 "-SkipCjk" default_font_ready
     ReadRegStr $R7 HKCU "${STELLAE_REG_KEY}" "RimeUserDir"
     ${If} $R7 == ""
       SetShellVarContext current
@@ -753,7 +776,7 @@ bundle_install_ready:
     StrCmp $R4 "0" default_font_ready
 default_font_failed:
     !insertmacro BundleTrace "default-font-failed exit=$R4"
-    Abort "The candidate font collection could not be installed. Existing user configuration was preserved."
+    Abort "Windows could not install the selected fonts."
 default_font_ready:
     DeleteRegValue HKCU "${STELLAE_REG_KEY}" "InitialFontPending"
     !insertmacro BundleTrace "default-font-ready selection=$R8"
@@ -854,6 +877,12 @@ math_index_ready:
   DeleteRegValue HKCU "${STELLAE_REG_KEY}\Updates" "CheckForUpdates"
   DeleteRegKey /ifempty HKCU "${STELLAE_REG_KEY}\Updates"
 
+!ifdef STELLAE_FONT_DLC
+  WriteRegStr HKCU "${STELLAE_REG_KEY}" "InstallCjkFont" "$InstallCjkFont"
+  WriteRegStr HKCU "${STELLAE_REG_KEY}" "InstallRomanFont" "$InstallRomanFont"
+  WriteRegStr HKCU "${STELLAE_REG_KEY}" "InstallMathFont" "$InstallMathFont"
+!endif
+
   ; Prompt reboot
   StrCmp $PreviousInstallRoot "" +2
   SetRebootFlag true
@@ -896,6 +925,10 @@ uninstall_own_directory:
 
   ExecWait '"$INSTDIR\${STELLAE_SETUP_EXE}" /u'
   DeleteRegValue HKCU "${STELLAE_REG_KEY}" "InitialFontPending"
+
+  DeleteRegValue HKCU "${STELLAE_REG_KEY}" "InstallCjkFont"
+  DeleteRegValue HKCU "${STELLAE_REG_KEY}" "InstallRomanFont"
+  DeleteRegValue HKCU "${STELLAE_REG_KEY}" "InstallMathFont"
 
   ; Remove registry keys
   DeleteRegKey HKLM "${STELLAE_REG_KEY}"

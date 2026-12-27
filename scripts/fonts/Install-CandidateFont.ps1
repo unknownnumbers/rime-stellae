@@ -4,6 +4,9 @@ param(
     [Parameter(Mandatory)][string]$SourceDirectory,
     [Parameter(Mandatory)][string]$UserDirectory,
     [ValidateSet('SC','TC','HK','JP','KR')][string]$InitialPreset,
+    [switch]$SkipCjk,
+    [switch]$InstallRoman,
+    [switch]$InstallMath,
     [switch]$ValidateOnly
 )
 $ErrorActionPreference='Stop'
@@ -65,29 +68,22 @@ function Write-InitialFontPreset {
     }
 }
 
-function Assert-FontFamilies {
+function Assert-FontFamilies([string[]]$Families) {
     $missing=[StellaeCandidateFontNative]::GetMissingFamilies($families)
     if ($missing.Count) {throw ('Windows did not expose these fonts to DirectWrite: '+($missing -join ', '))}
 }
 
-function Test-RegisteredCollection($Registry,[string]$Directory) {
-    if (-not $Registry) {return $false}
-    foreach ($name in $Registry.GetValueNames()) {
-        $path=[Environment]::ExpandEnvironmentVariables([string]$Registry.GetValue($name,''))
-        if ($path -notmatch '(?:^|[\\/])NotoSansCJK-Regular\.ttc$' -or $path.StartsWith('\\')) {continue}
-        if (-not [IO.Path]::IsPathRooted($path)) {$path=Join-Path $Directory $path}
-        if ([IO.File]::Exists($path)) {
-            try {if ((Get-FontDigest $path) -ceq $collectionHash) {return $true}}
-            catch [IO.IOException] {continue}
-            catch [UnauthorizedAccessException] {continue}
-        }
+function Install-UserFont([string]$Source,[string]$Registration,[string[]]$Families,
+                          [string]$Digest,[switch]$Cjk) {
+    $name=[IO.Path]::GetFileName($Source)
+    if (-not [StellaeCandidateFontNative]::GetMissingFamilies($Families).Count) {
+        if ($Cjk) {Write-InitialFontPreset}
+        Write-FontTrace "candidate-font-reused name=$name"
+        return
     }
-    $false
-}
-
-function Install-FontCollection([string]$Source) {
+    if (-not $Digest) {$Digest=Get-FontDigest $Source}
     $fontDirectory=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Microsoft\Windows\Fonts'
-    $destination=Get-OwnedFontPath $fontDirectory $collectionName $collectionHash
+    $destination=Get-OwnedFontPath $fontDirectory $name $Digest
     $registry=[Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($fontSubKey)
     if (-not $registry) {throw 'The current user font registry is unavailable.'}
     $fileCreated=$false
@@ -96,46 +92,38 @@ function Install-FontCollection([string]$Source) {
     $current=''
     $removed=[Collections.Generic.List[object]]::new()
     try {
-        $current=[string]$registry.GetValue($collectionValue,'')
+        $current=[string]$registry.GetValue($Registration,'')
         if ($current -and $current -ine $destination) {
-            throw 'A different installation already uses the collection registration.'
+            throw "Windows already has another registration for $Registration."
         }
         $null=[IO.Directory]::CreateDirectory($fontDirectory)
         if ([IO.File]::GetAttributes($fontDirectory) -band [IO.FileAttributes]::ReparsePoint) {
             throw 'The current user font directory is a reparse point.'
         }
-        $external=$false
-        if (-not $current -and -not [StellaeCandidateFontNative]::GetMissingFamilies($families).Count) {
-            $machine=[Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($fontSubKey)
-            try {
-                $external=(Test-RegisteredCollection $registry $fontDirectory) -or
-                    (Test-RegisteredCollection $machine (Join-Path $env:WINDIR 'Fonts'))
-            } finally {if ($machine) {$machine.Dispose()}}
+        if ([IO.File]::Exists($destination)) {
+            if (([IO.File]::GetAttributes($destination) -band [IO.FileAttributes]::ReparsePoint) -or
+                (Get-FontDigest $destination) -cne $Digest) {
+                throw "The installed copy of $name differs from the packaged file."
+            }
+        } else {
+            [IO.File]::Copy($Source,$destination,$false)
+            $fileCreated=$true
         }
-        if (-not $external) {
-            if ([IO.File]::Exists($destination)) {
-                if (([IO.File]::GetAttributes($destination) -band [IO.FileAttributes]::ReparsePoint) -or
-                    (Get-FontDigest $destination) -cne $collectionHash) {
-                    throw 'The installed font collection does not match the bundled file.'
-                }
-            } else {
-                [IO.File]::Copy($Source,$destination,$false)
-                $fileCreated=$true
-            }
-            if (-not $current -or [StellaeCandidateFontNative]::GetMissingFamilies($families).Count) {
-                if (-not [StellaeCandidateFontNative]::LoadFont($destination)) {
-                    throw 'Windows could not load the Noto Sans CJK Regular collection.'
-                }
-                $fontLoaded=$true
-            }
-            if (-not $current) {
-                $registry.SetValue($collectionValue,$destination,[Microsoft.Win32.RegistryValueKind]::String)
-                $registrationAdded=$true
-            }
+        if (-not [StellaeCandidateFontNative]::LoadFont($destination)) {
+            throw "Windows could not load $name."
         }
-        if ($fontLoaded) {[StellaeCandidateFontNative]::NotifyFontChange()}
-        Assert-FontFamilies
+        $fontLoaded=$true
+        if (-not $current) {
+            $registry.SetValue($Registration,$destination,[Microsoft.Win32.RegistryValueKind]::String)
+            $registrationAdded=$true
+        }
+        [StellaeCandidateFontNative]::NotifyFontChange()
+        Assert-FontFamilies $Families
 
+        if (-not $Cjk) {
+            Write-FontTrace "candidate-font-ready name=$name"
+            return
+        }
         # Migrate only exact prior Stellae registrations and upstream font files.
         foreach ($old in $legacy) {
             $path=Get-OwnedFontPath $fontDirectory $old.File $old.Hash
@@ -154,7 +142,7 @@ function Install-FontCollection([string]$Source) {
         }
         if ($removed.Count) {
             [StellaeCandidateFontNative]::NotifyFontChange()
-            Assert-FontFamilies
+            Assert-FontFamilies $Families
         }
         Write-InitialFontPreset
     } catch {
@@ -162,8 +150,8 @@ function Install-FontCollection([string]$Source) {
             if ($old.Unloaded) {$null=[StellaeCandidateFontNative]::LoadFont($old.Path)}
             $registry.SetValue($old.Name,$old.Path,[Microsoft.Win32.RegistryValueKind]::String)
         }
-        if ($registrationAdded -and $registry.GetValue($collectionValue,$null) -ieq $destination) {
-            $registry.DeleteValue($collectionValue,$false)
+        if ($registrationAdded -and $registry.GetValue($Registration,$null) -ieq $destination) {
+            $registry.DeleteValue($Registration,$false)
         }
         if ($fontLoaded) {$null=[StellaeCandidateFontNative]::UnloadFont($destination)}
         if ($fileCreated -and -not $current) {
@@ -191,6 +179,16 @@ function Install-FontCollection([string]$Source) {
 }
 
 try {
+    if (-not $ValidateOnly) {
+        Add-Type -LiteralPath (Join-Path $PSScriptRoot 'CandidateFontNative.cs')
+        if ($InstallRoman) {
+            Install-UserFont (Join-Path $SourceDirectory 'lmroman10-regular.otf') 'Latin Modern Roman 10 (OpenType)' @('Latin Modern Roman 10')
+        }
+        if ($InstallMath) {
+            Install-UserFont (Join-Path $SourceDirectory 'latinmodern-math.otf') 'Latin Modern Math (OpenType)' @('Latin Modern Math')
+        }
+    }
+    if ($SkipCjk) {return}
     $manifest=Get-Content -LiteralPath (Join-Path $SourceDirectory 'font-manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $records=@($manifest.files)
     $asset=$records[0]
@@ -206,8 +204,7 @@ try {
         throw 'The bundled font collection failed verification.'
     }
     if (-not $ValidateOnly) {
-        Add-Type -LiteralPath (Join-Path $PSScriptRoot 'CandidateFontNative.cs')
-        Install-FontCollection $source
+        Install-UserFont $source $collectionValue $families $collectionHash -Cjk
     }
 } catch {
     $message=$_.Exception.Message -replace '[\r\n]+',' '

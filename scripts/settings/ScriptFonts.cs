@@ -19,10 +19,12 @@ namespace Stellae.Settings
         private GlyphTypeface glyphs;
         public override string ToString() { return Caption ?? Name; }
 
-        internal static string[] Defaults()
+        internal static string[] Defaults(Dictionary<string, FontFamily> fonts = null)
         {
-            return new[] { "Latin Modern Roman 10\tSegoe UI", "Latin Modern Math\tCambria Math",
-                           "Latin Modern Math\tCambria Math" };
+            if (fonts == null) fonts = Families();
+            string latin = fonts.ContainsKey("Latin Modern Roman 10") ? "Latin Modern Roman 10" : Inherit;
+            string math = fonts.ContainsKey("Latin Modern Math") ? "Latin Modern Math" : Inherit;
+            return new[] { latin, math, math };
         }
 
         internal static Dictionary<string, FontFamily> Families()
@@ -91,8 +93,8 @@ namespace Stellae.Settings
                 "Fonts are tried from top to bottom. An empty list uses the candidate font.");
             var saved = platform.ReadScriptFonts();
             var draft = (string[])saved.Clone();
-            var defaults = ScriptFont.Defaults();
             var catalog = ScriptFont.Families();
+            var defaults = ScriptFont.Defaults(catalog);
             var inherit = CandidateFamily(platform.Read());
             var names = new[] { "Latin", "Greek", "Math" };
             var labels = new[] { T("拉丁字母", "拉丁字母", "Latin letters"),
@@ -257,8 +259,11 @@ namespace Stellae.Settings
                 var down = FontAction("FontDown" + suffix, "\uE74B", T("下移", "下移", "Move down"), () => move(i, i + 1));
                 up.IsEnabled = i > 0;
                 down.IsEnabled = i + 1 < order.Count;
-                buttons.Children.Add(up);
-                buttons.Children.Add(down);
+                if (order.Count > 1)
+                {
+                    buttons.Children.Add(up);
+                    buttons.Children.Add(down);
+                }
                 buttons.Children.Add(FontAction("FontRemove" + suffix, "\uE711", T("移除", "移除", "Remove"),
                     () => { order.RemoveAt(i); save(); }));
                 choice.SelectedItem = order[i];

@@ -267,7 +267,7 @@ SC 輸出下, 輸入 `kunjiao` 可以選 **困觉** 或 **睏觉**. 兩種寫法
 
 - 字型決定候選字的樣子. 要切換 SC / TC 輸出, 請按 `Ctrl+Shift+F`.
 - 只換字型時, 候選框會重新整理, 打到一半的內容會保留. 升級後也會保留你選的字型.
-- 在 Windows 10 1607 以上版本, 整合式原生安裝程式已內建 Noto Sans CJK Regular, 不必另外下載.
+- 在 Windows 10 1607 及以上版本, 安裝程式預設勾選三項字型, 離線安裝到目前 Windows 使用者的字型庫. Noto Sans CJK Regular 提供五種候選字形, Latin Modern Roman 10 用於拉丁字母, Latin Modern Math 用於希臘字母和數學符號. 每組預設只有一個首選字型. 取消勾選會略過安裝, 現有字型仍可在其他應用程式中使用. 升級時沿用上次選擇.
 - 若罕見字顯示為方框, 可在 Windows 另外安裝後備字型 `Jigmo2.ttf` 和 `Jigmo3.ttf`. [下載 Jigmo 字型](https://kamichikoichi.github.io/jigmo/)
 
 原生墨芯在 **輸入偏好** 中選擇字形. 若已在 **外觀與字型 > 字型與配色** 中單獨指定字型, 對應的候選字、序號或註釋優先使用個人設定. 若只想更改官方小狼毫的候選文字字型, 請在 `weasel.custom.yaml` 現有的 `patch:` 下加入 `"style/font_face": "Noto Sans CJK HK"`, 保留其他項目後重新部署. 該字型必須已經安裝.

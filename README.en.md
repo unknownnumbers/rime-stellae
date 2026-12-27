@@ -22,7 +22,7 @@ Stellae provides a Windows Rime frontend and input schemes. The frontend handles
 - Open **Stellae Settings** from Start. The Windows group defaults to `zh-HK`, output to Simplified Chinese and glyphs to `SC`. Each setting is independent. Preview the same text in `SC`, `TC`, `HK`, `JP` and `KR`.
 - In **Dictionary packs**, select local ZIPs, check the packs you want and choose **Apply changes**. Uncheck a pack to remove it.
 - Both schemes give `墨芯` a higher initial weight. Type `moxin` on a fresh profile to find it on the first page.
-- Stellae uses TSF for both 32-bit and 64-bit apps. The installer includes Noto Sans CJK Regular. Chinese shows five candidates across and English shows six down. [Candidate font guide](docs/PC.md#候選窗字體)
+- Stellae uses TSF for both 32-bit and 64-bit apps. The installer offers Noto Sans CJK Regular, Latin Modern Roman 10 and Latin Modern Math. Chinese shows five candidates across and English shows six down. [Candidate font guide](docs/PC.md#候選窗字體)
 - The bundled scheme uses a blue En status icon for English mode.
 - `Ctrl+Space` cancels the pending draft and switches between red A and the preceding Chinese or English mode. The integrated installer can add the English spelling correction index to an existing older math DLC.
 - At the end of a Chinese draft, press `Tab` once to go to the start. Press it again to reach the end of your selection or the first syllable. At the selection boundary, `Backspace` restores the pinyin for the last selection. After inserting pinyin in the middle of a draft, press `Tab` to move one syllable into the remaining text.

@@ -1,9 +1,10 @@
 Latin Modern fonts for Stellae
 
-The following two unmodified OpenType files are included as an application-local
-selection from the original Latin Modern distributions. Other weights, sizes,
-typesetting support files and documentation are omitted. The complete packages,
-including their manifests, are available from the links below.
+The following two unmodified OpenType files are available for installation
+for the current Windows user. They come from the original Latin Modern
+distributions. Other weights, sizes, typesetting support files and documentation
+are omitted. The complete packages, including their manifests, are available
+from the links below.
 
 lmroman10-regular.otf
 Latin Modern 2.005, based on Computer Modern by Donald E. Knuth
