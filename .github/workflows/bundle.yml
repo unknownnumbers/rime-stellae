@@ -32,6 +32,8 @@ jobs:
       jobs: ${{ steps.plan.outputs.jobs }}
       upgrades: ${{ steps.plan.outputs.upgrades }}
       installed: ${{ steps.plan.outputs.installed }}
+      native-tag: ${{ steps.plan.outputs.native-tag }}
+      native-ref: ${{ steps.plan.outputs.native-ref }}
       installer-run: ${{ steps.plan.outputs.run }}
       installer-ref: ${{ steps.plan.outputs.revision }}
     steps:
@@ -395,7 +397,11 @@ jobs:
 
   bundle:
     needs: [scope, frontend-images, runtime-engines]
-    if: contains(fromJSON(needs.scope.outputs.jobs), 'bundle')
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' &&
+      contains(fromJSON(needs.scope.outputs.jobs), 'bundle') &&
+      (needs.scope.outputs.native-tag != '' ||
+      (needs.frontend-images.result == 'success' && needs.runtime-engines.result == 'success')) }}
     runs-on: windows-2022
     timeout-minutes: 90
     steps:
@@ -407,20 +413,31 @@ jobs:
         with:
           python-version: '3.12'
       - uses: ilammy/msvc-dev-cmd@v1
+        if: needs.scope.outputs.native-tag == ''
         with:
           arch: x64
       - uses: actions/download-artifact@v4
+        if: needs.scope.outputs.native-tag == ''
         with:
           name: frontend-images-x64
           path: ${{ runner.temp }}/frontend-overlays/x64
       - uses: actions/download-artifact@v4
+        if: needs.scope.outputs.native-tag == ''
         with:
           name: frontend-images-x86
           path: ${{ runner.temp }}/frontend-overlays/x86
       - uses: actions/download-artifact@v4
+        if: needs.scope.outputs.native-tag == ''
         with:
           name: bundle-runtime-x64
           path: ${{ runner.temp }}/runtime-engines/x64
+      - name: Extract released programs and matching engine source
+        if: needs.scope.outputs.native-tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_TAG: ${{ needs.scope.outputs.native-tag }}
+          NATIVE_REF: ${{ needs.scope.outputs.native-ref }}
+        run: python scripts/ci/reuse_native.py $env:NATIVE_TAG $env:NATIVE_REF (Join-Path $env:RUNNER_TEMP 'released-native')
       - name: Check source and fixed scheme input
         id: inputs
         run: |
@@ -440,12 +457,17 @@ jobs:
           if ($LASTEXITCODE) { throw 'Base scheme archive build failed.' }
           python schemes/scripts/build_scheme_packages.py --profile official-weasel --version $spec.bundleVersion --output-dir $schemeOutput --source-ref $env:GITHUB_SHA
           if ($LASTEXITCODE) { throw 'Official Weasel scheme archive build failed.' }
-      - name: Verify the base scheme with the freshly built N01 engine
+      - name: Verify the base scheme on the engine selected for this installer
         if: contains(fromJSON(needs.scope.outputs.jobs), 'bundled-scheme')
         run: |
-          $engine=Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib/rime.dll'
-          $lookup=Join-Path $env:RUNNER_TEMP 'profile-lookup'
-          ./scripts/native/Build-BracketLookup.ps1 -Engine $engine -EngineSources (Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/assembled-source.zip') -OutputDirectory $lookup
+          $lookup=Join-Path $env:RUNNER_TEMP 'released-native'
+          if(Test-Path -LiteralPath $lookup){
+            $engine=Join-Path $lookup 'rime.dll'
+          }else{
+            $engine=Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib/rime.dll'
+            $lookup=Join-Path $env:RUNNER_TEMP 'profile-lookup'
+            ./scripts/native/Build-BracketLookup.ps1 -Engine $engine -EngineSources (Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/assembled-source.zip') -OutputDirectory $lookup
+          }
           ./scripts/ci/Test-StellaeScheme.ps1 -Engine $engine -Lookup (Join-Path $lookup 'stellae_bracket_lookup.dll') -WorkDirectory $env:RUNNER_TEMP
       - name: Check synthetic installer fixtures
         if: contains(fromJSON(needs.scope.outputs.jobs), 'fixtures')
@@ -482,7 +504,13 @@ jobs:
           $overlays=Join-Path $env:RUNNER_TEMP 'frontend-overlays'
           $spec=Get-Content -LiteralPath installer/bundle-inputs.json -Raw|ConvertFrom-Json
           $schemeArchive=Join-Path $env:RUNNER_TEMP "scheme-input/stellae-$($spec.schemes.version)-schemes.zip"
-          ./scripts/package/Build-Bundle.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'bundle') -NativeProductDirectory $overlays -NativeSourceDirectory $overlays -NativeEngineDirectory (Join-Path $env:RUNNER_TEMP 'runtime-engines') -SchemeArchive $schemeArchive
+          $released=Join-Path $env:RUNNER_TEMP 'released-native'
+          $native = if(Test-Path -LiteralPath $released){
+            @{ReleasedNativeDirectory=$released}
+          }else{
+            @{NativeProductDirectory=$overlays; NativeSourceDirectory=$overlays; NativeEngineDirectory=(Join-Path $env:RUNNER_TEMP 'runtime-engines')}
+          }
+          ./scripts/package/Build-Bundle.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'bundle') -SchemeArchive $schemeArchive @native
           Copy-Item -Path (Join-Path $env:RUNNER_TEMP 'scheme-input/*.zip') -Destination (Join-Path $env:RUNNER_TEMP 'bundle/release')
       - uses: actions/download-artifact@v4
         if: needs.scope.outputs.installed == 'true'
@@ -572,6 +600,7 @@ jobs:
           [ordered]@{
             passed=$true
             validationScope='targeted'
+            nativeBase=$proof.nativeBase
             bundleVersion=(Get-Content installer/bundle-inputs.json -Raw | ConvertFrom-Json).bundleVersion
             sourceRef=$env:GITHUB_SHA
             selectedChecks=($env:SELECTED | ConvertFrom-Json -NoEnumerate)

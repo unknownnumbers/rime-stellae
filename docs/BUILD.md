@@ -64,7 +64,7 @@ Push daily changes to `ci/settings-*` or `ci/schemes-*`. These branches compare 
 | Installer lifecycle | Installation, upgrade and uninstall checks |
 | Frontend or engine | Native build and applicable frontend, engine and compatibility checks |
 
-Bump `bundleVersion` and `schemes.version` in `installer/bundle-inputs.json` when shipping the installer and both ZIPs. This builds the required native inputs and checks the package. It does not add unrelated installed tests. A scheme-only run uses the pinned public N01 binaries. A combined run checks the same scheme once on the newly built engine.
+Bump `bundleVersion` and `schemes.version` in `installer/bundle-inputs.json` when shipping the installer and both ZIPs. A scheme-only patch with a version bump reuses the last published installer binaries and the corresponding engine source archive. The release tag must be an ancestor, with matching frontend, engine, helper, settings and build inputs. A change in those inputs, a test that needs native build artifacts or a full run selects a source build. The package record retains both the original native build commit and the new package commit. It does not add unrelated installed tests. A scheme-only run uses the pinned public N01 binaries. A combined run checks the scheme once on the engine included in the new installer.
 
 The full suite includes both schemes, native checks, installed tests, all supported upgrade paths, base data and optional vocabulary archives. To rebuild vocabulary separately, run **Build Stellae vocabulary modules** and select the required groups. Wait for all selected jobs to pass before publishing. A targeted package report records its scope separately from installer lifecycle results. These workflows only produce artifacts.
 

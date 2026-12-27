@@ -97,7 +97,8 @@ for path in sorted(root.rglob('*')):
                 row['native_manifest_sha256']=origin['native_manifest_sha256']
                 row['engine_variant']=origin['variant']
     elif relative == 'StellaeSettings.exe':
-        row.update(corresponding_source='scripts/settings', rebuild_source_ref=a.ref,
+        row.update(corresponding_source='scripts/settings',
+                   rebuild_source_ref=provenance.get('nativeBase',{}).get('buildRef',a.ref),
                    license_record={'terms':'GPL-3.0-only','references':['LICENSE.txt']},
                    source_ids=['project-code'])
     elif origin and origin['source']=='officialSharedData':

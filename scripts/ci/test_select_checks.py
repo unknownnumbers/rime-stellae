@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from select_checks import (
-    BUNDLE, FULL, LIFECYCLE, NATIVE, PROFILES, changed, compare, plan,
+    BUNDLE, FULL, LIFECYCLE, NATIVE, PROFILES, changed, compare, native_base, plan,
     previous_installer, select, upgrades,
 )
 
@@ -54,6 +54,25 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(select(["native/weasel/stellae-61052.patch"]),
                          NATIVE | {"input-preferences", "appearance-runtime"})
         self.assertEqual(select(["unknown"]), {"package"})
+
+    @patch("select_checks.bundle_inputs")
+    @patch("select_checks.changed")
+    @patch("select_checks.git", return_value="a"*40)
+    def test_reuse_only_for_an_unchanged_program(self, git, paths, spec):
+        base = "refs/tags/v2026.12.27.1"
+        jobs = BUNDLE | {"bundled-scheme", "official-scheme"}
+        paths.return_value = {"schemes/config/pc/cn_stellae.dict.yaml", "installer/bundle-inputs.json"}
+        spec.return_value = {"frontendVersion": "pinned"}
+        self.assertEqual(native_base(jobs, base, "owner/repo"), ("v2026.12.27.1", "a"*40))
+        spec.side_effect = [{"nativeEngines": {"x64": "old"}}, {"nativeEngines": {"x64": "new"}}]
+        self.assertEqual(native_base(jobs, base, "owner/repo"), ("", ""))
+        for name in ["scripts/settings/ToolsPages.cs", "native/weasel/stellae-61052.patch",
+                     "native/engine/librime-n01.patch", "native/brackets/BracketLookup.cpp",
+                     "scripts/native/Build-Engine.ps1", "assets/icon/star-core.ico"]:
+            paths.return_value = {name}
+            self.assertEqual(native_base(jobs, base, "owner/repo"), ("", ""), name)
+        for request in [FULL, LIFECYCLE, BUNDLE | {"settings-center"}, PROFILES]:
+            self.assertEqual(native_base(request, base, "owner/repo"), ("", ""))
 
     def test_settings_and_migration(self):
         self.assertEqual(select(["scripts/settings/PackPage.cs"]), BUNDLE | {"settings-center"})

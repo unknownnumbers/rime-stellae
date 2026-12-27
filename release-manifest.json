@@ -3,7 +3,7 @@
   "date": "2026-12-27",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
-  "bundleVersion": "2026.12.27.1",
+  "bundleVersion": "2026.12.27.2",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
   "productionInputSchemesIncluded": true,
@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 45728,
-      "sha256": "8cb8c39b603e98901d3212cc7d1ca5dfc485a3daacc6ad23d00d4df4c82c67c2"
+      "bytes": 47133,
+      "sha256": "ad38cea44c7b7679eff7e6ea573473fa8da0e1ccceda61c9cedc5e8fb6570fe6"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -112,8 +112,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 14747,
-      "sha256": "dc2e7006bdaa37754da49c1ae64401faf114cfb2b199912fc90042166d673796"
+      "bytes": 15129,
+      "sha256": "e6a6e3e0cc66f810abf35acd8e79f64ae2813a7ea28d61b0238e0b895a4a9a8b"
     },
     {
       "path": "docs/PC.md",
@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 10477,
-      "sha256": "67d65946f55104500c839f226b05f283feba6987dc6377e53e6899eb0b4dd939"
+      "sha256": "46c7f6048865ccb1e20bd46e9c46b8a79931b191ed2f2918649fb11f802822d4"
     },
     {
       "path": "installer/bundle.nsi",
@@ -307,8 +307,8 @@
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 353422,
-      "sha256": "275ecb77eab748ddf5a0d83cb7c95a913d4cf7886716646af5e7ace895cedf8b"
+      "bytes": 353581,
+      "sha256": "d9b3d07b44a8be3abecb61e7586350f40d71bc7b831f89ac04e08fb542b740a1"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -4326,14 +4326,19 @@
       "sha256": "2ead484190f5ee3f14b4d0e975e9378a6bf539e231c2e07bc3b959352746ccf8"
     },
     {
+      "path": "scripts/ci/reuse_native.py",
+      "bytes": 3973,
+      "sha256": "a18e1985a473624b07a2e596d75d1b27a13eda1405274af13508c3d528837318"
+    },
+    {
       "path": "scripts/ci/select_checks.py",
-      "bytes": 11274,
-      "sha256": "56882bde6872050a746a6ba87e7b2ad76a38f1490de8cd14d5ad00a5145bff02"
+      "bytes": 12970,
+      "sha256": "f2d31f9c285029c0e40030a485c403687b4c1fd353cad0a50594c1a9bdbb0cb1"
     },
     {
       "path": "scripts/ci/test_select_checks.py",
-      "bytes": 8745,
-      "sha256": "01b6e508d533a778b510d1cd490ef373432ebd577a3727ad01a20a00b9470625"
+      "bytes": 10050,
+      "sha256": "e7c36d5c7936f63573bac6be73aad1b5b59184479a21320c620a70955263be1c"
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",
@@ -4402,8 +4407,8 @@
     },
     {
       "path": "scripts/package/Build-Bundle.ps1",
-      "bytes": 9943,
-      "sha256": "6b7f6ef2b8b96e7d16dd9b7a0c45028bb6f043f38bb2814d1571d1980e20c06b"
+      "bytes": 10343,
+      "sha256": "dbe12b07c13c83ee0b737dc70b424b7aabdcf5fcbe281997fa7fdb77a08c0035"
     },
     {
       "path": "scripts/package/Prepare-Package.ps1",
@@ -4422,8 +4427,8 @@
     },
     {
       "path": "scripts/package/apply_frontend_overlays.py",
-      "bytes": 16114,
-      "sha256": "4e7eb8cfc132e8b80747460d95e3d29e206fd96a7c8953cef374ba9fdfd1ccbb"
+      "bytes": 18007,
+      "sha256": "602633de9b5394af21263d97b2e86fae066579c284325a51466ac6ad927f8a95"
     },
     {
       "path": "scripts/package/apply_server_overlays.py",
@@ -4442,8 +4447,8 @@
     },
     {
       "path": "scripts/package/index_bundle.py",
-      "bytes": 9682,
-      "sha256": "9b9b7dad0fcee3a1be391a8dff985c80dd0b6a0e7249c04a2e764e5eaf3c6c54"
+      "bytes": 9749,
+      "sha256": "ee9eb1f7542571f82c96d5c4de57a26554f9493de9fb96fb7d9817fe6ea5b5f7"
     },
     {
       "path": "scripts/package/index_payload.py",
@@ -4462,8 +4467,8 @@
     },
     {
       "path": "scripts/package/stage_bracket_lookup.py",
-      "bytes": 1942,
-      "sha256": "750d72f706957755353a714918b559e0b764fd915e91ae6f3c6f16e2f1a91e4e"
+      "bytes": 2018,
+      "sha256": "27325662901af1f9a394ba0ee6b5720b216433d2573ed090ce14f49b32036786"
     },
     {
       "path": "scripts/package/stage_frontend_update.py",
@@ -4477,8 +4482,8 @@
     },
     {
       "path": "scripts/package/verify_bundle.py",
-      "bytes": 16307,
-      "sha256": "debd0a3ef0acbbc6b0c0dcfc939a43952988621594aad03582b84cd1c95e49af"
+      "bytes": 16646,
+      "sha256": "eb2e263019d7a01f5ebcb5712fdc302f8886f7202cf068fe378689ddc49b727d"
     },
     {
       "path": "scripts/package/verify_pe.py",

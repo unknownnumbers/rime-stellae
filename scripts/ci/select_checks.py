@@ -2,6 +2,7 @@
 """Select the checks and packaging inputs needed by a push or release."""
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 from urllib.parse import urlencode
@@ -28,6 +29,8 @@ def checks_for(path):
         return set()
     if path.startswith(".github/workflows/"):
         return set()
+    if path == "scripts/ci/reuse_native.py":
+        return BUNDLE | {"bundled-scheme"}
     if path == "scripts/ci/Test-StellaeScheme.ps1":
         return {"stellae-scheme"}
     if path == "scripts/ci/Test-InstallerFixtures.ps1" or path in FIXTURE_TESTS:
@@ -192,6 +195,34 @@ def previous_installer(repo, branch):
     return None
 
 
+def latest_tag(repo):
+    return subprocess.check_output(["gh", "api", f"repos/{repo}/releases/latest",
+                                    "--jq", ".tag_name"], text=True).strip()
+
+
+def native_base(jobs, base, repo):
+    # Tests that use a traced server, engine build tree or freshly linked client need build artifacts.
+    if "bundle" not in jobs or jobs & (INSTALLED | {"installer-lifecycle", "learning", "frontend-tests",
+                                                    "compatibility-client", "deployment"}):
+        return "", ""
+    tag = base[10:] if base.startswith("refs/tags/") else latest_tag(repo)
+    if not re.fullmatch(r"v\d{4}\.\d{2}\.\d{2}\.\d+", tag):
+        return "", ""
+    ref = "refs/tags/" + tag
+    revision = git("rev-parse", ref + "^{commit}").strip()
+    if git("merge-base", revision, "HEAD").strip() != revision:
+        return "", ""
+    # Eligibility always compares with the published release, even on a follow-up test push.
+    paths = changed(revision)
+    if any((path.startswith(("native/", "scripts/native/", "scripts/settings/", "schemes/native/"))
+            and not path.startswith("native/tests/") and not path.endswith(".md"))
+           or path == "assets/icon/star-core.ico" for path in paths):
+        return "", ""
+    if "installer/bundle-inputs.json" in paths and bundle_inputs(revision) != bundle_inputs("HEAD"):
+        return "", ""
+    return tag, revision
+
+
 def plan(env):
     branch = env["GITHUB_REF_NAME"]
     if env.get("CHECK_SCOPE") == "full" or branch.startswith("release/stellae-major-"):
@@ -203,8 +234,7 @@ def plan(env):
     else:
         # A release must cover all commits since publication, even on a later push.
         repo = env["GITHUB_REPOSITORY"]
-        tag = subprocess.check_output(["gh", "api", f"repos/{repo}/releases/latest",
-                                       "--jq", ".tag_name"], text=True).strip()
+        tag = latest_tag(repo)
         base = "refs/tags/" + tag
         subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], check=True)
     return compare(base), base
@@ -223,7 +253,12 @@ def main():
         if not reuse:
             jobs = normalize(jobs | BUNDLE)
 
+    tag, revision = native_base(jobs, base, env["GITHUB_REPOSITORY"])
+    if tag:
+        jobs -= {"frontend-images", "runtime-engines"}
     output = {
+        "native-tag": tag,
+        "native-ref": revision,
         "jobs": json.dumps(sorted(jobs)),
         "installed": str(bool(jobs & INSTALLED)).lower(),
         "upgrades": json.dumps(upgrades(jobs)),
@@ -236,6 +271,8 @@ def main():
     summary = ("Full suite" if base == "full" else f"Changes since `{base}`") + ".\n\n"
     summary += "Script checks and exact spelling tests.\n\n"
     summary += "Additional jobs: " + (", ".join(sorted(jobs)) or "none") + "."
+    if tag:
+        summary += f"\n\nNative binaries and matching engine sources from {tag}. No native compilation."
     if reuse:
         summary += f"\n\nInstaller from [run {reuse['id']}]({reuse['html_url']})."
     print(summary)

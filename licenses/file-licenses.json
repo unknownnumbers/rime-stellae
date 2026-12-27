@@ -10184,6 +10184,15 @@
       ]
     },
     {
+      "path": "scripts/ci/reuse_native.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/ci/select_checks.py",
       "source_ids": [
         "project-code"
