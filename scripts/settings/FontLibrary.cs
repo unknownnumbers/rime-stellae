@@ -14,6 +14,7 @@ namespace Stellae.Settings
     internal sealed partial class Center
     {
         private string fontArchive;
+        private FontAsset requestedInstall;
 
         private string FontUse(string id)
         {
@@ -85,19 +86,17 @@ namespace Stellae.Settings
 
         private async Task FontLibraryPage()
         {
-            var files = await Task.Run(() => FontAsset.UserFiles());
-            ShowFontLibrary(files, Confirm);
+            var catalog = await Task.Run(() => new FontCatalog(null));
+            ShowFontLibrary(catalog, Confirm);
         }
 
-        private void ShowFontLibrary(FontAsset.UserFile[] files, Func<string, bool> confirm)
+        private void ShowFontLibrary(FontCatalog catalog, Func<string, bool> confirm)
         {
             Find<TextBlock>("Intro").Text = T("勾选可安装, 取消勾选可卸载. (Windows) 表示通过其他方式安装的字体.",
                 "勾選可安裝, 取消勾選可移除. (Windows) 表示透過其他方式安裝的字型.",
                 "Check to install or uncheck to remove. (Windows) marks fonts installed outside Stellae.");
             if (fontArchive == null && File.Exists(FontAsset.LocalPack)) fontArchive = FontAsset.LocalPack;
-            // Removing a Stellae copy must leave independently installed styles alone.
-            var byFont = files.GroupBy(file => file.Font).Where(g => g.Any(f => f.Regular)).ToDictionary(g => g.Key,
-                g => g.Any(f => f.Managed) ? g.Where(f => f.Managed).ToArray() : g.ToArray());
+            var byFont = catalog.Registrations;
             var changes = new Dictionary<FontAsset, bool>();
             Footer("BrowseFonts", T("打开字体包", "開啟字型包", "Open font ZIP"), () => {
                 if (!CanDiscard()) return;
@@ -111,6 +110,7 @@ namespace Stellae.Settings
                 var removals = changes.Where(pair => !pair.Value).SelectMany(pair => byFont[pair.Key]).ToArray();
                 if (removals.Length > 0 && !confirm(RemovalPrompt(removals))) return;
                 Work(T("正在应用字体...", "正在套用字型...", "Applying font changes..."), async delegate {
+                    previews = null;
                     bool released = await Task.Run(() => {
                         foreach (var item in changes.Where(p => p.Value)) item.Key.Install(fontArchive);
                         return FontAsset.Remove(removals);
@@ -129,7 +129,7 @@ namespace Stellae.Settings
                 {
                     FontAsset.UserFile[] registered;
                     bool removable = byFont.TryGetValue(font, out registered);
-                    bool present = removable || font.Available();
+                    bool present = font.Families.All(catalog.Installed);
                     bool windows = present && (!removable || !registered[0].Managed);
                     bool available = core ? File.Exists(Path.Combine(FontAsset.Library, font.FileName)) : fontArchive != null;
                     var check = Option("Manage_" + font.Id, font.Family);
@@ -163,8 +163,16 @@ namespace Stellae.Settings
                         Report(dirty ? changes.Count + T(" 项更改待应用", " 項變更待套用", " pending") : "");
                     };
                     AddFontLine(panel, font, check, state);
+                    if (font == requestedInstall && !present && available)
+                    {
+                        check.IsChecked = true;
+                        check.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                        check.Loaded += delegate { check.BringIntoView(); };
+                    }
                 }
             }
+            requestedInstall = null;
+            if (dirty) return;
             Report(fontArchive == null ? T("打开 ZIP 添加可选字体.", "開啟 ZIP 新增選用字型.", "Open a ZIP to add optional fonts.") :
                 T("在分组字体中设置使用顺序.", "在分組字型中設定順序.", "Set font order under Script fonts."));
         }

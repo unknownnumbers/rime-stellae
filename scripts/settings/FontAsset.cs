@@ -58,12 +58,17 @@ namespace Stellae.Settings
 
         internal static readonly FontAsset[] All = Catalog().ToArray();
 
-        internal bool Available()
+        internal string[] Families
         {
-            var families = Id == "cjk" ? new[] {
+            get { return Id == "cjk" ? new[] {
                 "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK HK", "Noto Sans CJK JP", "Noto Sans CJK KR"
-            } : new[] { Family };
-            return StellaeCandidateFontNative.GetMissingRegularFaces(families).Length == 0;
+            } : new[] { Family }; }
+        }
+
+        internal bool Available(StellaeCandidateFontNative.FontSnapshot snapshot = null)
+        {
+            var current = snapshot ?? StellaeCandidateFontNative.Snapshot(Families);
+            return Families.All(name => current.StateOf(name) == StellaeCandidateFontNative.FaceState.Installed);
         }
 
         private bool Owns(RegistryKey key)

@@ -78,10 +78,11 @@ namespace Stellae.Settings
                 group.Children.Add(Note(T("两种诗词版本任选其一.", "兩種詩詞版本任選其一.", "Choose at most one poetry edition."), 3));
             }
             var list = Section(T("当前 Windows 用户的可选字体", "目前 Windows 使用者的選用字型", "Optional fonts for this Windows user"));
+            var installed = StellaeCandidateFontNative.Snapshot(FontAsset.All.Where(f => !f.Core).Select(f => f.Family).ToArray());
             foreach (var font in FontAsset.All.Where(f => !f.Core))
             {
                 var check = Option("Extra_" + font.Id, font.Family);
-                check.IsEnabled = !font.Available();
+                check.IsEnabled = !font.Available(installed);
                 check.Click += delegate { count(); };
                 choices[font.Id] = check;
                 AddFontLine(list, font, check, Text(check.IsEnabled ? "" : InstalledLabel(!font.Managed()), 13, "#126D63"));

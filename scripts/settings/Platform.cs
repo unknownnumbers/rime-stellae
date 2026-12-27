@@ -73,16 +73,10 @@ namespace Stellae.Settings
 
         internal virtual IEnumerable<FontFamily> PreviewFamilies()
         {
-            // Per-user fonts can be available before WPF refreshes its system list.
-            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                                      @"Microsoft\Windows\Fonts");
-            if (Directory.Exists(folder))
-            {
-                foreach (string file in Directory.GetFiles(folder, "RymCp-*-NotoSansCJK-Regular.ttc"))
-                    foreach (var family in Fonts.GetFontFamilies(new Uri(folder + "\\"), "./" + Path.GetFileName(file)))
-                        yield return family;
-            }
-            foreach (var family in Fonts.SystemFontFamilies) yield return family;
+            var cjk = FontAsset.All.First(asset => asset.Id == "cjk");
+            var catalog = new FontCatalog(null);
+            foreach (var name in cjk.Families)
+                if (catalog.Installed(name)) yield return catalog.Preview(name);
         }
 
         internal virtual string[] ReadScriptFonts()

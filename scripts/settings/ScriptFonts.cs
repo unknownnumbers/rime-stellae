@@ -7,6 +7,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Threading.Tasks;
+using FaceState = StellaeCandidateFontNative.FaceState;
 
 namespace Stellae.Settings
 {
@@ -15,32 +17,16 @@ namespace Stellae.Settings
         internal const string Inherit = "@inherit";
         internal string Name;
         internal FontFamily Family;
-        internal string Caption;
+        internal FaceState Status;
+        internal FontAsset Asset;
+        internal bool Managed;
         private GlyphTypeface glyphs;
-        public override string ToString() { return Caption ?? Name; }
+        public override string ToString() { return Name; }
 
-        internal static string[] Defaults(Dictionary<string, FontFamily> fonts = null)
+        // Keep the configured list independent of the fonts installed today.
+        internal static string[] Defaults()
         {
-            if (fonts == null) fonts = Families();
-            string latin = fonts.ContainsKey("Latin Modern Roman 10") ? "Latin Modern Roman 10" : Inherit;
-            string math = fonts.ContainsKey("Latin Modern Math") ? "Latin Modern Math" : Inherit;
-            return new[] { latin, math, math };
-        }
-
-        internal static Dictionary<string, FontFamily> Families()
-        {
-            var result = new Dictionary<string, FontFamily>(StringComparer.OrdinalIgnoreCase);
-            foreach (var face in Fonts.SystemFontFamilies) result[face.Source] = face;
-            var path = Path.Combine(Platform.Home, "script-fonts");
-            if (Directory.Exists(path))
-            {
-                var folder = new Uri(path + "\\");
-                foreach (string file in new[] { "lmroman10-regular.otf", "latinmodern-math.otf" })
-                    if (File.Exists(Path.Combine(path, file)))
-                        foreach (var face in Fonts.GetFontFamilies(folder, "./" + file))
-                            result[face.Source.Split('#').Last()] = face;
-            }
-            return result;
+            return new[] { "Latin Modern Roman 10", "Latin Modern Math", "Latin Modern Math" };
         }
 
         internal static IEnumerable<string> Parse(string list)
@@ -72,7 +58,7 @@ namespace Stellae.Settings
 
     internal sealed partial class Center
     {
-        private static FontFamily CandidateFamily(Preferences preferences)
+        private static string CandidateName(Preferences preferences)
         {
             string file = Path.Combine(preferences.Folder, "build", "stellae.yaml");
             if (File.Exists(file))
@@ -81,21 +67,25 @@ namespace Stellae.Settings
                     var text = line.TrimStart();
                     if (!text.StartsWith("font_face:", StringComparison.Ordinal)) continue;
                     string name = text.Substring(10).Trim().Trim('"', '\'').Split(',', ':')[0].Trim();
-                    if (name.Length != 0) return new FontFamily(name + ", Microsoft YaHei");
+                    if (name.Length != 0) return name;
                 }
-            return new FontFamily("Noto Sans CJK " + preferences.Glyph + ", Microsoft YaHei");
+            return "Noto Sans CJK " + preferences.Glyph;
         }
 
-        private void ScriptFontsPage()
+        private async Task ScriptFontsPage()
         {
-            Find<TextBlock>("Intro").Text = T("从上到下依次找字. 列表为空时跟随候选字体.",
-                "從上到下依次找字. 清單為空時跟隨候選字型.",
-                "Fonts are tried from top to bottom. An empty list uses the candidate font.");
+            Find<TextBlock>("Intro").Text = T("按顺序查找字形. 缺少的字体会保留在列表里.",
+                "按順序尋找字形. 缺少的字型會保留在清單中.",
+                "Fonts are tried in order. Missing fonts keep their place in the list.");
             var saved = platform.ReadScriptFonts();
             var draft = (string[])saved.Clone();
-            var catalog = ScriptFont.Families();
-            var defaults = ScriptFont.Defaults(catalog);
-            var inherit = CandidateFamily(platform.Read());
+            var defaults = ScriptFont.Defaults();
+            var candidate = CandidateName(platform.Read());
+            var preferred = defaults.SelectMany(ScriptFont.Parse).Concat(new[] { "Segoe UI Symbol" })
+                .Concat(saved.SelectMany(ScriptFont.Parse)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var lookup = preferred.Concat(new[] { candidate, "Microsoft YaHei", "Segoe UI" }).ToArray();
+            var catalog = await Task.Run(() => new FontCatalog(null, lookup));
+            var inherit = catalog.Preview(candidate) ?? catalog.Preview("Microsoft YaHei") ?? new FontFamily("Segoe UI");
             var names = new[] { "Latin", "Greek", "Math" };
             var labels = new[] { T("拉丁字母", "拉丁字母", "Latin letters"),
                                  T("希腊字母", "希臘字母", "Greek letters"),
@@ -104,15 +94,11 @@ namespace Stellae.Settings
                                   "φ   ϕ   Φ     ε   ϵ     α   β   γ   θ   λ   π   σ   Ω",
                                   "∫    ∑    √    ∂    ∇    ∞    ≈    ≤    ⟨    ⟩    ⇒    ⊗" };
             var options = new List<ScriptFont>();
-            foreach (string name in defaults.SelectMany(ScriptFont.Parse).Concat(new[] { "Segoe UI Symbol" })
-                     .Concat(saved.SelectMany(ScriptFont.Parse))
-                     .Concat(catalog.Keys.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
-                     .Distinct(StringComparer.OrdinalIgnoreCase))
+            foreach (var name in preferred.Concat(catalog.Names.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
+                         .Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                FontFamily family;
-                var available = catalog.TryGetValue(name, out family);
-                options.Add(new ScriptFont { Name = name, Family = family,
-                    Caption = available ? name : name + T(" (未安装)", " (未安裝)", " (unavailable)") });
+                options.Add(new ScriptFont { Name = name, Status = catalog.Status(name), Asset = catalog.Asset(name),
+                    Managed = catalog.Managed(name), Family = catalog.Preview(name) });
             }
             var render = new Action[3];
             var reset = Footer("DefaultScriptFonts", T("恢复默认", "恢復預設", "Defaults"), () => {
@@ -169,6 +155,29 @@ namespace Stellae.Settings
             return button;
         }
 
+        private void ShowFontState(StackPanel slot, string suffix, ScriptFont font)
+        {
+            slot.Children.Clear();
+            bool installed = font.Status == FaceState.Installed;
+            string label = installed ? InstalledLabel(!font.Managed) : font.Status == FaceState.RegularMissing ?
+                T("缺少常规体", "缺少標準體", "Regular missing") : T("未安装", "未安裝", "Missing");
+            var state = Text(label, 12, installed ? "#126D63" : "#995008", true);
+            Identify(state, "ScriptStatus" + suffix, label);
+            slot.Children.Add(state);
+            if (installed || font.Asset == null) return;
+
+            var link = new Hyperlink(new Run(T("安装", "安裝", "Install")));
+            link.ToolTip = T("前往字体管理, 确认后安装", "前往字型管理, 確認後安裝", "Review in Font library before installing");
+            link.Click += delegate {
+                if (busy || !CanDiscard()) return;
+                requestedInstall = font.Asset;
+                Navigate(6);
+            };
+            Identify(link, "InstallScriptFont" + suffix, T("安装", "安裝", "Install") + " " + font.Name);
+            state.Inlines.Add(new Run("  "));
+            state.Inlines.Add(link);
+        }
+
         private Action FontList(string id, string label, string sample, List<ScriptFont> fonts,
             FontFamily inherit, Func<string> read, Action<string> write)
         {
@@ -188,8 +197,8 @@ namespace Stellae.Settings
                 Child = specimen, Margin = new Thickness(10, 2, 10, 4) };
             panel.Children.Add(new Border { Background = ColorBrush("#F2F7FB"), CornerRadius = new CornerRadius(7),
                 Child = area, Height = 44, Margin = new Thickness(0, 4, 0, 0) });
-            var warning = Note(T("部分样字沿用候选字体.", "部分樣字沿用候選字型.",
-                                 "Some characters use the candidate font."), 4);
+            var warning = Note("", 4);
+            Identify(warning, "Fallback" + id, "Fallback");
             panel.Children.Add(warning);
             var order = new List<ScriptFont>();
             var byName = fonts.ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
@@ -197,14 +206,18 @@ namespace Stellae.Settings
             Action preview = () => {
                 specimen.Inlines.Clear();
                 specimen.FontFamily = order.Where(x => x.Family != null).Select(x => x.Family).FirstOrDefault() ?? inherit;
-                bool missing = false;
+                var substitutes = new List<string>();
                 FontFamily last = null;
                 Run run = null;
                 foreach (var c in sample)
                 {
                     var font = order.FirstOrDefault(f => f.Covers(c));
-                    if (font == null && !Char.IsWhiteSpace(c)) missing = true;
                     var family = font == null ? inherit : font.Family;
+                    if (!Char.IsWhiteSpace(c) && order.Count > 0 && font != order[0])
+                    {
+                        string substitute = font == null ? inherit.Source.Split('#').Last() : font.Name;
+                        if (!substitutes.Contains(substitute)) substitutes.Add(substitute);
+                    }
                     if (font != null && c >= '\u221A' && c <= '\u221C')
                     {
                         double lift = font.RadicalLift(c, specimen.FontSize);
@@ -227,7 +240,8 @@ namespace Stellae.Settings
                     }
                     run.Text += c;
                 }
-                warning.Visibility = missing && order.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                warning.Text = T("备用字体", "備用字型", "Fallback") + "  " + String.Join(", ", substitutes);
+                warning.Visibility = substitutes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             };
             Action save = () => {
                 write(order.Count == 0 ? ScriptFont.Inherit : String.Join("\t", order.Select(x => x.Name)));
@@ -255,6 +269,10 @@ namespace Stellae.Settings
                 line.Children.Add(choice);
                 entries.Children.Add(line);
                 if (i == order.Count) return choice;
+                var status = new StackPanel { Orientation = Orientation.Horizontal,
+                    Margin = new Thickness(9, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+                buttons.Children.Add(status);
+                ShowFontState(status, suffix, order[i]);
                 var up = FontAction("FontUp" + suffix, "\uE74A", T("上移", "上移", "Move up"), () => move(i, i - 1));
                 var down = FontAction("FontDown" + suffix, "\uE74B", T("下移", "下移", "Move down"), () => move(i, i + 1));
                 up.IsEnabled = i > 0;
@@ -273,6 +291,7 @@ namespace Stellae.Settings
                     int existing = order.IndexOf(pick);
                     if (existing >= 0) { move(existing, i); return; }
                     order[i] = pick;
+                    ShowFontState(status, suffix, pick);
                     write(String.Join("\t", order.Select(x => x.Name)));
                     preview();
                 };

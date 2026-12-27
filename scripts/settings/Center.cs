@@ -287,7 +287,7 @@ namespace Stellae.Settings
                         });
                     switcher.Margin = new Thickness(-3, 0, -3, 8);
                     body.Children.Add(switcher);
-                    if (appearanceTab == "Fonts") ScriptFontsPage();
+                    if (appearanceTab == "Fonts") await ScriptFontsPage();
                     else if (appearanceTab == "Library") await FontLibraryPage();
                     else await AppearancePage();
                     break;

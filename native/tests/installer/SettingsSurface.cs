@@ -26,7 +26,7 @@ namespace Stellae.Settings
             int keep = appearanceTab == "Library" ? 1 : 0;
             body.Children.RemoveRange(keep, body.Children.Count - keep);
             actions.Children.Clear();
-            ShowFontLibrary(files, confirm);
+            ShowFontLibrary(new FontCatalog(files), confirm);
         }
     }
 }
@@ -237,7 +237,15 @@ internal static class SettingsSurface
             bool install = (i % 2) != 0;
             string stage = (i + 1) + (install ? "-reinstalled" : "-removed");
             Console.WriteLine(stage + " open library");
-            Control<RadioButton>("AppearanceLibrary").IsChecked = true;
+            if (i == 1)
+            {
+                var link = Control<TextBlock>("ScriptStatusLatin0").Inlines.OfType<System.Windows.Documents.Hyperlink>().Single();
+                link.RaiseEvent(new RoutedEventArgs(System.Windows.Documents.Hyperlink.ClickEvent));
+                Capture("install-review");
+                if (!center.ChangedNow || Control<CheckBox>("Manage_roman").IsChecked != true || core.Any(a => a.Managed()))
+                    throw new Exception("Install must stage the selected font without applying it");
+            }
+            else Control<RadioButton>("AppearanceLibrary").IsChecked = true;
             Pump();
             // Leave the real tab selection and Apply handler intact. Only the
             // confirmation dialog is answered by the fixture.
@@ -251,6 +259,7 @@ internal static class SettingsSurface
             foreach (var asset in core)
             {
                 var box = Control<CheckBox>("Manage_" + asset.Id);
+                if (i == 1 && asset.Id == "roman") continue;
                 if (!box.IsEnabled || box.IsChecked == install) throw new Exception("Cannot change " + asset.Family);
                 box.IsChecked = install;
                 box.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
@@ -267,7 +276,34 @@ internal static class SettingsSurface
                 if (font.Managed() != install || font.Available() != install)
                     throw new Exception(stage + " wrong state for " + font.Family);
             foreach (string group in new[] { "Latin", "Greek", "Math" })
-                Console.WriteLine(group + " preview " + Control<TextBlock>("Preview" + group).FontFamily.Source);
+            {
+                var picked = (ScriptFont)Control<ComboBox>("Font" + group + "0").SelectedItem;
+                var status = Control<TextBlock>("ScriptStatus" + group + "0").Text;
+                var preview = Control<TextBlock>("Preview" + group);
+                var backup = Control<TextBlock>("Fallback" + group);
+                Console.WriteLine(group + " " + status + " preview " + preview.FontFamily.Source);
+                if (!status.StartsWith(install ? "Installed" : "Missing") ||
+                    preview.FontFamily.Source.EndsWith(picked.Name) != install ||
+                    (!install && backup.Visibility != Visibility.Visible))
+                    throw new Exception("Stale font status or preview for " + group);
+                if (!install && preview.Inlines.OfType<System.Windows.Documents.Run>().Any(
+                        r => r.FontFamily.Source.EndsWith(picked.Name)))
+                    throw new Exception("A removed typeface is still being drawn");
+            }
+            if (!install && i == 2)
+            {
+                var stack = (string[])selected.Clone();
+                stack[0] += "\tArial";
+                api.SetScriptFonts(stack);
+                center.Navigate(5);
+                Capture("ordered-fallback");
+                if (Control<TextBlock>("PreviewLatin").FontFamily.Source != "Arial" ||
+                    !Control<TextBlock>("FallbackLatin").Text.Contains("Arial") || !api.ReadScriptFonts().SequenceEqual(stack))
+                    throw new Exception("Fallback list order changed");
+                api.SetScriptFonts(selected);
+                center.Navigate(5);
+                Pump();
+            }
             Console.WriteLine(stage + " passed");
         }
         center.Window.Close();

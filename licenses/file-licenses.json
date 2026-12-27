@@ -10642,6 +10642,15 @@
       ]
     },
     {
+      "path": "scripts/settings/FontCatalog.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/settings/FontLibrary.cs",
       "source_ids": [
         "project-code"
