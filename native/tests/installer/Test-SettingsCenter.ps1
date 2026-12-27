@@ -116,7 +116,8 @@ Add-Type -LiteralPath (Join-Path $program 'CandidateFontNative.cs')
 foreach ($family in 'Noto Sans CJK HK','Latin Modern Roman 10','Latin Modern Math') {
     Confirm-Setting ([StellaeCandidateFontNative]::HasFontFamily($family)) "$family available to Windows"
 }
-Confirm-Setting (-not (Get-ChildItem -LiteralPath (Join-Path $program 'script-fonts') -Filter '*.otf')) 'No private copies of Windows fonts'
+Confirm-Setting ((Get-ChildItem -LiteralPath (Join-Path $program 'font-library') -File).Count -eq 3) 'Default fonts available for offline reinstallation'
+Confirm-Setting ((Get-ChildItem -LiteralPath (Join-Path $program 'offline') -Filter '*.zip').Count -eq 6) 'Standard includes six offline archives'
 $exe=Join-Path $program 'StellaeSettings.exe'
 Confirm-Setting (Test-Path -LiteralPath $exe) 'Settings executable installed'
 foreach($removed in 'curl.exe','rime-install.bat','rime-install-config.bat','curl-ca-bundle.crt'){

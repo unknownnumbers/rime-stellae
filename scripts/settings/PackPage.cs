@@ -55,6 +55,12 @@ namespace Stellae.Settings
 
         private void AddPack(string id, string edition, string label, string about)
         {
+            string bundled = OfflineDictionary(edition);
+            if (File.Exists(bundled))
+            {
+                var pack = Pack.Open(bundled);
+                if (pack.Edition == edition) incoming[edition] = pack;
+            }
             var row = new PackRow { Id = id, Edition = edition, Label = label, About = about, Locked = !installed.ContainsKey(id) };
             packRows.Add(row);
             row.Check = new CheckBox { Content = label, FontWeight = FontWeights.SemiBold, FontSize = 15,

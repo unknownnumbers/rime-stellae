@@ -21,17 +21,22 @@ namespace Stellae.Settings
         private readonly RadioButton[] pages = new RadioButton[5];
         private readonly string[] titles, intros;
         private readonly string language;
-        private bool busy, dirty, showFonts;
+        private bool busy, dirty;
+        private string appearanceTab = "Themes";
         private int page = -1;
-        private static readonly string[] Routes = { "/input", "/appearance", "/modules", "/dict", "/tools", "/fonts" };
+        private static readonly string[] Routes = { "/input", "/appearance", "/modules", "/dict", "/tools", "/fonts", "/font-library" };
 
         [STAThread]
         public static int Main(string[] args)
         {
             var route = args.Length == 0 ? 0 : Array.IndexOf(Routes, args[0].ToLowerInvariant());
-            if (args.Length > 1 || route < 0) return 2;
             try
             {
+                if (args.Length == 1 && (args[0] == "/choose-extras" || args[0] == "/choose-fonts"))
+                    return SelectExtras(args[0] == "/choose-extras");
+                if (args.Length == 3 && args[0] == "/apply-extras")
+                    return ApplyExtras(new Platform(), args[1], args[2]);
+                if (args.Length > 1 || route < 0) return 2;
                 var app = new Application();
                 var center = new Center(new Platform());
                 center.Window.Loaded += delegate { center.Navigate(route); };
@@ -229,14 +234,19 @@ namespace Stellae.Settings
 
         internal void Navigate(int index)
         {
-            if (index == 5) { showFonts = true; index = 1; }
+            if (index == 5 || index == 6)
+            {
+                appearanceTab = index == 5 ? "Fonts" : "Library";
+                if (page == 1) { LoadPage(); return; }
+                index = 1;
+            }
             pages[index].IsChecked = true;
         }
         private void SelectPage(int index)
         {
             if (index == page) return;
             if (busy || !CanDiscard()) { if (page >= 0) Navigate(page); return; }
-            if (index != 1) showFonts = false;
+            if (index != 1) appearanceTab = "Themes";
             page = index;
             LoadPage();
         }
@@ -260,22 +270,25 @@ namespace Stellae.Settings
                 case 0: await InputPage(); break;
                 case 1:
                     UniformGrid switcher = null;
-                    switcher = Options("Appearance", new[] { "Themes", "Fonts" },
+                    var tabs = new[] { "Themes", "Fonts", "Library" };
+                    switcher = Options("Appearance", tabs,
                         new[] { T("主题与配色", "主題與配色", "Themes and colors"),
-                                T("分组字体", "分組字型", "Script fonts") },
-                        showFonts ? "Fonts" : "Themes", tab => {
-                            if (showFonts == (tab == "Fonts")) return;
+                                T("分组字体", "分組字型", "Script fonts"),
+                                T("字体管理", "字型管理", "Font library") },
+                        appearanceTab, tab => {
+                            if (appearanceTab == tab) return;
                             if (!CanDiscard())
                             {
-                                ((RadioButton)switcher.Children[showFonts ? 1 : 0]).IsChecked = true;
+                                ((RadioButton)switcher.Children[Array.IndexOf(tabs, appearanceTab)]).IsChecked = true;
                                 return;
                             }
-                            showFonts = tab == "Fonts";
+                            appearanceTab = tab;
                             LoadPage();
                         });
                     switcher.Margin = new Thickness(-3, 0, -3, 8);
                     body.Children.Add(switcher);
-                    if (showFonts) ScriptFontsPage();
+                    if (appearanceTab == "Fonts") ScriptFontsPage();
+                    else if (appearanceTab == "Library") FontLibraryPage();
                     else await AppearancePage();
                     break;
                 case 2: PacksPage(); break;

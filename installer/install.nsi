@@ -26,6 +26,7 @@ Var ResumeInitialFont
 Var InstallCjkFont
 Var InstallRomanFont
 Var InstallMathFont
+Var OptionalFontZip
 !endif
 !macro BundleTrace TEXT
 !ifdef STELLAE_BUNDLE
@@ -56,14 +57,22 @@ Var InstallMathFont
 
 ; The name of the installer
 !ifdef STELLAE_BUNDLE
-Name "${STELLAE_DISPLAY_ZH} ${BUNDLE_VERSION}"
+!ifdef STELLAE_STANDARD
+Name "${STELLAE_DISPLAY_ZH} Standard ${BUNDLE_VERSION}"
+!else
+Name "${STELLAE_DISPLAY_ZH} Mini ${BUNDLE_VERSION}"
+!endif
 !else
 Name "${STELLAE_DISPLAY_ZH} ${WEASEL_VERSION}"
 !endif
 
 ; The file to write
 !ifdef STELLAE_BUNDLE
+!ifdef STELLAE_STANDARD
+OutFile "archives\stellae-${BUNDLE_VERSION}-standard-installer.exe"
+!else
 OutFile "archives\stellae-${BUNDLE_VERSION}-installer.exe"
+!endif
 !else
 OutFile "archives\${STELLAE_BINARY_BASE}-${PRODUCT_VERSION}-installer.exe"
 !endif
@@ -380,6 +389,25 @@ preferences_ready:
   ReadINIStr $InstallCjkFont "$PLUGINSDIR\profile-policy\input.ini" "Input" "InstallCjkFont"
   ReadINIStr $InstallRomanFont "$PLUGINSDIR\profile-policy\input.ini" "Input" "InstallRomanFont"
   ReadINIStr $InstallMathFont "$PLUGINSDIR\profile-policy\input.ini" "Input" "InstallMathFont"
+  ; The optional page only stages IDs. Nothing is installed before confirmation.
+!ifdef STELLAE_STANDARD
+  StrCpy $OptionalFontZip "$INSTDIR\offline\fonts.zip"
+  StrCpy $R2 "/choose-extras"
+!else
+  StrCpy $OptionalFontZip "$EXEDIR\stellae-dlc-fonts-${BUNDLE_VERSION}.zip"
+  IfFileExists "$OptionalFontZip" 0 extras_ready
+  StrCpy $R2 "/choose-fonts"
+!endif
+  IfSilent extras_ready
+  File "StellaeSettings.exe"
+  ClearErrors
+  ExecWait '"$PLUGINSDIR\profile-policy\StellaeSettings.exe" $R2' $R4
+  IfErrors extras_failed
+  IntCmp $R4 0 extras_ready
+  IntCmp $R4 1223 preferences_cancelled
+extras_failed:
+  Abort "Could not open the optional components page."
+extras_ready:
 !endif
   File "InstallProfilePolicy.ps1"
   File "NativeProfileSnapshot.ps1"
@@ -514,6 +542,17 @@ call_uninstaller:
   Delete "$R1\script-fonts\GUST-FONT-LICENSE.txt"
   Delete "$R1\script-fonts\NOTICE.txt"
   RMDir "$R1\script-fonts"
+  Delete "$R1\font-library\NotoSansCJK-Regular.ttc"
+  Delete "$R1\font-library\lmroman10-regular.otf"
+  Delete "$R1\font-library\latinmodern-math.otf"
+  RMDir "$R1\font-library"
+  Delete "$R1\offline\fonts.zip"
+  Delete "$R1\offline\math.zip"
+  Delete "$R1\offline\physics.zip"
+  Delete "$R1\offline\computer.zip"
+  Delete "$R1\offline\poetry_mini.zip"
+  Delete "$R1\offline\poetry_standard.zip"
+  RMDir "$R1\offline"
   Delete  "$R1\*.*"
   RMDir   "$R1\data\opencc"
   RMDir   "$R1\data\preview"
@@ -678,6 +717,15 @@ program_files:
   SetOutPath "$INSTDIR\script-fonts"
   File "script-fonts\NOTICE.txt"
   File "script-fonts\GUST-FONT-LICENSE.txt"
+!ifdef STELLAE_STANDARD
+  SetOutPath "$INSTDIR\offline"
+  File /oname=fonts.zip "${STELLAE_STANDARD}\fonts.zip"
+  File /oname=math.zip "${STELLAE_STANDARD}\math.zip"
+  File /oname=physics.zip "${STELLAE_STANDARD}\physics.zip"
+  File /oname=computer.zip "${STELLAE_STANDARD}\computer.zip"
+  File /oname=poetry_mini.zip "${STELLAE_STANDARD}\poetry_mini.zip"
+  File /oname=poetry_standard.zip "${STELLAE_STANDARD}\poetry_standard.zip"
+!endif
   ${If} ${AtLeastBuild} 14393
   ${AndIf} $InstallCjkFont == "1"
   ${AndIf} $FreshFontProfile == "1"
@@ -756,12 +804,17 @@ bundle_install_ready:
     File "font-payload\font-manifest.json"
     File "font-payload\OFL.txt"
     File "font-payload\NOTICE.txt"
+    File "script-fonts\lmroman10-regular.otf"
+    File "script-fonts\latinmodern-math.otf"
+    ; Keep sources for later reinstalls. Windows registration is opt-in.
+    SetOutPath "$INSTDIR\font-library"
+    CopyFiles /SILENT "$PLUGINSDIR\font-payload\NotoSansCJK-Regular.ttc" "$INSTDIR\font-library"
+    CopyFiles /SILENT "$PLUGINSDIR\font-payload\lmroman10-regular.otf" "$INSTDIR\font-library"
+    CopyFiles /SILENT "$PLUGINSDIR\font-payload\latinmodern-math.otf" "$INSTDIR\font-library"
     ${If} $InstallRomanFont == "1"
-      File "script-fonts\lmroman10-regular.otf"
       StrCpy $R8 "$R8 -InstallRoman"
     ${EndIf}
     ${If} $InstallMathFont == "1"
-      File "script-fonts\latinmodern-math.otf"
       StrCpy $R8 "$R8 -InstallMath"
     ${EndIf}
     SetOutPath "$INSTDIR"
@@ -808,7 +861,14 @@ default_font_ready:
     ${EndIf}
   ${EndIf}
   ClearErrors
+!ifdef STELLAE_FONT_DLC
+  IfFileExists "$PLUGINSDIR\profile-policy\extras.txt" 0 deploy_without_extras
+  ExecWait '"$INSTDIR\StellaeSettings.exe" /apply-extras "$PLUGINSDIR\profile-policy\extras.txt" "$OptionalFontZip"' $R4
+  Goto deployment_result
+deploy_without_extras:
+!endif
   ExecWait '"$INSTDIR\${STELLAE_DEPLOYER_EXE}" /deploy' $R4
+deployment_result:
   IfErrors bundle_deploy_failed
   IntCmp $R4 0 bundle_deploy_ready
 bundle_deploy_failed:
@@ -975,6 +1035,17 @@ notices_uninstall_ready:
   Delete "$INSTDIR\script-fonts\GUST-FONT-LICENSE.txt"
   Delete "$INSTDIR\script-fonts\NOTICE.txt"
   RMDir "$INSTDIR\script-fonts"
+  Delete "$INSTDIR\font-library\NotoSansCJK-Regular.ttc"
+  Delete "$INSTDIR\font-library\lmroman10-regular.otf"
+  Delete "$INSTDIR\font-library\latinmodern-math.otf"
+  RMDir "$INSTDIR\font-library"
+  Delete "$INSTDIR\offline\fonts.zip"
+  Delete "$INSTDIR\offline\math.zip"
+  Delete "$INSTDIR\offline\physics.zip"
+  Delete "$INSTDIR\offline\computer.zip"
+  Delete "$INSTDIR\offline\poetry_mini.zip"
+  Delete "$INSTDIR\offline\poetry_standard.zip"
+  RMDir "$INSTDIR\offline"
   Delete  "$INSTDIR\*.*"
   RMDir  "$INSTDIR\data\opencc"
   RMDir  "$INSTDIR\data\preview"

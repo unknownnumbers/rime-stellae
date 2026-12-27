@@ -112,6 +112,39 @@ internal static class SettingsSurface
         if (element == null) throw new Exception(id + " missing");
         return element;
     }
+    private static void CheckExtras(Platform api)
+    {
+        center = new Center(api);
+        center.ExtraOptions(true, delegate { });
+        Capture("standard-options");
+        foreach (var id in new[] { "math", "physics", "computer", "poetry_mini", "poetry_standard" }
+            .Concat(FontAsset.All.Where(asset => !asset.Core).Select(asset => asset.Id)))
+            if (Control<CheckBox>("Extra_" + id).IsChecked == true) throw new Exception("Optional item preselected " + id);
+        var small = Control<CheckBox>("Extra_poetry_mini");
+        var full = Control<CheckBox>("Extra_poetry_standard");
+        small.IsChecked = true;
+        small.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+        full.IsChecked = true;
+        full.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+        if (small.IsChecked == true || full.IsChecked != true) throw new Exception("poetry edition selection");
+        center = new Center(api);
+        center.Navigate(6);
+        Capture("font-library");
+        foreach (var asset in FontAsset.All)
+            Control<CheckBox>("Manage_" + asset.Id);
+        if (File.Exists(FontAsset.LocalPack))
+        {
+            FontAsset.Open(FontAsset.LocalPack);
+            center.Navigate(2);
+            Capture("bundled-packs");
+            foreach (string id in new [] { "math", "physics", "computer", "poetry_mini", "poetry_standard" })
+            {
+                if (Pack.Open(Center.OfflineDictionary(id)).Edition != id || Control<CheckBox>("Use_" + id).IsChecked == true)
+                    throw new Exception("unexpected dictionary state " + id);
+            }
+        }
+    }
+
     private static void CheckFonts(Platform api)
     {
         center.Navigate(5);
@@ -192,6 +225,16 @@ internal static class SettingsSurface
         var initial = api.Read();
         if (initial.Output != "SC" || initial.Glyph != "SC" || !initial.Group.EndsWith("-HK"))
             throw new Exception("fresh defaults");
+        CheckExtras(api);
+        if (!File.Exists(FontAsset.LocalPack)) throw new Exception("Missing Standard pack");
+        var trialFont = FontAsset.All.Single(f => f.Id == "inconsolata");
+        if (!trialFont.Available())
+        {
+            trialFont.Install(FontAsset.LocalPack);
+            if (!trialFont.Managed() || !trialFont.Available()) throw new Exception("optional font installation");
+            trialFont.Remove();
+            if (trialFont.Managed()) throw new Exception("optional font removal");
+        }
         center = new Center(api);
         CheckFonts(api);
         center.Navigate(0);
@@ -269,6 +312,7 @@ internal static class SettingsSurface
             var api = new DemoPlatform { Fixture = fixture, Data = new Preferences {
                 Language = language, Group = "zh-HK", Output = "SC", Glyph = "SC", Folder = user
             }};
+            CheckExtras(api);
             center = new Center(api);
             CheckFonts(api);
             if (args.Contains("--fonts")) { Directory.Delete(user); return 0; }

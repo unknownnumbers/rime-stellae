@@ -68,11 +68,11 @@ jobs:
 
   vocabulary:
     needs: scope
-    if: contains(fromJSON(needs.scope.outputs.jobs), 'base-data') || contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary')
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'base-data') || contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') || contains(fromJSON(needs.scope.outputs.jobs), 'bundle')
     uses: ./.github/workflows/schemes.yml
     with:
       check-base: ${{ contains(fromJSON(needs.scope.outputs.jobs), 'base-data') }}
-      build-modules: ${{ contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') }}
+      build-modules: ${{ contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') || contains(fromJSON(needs.scope.outputs.jobs), 'bundle') }}
 
   unit-tests:
     needs: scope
@@ -396,10 +396,10 @@ jobs:
           retention-days: 14
 
   bundle:
-    needs: [scope, frontend-images, runtime-engines]
+    needs: [scope, frontend-images, runtime-engines, vocabulary]
     if: >-
       ${{ !cancelled() && needs.scope.result == 'success' &&
-      contains(fromJSON(needs.scope.outputs.jobs), 'bundle') &&
+      contains(fromJSON(needs.scope.outputs.jobs), 'bundle') && needs.vocabulary.result == 'success' &&
       (needs.scope.outputs.native-tag != '' ||
       (needs.frontend-images.result == 'success' && needs.runtime-engines.result == 'success')) }}
     runs-on: windows-2022
@@ -499,6 +499,18 @@ jobs:
           if (-not $verified) { throw 'Could not obtain the pinned NSIS 3.11 installer.' }
           $process=Start-Process -FilePath $installer -ArgumentList "/S /D=$root" -WindowStyle Hidden -PassThru -Wait
           if ($process.ExitCode -or ((& $compiler /VERSION | Out-String).Trim()) -cne 'v3.11') { throw 'NSIS 3.11 setup failed.' }
+      - uses: actions/download-artifact@v4
+        with:
+          name: stellae-vocabulary-${{ steps.inputs.outputs.bundle_version }}
+          path: ${{ runner.temp }}/offline-modules
+      - uses: actions/cache@v4
+        id: fonts
+        with:
+          path: ${{ runner.temp }}/font-pack.zip
+          key: stellae-fonts-v1-${{ hashFiles('scripts/fonts/extra-fonts.tsv', 'scripts/fonts/build_font_pack.py') }}
+      - name: Package optional fonts from official distributions
+        if: steps.fonts.outputs.cache-hit != 'true'
+        run: python scripts/fonts/build_font_pack.py --cache (Join-Path $env:RUNNER_TEMP 'font-sources') --output (Join-Path $env:RUNNER_TEMP 'font-pack.zip')
       - name: Compile and extract the dated installer
         run: |
           $overlays=Join-Path $env:RUNNER_TEMP 'frontend-overlays'
@@ -609,6 +621,22 @@ jobs:
             sourceDerivedN01Checks=[int]$env:STELLAE_N01_CHECKS
             fullInstallerMatrixTested=$false
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $release 'validation.json') -Encoding utf8NoBOM
+      - name: Package Mini and Standard from the same program files
+        run: |
+          $bundle=Join-Path $env:RUNNER_TEMP 'bundle'
+          $modules=Join-Path $env:RUNNER_TEMP 'offline-modules'
+          $version='${{ steps.inputs.outputs.bundle_version }}'
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'font-pack.zip') -Destination (Join-Path $modules "stellae-dlc-fonts-$version.zip")
+          ./scripts/package/Build-Standard.ps1 -OutputDirectory $bundle -ModuleDirectory $modules
+          Rename-Item -LiteralPath (Join-Path $bundle "release/stellae-$version-installer.exe") -NewName "stellae-$version-mini-installer.exe"
+      - uses: actions/upload-artifact@v4
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'settings-center')
+        with:
+          name: standard-test-input
+          path: ${{ runner.temp }}/bundle/release/*-standard-installer.exe
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
       - name: Index release artifacts
         run: |
           $release=Join-Path $env:RUNNER_TEMP 'bundle/release'
@@ -749,13 +777,21 @@ jobs:
         with:
           run-id: ${{ needs.scope.outputs.installer-run || github.run_id }}
           revision: ${{ needs.scope.outputs.installer-ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: standard-test-input
+          path: ${{ runner.temp }}/standard-test
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.scope.outputs.installer-run || github.run_id }}
       - name: Stage the public test fixture outside the installed product
         run: |
           $zip=Join-Path $env:RUNNER_TEMP 'computer.zip'
           Invoke-WebRequest 'https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-computer-2026.12.08.2.zip' -OutFile $zip
           if((Get-FileHash -LiteralPath $zip).Hash -ne 'fd96e36e28c2b220dfbee3ab5b2a22bb68d2b37d0853116f5ac4347443d95966'){throw 'The test pack changed'}
       - name: Verify pre-install preview, input, themes, dictionaries and local ZIP deployment
-        run: ./native/tests/installer/Test-SettingsCenter.ps1 -Installer (Join-Path $env:RUNNER_TEMP 'appearance-test-input/stellae-installer.exe') -Pack (Join-Path $env:RUNNER_TEMP 'computer.zip')
+        run: |
+          $installer=Get-ChildItem -LiteralPath (Join-Path $env:RUNNER_TEMP 'standard-test') -Filter '*-standard-installer.exe' -File
+          ./native/tests/installer/Test-SettingsCenter.ps1 -Installer $installer.FullName -Pack (Join-Path $env:RUNNER_TEMP 'computer.zip')
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -25,13 +25,17 @@ def prepare(tag, revision, destination, assets=None):
     destination.mkdir(parents=True)
     version = tag[1:]
     installer = f'stellae-{version}-installer.exe'
+    mini = f'stellae-{version}-mini-installer.exe'
     source = f'stellae-{version}-source.zip'
-    names = [installer, source, 'package-manifest.json']
     if assets is None:
         assets = destination / 'downloads'
         subprocess.run(['gh', 'release', 'download', tag, '--repo', os.environ['GITHUB_REPOSITORY'],
                         '--dir', str(assets), '--pattern', 'SHA256SUMS.txt',
-                        *(part for name in names for part in ('--pattern', name))], check=True)
+                        '--pattern', source, '--pattern', 'package-manifest.json',
+                        '--pattern', installer, '--pattern', mini], check=True)
+    if (assets / mini).is_file():
+        installer = mini
+    names = [installer, source, 'package-manifest.json']
     sums = {name: sha for sha, name in (line.split(None, 1) for line in
             (assets / 'SHA256SUMS.txt').read_text(encoding='ascii').splitlines() if line)}
     for name in names:

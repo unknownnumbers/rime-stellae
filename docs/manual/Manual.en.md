@@ -20,7 +20,7 @@ The native installer supports 64-bit Windows and includes clients for 32-bit app
 
 | Feature | Native Stellae | Official Weasel with the Stellae profile |
 | --- | --- | --- |
-| Install | Run `stellae-2026.12.27.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.27.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
+| Install | Choose Standard for all offline packs or Mini for the base scheme and three default fonts. | With Weasel installed, use `stellae-2026.12.27.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
 | Default candidate window | Chinese has 5 horizontal entries. English has 6 vertical entries. Japanese uses a vertical list. | 6 vertical entries across modes. |
 | Brackets on a complete Chinese word | Preview a span, change its width, or keep typing before committing. | `[` immediately commits the first Han character of the highlighted word. `]` commits the last. |
 
@@ -229,7 +229,7 @@ Choose the vocabulary you use. Poetry comes in two editions, and all four vocabu
 
 **Stellae Settings > Dictionary packs**
 
-1. Save the ZIPs locally and leave them compressed. Use **Choose ZIPs** to select one or more files.
+1. Standard includes these five ZIPs. Check the ones you need during setup or later in Settings. With Mini, use **Choose ZIPs** to open the local archives.
 2. Check the packs you want. Poetry Mini and Standard share `stellae_dlc/poetry`. Choose one edition and compare its revision and entry count.
 3. Select **Apply changes**. To update, choose **Update...** and select a local file. To remove a pack, clear its checkbox. Stellae deploys the batch once after confirmation.
 
@@ -262,6 +262,8 @@ If you use both native Stellae and official Weasel, install the pack and redeplo
 4. Select **OK** to apply your changes, **Revert changes** to keep experimenting, or **Cancel** to leave.
 
 Open **Stellae Settings > Appearance > Script fonts** to select separate Windows fonts for Latin letters, Greek letters and math symbols. Latin letters default to Latin Modern Roman 10. Greek letters and math symbols default to Latin Modern Math. Compare `φ` and `ϕ` in the live preview, then select **Apply fonts**. Use **Add font** and the arrows to set the order for each group. Each character uses the first font that has it. Missing characters and empty lists use the existing candidate font. These settings leave the text you enter and your CJK glyph preferences unchanged.
+
+Under **Appearance > Font library**, check fonts to install for your Windows account. Standard includes Source Han Sans SC, Source Han Serif SC, Noto Sans, Inconsolata, Sarasa Fixed SC and LXGW WenKai GB. All six start unchecked. Mini accepts `stellae-dlc-fonts-VERSION.zip` through **Open font ZIP** or beside the matching installer. Removing a Stellae-installed font affects other apps that use it. Windows manages fonts installed separately.
 
 ![The same six characters in the default, SC, TC and HK candidate fonts](../../schemes/config/pc/preview/candidate_font.png)
 

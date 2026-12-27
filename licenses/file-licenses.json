@@ -10291,7 +10291,25 @@
       ]
     },
     {
+      "path": "scripts/fonts/build_font_pack.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/fonts/CandidateFontNative.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/fonts/extra-fonts.tsv",
       "source_ids": [
         "project-code"
       ],
@@ -10427,6 +10445,15 @@
     },
     {
       "path": "scripts/package/Build-Bundle.ps1",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/package/Build-Standard.ps1",
       "source_ids": [
         "project-code"
       ],
@@ -10588,6 +10615,24 @@
       ]
     },
     {
+      "path": "scripts/settings/FontAsset.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/settings/FontLibrary.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/settings/InputPage.cs",
       "source_ids": [
         "project-code"
@@ -10634,6 +10679,15 @@
     },
     {
       "path": "scripts/settings/Settings.manifest",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/settings/SetupExtras.cs",
       "source_ids": [
         "project-code"
       ],
