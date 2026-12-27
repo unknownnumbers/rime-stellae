@@ -77,7 +77,7 @@
     {
       "id": "stellae61052",
       "path": "native/weasel/stellae-61052.patch",
-      "sha256": "0ba60973a76645a098b254ebe94904c6910bba337e1c105ec73848990372ecb6",
+      "sha256": "98d341ebc22c1bcd34cfdaf4b2dafc321d3944f58d16fc190d33f32fe857b953",
       "source": "weasel"
     },
     {
@@ -333,7 +333,7 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "sha256": "ccc36187348369fc5151bbd9349003088928b16a102c3e232602fcc09d79d1b2",
+      "sha256": "6b93795c507b3d89c76dce7be4fe19a30ac9287833a59ca73d904a3c5f2a6a8c",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {

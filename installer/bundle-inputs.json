@@ -1,6 +1,6 @@
 {
   "format": "stellae-bundle-inputs-v2",
-  "bundleVersion": "2026.12.27.2",
+  "bundleVersion": "2026.12.27.3",
   "frontendVersion": "0.17.4.61052",
   "frontendInstaller": {
     "url": "https://github.com/unknownnumbers/rime-stellae/releases/download/v0.17.4.61052/stellae-0.17.4.61052-installer.exe",
@@ -17,7 +17,7 @@
   "schemes": {
     "sourceDirectory": "schemes",
     "profile": "stellae",
-    "version": "2026.12.27.2"
+    "version": "2026.12.27.3"
   },
   "nativeEngines": {
     "x64": "engine-n01"
@@ -90,7 +90,7 @@
       "WeaselTSF/WeaselTSF.rc": "96e26953d33e554e6a988b8e4b066de4576a520e26a824837caa2b933bdb612e",
       "WeaselTSF/WeaselTSF.vcxproj": "b7fb90fdddd338e1681ac29e5c54d1097e594620ea1749f7a44c93ccc93640b8",
       "WeaselUI/CompositionPresenter.h": "fce6212f08b1ea84123d5a49c5b662eb414d37d77cd0bf8ed1936b2b21627bf6",
-      "WeaselUI/DirectWriteResources.cpp": "1dcaecf7f583d25e0e67d3fadac5d9ea24cc73ef852f0cd8cae494d314b4d216",
+      "WeaselUI/DirectWriteResources.cpp": "dee6f1dc5a53a757ea4ba826ea5e7dc47c32431d9ca5a880bec4627c7af0aea3",
       "WeaselUI/HorizontalLayout.cpp": "7ed7bc92a3d0bacb037bacbec9ef35e6d904e238edaa70a198701c14658ebd45",
       "WeaselUI/JpCommentStyle.h": "fc9593fb6cc305bf2387611913eb5096219fedb1742b5276dd47cfaf2b393f30",
       "WeaselUI/Layout.cpp": "6bee427c0c3f1dfba058668eda261b7ff772ccca4e0a9fe4dc13ef63c21dba5a",
@@ -115,7 +115,7 @@
       "include/StellaeStyle.h": "fbdc568f75e979b0780db8efb3daf728c5195c1f66aea4f23ca16ce136ce07df",
       "include/WeaselIPC.h": "dc36aa75f73b5dddc6769ad3c1b8f3082df4f9aedbeeb36a08ce49ce86856d5e",
       "include/WeaselIPCData.h": "7ab8853fae2f33c879b2e61aa009196651ecd3e01bafdc4912483d43320d0e1d",
-      "include/WeaselUI.h": "ed5945089d13a1cf41f4ed25d86465b7b7d4f1ce5e2e05d6b611d917be03cf1f",
+      "include/WeaselUI.h": "d5e36e08794f2131408c64b6cb2b7b5360674be2d42821d53f2d4d1bb64083d8",
       "include/resource.h": "48f4c656d25c55a8d567e51c0bfebde304641db38a1d776e3fce43c1515552b2",
       "output/install.nsi": "785a5ab1b30a64abfa69e77be1165ee0f3c4520c005a3f74566adefdb5a59ffb",
       "weasel.sln": "0085c4f04b2c332ba24eb3c351a5cf645c387a33d98a85d8c197d639511a76aa",

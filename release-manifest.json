@@ -3,7 +3,7 @@
   "date": "2026-12-27",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
-  "bundleVersion": "2026.12.27.2",
+  "bundleVersion": "2026.12.27.3",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
   "productionInputSchemesIncluded": true,
@@ -233,7 +233,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 10477,
-      "sha256": "db2c96fdf5adafb96c241eb7828ac09737530347e43f6320fed9bc3408c4d941"
+      "sha256": "ffee26779b211c2ee3a61f01fd9602b3a4e729a98bfa843605051a18663f9158"
     },
     {
       "path": "installer/bundle.nsi",
@@ -638,7 +638,7 @@
     {
       "path": "native/frontend-source-files.json",
       "bytes": 27313,
-      "sha256": "8355ac6fd25f9b7db51d6fd98903a52cf5f12c49f3a8fac2dc2b3f2c75e15bfb"
+      "sha256": "21658300ff3e9a087660f3fe4700c18ca9d8f1d393218ad271ad805460e7185d"
     },
     {
       "path": "native/notification-inputs.json",
@@ -648,17 +648,17 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 19968,
-      "sha256": "35c10411d15acbb4d08689a2bd0e1ef3660e95cb7df3148b5c0872a3a806f721"
+      "sha256": "4f2e720d5207e7efa45221e110239516cfbc40391a078f19379b7b078b4a9758"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
-      "bytes": 2733,
-      "sha256": "3bdf248c476462236aa4bb4b2c2bac2262cd4728acb144b59df699bd22172a9f"
+      "bytes": 2800,
+      "sha256": "744ee7b54648c9085e33431d771300e591ea0a52be93568cd045b5d1398c46b7"
     },
     {
       "path": "native/tests/appearance/PaintTrace.inc",
-      "bytes": 6966,
-      "sha256": "28317e2d7e999595282d23c7ce548d822180937e09eb3437149303a600823423"
+      "bytes": 8392,
+      "sha256": "88be5c82f24b7fa2ae6c6db23548d00944392653801e77351fffd131ce5664bb"
     },
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
@@ -667,8 +667,8 @@
     },
     {
       "path": "native/tests/appearance/Test-LiveFont.ps1",
-      "bytes": 12258,
-      "sha256": "e60772e394bef6fd2134ca89d04976913ed7851561ecfbba9018fcbba2dda264"
+      "bytes": 12558,
+      "sha256": "644b4ca382e757628d8221773d4dd8cb95675fca4b526f1aac37ff77755efd06"
     },
     {
       "path": "native/tests/input-position/DialogDpiTests.cpp",
@@ -737,8 +737,8 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "bytes": 15522,
-      "sha256": "ccc36187348369fc5151bbd9349003088928b16a102c3e232602fcc09d79d1b2"
+      "bytes": 16038,
+      "sha256": "6b93795c507b3d89c76dce7be4fe19a30ac9287833a59ca73d904a3c5f2a6a8c"
     },
     {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
@@ -1012,8 +1012,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1287303,
-      "sha256": "0ba60973a76645a098b254ebe94904c6910bba337e1c105ec73848990372ecb6"
+      "bytes": 1289718,
+      "sha256": "98d341ebc22c1bcd34cfdaf4b2dafc321d3944f58d16fc190d33f32fe857b953"
     },
     {
       "path": "schemes/.gitattributes",
@@ -4547,8 +4547,8 @@
     },
     {
       "path": "scripts/settings/ScriptFonts.cs",
-      "bytes": 14140,
-      "sha256": "89840e76b90cae6f2df006d58cae29b9591df9722f2fbde39f152b7adcc5abb0"
+      "bytes": 15344,
+      "sha256": "c43925f0dd676701597df6f3ad85d5087d2c4ec6216f23fbe49436b5b2737f41"
     },
     {
       "path": "scripts/settings/Settings.manifest",

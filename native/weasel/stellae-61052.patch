@@ -19863,10 +19863,10 @@ index e13d9be..bda3522 100644
 +    os.cp(path.join(target:targetdir(), "stellae*.pdb"), "$(projectdir)/output")
 +  end)
 diff --git a/WeaselUI/DirectWriteResources.cpp b/WeaselUI/DirectWriteResources.cpp
-index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..e8f02b07f3cbb12438b188b5cd5d174a08fd32ce 100644
+index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..c4321b381da3eefe5b4ed4da445b503e6b476c5d 100644
 --- a/WeaselUI/DirectWriteResources.cpp
 +++ b/WeaselUI/DirectWriteResources.cpp
-@@ -1,278 +1,429 @@
+@@ -1,278 +1,469 @@
 -#include "stdafx.h"
 -#include <string>
 -#include <algorithm>
@@ -20308,6 +20308,46 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..e8f02b07f3cbb12438b188b5cd5d174a
 +  target->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
 +  pBrush = std::move(brush);
 +  pRenderTarget = target;
++  return S_OK;
++}
++
++HRESULT DirectWriteResources::CreateTextLayout(
++    const std::wstring& text, const int& nCount, IDWriteTextFormat1* const format,
++    const float& width, const float& height) {
++  HRESULT hr = pDWFactory->CreateTextLayout(
++      text.c_str(), nCount, format, width, height,
++      reinterpret_cast<IDWriteTextLayout**>(pTextLayout.ReleaseAndGetAddressOf()));
++  if (FAILED(hr) || _style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT) return hr;
++
++  for (int i = 0; i < nCount; ++i) {
++    if (text[i] < L'\u221a' || text[i] > L'\u221c') continue;
++    // Measure the actual fallback glyph. In Latin Modern Math the radical
++    // hangs from its overbar (ink center -0.46 em, math axis +0.25 em).
++    ComPtr<IDWriteTextLayout> glyph;
++    DWRITE_TEXT_METRICS box = {};
++    DWRITE_OVERHANG_METRICS ink = {};
++    float baseline = 0;
++    hr = jp_comment::TightGlyph(pDWFactory.Get(), format, text.substr(i, 1),
++                                1.0f, glyph, box, baseline, ink);
++    if (FAILED(hr)) continue;
++    const float center = (box.height + ink.bottom - ink.top) * 0.5f;
++    if (center <= baseline) continue;
++    const float lift = center - baseline + format->GetFontSize() * 0.25f;
++
++    // Move just the ink inside the original box. Keep the line baseline,
++    // advance, hit-test range and highlight brush of the surrounding text.
++    if (FAILED(glyph->SetLineSpacing(DWRITE_LINE_SPACING_METHOD_UNIFORM,
++                                     box.height, baseline - lift)) ||
++        FAILED(glyph->GetOverhangMetrics(&ink))) continue;
++    DWRITE_INLINE_OBJECT_METRICS metrics = {
++        box.widthIncludingTrailingWhitespace, box.height, baseline, FALSE};
++    auto* mark = new (std::nothrow) jp_comment::SmallLabel(
++        glyph.Get(), pRenderTarget.Get(), pBrush.Get(), metrics, ink);
++    if (!mark) return E_OUTOFMEMORY;
++    hr = pTextLayout->SetInlineObject(mark, {static_cast<UINT32>(i), 1});
++    mark->Release();
++    if (FAILED(hr)) return hr;
++  }
 +  return S_OK;
 +}
 +
@@ -25559,7 +25599,7 @@ index 09f22f91cc066f24a0a9a7648d1dc2e999f28e17..1f013efd76b890b2e023b8dc9700b817
    int candidate_shadow_color;
    int candidate_border_color;
 diff --git a/include/WeaselUI.h b/include/WeaselUI.h
-index da17956a275d73a1c67d3a6e070403b007376b94..ea919d965b836fc7f14cb98a716373d57f837d6b 100755
+index da17956a275d73a1c67d3a6e070403b007376b94..4c630d39c27dc3a7976d6a17028eb60e3b2b6fd6 100755
 --- a/include/WeaselUI.h
 +++ b/include/WeaselUI.h
 @@ -1,4 +1,4 @@
@@ -25620,10 +25660,17 @@ index da17956a275d73a1c67d3a6e070403b007376b94..ea919d965b836fc7f14cb98a716373d5
  };
  
  class DirectWriteResources {
-@@ -115,6 +130,19 @@ class DirectWriteResources {
-         reinterpret_cast<IDWriteTextLayout**>(
-             pTextLayout.ReleaseAndGetAddressOf()));
-   }
+@@ -109,12 +124,20 @@ class DirectWriteResources {
+                            const int& nCount,
+                            IDWriteTextFormat1* const txtFormat,
+                            const float& width,
+-                           const float& height) {
+-    return pDWFactory->CreateTextLayout(
+-        text.c_str(), nCount, txtFormat, width, height,
+-        reinterpret_cast<IDWriteTextLayout**>(
+-            pTextLayout.ReleaseAndGetAddressOf()));
+-  }
++                           const float& height);
 +  HRESULT CreateCommentTextLayout(const std::wstring& text,
 +                                   const int& nCount,
 +                                   IDWriteTextFormat1* const txtFormat,
@@ -25640,7 +25687,7 @@ index da17956a275d73a1c67d3a6e070403b007376b94..ea919d965b836fc7f14cb98a716373d5
    void DrawRect(D2D1_RECT_F* const rect,
                  const float& strokeWidth = 1.0f,
                  ID2D1StrokeStyle* const sstyle = (ID2D1StrokeStyle*)0) {
-@@ -147,8 +175,12 @@ class DirectWriteResources {
+@@ -147,8 +170,12 @@ class DirectWriteResources {
    float dpiScaleFontPoint, dpiScaleLayout;
    ComPtr<ID2D1Factory> pD2d1Factory;
    ComPtr<IDWriteFactory2> pDWFactory;

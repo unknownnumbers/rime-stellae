@@ -204,6 +204,9 @@ report.write_text(json.dumps({'freshBuiltinThemeIds':sorted(expected),'customThe
   if ($result.passed -ne $true -or $result.sameSessionCommitted -ne $true) {
     throw 'The appearance and draft assertions did not complete.'
   }
+  $axis = [double]::Parse([IO.File]::ReadAllText("$trace.radical"), [Globalization.CultureInfo]::InvariantCulture)
+  if ([Math]::Abs($axis - 0.25) -gt 0.01) { throw "Radical ink center is $axis em above the baseline." }
+  $result | Add-Member -NotePropertyName radicalAxisEm -NotePropertyValue $axis
   $result | Add-Member -NotePropertyName coverageUpgradePreservedCustomTheme -NotePropertyValue $true
   if ($settingsPayload) {
     $result | Add-Member -NotePropertyName settingsComponentPreservedRuntimeAndCompiledDictionaries -NotePropertyValue $true

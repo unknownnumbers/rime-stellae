@@ -116,6 +116,10 @@ internal static class SettingsSurface
     {
         center.Navigate(5);
         Capture("script-fonts");
+        var math = Control<TextBlock>("PreviewMath");
+        var radical = math.Inlines.OfType<System.Windows.Documents.Run>().Single(r => r.Text == "\u221A");
+        var offset = (TranslateTransform)radical.TextEffects.Single().Transform;
+        if (Math.Abs(offset.Y / math.FontSize + 0.71) > 0.01) throw new Exception("radical baseline");
         var groups = new[] { "Latin", "Greek", "Math" };
         var picks = new[] { "Times New Roman", "Segoe UI", "Segoe UI Symbol" };
         var defaults = ScriptFont.Defaults();
@@ -131,6 +135,8 @@ internal static class SettingsSurface
                 !api.ReadScriptFonts().SequenceEqual(defaults)) throw new Exception("script preview");
         }
         Capture("script-preview");
+        if (math.Inlines.OfType<System.Windows.Documents.Run>().Any(r => r.TextEffects.Count > 0))
+            throw new Exception("unexpected shift in Segoe UI Symbol");
         Control<Button>("AddGreek").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Capture("script-add");
         var extra = Control<ComboBox>("FontGreek2");

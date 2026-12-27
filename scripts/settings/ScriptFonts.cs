@@ -56,6 +56,16 @@ namespace Stellae.Settings
             }
             return glyphs.CharacterToGlyphMap.ContainsKey(character);
         }
+
+        // TeX-style radical outlines can start at the overbar and hang below
+        // the baseline. Place only those outlines on the math axis.
+        internal double RadicalLift(char character, double size)
+        {
+            var outline = glyphs.GetGlyphOutline(glyphs.CharacterToGlyphMap[character], size, size);
+            Rect ink = outline.Bounds;
+            double center = ink.Top + ink.Height / 2;
+            return center > 0 ? center + size / 4 : 0;
+        }
     }
 
     internal sealed partial class Center
@@ -193,6 +203,20 @@ namespace Stellae.Settings
                     var font = order.FirstOrDefault(f => f.Covers(c));
                     if (font == null && !Char.IsWhiteSpace(c)) missing = true;
                     var family = font == null ? inherit : font.Family;
+                    if (font != null && c >= '\u221A' && c <= '\u221C')
+                    {
+                        double lift = font.RadicalLift(c, specimen.FontSize);
+                        if (lift > 0)
+                        {
+                            var mark = new Run(c.ToString()) { FontFamily = family };
+                            mark.TextEffects = new TextEffectCollection {
+                                new TextEffect(new TranslateTransform(0, -lift), null, null, 0, Int32.MaxValue)
+                            };
+                            specimen.Inlines.Add(mark);
+                            last = null;
+                            continue;
+                        }
+                    }
                     if (last != family)
                     {
                         run = new Run { FontFamily = family };
