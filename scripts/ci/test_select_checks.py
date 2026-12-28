@@ -5,11 +5,25 @@ from unittest.mock import patch
 
 from select_checks import (
     BUNDLE, FULL, LIFECYCLE, NATIVE, PROFILES, changed, compare, native_base, plan,
-    previous_installer, select, upgrades,
+    previous_build, previous_installer, select, upgrades,
 )
 
 
 class RoutingTests(unittest.TestCase):
+    @patch("select_checks.changed")
+    @patch("select_checks.git")
+    def test_resume_requires_identical_compiler_jobs_and_product_sources(self, git, changed):
+        previous = "a" * 40
+        env = dict(BEFORE=previous, GITHUB_REF_NAME="release/stellae-1", GITHUB_EVENT_NAME="push")
+        git.return_value = previous
+        changed.return_value = {"native/weasel/stellae-61052.patch"}
+        self.assertIsNone(previous_build(env))
+        changed.return_value = {"installer/bundle-inputs.json", ".github/workflows/bundle.yml"}
+        inputs = '{"nativeFrontend":{"sourceFiles":{}}}'
+        recipe = "\n  runtime-engines:\n  official-scheme:"
+        git.side_effect = [previous, inputs, recipe, inputs, recipe.replace("engines:", "engines: changed")]
+        self.assertIsNone(previous_build(env))
+
     def test_dlc_test_change_with_generated_manifests(self):
         self.assertEqual(select([
             "schemes/tests/schemes/Test-DlcProfile.ps1",

@@ -214,6 +214,49 @@ def previous_installer(repo, branch, standard=False):
     return None
 
 
+def previous_build(env):
+    """Resume a release after correcting the packaging inventory, without recompiling."""
+    ref, branch = env.get("BEFORE"), env["GITHUB_REF_NAME"]
+    if (not branch.startswith("release/stellae-") or not ref or ref == "0" * 40
+            or env["GITHUB_EVENT_NAME"] != "push" or ref != git("rev-parse", "HEAD^").strip()):
+        return None
+    paths = changed(ref)
+    if not paths <= {"installer/bundle-inputs.json", "release-manifest.json", ".github/workflows/bundle.yml",
+                     "scripts/ci/select_checks.py", "scripts/ci/test_select_checks.py", "scripts/verify_release.py"}:
+        return None
+
+    def inputs(revision):
+        spec = json.loads(git("show", revision + ":installer/bundle-inputs.json"))
+        spec["nativeFrontend"].pop("sourceFiles")
+        # Compare the actual compile and compatibility jobs as well as the source tree.
+        recipe = git("show", revision + ":.github/workflows/bundle.yml")
+        return spec, recipe[recipe.index("\n  runtime-engines:"):recipe.index("\n  official-scheme:")]
+
+    if inputs(ref) != inputs("HEAD"):
+        return None
+    repo = env["GITHUB_REPOSITORY"]
+
+    def api(path):
+        return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/actions/{path}"]))
+
+    query = urlencode(dict(head_sha=ref, branch=branch, event="push", status="completed"))
+    for run in api("workflows/bundle.yml/runs?" + query)["workflow_runs"]:
+        jobs = api(f"runs/{run['id']}/jobs?per_page=100")["jobs"]
+        passed = {job["name"] for job in jobs if job["conclusion"] == "success"}
+        required = {"Select checks and test scripts", "compatibility-client", "vocabulary / modules",
+                    "runtime-engines (x64, x64, engine-n01)",
+                    "Build frontend and application compatibility clients (x86)",
+                    "Build frontend and application compatibility clients (x64)"}
+        if required <= passed:
+            artifacts = api(f"runs/{run['id']}/artifacts")["artifacts"]
+            names = {item["name"] for item in artifacts if not item["expired"]}
+            version = inputs(ref)[0]["bundleVersion"]
+            if {"frontend-images-x86", "frontend-images-x64", "bundle-runtime-x64",
+                    "appearance-test-server", "stellae-vocabulary-" + version} <= names:
+                return run
+    return None
+
+
 def latest_tag(repo):
     return subprocess.check_output(["gh", "api", f"repos/{repo}/releases/latest",
                                     "--jq", ".tag_name"], text=True).strip()
@@ -275,7 +318,14 @@ def main():
     tag, revision = native_base(jobs, base, env["GITHUB_REPOSITORY"])
     if tag:
         jobs -= {"frontend-images", "runtime-engines"}
+    built = None
+    if not tag and base != "full" and BUNDLE <= jobs and "compatibility-client" in jobs:
+        built = previous_build(env)
+        if built:
+            jobs -= {"frontend-images", "runtime-engines", "compatibility-client", "frontend-tests"}
     output = {
+        "built-run": built["id"] if built else "",
+        "built-ref": built["head_sha"] if built else env["GITHUB_SHA"],
         "native-tag": tag,
         "native-ref": revision,
         "jobs": json.dumps(sorted(jobs)),
@@ -294,6 +344,8 @@ def main():
         summary += f"\n\nNative binaries and matching engine sources from {tag}. No native compilation."
     if reuse:
         summary += f"\n\nInstaller from [run {reuse['id']}]({reuse['html_url']})."
+    if built:
+        summary += f"\n\nVerified frontend, engine, compatibility and dictionary inputs from [run {built['id']}]({built['html_url']})."
     print(summary)
     with open(env["GITHUB_STEP_SUMMARY"], "a") as dest:
         print(summary, file=dest)

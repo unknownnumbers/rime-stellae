@@ -32,6 +32,8 @@ jobs:
       jobs: ${{ steps.plan.outputs.jobs }}
       upgrades: ${{ steps.plan.outputs.upgrades }}
       installed: ${{ steps.plan.outputs.installed }}
+      built-run: ${{ steps.plan.outputs.built-run }}
+      built-ref: ${{ steps.plan.outputs.built-ref }}
       native-tag: ${{ steps.plan.outputs.native-tag }}
       native-ref: ${{ steps.plan.outputs.native-ref }}
       installer-run: ${{ steps.plan.outputs.run }}
@@ -68,7 +70,7 @@ jobs:
 
   vocabulary:
     needs: scope
-    if: contains(fromJSON(needs.scope.outputs.jobs), 'base-data') || contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') || contains(fromJSON(needs.scope.outputs.jobs), 'bundle')
+    if: needs.scope.outputs.built-run == '' && (contains(fromJSON(needs.scope.outputs.jobs), 'base-data') || contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') || contains(fromJSON(needs.scope.outputs.jobs), 'bundle'))
     uses: ./.github/workflows/schemes.yml
     with:
       check-base: ${{ contains(fromJSON(needs.scope.outputs.jobs), 'base-data') }}
@@ -399,9 +401,10 @@ jobs:
     needs: [scope, frontend-images, runtime-engines, vocabulary]
     if: >-
       ${{ !cancelled() && needs.scope.result == 'success' &&
-      contains(fromJSON(needs.scope.outputs.jobs), 'bundle') && needs.vocabulary.result == 'success' &&
+      contains(fromJSON(needs.scope.outputs.jobs), 'bundle') &&
+      (needs.scope.outputs.built-run != '' || (needs.vocabulary.result == 'success' &&
       (needs.scope.outputs.native-tag != '' ||
-      (needs.frontend-images.result == 'success' && needs.runtime-engines.result == 'success')) }}
+      (needs.frontend-images.result == 'success' && needs.runtime-engines.result == 'success')))) }}
     runs-on: windows-2022
     timeout-minutes: 90
     steps:
@@ -420,16 +423,22 @@ jobs:
         if: needs.scope.outputs.native-tag == ''
         with:
           name: frontend-images-x64
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.scope.outputs.built-run || github.run_id }}
           path: ${{ runner.temp }}/frontend-overlays/x64
       - uses: actions/download-artifact@v4
         if: needs.scope.outputs.native-tag == ''
         with:
           name: frontend-images-x86
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.scope.outputs.built-run || github.run_id }}
           path: ${{ runner.temp }}/frontend-overlays/x86
       - uses: actions/download-artifact@v4
         if: needs.scope.outputs.native-tag == ''
         with:
           name: bundle-runtime-x64
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.scope.outputs.built-run || github.run_id }}
           path: ${{ runner.temp }}/runtime-engines/x64
       - name: Extract released programs and matching engine source
         if: needs.scope.outputs.native-tag != ''
@@ -504,6 +513,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: stellae-vocabulary-${{ steps.inputs.outputs.bundle_version }}
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.scope.outputs.built-run || github.run_id }}
           path: ${{ runner.temp }}/offline-modules
       - uses: actions/cache@v4
         id: fonts
@@ -532,6 +543,8 @@ jobs:
         if: needs.scope.outputs.installed == 'true'
         with:
           name: appearance-test-server
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.scope.outputs.built-run || github.run_id }}
           path: ${{ runner.temp }}/appearance-test-server
       - name: Stage the reviewed test inputs
         if: needs.scope.outputs.installed == 'true'
@@ -559,7 +572,7 @@ jobs:
           $testProof=Get-Content -LiteralPath (Join-Path $testRoot 'appearance-test-server-proof.json') -Raw | ConvertFrom-Json
           $cleanProof=@($proof.rebuiltImages | Where-Object { $_.path -ceq 'StellaeServer.exe' })[0]
           $sourceArchive=Join-Path $env:RUNNER_TEMP 'frontend-overlays/x64/candidate-source.zip'
-          if ($testProof.sourceRef -cne $env:GITHUB_SHA -or $testProof.cleanServerSha256 -cne $cleanProof.sha256 -or
+          if ($testProof.sourceRef -cne '${{ needs.scope.outputs.built-ref }}' -or $testProof.cleanServerSha256 -cne $cleanProof.sha256 -or
               (Get-FileHash -LiteralPath $testServer).Hash -ine $testProof.traceServerSha256 -or
               (Get-FileHash -LiteralPath $sourceArchive).Hash -ine $testProof.nativeSourceArchiveSha256) {
             throw 'The isolated tracer must match the source used by the verified installer.'
@@ -604,7 +617,7 @@ jobs:
           $overlay=Get-Content -LiteralPath (Join-Path $release 'frontend-overlay-verification.json') -Raw|ConvertFrom-Json
           if ($overlay.runtimeEnginesPreserved -ne $false -or $overlay.rebuiltRuntimeEngines.Count -ne 1 -or $overlay.backendArchitecture -cne 'x64') { throw 'The installer must contain only the rebuilt x64 backend.' }
           $spec=Get-Content -LiteralPath installer/bundle-inputs.json -Raw|ConvertFrom-Json
-          [ordered]@{passed=$true;validationScope='installer-lifecycle';bundleVersion=$spec.bundleVersion;frontendVersion=$spec.frontendVersion;sourceRef=$env:GITHUB_SHA;backendArchitecture='x64';compatibilityClientArchitectures=@('x86');rebuiltImages=$overlay.rebuiltImages.Count;rebuiltRuntimeEngines=$overlay.rebuiltRuntimeEngines.Count;unchangedNativeImages=$overlay.unchangedNativeImages;sourceDerivedN01Checks=[int]$env:STELLAE_N01_CHECKS;sharedOnlyN01InputTested=$true;bundlePresetAndUserPriorityTested=$true;actualInstalledProfileReadyWithoutTestRedeploy=$true;bare61052UpgradeTested=$true;installedUpgradeAndUninstallTested=$true;physicalKeyboardTested=$false;actualWindows11Tested=$false}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $release 'validation.json') -Encoding UTF8
+          [ordered]@{passed=$true;validationScope='installer-lifecycle';nativeBuildRef='${{ needs.scope.outputs.built-ref }}';bundleVersion=$spec.bundleVersion;frontendVersion=$spec.frontendVersion;sourceRef=$env:GITHUB_SHA;backendArchitecture='x64';compatibilityClientArchitectures=@('x86');rebuiltImages=$overlay.rebuiltImages.Count;rebuiltRuntimeEngines=$overlay.rebuiltRuntimeEngines.Count;unchangedNativeImages=$overlay.unchangedNativeImages;sourceDerivedN01Checks=[int]$env:STELLAE_N01_CHECKS;sharedOnlyN01InputTested=$true;bundlePresetAndUserPriorityTested=$true;actualInstalledProfileReadyWithoutTestRedeploy=$true;bare61052UpgradeTested=$true;installedUpgradeAndUninstallTested=$true;physicalKeyboardTested=$false;actualWindows11Tested=$false}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $release 'validation.json') -Encoding UTF8
       - name: Record targeted package validation
         if: ${{ !contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle') }}
         env:

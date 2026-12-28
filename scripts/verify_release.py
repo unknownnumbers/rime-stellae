@@ -106,6 +106,12 @@ def main():
         if args.require_yaml:
             command.append('--require-yaml')
         subprocess.run(command, cwd=ROOT / 'schemes', check=True)
+    inputs = json.loads((ROOT / 'installer/bundle-inputs.json').read_bytes())
+    index = json.loads((ROOT / 'native/frontend-source-files.json').read_bytes())
+    sources = {f['path']: f['sha256'] for f in index['files'] if not f.get('deleted')}
+    for path, sha in inputs['nativeFrontend']['sourceFiles'].items():
+        if sources.get(path) != sha:
+            raise SystemExit(f'Update installer/bundle-inputs.json for native source: {path}')
     payload = files()
     forbidden_extensions = {'.dll', '.exe', '.pdb', '.dmp', '.log', '.userdb'}
     for path in payload:

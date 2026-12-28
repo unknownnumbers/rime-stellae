@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 49582,
-      "sha256": "73522dac07aabfbb3edcbb233172ef614de18ae3346d7ac764a3fb395ff76466"
+      "bytes": 50435,
+      "sha256": "780b6ce20b1edabec71c88277e0c61c9b7d26b1df9a1bde898dbde5135de3e3e"
     },
     {
       "path": ".github/workflows/font-roundtrip.yml",
@@ -238,7 +238,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 10477,
-      "sha256": "aacc8b60a8c9b54d55eb0d4889a7cffc167c207751a15fca2dce6f4f17b5b55c"
+      "sha256": "f49167d0941311ac89f61f7d90c516a9a12a5cb1eb2435d621c9dfb3dc95f623"
     },
     {
       "path": "installer/bundle.nsi",
@@ -4372,13 +4372,13 @@
     },
     {
       "path": "scripts/ci/select_checks.py",
-      "bytes": 14176,
-      "sha256": "79684046c76442c3cfe9fa40b5546ade9195e8f14a164be8d9fb1d5a96d269d1"
+      "bytes": 17088,
+      "sha256": "30202324460a276298b282f45d88b0d39785857561e25f3c8d1ee7b263810635"
     },
     {
       "path": "scripts/ci/test_select_checks.py",
-      "bytes": 11192,
-      "sha256": "28c5034007a9b572db45caf2b8738ceed7c78152c61bbdc968993bb0b535eac2"
+      "bytes": 12019,
+      "sha256": "5f707111aa46ab60732dbfb9aac1cbd53787c480898a67f01236ffe6fd898eaf"
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",
@@ -4677,8 +4677,8 @@
     },
     {
       "path": "scripts/verify_release.py",
-      "bytes": 9821,
-      "sha256": "446c6b230e33fb75d79ade9b6221f2aef557e71fee6ba3d0425ec8f60a3d1665"
+      "bytes": 10270,
+      "sha256": "68a457ec63eb5cca522c4dc29f4ff5e6cdbea4bdff384680ba53d24f6e51264a"
     }
   ]
 }
