@@ -58,9 +58,36 @@ jobs:
         id: version
         run: |
           python -c "import json,os; from pathlib import Path; v=json.loads(Path('../installer/bundle-inputs.json').read_text())['bundleVersion']; print('version='+v, file=open(os.environ['GITHUB_OUTPUT'],'a'))"
-      - name: Build fixed-source vocabulary archives
+      - uses: actions/cache@v4
+        id: packs
         if: inputs.build-modules
+        with:
+          path: |
+            schemes/out/dlc/*.zip
+            schemes/out/dlc/modules/build-report.json
+          key: vocabulary-v1-${{ hashFiles('schemes/dlc/**', 'schemes/scripts/build_dlc.py', 'schemes/scripts/data/*.py') }}
+      - name: Build fixed-source vocabulary archives
+        if: inputs.build-modules && steps.packs.outputs.cache-hit != 'true'
         run: python scripts/build_dlc.py --version '${{ steps.version.outputs.version }}'
+      - name: Name unchanged archives for this release
+        if: inputs.build-modules && steps.packs.outputs.cache-hit == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path('out/dlc')
+          version = os.environ['VERSION']
+          path = root / 'modules/build-report.json'
+          report = json.loads(path.read_bytes())
+          for item in report['Modules'].values():
+              target = item['Zip'].replace(item['ArchiveVersion'], version)
+              if target != item['Zip']:
+                  (root / item['Zip']).rename(root / target)
+              item.update(Zip=target, ArchiveVersion=version)
+          path.write_text(json.dumps(report, ensure_ascii=True, sort_keys=True) + '\n')
+          PY
       - name: Record archive hashes
         if: inputs.build-modules
         run: |

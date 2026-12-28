@@ -2,11 +2,13 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 
@@ -22,16 +24,23 @@ namespace Stellae.Settings
         private readonly string[] titles, intros;
         private readonly string language;
         private bool busy, dirty;
+        private string appearanceTab = "Themes";
         private int page = -1;
-        private static readonly string[] Routes = { "/input", "/appearance", "/modules", "/dict", "/tools" };
+        private static readonly string[] Routes = { "/input", "/appearance", "/modules", "/dict", "/tools", "/fonts", "/font-library" };
 
         [STAThread]
         public static int Main(string[] args)
         {
+            if (args.Length >= 2 && args[0] == "/compile-packs")
+                return PackCompiler.Run(args);
             var route = args.Length == 0 ? 0 : Array.IndexOf(Routes, args[0].ToLowerInvariant());
-            if (args.Length > 1 || route < 0) return 2;
             try
             {
+                if (args.Length == 1 && (args[0] == "/choose-extras" || args[0] == "/choose-fonts"))
+                    return SelectExtras(args[0] == "/choose-extras");
+                if (args.Length == 3 && args[0] == "/apply-extras")
+                    return ApplyExtras(new Platform(), args[1], args[2]);
+                if (args.Length > 1 || route < 0) return 2;
                 var app = new Application();
                 var center = new Center(new Platform());
                 center.Window.Loaded += delegate { center.Navigate(route); };
@@ -56,7 +65,11 @@ namespace Stellae.Settings
             Window.Width = Math.Min(Window.Width, area.Width);
             Window.Height = Math.Min(Window.Height, area.Height);
             Window.Title = T("墨芯设置中心", "墨芯設定中心", "Stellae Settings");
-            Window.Closing += (s, e) => e.Cancel = busy || !CanDiscard();
+            Window.SourceInitialized += TrackFocus;
+            Window.Closing += (s, e) => {
+                e.Cancel = busy || !CanDiscard();
+                if (!e.Cancel && Window.IsActive) ReturnFocus();
+            };
             AutomationProperties.SetAutomationId(Window, "StellaeSettings");
             body = Find<StackPanel>("Body");
             actions = Find<StackPanel>("Actions");
@@ -64,7 +77,7 @@ namespace Stellae.Settings
             status = Find<TextBlock>("Status");
             Find<TextBlock>("Brand").Text = T("墨芯", "墨芯", "Stellae");
             Find<TextBlock>("BrandNote").Text = T("设置中心", "設定中心", "Settings");
-            Find<TextBlock>("Version").Text = "Stellae " + Assembly.GetExecutingAssembly().GetName().Version;
+            Find<TextBlock>("Version").Text = "Stellae " + Platform.BundleVersion();
             titles = new[] {
                 T("输入偏好", "輸入偏好", "Input preferences"),
                 T("外观与字体", "外觀與字型", "Appearance"),
@@ -73,7 +86,7 @@ namespace Stellae.Settings
                 T("方案与维护", "方案與維護", "Tools")
             };
             intros = new[] {
-                T("Windows 分组、默认输出和候选字形可以分别选择.", "Windows 分組、預設輸出和候選字形可以分別選擇.", "Choose the Windows language, default output and glyphs independently."),
+                T("分别选择 Windows 分组和默认输出.", "分別選擇 Windows 分組和預設輸出.", "Choose the Windows language and default output independently."),
                 T("选择主题预览候选窗. 可单独调整候选、序号和注释的字体.", "選擇主題預覽候選窗. 可分別調整候選、序號和註釋的字型.", "Preview a theme or fine-tune fonts for candidates, labels and comments."),
                 T("勾选要安装的词库, 取消勾选可卸载.", "勾選要安裝的詞庫, 取消勾選可移除.", "Check a pack to install it or clear the checkbox to remove it."),
                 T("导入、导出学过的词, 或从快照恢复词典.", "匯入、匯出學過的詞, 或從快照還原詞典.", "Import or export learned words, or restore a snapshot."),
@@ -95,6 +108,37 @@ namespace Stellae.Settings
         }
 
         private string T(string sc, string tc, string en) { return language == "chs" ? sc : language == "cht" ? tc : en; }
+        private IntPtr previousWindow;
+
+        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern bool IsWindowEnabled(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+
+        private void TrackFocus(object sender, EventArgs args)
+        {
+            previousWindow = GetForegroundWindow();
+            var source = (HwndSource)PresentationSource.FromVisual(Window);
+            source.AddHook(delegate(IntPtr hwnd, int msg, IntPtr wParam, IntPtr other, ref bool handled) {
+                const int WM_ACTIVATE = 0x0006, GA_ROOTOWNER = 3;
+                if (msg == WM_ACTIVATE && (wParam.ToInt64() & 0xffff) != 0 && other != IntPtr.Zero &&
+                    GetAncestor(other, GA_ROOTOWNER) != hwnd)
+                    previousWindow = other;
+                return IntPtr.Zero;
+            });
+        }
+
+        // The language bar needs a live document window when it builds its next menu.
+        // Hand off focus while Settings still owns it, before WPF tears down TSF.
+        private void ReturnFocus()
+        {
+            var target = previousWindow;
+            if (target != IntPtr.Zero && IsWindowVisible(target) && IsWindowEnabled(target) && !IsIconic(target))
+                SetForegroundWindow(target);
+        }
+
         private TElement Find<TElement>(string name) where TElement : class { return (TElement)Window.FindName(name); }
         private Style StyleOf(string name) { return (Style)Window.FindResource(name); }
         private static Brush ColorBrush(string hex) { return (Brush)new BrushConverter().ConvertFromString(hex); }
@@ -138,13 +182,13 @@ namespace Stellae.Settings
             return row;
         }
 
-        private StackPanel Card(int vertical = 17)
+        private StackPanel Card(int vertical = 17, int gap = 13)
         {
             var panel = new StackPanel();
             body.Children.Add(new Border {
                 Background = Brushes.White, BorderBrush = ColorBrush("#DCE5EC"), BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(11), Child = panel, Padding = new Thickness(20, vertical, 20, vertical),
-                Margin = new Thickness(0, 0, 0, 13)
+                Margin = new Thickness(0, 0, 0, gap)
             });
             return panel;
         }
@@ -227,11 +271,21 @@ namespace Stellae.Settings
             finally { Working(false); }
         }
 
-        internal void Navigate(int index) { pages[index].IsChecked = true; }
+        internal void Navigate(int index)
+        {
+            if (index == 5 || index == 6)
+            {
+                appearanceTab = index == 5 ? "Fonts" : "Library";
+                if (page == 1) { LoadPage(); return; }
+                index = 1;
+            }
+            pages[index].IsChecked = true;
+        }
         private void SelectPage(int index)
         {
             if (index == page) return;
             if (busy || !CanDiscard()) { if (page >= 0) Navigate(page); return; }
+            if (index != 1) appearanceTab = "Themes";
             page = index;
             LoadPage();
         }
@@ -253,7 +307,29 @@ namespace Stellae.Settings
             switch (page)
             {
                 case 0: await InputPage(); break;
-                case 1: await AppearancePage(); break;
+                case 1:
+                    UniformGrid switcher = null;
+                    var tabs = new[] { "Themes", "Fonts", "Library" };
+                    switcher = Options("Appearance", tabs,
+                        new[] { T("主题与配色", "主題與配色", "Themes and colors"),
+                                T("分组字体", "分組字型", "Script fonts"),
+                                T("字体管理", "字型管理", "Font library") },
+                        appearanceTab, tab => {
+                            if (appearanceTab == tab) return;
+                            if (!CanDiscard())
+                            {
+                                ((RadioButton)switcher.Children[Array.IndexOf(tabs, appearanceTab)]).IsChecked = true;
+                                return;
+                            }
+                            appearanceTab = tab;
+                            LoadPage();
+                        });
+                    switcher.Margin = new Thickness(-3, 0, -3, 8);
+                    body.Children.Add(switcher);
+                    if (appearanceTab == "Fonts") await ScriptFontsPage();
+                    else if (appearanceTab == "Library") await FontLibraryPage();
+                    else await AppearancePage();
+                    break;
                 case 2: PacksPage(); break;
                 case 3: await DictionaryPage(); break;
                 case 4: ToolsPage(); break;

@@ -108,6 +108,35 @@ class AppearancePaintTrace {
   }
   ~AppearancePaintTrace() { active = previous_; }
 
+  // A fixed specimen exercises the installed fallback fonts without changing
+  // the composing session or capturing any input text.
+  void ObserveRadical(weasel::DirectWriteResources& resources) {
+    static bool recorded = false;
+    if (recorded) return;
+    auto sample = resources.pTextLayout;
+    const HRESULT hr = resources.CreateTextLayout(
+        L"\u2211\u221ax", 3, resources.pTextFormat.Get(), 512, 128);
+    sample.Swap(resources.pTextLayout);
+    Microsoft::WRL::ComPtr<IDWriteInlineObject> mark;
+    DWRITE_INLINE_OBJECT_METRICS box{};
+    DWRITE_OVERHANG_METRICS ink{};
+    if (FAILED(hr) ||
+        FAILED(sample->GetInlineObject(1, mark.GetAddressOf(), nullptr)) || !mark ||
+        FAILED(mark->GetMetrics(&box)) || FAILED(mark->GetOverhangMetrics(&ink)))
+      return;
+    const float axis = (box.baseline - (box.height + ink.bottom - ink.top) / 2) /
+                       resources.pTextFormat->GetFontSize();
+    const auto value = std::to_string(axis);
+    const auto file = std::wstring(path_) + L".radical";
+    HANDLE output = CreateFileW(file.c_str(), GENERIC_WRITE, 0, nullptr,
+                                CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (output == INVALID_HANDLE_VALUE) return;
+    DWORD written = 0;
+    recorded = WriteFile(output, value.data(), static_cast<DWORD>(value.size()),
+                         &written, nullptr) != FALSE;
+    CloseHandle(output);
+  }
+
   void ObserveLayout(IDWriteTextLayout* layout, IDWriteFactory* factory) {
     if (!family_.empty() || !layout || !factory)
       return;

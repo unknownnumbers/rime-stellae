@@ -35,6 +35,20 @@ font_sources={
         'evidence':['font-notices/font-manifest.json'],
     } for entry in font_records.values()
 }
+if (root/'script-fonts').is_dir():
+    font_sources['noto-sans'] = {
+        'name':'Noto Sans',
+        'license':'OFL-1.1',
+        'url':'https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosans',
+        'notices':['script-fonts/NotoSans-OFL.txt'],
+        'evidence':['script-fonts/NotoSans-OFL.txt'],
+    }
+    font_sources['latin-modern'] = {
+        'name':'Latin Modern 2.005 and Latin Modern Math 1.959',
+        'license':'GUST Font License (LPPL-1.3c or later)',
+        'notices':['script-fonts/GUST-FONT-LICENSE.txt', 'script-fonts/NOTICE.txt'],
+        'evidence':['script-fonts/NOTICE.txt'],
+    }
 records=[]
 excluded={'install.nsi','bundle.nsi','bundle_architecture.nsh','stellae_identity.nsh'}
 
@@ -97,7 +111,8 @@ for path in sorted(root.rglob('*')):
                 row['native_manifest_sha256']=origin['native_manifest_sha256']
                 row['engine_variant']=origin['variant']
     elif relative == 'StellaeSettings.exe':
-        row.update(corresponding_source='scripts/settings', rebuild_source_ref=a.ref,
+        row.update(corresponding_source='scripts/settings',
+                   rebuild_source_ref=provenance.get('nativeBase',{}).get('buildRef',a.ref),
                    license_record={'terms':'GPL-3.0-only','references':['LICENSE.txt']},
                    source_ids=['project-code'])
     elif origin and origin['source']=='officialSharedData':
@@ -113,6 +128,12 @@ for path in sorted(root.rglob('*')):
             'references': [math+'LICENSE-CC-BY-SA-4.0.txt', math+'NOTICE.txt', math+'SOURCE.json'],
             'source_archive': source['url'], 'source_archive_sha256': source['sha256'],
         }
+    elif relative.startswith('script-fonts/'):
+        source_id = 'noto-sans' if path.name.startswith('NotoSans-') else 'latin-modern'
+        source=font_sources[source_id]
+        row['license_record']={'terms':source['license'], 'references':source['notices']}
+        row['source_ids']=[source_id]
+        row['installation_scope']='Current Windows user' if path.suffix in ('.otf', '.ttf') else 'Application directory'
     elif relative.startswith('font-payload/') and path.name in font_records:
         entry=font_records[path.name]
         if digest != entry['sha256'] or row['bytes'] != entry['size']:

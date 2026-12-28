@@ -160,6 +160,8 @@ def main():
         stage_math_upgrade(repo, stage, a.indexed_math, inputs)
     if a.default_font_directory is not None:
         stage_default_fonts(repo, stage, a.default_font_directory.resolve())
+        shutil.copytree(repo/'installer/script-fonts', stage/'script-fonts',
+                        ignore=shutil.ignore_patterns('lmroman10-regular.otf'))
     by_hash = {}
     for file in a.base.rglob('*'):
         if file.is_file():

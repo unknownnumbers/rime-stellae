@@ -1,0 +1,33 @@
+name: Settings font round trip
+on:
+  push:
+    branches: [ci/font-roundtrip-*]
+permissions:
+  contents: read
+jobs:
+  settings:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native/tests/installer
+            scripts/settings
+            scripts/fonts
+            installer
+            assets/icon
+      - name: Exercise font removal, installation and previews in one window
+        shell: pwsh
+        run: |
+          & ./native/tests/installer/Test-FontRoundTrip.ps1 -OutputDirectory "$env:RUNNER_TEMP/FontRoundTrip"
+      - name: Save test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings-font-roundtrip
+          path: |
+            ${{ runner.temp }}/FontRoundTrip/views-eng/*.png
+            ${{ runner.temp }}/FontRoundTrip/*.log
+          if-no-files-found: ignore

@@ -87,6 +87,10 @@
                 <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="choiceFrame" Property="BorderBrush" Value="#16384F"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="choiceFrame" Property="Opacity" Value="0.46"/>
+                <Setter Property="Cursor" Value="Arrow"/>
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -195,8 +199,10 @@
       <Border Grid.Row="2" Background="White" BorderThickness="0,1,0,0" BorderBrush="#DBE4EB">
         <Grid>
           <ProgressBar x:Name="Progress" Visibility="Collapsed" VerticalAlignment="Top" Height="3" IsIndeterminate="True" Foreground="#227BA2"/>
-          <DockPanel Margin="32,15,28,15" LastChildFill="True">
+          <DockPanel Margin="32,15,28,15" MinHeight="36" LastChildFill="True">
             <StackPanel x:Name="Actions" DockPanel.Dock="Right" Orientation="Horizontal"/>
+            <TextBlock x:Name="PackFraction" DockPanel.Dock="Right" Visibility="Collapsed" FontWeight="SemiBold"
+                       Foreground="#12618A" VerticalAlignment="Center" Margin="12,0,0,0"/>
             <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#526C7F" Margin="0,0,12,0"/>
           </DockPanel>
         </Grid>

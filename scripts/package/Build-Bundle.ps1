@@ -2,8 +2,9 @@
 #Requires -Version 7.2
 param(
  [Parameter(Mandatory)][string]$OutputDirectory,
- [Parameter(Mandatory)][string]$NativeProductDirectory,
- [Parameter(Mandatory)][string]$NativeSourceDirectory,
+ [string]$NativeProductDirectory,
+ [string]$NativeSourceDirectory,
+ [string]$ReleasedNativeDirectory,
  [string]$NativeEngineDirectory,
  [string]$SourceRef=$env:GITHUB_SHA,
  [string]$SchemeArchive,
@@ -21,6 +22,9 @@ if(-not $inputs.schemes -or $inputs.schemes.sourceDirectory -cne 'schemes' -or $
 if(Test-Path -LiteralPath $OutputDirectory){throw 'Use a new package output directory'}
 $null=New-Item -ItemType Directory -Path $OutputDirectory
 $output=(Resolve-Path -LiteralPath $OutputDirectory).Path
+if($ReleasedNativeDirectory){
+  $NativeProductDirectory=$NativeSourceDirectory=$NativeEngineDirectory=$ReleasedNativeDirectory
+}
 $nativeProducts=(Resolve-Path -LiteralPath $NativeProductDirectory).Path
 $nativeSources=(Resolve-Path -LiteralPath $NativeSourceDirectory).Path
 $runtimeSources=@()
@@ -31,6 +35,7 @@ if($inputs.PSObject.Properties['nativeEngines']){
   $engineSourceDirectory=Join-Path $output 'engine-sources'
   $engineArguments=@('--engines',$engineDirectory,'--native-manifest',(Join-Path $repo 'native/source-manifest.json'),'--engine-sources',$engineSourceDirectory)
   $runtimeSources=@('--engine-sources',$engineSourceDirectory)
+  if($ReleasedNativeDirectory){$engineArguments+=@('--released',$ReleasedNativeDirectory)}
 }elseif($NativeEngineDirectory){throw 'Unexpected runtime engine artifacts'}
 $cache=Join-Path $output 'inputs'
 $null=New-Item -ItemType Directory -Path $cache
@@ -46,7 +51,7 @@ if(-not $DefaultFontDirectory){
        $font.source -cnotmatch '^https://raw\.githubusercontent\.com/notofonts/noto-cjk/[0-9a-f]{40}/Sans/OTC/NotoSansCJK-Regular\.ttc$'){
       throw 'The font collection source must be pinned to the upstream TTC'
     }
-    Invoke-WebRequest $font.source -OutFile (Join-Path $DefaultFontDirectory $font.file)
+    Invoke-WebRequest $font.source -MaximumRetryCount 2 -RetryIntervalSec 3 -OutFile (Join-Path $DefaultFontDirectory $font.file)
   }
 }
 $DefaultFontDirectory=(Resolve-Path -LiteralPath $DefaultFontDirectory).ProviderPath
@@ -56,7 +61,7 @@ function Fetch($Spec,[string]$Name,[string]$ReviewedArchive=''){
   if($Spec.url -notmatch '^https://github.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/download/[^/]+/[^/]+$'){throw 'Expected a public pinned release URL'}
   $path=Join-Path $cache $Name
   if($ReviewedArchive){Copy-Item -LiteralPath $ReviewedArchive -Destination $path}
-  else{Invoke-WebRequest $Spec.url -OutFile $path}
+  else{Invoke-WebRequest $Spec.url -MaximumRetryCount 2 -RetryIntervalSec 3 -OutFile $path}
   if((Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() -cne $Spec.sha256){throw 'Public input SHA256 differs'}
   return $path
 }
@@ -86,11 +91,16 @@ $stage=Join-Path $output 'stage/output'
 if($LASTEXITCODE){throw 'Bundle source assembly failed'}
 & python (Join-Path $PSScriptRoot 'apply_frontend_overlays.py') --stage $stage --products $nativeProducts --sources $nativeSources --source-ref $SourceRef @engineArguments
 if($LASTEXITCODE){throw 'Native frontend verification failed'}
-$lookupBuild=Join-Path $output 'bracket-lookup'
-& (Join-Path $repo 'scripts/native/Build-BracketLookup.ps1') -Engine (Join-Path $stage 'rime.dll') -EngineSources (Join-Path $engineSourceDirectory 'engine-n01-x64-source.zip') -OutputDirectory $lookupBuild
+if($ReleasedNativeDirectory){
+  $lookupBuild=$ReleasedNativeDirectory
+  Copy-Item -LiteralPath (Join-Path $ReleasedNativeDirectory 'StellaeSettings.exe') -Destination $stage
+}else{
+  $lookupBuild=Join-Path $output 'bracket-lookup'
+  & (Join-Path $repo 'scripts/native/Build-BracketLookup.ps1') -Engine (Join-Path $stage 'rime.dll') -EngineSources (Join-Path $engineSourceDirectory 'engine-n01-x64-source.zip') -OutputDirectory $lookupBuild
+  & (Join-Path $repo 'scripts/settings/Build-Settings.ps1') -OutputDirectory $stage
+}
 & python (Join-Path $PSScriptRoot 'stage_bracket_lookup.py') --stage $stage --image (Join-Path $lookupBuild 'stellae_bracket_lookup.dll') --source-ref $SourceRef
 if($LASTEXITCODE){throw 'Bracket lookup module staging failed'}
-& (Join-Path $repo 'scripts/settings/Build-Settings.ps1') -OutputDirectory $stage
 & python (Join-Path $PSScriptRoot 'render_installed_docs.py') --repository $repo --output-directory $stage --ref $SourceRef
 if($LASTEXITCODE){throw 'Documentation rendering failed'}
 & python (Join-Path $PSScriptRoot 'index_bundle.py') --stage $stage --ref $SourceRef

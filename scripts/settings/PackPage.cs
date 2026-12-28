@@ -55,6 +55,12 @@ namespace Stellae.Settings
 
         private void AddPack(string id, string edition, string label, string about)
         {
+            string bundled = OfflineDictionary(edition);
+            if (File.Exists(bundled))
+            {
+                var pack = Pack.Open(bundled);
+                if (pack.Edition == edition) incoming[edition] = pack;
+            }
             var row = new PackRow { Id = id, Edition = edition, Label = label, About = about, Locked = !installed.ContainsKey(id) };
             packRows.Add(row);
             row.Check = new CheckBox { Content = label, FontWeight = FontWeights.SemiBold, FontSize = 15,
@@ -195,15 +201,87 @@ namespace Stellae.Settings
                 (c.Before == null ? "" : Describe(c.Before)) + (c.Before != null && c.After != null ? "  ->  " : "") +
                 (c.After == null ? "" : Describe(c.After))));
             if (plan.Any(c => c.Before != null) && !Confirm(summary + "\n\n" +
-                T("应用以上更改并重新部署?", "套用以上變更並重新部署?", "Apply these changes and redeploy?"))) return;
-            Work(T("正在部署词库...", "正在部署詞庫...", "Deploying packs..."), async delegate {
-                await Task.Run(() => {
-                    if (platform.Read().Folder != packFolder) throw new PackException(PackError.Changed);
-                    Pack.Apply(packFolder, plan, () => platform.Run(Platform.Deployer, "/deploy").Exit == 0);
-                });
+                T("应用这些词库更改?", "套用這些詞庫變更?", "Apply these pack changes?"))) return;
+            Work(T("正在准备词库...", "正在準備詞庫...", "Preparing packs..."), async delegate {
+                var bar = Find<ProgressBar>("Progress");
+                var fraction = Find<TextBlock>("PackFraction");
+                fraction.Text = "";
+                bar.IsIndeterminate = false;
+                bar.Value = 0;
+                bar.Height = 5;
+                actions.Visibility = Visibility.Collapsed;
+                fraction.Visibility = Visibility.Visible;
+                try
+                {
+                    await Task.Run(() => platform.ApplyPacks(packFolder, plan,
+                        p => Window.Dispatcher.Invoke(() => ShowPackProgress(p, bar, fraction))));
+                }
+                catch (PackException ex)
+                {
+                    if (ex.Reason == PackError.Reload || ex.Reason == PackError.Cleanup) ResetPacks();
+                    else RefreshPacks();
+                    throw;
+                }
+                catch
+                {
+                    RefreshPacks();
+                    throw;
+                }
+                finally
+                {
+                    bar.IsIndeterminate = true;
+                    bar.Height = 3;
+                    AutomationProperties.SetName(bar, "");
+                    fraction.Visibility = Visibility.Collapsed;
+                    actions.Visibility = Visibility.Visible;
+                }
                 await LoadContent();
                 Report(T("词库更改已生效", "詞庫變更已生效", "Packs applied and deployed"));
             });
+        }
+
+        private void ResetPacks()
+        {
+            body.Children.Clear();
+            actions.Children.Clear();
+            PacksPage();
+        }
+
+        private void ShowPackProgress(PackProgress p, ProgressBar bar, TextBlock fraction)
+        {
+            var row = p.Pack == null ? null : packRows.First(r => r.Edition == p.Pack.Edition);
+            string name = row == null ? "" : row.Label;
+            bar.Value = 100 * p.Steps / p.StepCount;
+            fraction.Text = T("总进度 ", "總進度 ", "Overall ") + Math.Floor(bar.Value).ToString("0") + "%";
+            if (row != null)
+            {
+                bool ready = p.Current == p.Total;
+                if (p.Phase == PackPhase.Check)
+                    row.State.Text = ready ? T("已检查", "已檢查", "Checked") : T("检查中", "檢查中", "Checking");
+                else if (p.Phase == PackPhase.Extract)
+                    row.State.Text = ready ? T("已解压", "已解壓", "Extracted") : T("解压中", "解壓中", "Extracting");
+                else
+                    row.State.Text = ready ? T("已就绪", "已就緒", "Ready") : T("建立索引中", "建立索引中", "Indexing");
+                row.State.Foreground = ColorBrush(ready ? "#126D63" : "#12618A");
+                AutomationProperties.SetName(row.State, row.State.Text);
+            }
+            switch (p.Phase)
+            {
+                case PackPhase.Check:
+                case PackPhase.Extract:
+                    string verb = p.Phase == PackPhase.Check ? T("正在检查 ", "正在檢查 ", "Checking ") :
+                        T("正在解压 ", "正在解壓 ", "Extracting ");
+                    Report(verb + name + "    " + (p.Current / 1048576.0).ToString("0.0") +
+                           " / " + (p.Total / 1048576.0).ToString("0.0") + " MiB");
+                    break;
+                case PackPhase.Index:
+                    Report(T("正在建立索引 ", "正在建立索引 ", "Indexing ") + name + "    " + p.Current + " / " + p.Total);
+                    break;
+                case PackPhase.Configure: Report(T("正在更新词库配置...", "正在更新詞庫設定...", "Updating pack configuration...")); break;
+                case PackPhase.Activate: Report(T("正在启用更改...", "正在啟用變更...", "Activating changes...")); break;
+                case PackPhase.Done: Report(T("词库更改已生效", "詞庫變更已生效", "Packs applied and deployed")); break;
+            }
+            AutomationProperties.SetName(bar, status.Text + " " + fraction.Text);
         }
 
         private void PackFailure(PackException error)
@@ -215,6 +293,8 @@ namespace Stellae.Settings
                 case PackError.Personal: message = T("词库包含个人改动, 已保留原文件. 请先检查用户文件夹.", "詞庫包含個人修改, 已保留原檔案. 請先檢查使用者資料夾.", "Local edits found. Files were kept. Check the user folder."); break;
                 case PackError.Changed: message = T("文件已变化, 请重新选择词库.", "檔案已變更, 請重新選擇詞庫.", "Files changed. Reload and select the packs again."); break;
                 case PackError.Busy: message = T("另一个窗口正在保存, 请稍后再试.", "另一個視窗正在儲存, 請稍後再試.", "Settings are being saved in another window. Try again shortly."); break;
+                case PackError.BaseMissing: message = T("请先在工具页重新部署基础词典.", "請先在工具頁重新部署基礎詞典.", "Use Tools to redeploy the base dictionary first."); break;
+                case PackError.Reload: message = T("请重新启动墨芯加载词库.", "請重新啟動墨芯載入詞庫.", "Restart Stellae to reload the packs."); break;
                 case PackError.Deployment: message = T("部署失败, 已恢复原词库.", "部署失敗, 已還原原詞庫.", "Deployment failed. Original packs restored."); break;
                 case PackError.Recovery: message = T("恢复未完成. 请检查词库并重新部署. ", "還原未完成. 請檢查詞庫並重新部署. ", "Recovery incomplete. Check packs and redeploy. ") + error.Message; break;
                 case PackError.Cleanup: message = T("临时目录被占用, 请检查. ", "暫存目錄被占用, 請檢查. ", "Temporary folder in use. Check ") + error.Message; break;

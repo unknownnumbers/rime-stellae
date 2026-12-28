@@ -65,9 +65,13 @@ if (a.stage/'font-payload/font-manifest.json').is_file():
     font_extensions = {'.otf', '.ttf', '.ttc', '.otc'}
     staged_fonts = [row['path'] for row in manifest['files'] if Path(row['path']).suffix.lower() in font_extensions]
     extracted_fonts = [path.name for path in files if path.suffix.lower() in font_extensions]
-    if staged_fonts != [font_path] or extracted_fonts != [DEFAULT_FONT_NAME]:
-        raise SystemExit('The installer must contain exactly one static Regular font collection.')
+    script_fonts = ['NotoSans-VariableFont_wdth,wght.ttf', 'latinmodern-math.otf']
+    expected_fonts = [font_path] + ['script-fonts/' + name for name in script_fonts]
+    if (sorted(staged_fonts) != sorted(expected_fonts)
+            or sorted(extracted_fonts) != sorted([DEFAULT_FONT_NAME, *script_fonts])):
+        raise SystemExit('Expected Noto Sans CJK, Noto Sans and Latin Modern Math.')
     required_font_files = {*FONT_INSTALLER_HELPERS, 'font-notices/font-manifest.json',
+                           'script-fonts/GUST-FONT-LICENSE.txt', 'script-fonts/NOTICE.txt', 'script-fonts/NotoSans-OFL.txt',
                            'font-notices/OFL.txt', 'font-notices/NOTICE.txt'}
     if not required_font_files.issubset(installed):
         raise SystemExit('The font collection installation helper or notices are missing.')
@@ -86,6 +90,10 @@ licenses = {row['installed_path']: row for row in load(a.stage / 'package-licens
 full_frontend = 'nativeFrontend' in inputs
 overlay = load(a.stage / 'server-overlay-verification.json')
 source_ref = manifest['sourceRef']
+native_base = provenance.get('nativeBase')
+native_ref = native_base['buildRef'] if native_base else source_ref
+if overlay.get('nativeBase') != native_base or not re.fullmatch('[a-f0-9]{40}', native_ref):
+    raise SystemExit('Native build provenance differs from the package record')
 if inputs.get('schemes', {}).get('sourceDirectory') == 'schemes':
     archive_record = provenance['schemeArchive']
     archive = contained(a.stage, 'scheme-notices/' + archive_record['name'])
@@ -136,7 +144,7 @@ if inputs.get('offlineSettings'):
     source = licenses.get(center, {})
     if (center not in staged_images or image_machine(a.stage / center) != MACHINES['x64']
             or source.get('corresponding_source') != 'scripts/settings'
-            or source.get('rebuild_source_ref') != source_ref
+            or source.get('rebuild_source_ref') != native_ref
             or source.get('sha256') != installed.get(center, {}).get('sha256')
             or source.get('source_ids') != ['project-code']):
         raise SystemExit('The local settings center is missing or has a different build identity.')
@@ -146,7 +154,7 @@ if (shared / 'lua/ui/bracket_draft.lua').is_file():
     staged_reader = 'shared-payload/' + reader
     reader_file = a.stage / staged_reader
     origin = current.pop(reader, {})
-    if (origin.get('source') != 'bracketLookup' or origin.get('source_ref') != source_ref
+    if (origin.get('source') != 'bracketLookup' or origin.get('source_ref') != native_ref
             or origin.get('corresponding_source') != 'native/brackets/BracketLookup.cpp'
             or staged_reader not in staged_images or image_machine(reader_file) != MACHINES['x64']
             or digest(reader_file) != origin.get('sha256') or installed.get(reader, {}).get('sha256') != origin['sha256']
@@ -192,7 +200,7 @@ for name, arch in (expected | expected_engines).items():
         corresponding_source = 'bundle-project-source.zip' if full_frontend else f'server-{arch}-source.zip'
     if (row['source'] != kind or proof.get(name) != row
             or row['original_sha256'] != base_images[name]['sha256']
-            or row['source_ref'] != source_ref or row['architecture'] != arch
+            or row['source_ref'] != native_ref or row['architecture'] != arch
             or row['corresponding_source'] != corresponding_source):
         raise SystemExit(f'Rebuilt {label} provenance differs: {name}')
     if not full_frontend:
@@ -213,7 +221,7 @@ for name, arch in (expected | expected_engines).items():
             or 'project-code' not in license_row['source_ids']):
         raise SystemExit('Rebuilt image inherited notices differ: ' + name)
     rebuilt_row = {'path': name, 'sha256': row['sha256'], 'original_sha256': row['original_sha256'],
-                   'sourceRef': source_ref}
+                   'sourceRef': native_ref}
     if not full_frontend:
         rebuilt_row['runId'] = row['source_run']
     if engine:
@@ -257,12 +265,14 @@ report = {'format': 'stellae-bundle-extraction-v1', 'passed': True,
           'verifiedInputFiles': len(manifest['files']), 'installedProfileRecordsVerified': len(profile_records),
           'extractedFiles': len(files), 'reusedImages': retained, 'rebuiltImages': rebuilt,
           'nativeImages': len(current), 'physicalKeyboardTested': False}
+if native_base:
+    report['nativeBase'] = native_base
 if excluded_records:
     report.update(backendArchitecture='x64', compatibilityClientArchitectures=['x86'],
                   excludedNativeImages=excluded_records)
 if inputs.get('offlineSettings'):
     report['settingsCenter'] = {'path': center, 'sha256': installed[center]['sha256'],
-                                'sourceRef': source_ref, 'source': 'scripts/settings'}
+                                'sourceRef': native_ref, 'source': 'scripts/settings'}
 if not full_frontend:
     report['sourceRunId'] = overlay['runId']
 if rebuilt_engines:

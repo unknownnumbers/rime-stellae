@@ -2,7 +2,7 @@
 
 [English (en)](Manual.en.md) | [Traditional Chinese (zh-TC)](Manual.zh-TC.md) | [Simplified Chinese (zh-SC)](Manual.zh-SC.md)
 
-Windows version `2026.12.27.1`
+Windows version `2026.12.29.1`
 
 [First word](#start) | [Chinese and English](#typing) | [Learning modes](#learning) | [Typing -ing and -eng](#spelling) | [Bracket selection](#brackets) | [Japanese](#japanese) | [Lookup and calculator](#tools)
 
@@ -16,11 +16,11 @@ Windows version `2026.12.27.1`
 2. In Chinese mode, type `nihao`. The letters form a draft. Find **你好** in the candidate window.
 3. Press `Space` if **你好** is highlighted, or press the number beside it. **你好** now appears in the editor. Other words may move up the list as the input method learns.
 
-The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download the published version](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.27.1)
+The native installer supports 64-bit Windows and includes clients for 32-bit applications. Choose the package that matches your setup. [Download the published version](https://github.com/unknownnumbers/rime-stellae/releases/tag/v2026.12.29.1)
 
 | Feature | Native Stellae | Official Weasel with the Stellae profile |
 | --- | --- | --- |
-| Install | Run `stellae-2026.12.27.1-installer.exe` for the frontend and schemes. | With Weasel installed, use `stellae-2026.12.27.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
+| Install | Choose Standard for all offline packs or Mini for the base scheme and three default fonts. | With Weasel installed, use `stellae-2026.12.27.1-official-weasel-schemes.zip`. See [profile setup](#setup). |
 | Default candidate window | Chinese has 5 horizontal entries. English has 6 vertical entries. Japanese uses a vertical list. | 6 vertical entries across modes. |
 | Brackets on a complete Chinese word | Preview a span, change its width, or keep typing before committing. | `[` immediately commits the first Han character of the highlighted word. `]` commits the last. |
 
@@ -34,7 +34,7 @@ Open **Stellae Settings > Input preferences** from Start or the tray. For exampl
 
 - **Windows language group** Determines where Stellae appears in `Win+Space`. Choose any specific Windows locale with its own language ID. The default is Hong Kong (zh-HK).
 - **Default output** Choose simplified Chinese (SC) or traditional Chinese (TC). A fresh install starts in SC. `Ctrl+Shift+F` toggles the current session.
-- **Candidate glyphs** are listed as `SC` (default), `TC`, `HK`, `JP` and `KR`. Select each to compare the same eight characters in Noto Sans CJK. Look closely at "返" and "花". The glyph setting leaves the output script unchanged. Apps render inserted text with their own fonts.
+- **Appearance > Script fonts > CJK** sets the candidate glyphs. The choices are `SC` (default), `TC`, `HK`, `JP` and `KR`. Compare the same eight characters in your primary CJK font. The default is Noto Sans CJK. Look closely at "返" and "花". The glyph setting leaves the output script unchanged. Apps render inserted text with their own fonts.
 
 To set preferences from PowerShell, run these commands in the installation folder. Each option can be used on its own. The installer accepts the same options. Uppercase `/S` requests silent installation.
 
@@ -229,7 +229,7 @@ Choose the vocabulary you use. Poetry comes in two editions, and all four vocabu
 
 **Stellae Settings > Dictionary packs**
 
-1. Save the ZIPs locally and leave them compressed. Use **Choose ZIPs** to select one or more files.
+1. Standard includes these five ZIPs. Check the ones you need during setup or later in Settings. With Mini, use **Choose ZIPs** to open the local archives.
 2. Check the packs you want. Poetry Mini and Standard share `stellae_dlc/poetry`. Choose one edition and compare its revision and entry count.
 3. Select **Apply changes**. To update, choose **Update...** and select a local file. To remove a pack, clear its checkbox. Stellae deploys the batch once after confirmation.
 
@@ -261,14 +261,26 @@ If you use both native Stellae and official Weasel, install the pack and redeplo
 3. Compare the live horizontal Chinese and vertical Japanese samples. Choose **Match candidate** to link a label or comment to the candidate font. **Auto** sets comments to 12 pt in Chinese and 14 pt in English. A specific size stays in effect when you switch modes.
 4. Select **OK** to apply your changes, **Revert changes** to keep experimenting, or **Cancel** to leave.
 
+Open **Stellae Settings > Appearance > Script fonts**. In **CJK**, select a family and then choose **Primary glyphs**. For example, select **Source Han Serif** and **HK** to preview its HK forms. Hover over a dimmed button to see whether the variant needs installation or the family has no such variant. Use **Add fallback** and the arrows to set the order. Fallbacks follow the selected glyphs when that variant is installed. Each regional fallback shows its active variant.
+
+The other three lists select separate Windows fonts for Latin letters, Greek letters and math symbols. Latin letters default to Noto Sans. Greek letters and math symbols default to Latin Modern Math. Compare `φ` and `ϕ` in the live preview, then select **Apply fonts**. Use **Add font** and the arrows to set the order for each group. Each character uses the first font that has it. Missing characters and empty lists use the existing candidate font. These settings leave the text you enter and your CJK glyph preferences unchanged.
+
+**Missing** means Windows cannot find the family. **Regular missing** means other styles remain. Your selections keep their order. **Fallback** names the next font used in the sample. For a bundled font, choose **Install** to review it in **Font library**, then choose **Apply changes**. The next time you open **Script fonts**, the preview uses the updated list.
+
+Under **Appearance > Font library**, check fonts to install for your Windows account. Standard includes five optional collections plus Latin Modern Roman 10 and Inconsolata, all unchecked by default. Source Han Sans, Source Han Serif, Sarasa Gothic (proportional), Sarasa Fixed (monospaced) and Stellae Kai each cover SC, TC, HK, JP and KR. In **Script fonts > CJK**, select Stellae Kai and then a glyph variant. The previous Stellae WenKai collection stays installed until you uncheck it. To update a Stellae-managed Kai 0.100 or 0.101, keep the family checked, select **Update to 0.102**, then **Apply changes**. Selecting a collection unchecks its standalone copies installed by Stellae. Check a standalone copy again to keep it. Select **Apply changes** once to install the collections before removing the confirmed copies. Mini accepts `stellae-dlc-fonts-VERSION.zip` through **Open font ZIP** or beside the matching installer.
+
+**Installed** marks fonts installed by Stellae. **Installed (Windows)** marks fonts installed separately. To remove a font from your account, clear its checkbox and select **Apply changes**. Review the listed styles before confirming. Other apps that use these fonts will also be affected. If the status is a link, select it to open Windows font settings.
+
+To reinstall from Stellae, check the font once it shows **Available**, then select **Apply changes**. Stellae restores only bundled styles. Latin Modern Roman 10 includes Regular only.
+
 ![The same six characters in the default, SC, TC and HK candidate fonts](../../schemes/config/pc/preview/candidate_font.png)
 
 - The font controls how candidates look. Press `Ctrl+Shift+F` to change the output between SC and TC.
 - Changing only the font refreshes the candidate window and keeps your draft. Upgrades keep the font you chose.
-- On Windows 10 version 1607 and later, the integrated native installer includes Noto Sans CJK Regular, so no download is needed.
+- On Windows 10 version 1607 or later, the offline installer preselects three fonts for the current Windows user. Noto Sans CJK Regular provides the five CJK glyph variants, Noto Sans covers Latin letters, and Latin Modern Math covers both Greek letters and math symbols. Each group starts with one font. Clear a checkbox to skip installation. Existing fonts remain available to all your apps. Upgrades remember your choices.
 - If a rare character appears as a box, install the optional `Jigmo2.ttf` and `Jigmo3.ttf` fallback fonts in Windows. [Jigmo fonts](https://kamichikoichi.github.io/jigmo/)
 
-In the native frontend, **Input preferences** sets the glyph preset. Individual font choices in **Stellae Settings > Appearance > Fonts and colors** take priority for their respective roles. To change only the candidate text font in official Weasel, add `"style/font_face": "Noto Sans CJK HK"` under the existing `patch:` in `weasel.custom.yaml`, keep the other entries and redeploy. The font must already be installed.
+The installer sets the initial glyphs. Change them in **Appearance > Script fonts > CJK**. Individual font choices in **Stellae Settings > Appearance > Fonts and colors** take priority for their respective roles. To change only the candidate text font in official Weasel, add `"style/font_face": "Noto Sans CJK HK"` under the existing `patch:` in `weasel.custom.yaml`, keep the other entries and redeploy. The font must already be installed.
 
 Stellae saves personal settings in `stellae.custom.yaml`. Weasel uses `weasel.custom.yaml`. Both accept `style/font_face`, `style/label_font_face` and `style/comment_font_face`. Replace `_face` with `_point` to set the corresponding size.
 

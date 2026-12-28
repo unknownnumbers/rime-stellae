@@ -10,19 +10,21 @@ Stellae provides a Windows Rime frontend and input schemes. The frontend handles
 
 ## Installation and use
 
-- [Stellae frontend and complete scheme installer](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.27.1/stellae-2026.12.27.1-installer.exe).
+- [Stellae Standard](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.29.1/stellae-2026.12.29.1-standard-installer.exe). Includes the complete scheme, three default fonts, five offline dictionary packs and seven optional fonts.
+- [Stellae Mini](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.29.1/stellae-2026.12.29.1-mini-installer.exe). Includes the same frontend, complete scheme and three default fonts.
+- [Offline font pack](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.29.1/stellae-dlc-fonts-2026.12.29.1.zip). Add it to Mini as needed. Standard already includes it.
 - [Complete Stellae scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.27.1/stellae-2026.12.27.1-schemes.zip), for an existing Stellae installation. To update the candidate window, run the installer.
 - [Official Weasel 0.18.0 scheme ZIP](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.27.1/stellae-2026.12.27.1-official-weasel-schemes.zip), with [installation and merge instructions](schemes/docs/official-weasel.md).
 - Poetry DLC downloads. [poetry_mini (Selected and frequently quoted verse)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_mini-2026.12.08.2.zip) | [poetry_standard (Full historical verse catalog)](https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-poetry_standard-2026.12.08.2.zip)
 - Supports 64-bit Windows, with compatibility clients for 32-bit applications.
-- The frontend is version `0.17.4.61052`. The published installer is version `2026.12.27.1` and includes the `2026.12.27.1` base scheme.
+- The frontend is version `0.17.4.61052`. The published installer is version `2026.12.29.1` and includes the `2026.12.27.1` base scheme.
 
 **Settings and input**
 
 - Open **Stellae Settings** from Start. The Windows group defaults to `zh-HK`, output to Simplified Chinese and glyphs to `SC`. Each setting is independent. Preview the same text in `SC`, `TC`, `HK`, `JP` and `KR`.
-- In **Dictionary packs**, select local ZIPs, check the packs you want and choose **Apply changes**. Uncheck a pack to remove it.
+- In **Dictionary packs**, check the packs you want and choose **Apply changes**. Mini accepts local ZIPs. Uncheck a pack to remove it.
 - Both schemes give `墨芯` a higher initial weight. Type `moxin` on a fresh profile to find it on the first page.
-- Stellae uses TSF for both 32-bit and 64-bit apps. The installer includes Noto Sans CJK Regular. Chinese shows five candidates across and English shows six down. [Candidate font guide](docs/PC.md#候選窗字體)
+- Stellae uses TSF for both 32-bit and 64-bit apps. The installer offers Noto Sans CJK Regular, Noto Sans and Latin Modern Math. Chinese shows five candidates across and English shows six down. [Candidate font guide](docs/PC.md#候選窗字體)
 - The bundled scheme uses a blue En status icon for English mode.
 - `Ctrl+Space` cancels the pending draft and switches between red A and the preceding Chinese or English mode. The integrated installer can add the English spelling correction index to an existing older math DLC.
 - At the end of a Chinese draft, press `Tab` once to go to the start. Press it again to reach the end of your selection or the first syllable. At the selection boundary, `Backspace` restores the pinyin for the last selection. After inserting pinyin in the middle of a draft, press `Tab` to move one syllable into the remaining text.

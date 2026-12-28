@@ -56,7 +56,16 @@ def main():
             record = {'path': name, 'source_ids': [], 'references': [],
                       'notice_record': name}
         else:
-            if name == 'installer/default-fonts/NOTICE.txt':
+            if name in {"installer/script-fonts/NotoSans-OFL.txt", "installer/script-fonts/NotoSans-VariableFont_wdth,wght.ttf"}:
+                ids = ['noto-sans']
+            elif name in {'scripts/fonts/kai/sc-forms.tsv', 'scripts/fonts/kai/region-forms.tsv',
+                          'scripts/fonts/kai/licenses/Unicode-LICENSE.txt'}:
+                ids = ['kai-unihan']
+            elif name in {'scripts/fonts/kai/OFL.txt', 'scripts/fonts/kai/sources.tsv'}:
+                ids = ['stellae-kai']
+            elif name.startswith('installer/script-fonts/'):
+                ids = ['latin-modern']
+            elif name == 'installer/default-fonts/NOTICE.txt':
                 ids = ['project-docs', 'candidate-font']
             elif path.suffix == '.md' or name in {'LICENSE-DOCS'}:
                 ids = ['project-docs']

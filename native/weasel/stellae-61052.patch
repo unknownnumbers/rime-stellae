@@ -1,5 +1,5 @@
 diff --git a/RimeWithWeasel/RimeWithWeasel.cpp b/RimeWithWeasel/RimeWithWeasel.cpp
-index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c2649f769870 100644
+index 3f4e59d9f410c79ad605460c5492314d71bdfb65..72b1f9a03b2acf64e8dc3716ddd6f3b0c2eccd72 100644
 --- a/RimeWithWeasel/RimeWithWeasel.cpp
 +++ b/RimeWithWeasel/RimeWithWeasel.cpp
 @@ -1,4 +1,4 @@
@@ -320,12 +320,13 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
  
    for (auto& pair : m_session_status_map) {
      RIME_STRUCT(RimeStatus, status);
-@@ -300,7 +382,12 @@ void RimeWithWeaselHandler::UpdateColorTheme(BOOL darkMode) {
+@@ -300,7 +382,13 @@ void RimeWithWeaselHandler::UpdateColorTheme(BOOL darkMode) {
        rime_api->free_status(&status);
      }
    }
 -  m_ui->style() = get_session_status(m_active_session).style;
 +  const auto active = m_session_status_map.find(m_active_session);
++  m_ui->InvalidateFonts();
 +  m_ui->style() = active == m_session_status_map.end() ? m_base_style : active->second.style;
 +  _RefreshModeStyle(m_active_session, false);
 +  if (m_ui->IsShown() && !m_ui->IsCountingDown())
@@ -334,7 +335,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
  }
  
  BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
-@@ -310,11 +397,50 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
+@@ -310,11 +398,50 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
               << ", mask = " << keyEvent.mask << ", ipc_id = " << ipc_id;
    if (m_disabled)
      return FALSE;
@@ -388,7 +389,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
      bool isVimBackInCommandMode =
          (keyEvent.keycode == ibus::Keycode::Escape) ||
          ((keyEvent.mask & (1 << 2)) &&
-@@ -328,8 +454,17 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
+@@ -328,8 +455,17 @@ BOOL RimeWithWeaselHandler::ProcessKeyEvent(KeyEvent keyEvent,
      }
    }
    _Respond(ipc_id, eat);
@@ -407,7 +408,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    return (BOOL)handled;
  }
  
-@@ -337,18 +472,18 @@ void RimeWithWeaselHandler::CommitComposition(WeaselSessionId ipc_id) {
+@@ -337,18 +473,18 @@ void RimeWithWeaselHandler::CommitComposition(WeaselSessionId ipc_id) {
    DLOG(INFO) << "Commit composition: ipc_id = " << ipc_id;
    if (m_disabled)
      return;
@@ -428,7 +429,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
  }
  
  void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
-@@ -358,6 +493,7 @@ void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
+@@ -358,6 +494,7 @@ void RimeWithWeaselHandler::SelectCandidateOnCurrentPage(
               << ", index = " << index;
    if (m_disabled)
      return;
@@ -436,7 +437,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    rime_api->select_candidate_on_current_page(to_session_id(ipc_id), index);
  }
  
-@@ -367,6 +503,7 @@ bool RimeWithWeaselHandler::HighlightCandidateOnCurrentPage(
+@@ -367,6 +504,7 @@ bool RimeWithWeaselHandler::HighlightCandidateOnCurrentPage(
      EatLine eat) {
    DLOG(INFO) << "highlight candidate on current page, ipc_id = " << ipc_id
               << ", index = " << index;
@@ -444,7 +445,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    bool res = rime_api->highlight_candidate_on_current_page(
        to_session_id(ipc_id), index);
    _Respond(ipc_id, eat);
-@@ -379,23 +516,68 @@ bool RimeWithWeaselHandler::ChangePage(bool backward,
+@@ -379,23 +517,68 @@ bool RimeWithWeaselHandler::ChangePage(bool backward,
                                         EatLine eat) {
    DLOG(INFO) << "change page, ipc_id = " << ipc_id
               << (backward ? "backward" : "foreward");
@@ -515,7 +516,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    if (m_ui)
      m_ui->Hide();
    m_active_session = 0;
-@@ -406,20 +588,61 @@ void RimeWithWeaselHandler::UpdateInputPosition(RECT const& rc,
+@@ -406,20 +589,61 @@ void RimeWithWeaselHandler::UpdateInputPosition(RECT const& rc,
    DLOG(INFO) << "Update input position: (" << rc.left << ", " << rc.top
               << "), ipc_id = " << ipc_id
               << ", m_active_session = " << m_active_session;
@@ -585,7 +586,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
  
  void RimeWithWeaselHandler::OnNotify(void* context_object,
                                       uintptr_t session_id,
-@@ -430,19 +653,35 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
+@@ -430,19 +654,35 @@ void RimeWithWeaselHandler::OnNotify(void* context_object,
        reinterpret_cast<RimeWithWeaselHandler*>(context_object);
    if (!self || !message_type || !message_value)
      return;
@@ -625,7 +626,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
  }
  
  void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
-@@ -495,16 +734,57 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
+@@ -495,16 +735,57 @@ void RimeWithWeaselHandler::_ReadClientInfo(WeaselSessionId ipc_id,
    rime_api->set_option(session_id, "soft_cursor", Bool(!inline_preedit));
  }
  
@@ -688,7 +689,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
      }
      if (RIME_STRUCT_HAS_MEMBER(ctx, ctx.select_labels) && ctx.select_labels) {
        cinfo.labels[i].str = escape_string(u8tow(ctx.select_labels[i]));
-@@ -537,16 +817,16 @@ void RimeWithWeaselHandler::EndMaintenance() {
+@@ -537,16 +818,16 @@ void RimeWithWeaselHandler::EndMaintenance() {
  void RimeWithWeaselHandler::SetOption(WeaselSessionId ipc_id,
                                        const std::string& opt,
                                        bool val) {
@@ -713,7 +714,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    }
  }
  
-@@ -555,7 +835,7 @@ void RimeWithWeaselHandler::OnUpdateUI(std::function<void()> const& cb) {
+@@ -555,7 +836,7 @@ void RimeWithWeaselHandler::OnUpdateUI(std::function<void()> const& cb) {
  }
  
  bool RimeWithWeaselHandler::_IsDeployerRunning() {
@@ -722,7 +723,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    bool deployer_detected = hMutex && GetLastError() == ERROR_ALREADY_EXISTS;
    if (hMutex) {
      CloseHandle(hMutex);
-@@ -563,14 +843,30 @@ bool RimeWithWeaselHandler::_IsDeployerRunning() {
+@@ -563,14 +844,30 @@ bool RimeWithWeaselHandler::_IsDeployerRunning() {
    return deployer_detected;
  }
  
@@ -756,7 +757,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    RimeSessionId session_id = to_session_id(ipc_id);
    bool is_tsf = _IsSessionTSF(session_id);
  
-@@ -578,12 +874,16 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
+@@ -578,12 +875,16 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
      weasel_status.disabled = m_disabled;
  
    _GetStatus(weasel_status, ipc_id, weasel_context);
@@ -774,7 +775,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    if (rime_api->get_option(session_id, "inline_preedit"))
      session_status.style.client_caps |= INLINE_PREEDIT_CAPABLE;
    else
-@@ -592,17 +892,23 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
+@@ -592,17 +893,23 @@ void RimeWithWeaselHandler::_UpdateUI(WeaselSessionId ipc_id) {
    if (weasel_status.composing && !is_tsf) {
      m_ui->Update(weasel_context, weasel_status);
      m_ui->Show();
@@ -804,7 +805,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
  }
  
  void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
-@@ -613,11 +919,16 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -613,11 +920,16 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
    RimeConfig config;
    if (!rime_api->schema_open(schema_id.c_str(), &config))
      return;
@@ -825,7 +826,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    UIStyle& style = session_status.style;
    // load schema color style config
    const int BUF_SIZE = 255;
-@@ -627,12 +938,12 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -627,12 +939,12 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
      RimeConfigIterator preset = {0};
      if (rime_api->config_begin_map(
              &preset, &config, ("preset_color_schemes/" + color_name).c_str())) {
@@ -841,7 +842,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
          rime_api->config_close(&weaselconfig);
        }
      }
-@@ -643,31 +954,82 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
+@@ -643,31 +955,82 @@ void RimeWithWeaselHandler::_LoadSchemaSpecificSettings(
      update_color_scheme();
    // load schema icon start
    {
@@ -945,7 +946,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
  }
  
  void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
-@@ -678,9 +1040,9 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
+@@ -678,9 +1041,9 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
    rime_api->get_property(session_id, "client_app", _app_name,
                           sizeof(_app_name) - 1);
    std::string app_name(_app_name);
@@ -957,7 +958,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    bool inline_preedit = session_status.style.inline_preedit;
    bool found = false;
    if (!app_name.empty()) {
-@@ -720,54 +1082,55 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
+@@ -720,54 +1083,55 @@ void RimeWithWeaselHandler::_LoadAppInlinePreeditSet(WeaselSessionId ipc_id,
      _UpdateInlinePreeditStatus(ipc_id);
  }
  
@@ -1029,7 +1030,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
      m_ui->Update(ctx, status);
      if (m_show_notifications_time)
        m_ui->ShowWithTimeout(m_show_notifications_time);
-@@ -785,6 +1148,7 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
+@@ -785,6 +1149,7 @@ inline std::string _GetLabelText(const std::vector<Text>& labels,
  }
  
  bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
@@ -1037,7 +1038,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
    std::set<std::string> actions;
    std::list<std::string> messages;
  
-@@ -803,23 +1167,14 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -803,23 +1168,14 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
    RIME_STRUCT(RimeStatus, status);
    if (rime_api->get_status(session_id, &status)) {
      is_composing = !!status.is_composing;
@@ -1066,7 +1067,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
        }
      }
      session_status.status = status;
-@@ -828,8 +1183,15 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -828,8 +1184,15 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
  
    RIME_STRUCT(RimeContext, ctx);
    if (rime_api->get_context(session_id, &ctx)) {
@@ -1082,7 +1083,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
        switch (session_status.style.preedit_type) {
          case UIStyle::PREVIEW:
            if (ctx.commit_text_preview != NULL) {
-@@ -865,8 +1227,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -865,8 +1228,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
            }
            break;
          case UIStyle::PREVIEW_ALL:
@@ -1094,7 +1095,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
            std::string topush = std::string("ctx.preedit=") +
                                 escape_string<char>(ctx.composition.preedit) +
                                 "  [";
-@@ -880,13 +1243,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -880,13 +1244,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
              std::string comment = session_status.style.comment_font_point > 0
                                        ? wtou8(cinfo.comments.at(i).str)
                                        : "";
@@ -1109,7 +1110,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
                        escape_string(comment);
            }
            messages.push_back(topush + " ]\n");
-@@ -906,12 +1266,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -906,12 +1267,9 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
            break;
        }
      }
@@ -1123,7 +1124,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
        oa << cinfo;
  
        messages.push_back(std::string("ctx.cand=") + wtou8(ss.str()) + '\n');
-@@ -919,179 +1276,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
+@@ -919,179 +1277,10 @@ bool RimeWithWeaselHandler::_Respond(WeaselSessionId ipc_id, EatLine eat) {
      rime_api->free_context(&ctx);
    }
  
@@ -1307,7 +1308,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
  }
  
  void RimeWithWeaselHandler::_UpdateShowNotifications(RimeConfig* config,
-@@ -1128,269 +1316,6 @@ void RimeWithWeaselHandler::_UpdateShowNotifications(RimeConfig* config,
+@@ -1128,269 +1317,6 @@ void RimeWithWeaselHandler::_UpdateShowNotifications(RimeConfig* config,
    }
  }
  
@@ -1577,7 +1578,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
  static void _LoadAppOptions(RimeConfig* config,
                              AppOptionsByAppName& app_options) {
    app_options.clear();
-@@ -1427,9 +1352,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1427,9 +1353,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
      stat.composing = !!status.is_composing;
      stat.disabled = !!status.is_disabled;
      stat.full_shape = !!status.is_full_shape;
@@ -1590,7 +1591,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
        if (schema_id != ".default") {  // don't load for schema select menu
          bool inline_preedit = session_status.style.inline_preedit;
          _LoadSchemaSpecificSettings(ipc_id, schema_id);
-@@ -1437,15 +1363,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1437,15 +1364,10 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
          if (session_status.style.inline_preedit != inline_preedit)
            // in case of inline_preedit set in schema
            _UpdateInlinePreeditStatus(ipc_id);
@@ -1610,7 +1611,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
        }
      }
      rime_api->free_status(&status);
-@@ -1453,11 +1374,13 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
+@@ -1453,11 +1375,13 @@ void RimeWithWeaselHandler::_GetStatus(Status& stat,
  }
  
  void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
@@ -1625,7 +1626,7 @@ index 3f4e59d9f410c79ad605460c5492314d71bdfb65..8be27cb076cd051874f08effc791c264
        if (ctx.composition.sel_start < ctx.composition.sel_end) {
          TextAttribute attr;
          attr.type = HIGHLIGHTED;
-@@ -1471,7 +1394,7 @@ void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
+@@ -1471,7 +1395,7 @@ void RimeWithWeaselHandler::_GetContext(Context& weasel_context,
      }
      if (ctx.menu.num_candidates) {
        CandidateInfo& cinfo(weasel_context.cinfo);
@@ -7609,7 +7610,7 @@ index 78b99b0..9d99e05 100644
 +  end)
 +
 diff --git a/WeaselSetup/WeaselSetup.cpp b/WeaselSetup/WeaselSetup.cpp
-index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d37aebd6e 100644
+index 9b2a240f1219a7474cca46c8dc5af472690f8df0..812510c9db4136191c460d937b9e4fd62cea7a4e 100644
 --- a/WeaselSetup/WeaselSetup.cpp
 +++ b/WeaselSetup/WeaselSetup.cpp
 @@ -1,11 +1,17 @@
@@ -7651,7 +7652,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
  bool has_installed();
  
  static std::wstring install_dir() {
-@@ -54,194 +61,412 @@ static std::wstring install_dir() {
+@@ -54,194 +61,420 @@ static std::wstring install_dir() {
    return dir;
  }
  
@@ -7759,6 +7760,9 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +         put(L"Output", prefs.traditional ? L"TC" : L"SC") &&
 +         put(L"Glyph", prefs.glyph) &&
 +         put(L"ExplicitGlyph", prefs.explicit_glyph ? L"1" : L"0") &&
++         put(L"InstallCjkFont", prefs.install_cjk ? L"1" : L"0") &&
++         put(L"InstallLatinFont", prefs.install_latin ? L"1" : L"0") &&
++         put(L"InstallMathFont", prefs.install_math ? L"1" : L"0") &&
 +         put(L"UserDir", prefs.user_dir);
 +}
 +
@@ -7905,8 +7909,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
    }
 +  return true;
 +}
- 
--  return 0;
++
 +bool RunTool(const std::wstring& exe, const std::wstring& args) {
 +  auto command = L"\"" + exe + L"\" " + args;
 +  STARTUPINFOW si{sizeof(si)};
@@ -7919,12 +7922,8 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +  GetExitCodeProcess(pi.hProcess, &exit);
 +  CloseHandle(pi.hProcess);
 +  return exit == 0;
- }
- 
--LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
--  return (wcsncmp(lpCmdLine, prefix, wcslen(prefix)) == 0)
--             ? (lpCmdLine + wcslen(prefix))
--             : 0;
++}
++
 +bool ProfilePolicy(const std::wstring& action, const std::wstring& state, LANGID group = 0) {
 +  wchar_t windows[MAX_PATH];
 +  GetWindowsDirectoryW(windows, _countof(windows));
@@ -7935,21 +7934,26 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +      L" -StateFile \"" + state + L"\"";
 +  if (group) args += L" -Group " + LanguageTag(group);
 +  return RunTool(exe, args);
- }
- 
++}
++
 +int RegisterGroup(LANGID language, LANGID previous, bool copy) {
 +  if (IsProcAdmin()) return install(install_dir(), language, previous, copy);
 +  auto command = L"/register " + LanguageTag(language) + L" " + LanguageTag(previous);
 +  return RestartAsAdmin(command.data());
 +}
-+
+ 
+-  return 0;
 +bool RestartServer(const std::wstring& dir) {
 +  const auto exe = dir + L"\\" STELLAE_SERVER_EXE;
 +  if (!RunTool(exe, L"/quit")) return false;
 +  return reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, nullptr, exe.c_str(),
 +      nullptr, nullptr, SW_SHOWNORMAL)) > 32;
-+}
-+
+ }
+ 
+-LPCTSTR GetParamByPrefix(LPCTSTR lpCmdLine, LPCTSTR prefix) {
+-  return (wcsncmp(lpCmdLine, prefix, wcslen(prefix)) == 0)
+-             ? (lpCmdLine + wcslen(prefix))
+-             : 0;
 +int Apply(const InputPreferences& prefs, const InputPreferences& saved,
 +          const std::wstring& installer_state, bool install_files) {
 +  const bool bundle = !installer_state.empty();
@@ -8024,12 +8028,17 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +    DeleteFileW((state + L".result.json").c_str());
 +  }
 +  return success ? 0 : restored ? 1 : 3;
-+}
-+
+ }
+ 
 +int Configure(const std::vector<std::wstring>& args) {
 +  const auto saved = CurrentPreferences();
 +  auto prefs = saved;
 +  const bool choose = args.size() > 1 && args[1] == L"/choose";
++  if (choose) {
++    prefs.install_cjk = Preference(L"InstallCjkFont") != L"0";
++    prefs.install_latin = Preference(L"InstallLatinFont") != L"0";
++    prefs.install_math = Preference(L"InstallMathFont") != L"0";
++  }
 +  const bool bundle = args.size() == 4 && args[1] == L"/apply";
 +  bool show = args.size() == 1;
 +  if (bundle) {
@@ -8062,7 +8071,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
 +  if (show) {
 +    const auto collection = fs::path(install_dir()).parent_path() /
 +                            L"font-payload" / L"NotoSansCJK-Regular.ttc";
-+    InstallOptionsDialog dlg(prefs, choose ? collection.wstring() : L"");
++    InstallOptionsDialog dlg(prefs, choose && fs::exists(collection) ? collection.wstring() : L"");
 +    if (dlg.DoModal() != IDOK) return ERROR_CANCELLED;
 +  }
 +  if (choose) return StagePreferences(prefs) ? 0 : 1;
@@ -8216,7 +8225,7 @@ index 9b2a240f1219a7474cca46c8dc5af472690f8df0..8d70fe54c60c7d5b0a16662c63ccd76d
  }
  
  // https://learn.microsoft.com/zh-cn/windows/win32/api/securitybaseapi/nf-securitybaseapi-checktokenmembership
-@@ -276,7 +501,7 @@ int RestartAsAdmin(LPTSTR lpCmdLine) {
+@@ -276,7 +509,7 @@ int RestartAsAdmin(LPTSTR lpCmdLine) {
    execInfo.hwnd = NULL;
    execInfo.hProcess = NULL;
    if (::ShellExecuteEx(&execInfo) && execInfo.hProcess != NULL) {
@@ -8681,95 +8690,104 @@ zH`cbzzaiz7&GUa;)-*qFm1F+R)eiYTtZ^<lAMN?8ex6Mb`ddSfHN{Xr{I+HI3sBXu
 Iat<W@ABfl}6951J
 
 diff --git a/WeaselSetup/WeaselSetup.rc b/WeaselSetup/WeaselSetup.rc
-index 1569d1d0eba63e60c31153992ee8ff8d8d5d54f9..1e35ad208f1306e96e7a6117f6e5a9c238071797 100644
+index 1569d1d0eba63e60c31153992ee8ff8d8d5d54f9..6a1f3dc3e3625545dda762a12e6d9388e3da0daf 100644
 GIT binary patch
-literal 26118
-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
+literal 29010
+zcmeI5U2I&(b;l<UZD6;m-50lc>UxbDOlpauWXqCU1f@typ-t_QTuO{e*IQCrQK~75
+z<%dMuvXur#Vu>#7!cpz$Aw`2c<f$#tHv=hxqD2z~d250cX@CMnfB<b8^d$!T(DwhE
+zvxoQI-Mb(Ba70SPVtMz@ojYgFne#PsW)A=Fe|tl3D1=ktQaBeD!<De4?}f0evNI}M
+z3M*kc%;|0*{Ej|_FdJ%NUf)HPFY9_<WsAD<-im&m)9-@rXzfy1P@Mx|UwBYZdgJvm
+zmCozwoNAwsb&E~!9|#vialQ5h)u-kKwc8&?LnTav(_t_ShjOUuZ%I8Zhv&kO%79b|
+zkJak~iQe$Wc=&^GDD;HY@X1(XwL@L6+4wFH9#gCI>5}?n_trm$*WAl-^{!w2E33C7
+z;jH>y(ce?yxJpL!+bIN<cHYN(=hs3w87YwEf(shQE8()JyR7kp?i0fLv--;z4G2$0
+zZAj&Z^ljvs&Rhb&&DGyaIK=z3^QcCT=-p%D^mZKF4R7pxEWs8naWTp_`T!2-5pQ1-
+zPb_HUkd{j-Js+M()trv<*vJh_k#a^o-YbMhGctW%E%%2L;;yPBdq_~q;;wPQA5zJn
+zcx@!Mdp%s&yJ_i6zd4~c#>LB3z4sZl@yQ5vM5QH_p4Rnb<X11TdT=ukhaw&o)jKX|
+z_D*9B<a}6iKB^kS>hG}LGA*?`M$~&*h>{B~Cxtx}I3bGrQ?7i`?HB6Q?oL-j<>A;i
+z^f9`&hIL%jI~nT%tx*5){-DN?_tDn<arCR|-)Pi5=-f&iD{KZ&%W5UvLVmkLde6ox
+z`IXlE4&OMxS?ANAtYvaK?Mz+e`YL^86iv#~w5vvbKO1FkqKON-8;@>V&L5kD5o$6n
+zP}bq5d)g-+=?;VL;Q(tljo_f95+Cl0d^hjAbE4C%z3d>7iR56@3*lgtDEoUj91ch0
+z{h@Fy9Enhn#IxcP?ERqR4^23vGW14C*Fx0H_T-ex2BT!2kUs90zT_=5_hfu?RL@7H
+zDMmA;1FD%wc)C8mRVB7k(p%u#ShpCy{@K6zd?D;ti|@Qu8!L~#de%J7q<_aEMn$z$
+z6XmW%dxo|u#_}gcfiw*c%Cqc?u<|)+L^zu_<a#4}Eecos$Mb@8P1dsze!3QJ{qp!f
+zz6LzTX&}-N{f0+1pwd2hQv7{Ne~*SI>m}gpZ4ZcY=4Ik(GH%(Aw|i1_$AXTkjbr+F
+z+lK_<>3H{a#CAZoj<Fn!^+$CrtKayv!z%Yt^;%fv@%2(0%QLDs5Z}f|r$;U6L%I}v
+zfjObJMk9S4gU%HF!B@Vv_Rd=$j&-8o;fQf-3c|0@hyFHxis5swRLbV*49J5>!-Ap{
+z>NS7if5xmRY*ysSE^D0UV{M~of2;+)m?to|IUY;EyR>0C`6!xP_G#=|aYuXH`d>5L
+zCe-(Kxbb|mxIG~r>(l3nx)$L#91VA;dAaj=e`553w<o7&s_8K>k02{CN21)c9`EiX
+zhI!nm{6?qsQ;~~YVva?MyCk%im+h7eq`v*QrYUq%d~KLig%95J8S&qc<eCw!h*Oz)
+zu|B|C6@BonkoqCj2DAQH*R;{ms3#6<^x!xw!^Xz&k+c7BbARb{<-Zm`e(uiH>sKeI
+zD&^lSe`f4}WZ=P4`T1X)plqhvxALVIdRBP)cVl;^4#d8>Hp?4xdWXLDp7lv%rhArX
+zpL|VO3_UAP&wR1=^U^U{iq;w#7~t-(u!~RWJ`Jn$_@KE?mFI7yAtjmt{W~N}iq1eP
+zxF6OyY*qr(`Zl3Mx-_eW!O(03n3<&JNo;348RK?%4hTcj{in8!CH;J=u35a_hvPUk
+zY8vKf!=h^|i|u^o^%D9!U7i*!^qN@~lLh9C)i`G8bmp7eV+XM>6}6YO7m1xJhVtca
+z-8`UmxU7_<>oaf7qx2zpb2h?e|DAs3<2j6kXIjb5Go?!P)HwcJ*2h7nZchEv8}K`_
+zoaXmNpVU1w=5kmx<3i*MndXXK-<X`0WQDQBtPxJj9^-cnglDyySdcv7_pQitp4O_9
+z`HF5~+}^X2VYaWJ5qM60DCq6cczsSSWNl_6Mh2;~)UrA;q<%f8F*YwQ@r@JOca~S|
+ztm&nLkw5zyv~y>9&7&7S^tWd|R+^mp?u+flk2Mlo3)~vU`ML<ZdnEG0W^o&-+qrq+
+zb4onHs?nl&f;%kWMg0QTUwz@(KLyt}C+5Z;sy_b82bFeMpNd%HC3N!q+KqB6oSzid
+z@P9teW+htdhhmsty))&#XAK>lWo<!Cvt6d?`E7nm!f|O?YYoM;L@|87^2TL{#e9r4
+z;UU>CU>=FHjAocX$j<U9*-f)={3jwI^U@{gis>*TjZ%wx%2!&z2`e`)tHa8pjW%;<
+zp5)Ibu|eaqC-4_<rDx8rm(y4C<Z6PAKC1~{O+8!D%B;<My)NzAY@Plzud3m73~SV|
+zeY{f)=<mL>zx`($Yln5yfye>oQQ8dM+k12B;hFaBofgiG`m}YMtCd&Z+FYAie2amW
+zy2F;a9KEbYPc2O|$Fg?=t(i~DoSB(qmUcG&<v1EYtNgfhqx|qe);E6r;FrfHr@l}s
+zglD29f}2{6b2s!%!?E>~q}{BPZibuFT*u4;?z6Rh{3U)tx0yfMclN>3qc8sb+Wd{5
+z*FGHk#BF8<AFM5n{q*+LvG12CfA{78s9=e|dGW`y%{~WfDpz0l?w|i{?I&+9-oPhn
+zM;GtOq<Vl)NPGcLiE{V*=-0p3zBk8=#8;Dm|G`@89y~IW%qLp)Av+rbZb{O2rY?c3
+zi`e>FF}(iXw{HIaOnBGkOZ!SctMsh2$IIG25%FN`(8Y{EB8RP3$Xam_KFWxEAE?p%
+z?(@=se9?z_TIhgESM@D~Dd~6oFnpX|)&9eJ*{t*^G3EtvGqJ|~QRgL3=fX>Rc2Q69
+ztgmaV_={I|J^EzV^=n+Mc~1<A*>wC*)^T_SOmM{3Q_dQQmFM@s>%w`yX6N;jKG6@a
+z>0YGOLLXxth_n-32X}-18{;32HS=#4#-;Vzm6=d=?z5Ix)}Q@kF5G5Jc)oA;uf`p6
+z0*l^LgVvuZL5uyRFV?(XLXm7eXp^qT_*vhx_5SDc-WJ~WtUlO4B7?~rA0MANN33ip
+zglg}EMn@9eqg4m&=bZK)ENOJ7bzhS%vwo%9n%47kYB8Y)?e#}q7?$LA+vbYe!S5rw
+zzbIb%z51_DXD~}-m)R@5F=@+c!Pe2D?TwS}Y<~#t%6Dh?lHTRTuP4L>(~$>Q17ppW
+zSc=X2rd4uH_w(Y&<{b@pBZfVpo<M7lM{iFI8&A+yrJ296wn!9p_l&D^U+c(n+7sW4
+zVz=L4wHwF1yBKhq3z!FW-c_&{UEYf>w~sC#-J#LtuiPTKJosv|BE!6rm4|GsY%jWu
+zN89`<hKJwVf9vQ+9$kL)`oG-q)#mJK^1TpUHr#egba{0zx*UDv-5g#1rlQM#efr{(
+zN0-+oKQ(62<&VAn;n<s1k1l_Ex@YBAUVbRvuT8!@_lt=!-zfL2{L<(C`OPoaKK%=b
+zGNZxTMPK)#%p2dSbN@z}A6odvU5+xpzwqBz^P<cqRX3-8^adP1Ikh&K_Ietl2s<Or
+zY_`TNzpXd0$7(OmeE-Cme^8Gzuhv$l9)G3!g?3!Kv*XO~@5Pz7b^X&<wEW8cm3u$V
+z{3FGgCu{BFT8-MgF;<$yx3CABiwU=GbG7oow#AtrP@K6NY`cpy)7n;J^y&C-HqQK?
+zQ}<e&`SrK|vO=7B|E)Vy$1hyJ`dcf#?|khRvF7jG`nTIRW2~8He{u8Om$AxU{p0*t
+z^WdwGm$p0B{OF&2Z*KBz&x)@t0slL<TKC|Qne@D3>(S<i-}}aTw0Uik-q3z~x!g#+
+z+3{-MVt%~Y-z6r;cW1_%@k3eJ@i?YOO)2kx&CA=zo8dlR#j|#Zs(K7O8*esm(rRrq
+z-kgPz#8=mDS5K#@-Kz+;<H269-@SEfjEFLI_RaolPRtn$r~!oc7obNvmYl?#v-O})
+zx?U1N&erQL=KRBY%o%KY1CqV9nDY-)G3RdE>>P6jv!0bBGqy6YT`}ja#x{3$M0fYZ
+zsS4Wjzzz`3NH4{Grajv0Gp{?(uz(h`d<#oEBG$}4htplenyJV65>AJ)2NpjydtN$Q
+z!}eC~o{>xZZ`R88&PTW2@v?V5+PQi!vYcl(T$23CUX8tT%Qjo}T{rBk%=)vo*KSz0
+zVnN;)9@B#ME0HUQJ#1vDVZYo`eRrC#Y!>3_Eo<%WoNaFOLDMT+dr|0Qmv-kfuY+;4
+zr#1R>as1gKyIkjnPE_66x#zshF1}uUuSKf!J!P=n9kJ_yxJ!{et>^20B$>Q?wupXc
+zeWH~UMtdiw(-hiSC#DA^@k^3<%e{3W?onM<NkOB{>9u}og9T{`PBF4q6^lTQuIcb%
+z{Ds9}XDfe~wSK@Fm%T$9=QJO=qL1ZsvdmuWj4r6`T5LZJk>5N6vhAbx84TA|wa@BP
+zdtTf6N$t~h*ag|aE8=oH$=439ohIGtsqIExOwN^aQQmClaJmP+qm~?Y_ez{S%Zc4$
+zpMUbW(`m_se(7_}_iyz5xa7_<$JF9U@2s4qY4lN_^~M`TAF)q<PPzc;yP!MwQ1bKz
+zdWE%*=F={|HkOv1#u$(LwRiJmcqa?%o)K#xdnd*VS`)IYB3LNS0+A7iIZM_TX&mW$
+z<qY{rVOrDY#U|_vq6=A|3OXC*r_PsTl`reuFt)5ceRlRP08W^@9DmfO%}pNhb>`M#
+zGMnDqsq>AW3CUaI*coNM!s6Ffd0PEBSH9%Z^Nc9SWjdoP&-2fz=V$kQUReh6PRx-R
+zb~7*-pT?}h#V9}7jIl+<1Q%mmFdJK>JikYWH`$|B?cIMXq{H%oIXBnHPe?;SkpX*J
+z&}@SF2U#}o9Ir`o@gk@}rh%&(O>#yvcOjdsodiWsl2sPFL0!w`!nzlktI@IOQ|3R!
+zR?@yWbChhq>;xZL*Jdxwedza+?rEJ?fk7Fqns<Y4wx^eMwJgT;nA72tiV1K6m2=US
+z{m^n4Hl8LRo1bNQYkZP_Pp&}bbIh>j)Us!CI8evQc-!T6XK0<gUZgp~xZ#X&VJvOF
+zlzwg+xLqD)bW%3oD!B%$D&wp^u^DJ=87=S_$#9;2!uym1wV+>?u_0Th@g2**@vPn=
+z`&PCt&uBCM*{C=JKai+c<9m4PK=*v+?42M(CRraQ8fxF29yxVRsF!3(Cfg>Q&KY+y
+zVIG!L+6mFD<+Qmj_<082=9a95zV-LvaX39YE(v6-e=t=aF7e##$w-#fKdbv>y>9Z1
+zT&1Jp277*}>A6KMv$Y&zzTG1?Ls{bmMQqjHv%s8C-|%>uCovbwTB7{cTn}VhC9C5>
+zt>tq)zHYy~u3y`?=(WfyL56l{P!#uDA6d~z=kib1F&wMBTn?T;i5Xw50Y8W5*L=8H
+zJ%G=cWbyA=m(51mwzJRPa^p1%3F_O7!%lRUq)*94V6YnFEQyZIj#hgZBWiCpT8aUU
+z^MWh|JTNO8x4aIg`3d>)59)h(LzFAm+s1Zbn|uVh>jp2+zp)YgMg@~RSu3)X%hGgN
+zNaMoQ@;jJ)^vpw>htQrYvRbk`-bnH__((RFWM%G*uv}cH?q*~-%ZC<Oz{|j=@f-uj
+zg=kWfaQNTWMJ@Anb8nM=XFbf`@F~69Df(VeE&Fc;ZgcbO_1!P?-ud-@*!K*NAwlkO
+zp3pDT&gUC61b$~aixS>PyS!1!Ug%c(t+B;!vP5l9tBrZLY(LaiDA9hObe77!vV`ov
+z%EDt6b9*T7z9v>Q3pvpNHvh2yoq>nXf6mD2&drQY8gd?v%z5%)Ci(^0`{?p}VGr>e
+znAy$iH#06~c#MYajbm1aJXpla^6KU9dLWWDptd}EMQi+L8X{D9l&m?@@~rM`{+Z-o
+zN8=Lvs_8GQbT7qz@n&NV)5g6F$qF7lW%Zlc=M}ZkYUj04vl?e3Hg9a7Yb=jOKFfVc
+zJ#0sf1S6xxM)2{q_-tIQ6;`(6+jB{`%U*^bQPT{c{|<9a{r3n#L7ag9!rULZ^W2H;
+zrJ(ap^NPkj@mn{xhsG^$qwJ-3qi?Q#c4za=zMW`h_t5T6hP3?M9_igCw!0j8HHx;{
+zGtvA``+e@6<jvqFyBVH|Ip4e&o#Ha~cB2fV4-AWusCU4sQ$LpC==G|;zgw0hvT9`U
+z@b){jtRKk^dUP{VF<XakTFYfN%Ok9NS#;g>+G3O?*1jD(@FAa_aTB?X^L=yH-m=-~
+zd`&HX{Ihw?92(Tx8njltlMjzozOBI<619{4*M>(ryPQ)CC==4<p23dQN&9alwkpUh
+zj}h;c)o{DBx$^|gkdj<>z6QB*Xs*FoA8E{Pm!_cCBYI0ste{!kmm*J@2G05f*?9*t
+mK>kM7c(c?c5^A1@`84Lk<M&|KTW3<c`?HT$J-{RK@BahUq0OcM
 
 literal 26158
 zcmeHQUu>Mk5#K&kBoqWZmZ#$)R6|4jCx1v%O6Ay2;^N%dcXom?<?x@g<K|)qJ5KC2
@@ -19862,10 +19880,10 @@ index e13d9be..bda3522 100644
 +    os.cp(path.join(target:targetdir(), "stellae*.pdb"), "$(projectdir)/output")
 +  end)
 diff --git a/WeaselUI/DirectWriteResources.cpp b/WeaselUI/DirectWriteResources.cpp
-index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..187cd23396a524d390cfafdc7efc0e9fc1a91e2c 100644
+index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..8cff4fc59360196f6fc83df289a1859e684c76dc 100644
 --- a/WeaselUI/DirectWriteResources.cpp
 +++ b/WeaselUI/DirectWriteResources.cpp
-@@ -1,278 +1,332 @@
+@@ -1,278 +1,467 @@
 -#include "stdafx.h"
 -#include <string>
 -#include <algorithm>
@@ -20149,6 +20167,8 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..187cd23396a524d390cfafdc7efc0e9f
 +#include <algorithm>
 +#include <map>
 +#include <WeaselUI.h>
++#include <StellaeIdentity.h>
++#include <dwrite_3.h>
 +#include "JpCommentInlineObject.h"
 +
 +using namespace weasel;
@@ -20160,6 +20180,77 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..187cd23396a524d390cfafdc7efc0e9f
 +      std::wsregex_token_iterator(in.begin(), in.end(), re, -1),
 +      std::wsregex_token_iterator()};
 +}
++
++namespace {
++// These mappings only affect rendering. They never change the underlying text,
++// font stack in the profile, label numbers or CJK glyph selection.
++const DWRITE_UNICODE_RANGE kLatin[] = {
++    {0x41, 0x5a}, {0x61, 0x7a}, {0xc0, 0xd6}, {0xd8, 0xf6},
++    {0xf8, 0x24f}, {0x1e00, 0x1eff}, {0x2c60, 0x2c7f},
++    {0xa720, 0xa7ff}, {0xab30, 0xab6f}, {0xfb00, 0xfb06}};
++const DWRITE_UNICODE_RANGE kGreek[] = {{0x370, 0x3ff}, {0x1f00, 0x1fff}};
++const DWRITE_UNICODE_RANGE kMath[] = {
++    {0x2b, 0x2b}, {0x3c, 0x3e}, {0x7c, 0x7c}, {0xac, 0xac},
++    {0xb1, 0xb1}, {0xd7, 0xd7}, {0xf7, 0xf7}, {0x2016, 0x2016},
++    {0x2070, 0x209f}, {0x2100, 0x214f}, {0x2190, 0x22ff},
++    {0x2308, 0x230b}, {0x25a1, 0x25a1}, {0x25b3, 0x25b3},
++    {0x27c0, 0x27ff}, {0x2900, 0x2aff}, {0x1d400, 0x1d7ff}};
++
++void ReadCandidateLabels(wstring& custom, bool& align) {
++  ATL::CRegKey key;
++  if (key.Open(HKEY_CURRENT_USER, STELLAE_REG_KEY,
++               KEY_QUERY_VALUE | KEY_WOW64_32KEY) != ERROR_SUCCESS) return;
++  // Follow mode keeps the last custom family for the settings page.
++  wchar_t values[512] = {};
++  DWORD bytes = sizeof(values) - 3 * sizeof(wchar_t);
++  if (RegGetValueW(key, nullptr, L"CandidateLabels", RRF_RT_REG_MULTI_SZ,
++                   nullptr, values, &bytes) != ERROR_SUCCESS) return;
++  const wchar_t* mode = values;
++  const wchar_t* baseline = mode + wcslen(mode) + 1;
++  const wchar_t* family = baseline + wcslen(baseline) + 1;
++  if (wcscmp(mode, L"custom") == 0) custom = family;
++  align = wcscmp(baseline, L"layout") != 0;
++}
++
++ComPtr<IDWriteFontFallback> ScriptFonts(IDWriteFactory2* factory) {
++  // REG_MULTI_SZ has one tab-delimited priority list per character group.
++  wstring names[] = {L"Noto Sans", L"Latin Modern Math", L"Latin Modern Math"};
++  ATL::CRegKey key;
++  DWORD bytes = 0;
++  if (key.Open(HKEY_CURRENT_USER, STELLAE_REG_KEY,
++               KEY_QUERY_VALUE | KEY_WOW64_32KEY) == ERROR_SUCCESS &&
++      RegGetValueW(key, nullptr, L"ScriptFonts", RRF_RT_REG_MULTI_SZ, nullptr,
++                   nullptr, &bytes) == ERROR_SUCCESS) {
++    vector<wchar_t> saved(bytes / sizeof(wchar_t) + 1);
++    if (RegGetValueW(key, nullptr, L"ScriptFonts", RRF_RT_REG_MULTI_SZ, nullptr,
++                     saved.data(), &bytes) == ERROR_SUCCESS) {
++      const wchar_t* p = saved.data();
++      for (auto& name : names) {
++        if (!*p) break;
++        name = p;
++        p += name.size() + 1;
++      }
++    }
++  }
++  ComPtr<IDWriteFontFallbackBuilder> builder;
++  HR(factory->CreateFontFallbackBuilder(&builder));
++  auto add = [&](const wstring& list, const DWRITE_UNICODE_RANGE* ranges,
++                 UINT32 count) {
++    if (list == L"@inherit") return;
++    for (const auto& family : ws_split(list, L"\t")) {
++      if (family.empty()) continue;
++      const wchar_t* face = family.c_str();
++      HR(builder->AddMapping(ranges, count, &face, 1));
++    }
++  };
++  add(names[0], kLatin, _countof(kLatin));
++  add(names[1], kGreek, _countof(kGreek));
++  add(names[2], kMath, _countof(kMath));
++  ComPtr<IDWriteFontFallback> fallback;
++  HR(builder->CreateFontFallback(&fallback));
++  return fallback;
++}
++}  // namespace
 +
 +DirectWriteResources::DirectWriteResources(weasel::UIStyle& style,
 +                                           UINT dpi = 96)
@@ -20182,6 +20273,8 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..187cd23396a524d390cfafdc7efc0e9f
 +  HR(DWriteCreateFactory(
 +      DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory),
 +      reinterpret_cast<IUnknown**>(pDWFactory.ReleaseAndGetAddressOf())));
++  pScriptFonts = ScriptFonts(pDWFactory.Get());
++  ReadCandidateLabels(labelFamily, autoAlignLabels);
 +  // Fonts and layout already use physical pixels. Keep the DC at 1:1.
 +  const D2D1_PIXEL_FORMAT format = D2D1::PixelFormat(
 +      DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED);
@@ -20211,6 +20304,46 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..187cd23396a524d390cfafdc7efc0e9f
 +  target->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
 +  pBrush = std::move(brush);
 +  pRenderTarget = target;
++  return S_OK;
++}
++
++HRESULT DirectWriteResources::CreateTextLayout(
++    const std::wstring& text, const int& nCount, IDWriteTextFormat1* const format,
++    const float& width, const float& height) {
++  HRESULT hr = pDWFactory->CreateTextLayout(
++      text.c_str(), nCount, format, width, height,
++      reinterpret_cast<IDWriteTextLayout**>(pTextLayout.ReleaseAndGetAddressOf()));
++  if (FAILED(hr) || _style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT) return hr;
++
++  for (int i = 0; i < nCount; ++i) {
++    if (text[i] < L'\u221a' || text[i] > L'\u221c') continue;
++    // Measure the actual fallback glyph. In Latin Modern Math the radical
++    // hangs from its overbar (ink center -0.46 em, math axis +0.25 em).
++    ComPtr<IDWriteTextLayout> glyph;
++    DWRITE_TEXT_METRICS box = {};
++    DWRITE_OVERHANG_METRICS ink = {};
++    float baseline = 0;
++    hr = jp_comment::TightGlyph(pDWFactory.Get(), format, text.substr(i, 1),
++                                1.0f, glyph, box, baseline, ink);
++    if (FAILED(hr)) continue;
++    const float center = (box.height + ink.bottom - ink.top) * 0.5f;
++    if (center <= baseline) continue;
++    const float lift = center - baseline + format->GetFontSize() * 0.25f;
++
++    // Move just the ink inside the original box. Keep the line baseline,
++    // advance, hit-test range and highlight brush of the surrounding text.
++    if (FAILED(glyph->SetLineSpacing(DWRITE_LINE_SPACING_METHOD_UNIFORM,
++                                     box.height, baseline - lift)) ||
++        FAILED(glyph->GetOverhangMetrics(&ink))) continue;
++    DWRITE_INLINE_OBJECT_METRICS metrics = {
++        box.widthIncludingTrailingWhitespace, box.height, baseline, FALSE};
++    auto* mark = new (std::nothrow) jp_comment::SmallLabel(
++        glyph.Get(), pRenderTarget.Get(), pBrush.Get(), metrics, ink);
++    if (!mark) return E_OUTOFMEMORY;
++    hr = pTextLayout->SetInlineObject(mark, {static_cast<UINT32>(i), 1});
++    mark->Release();
++    if (FAILED(hr)) return hr;
++  }
 +  return S_OK;
 +}
 +
@@ -20437,6 +20570,21 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..187cd23396a524d390cfafdc7efc0e9f
 +  ComPtr<IDWriteFontFallbackBuilder> pFontFallbackBuilder = NULL;
 +  HR(pDWFactory->CreateFontFallbackBuilder(
 +      pFontFallbackBuilder.ReleaseAndGetAddressOf()));
++  // init_font processes candidates before labels. Only the label format
++  // extends the CJK family list to the digits and ASCII period in "%s.".
++  const bool candidate = textFormat.Get() == pTextFormat.Get();
++  if (candidate) {
++    labelFallbacks.clear();
++    if (!labelFamily.empty()) labelFallbacks.push_back(labelFamily);
++  }
++  if (textFormat.Get() == pLabelTextFormat.Get()) {
++    const DWRITE_UNICODE_RANGE numbers[] = {{0x2e, 0x2e}, {0x30, 0x39}};
++    for (const auto& family : labelFallbacks) {
++      const WCHAR* name = family.c_str();
++      HR(pFontFallbackBuilder->AddMapping(numbers, _countof(numbers), &name, 1));
++    }
++  }
++  HR(pFontFallbackBuilder->AddMappings(pScriptFonts.Get()));
 +  vector<wstring> fallbackFontsVector;
 +  for (UINT32 i = 0; i < fontVector.size(); i++) {
 +    fallbackFontsVector = ws_split(fontVector[i], L":");
@@ -20464,6 +20612,11 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..187cd23396a524d390cfafdc7efc0e9f
 +      lastWstr = L"10ffff";
 +    }
 +    UINT first = GetValue(firstWstr, 0), last = GetValue(lastWstr, 0x10ffff);
++    if (candidate && first <= 0x4e00 && last >= 0x4e00 &&
++        !_fontFaceWstr.empty() &&
++        std::find(labelFallbacks.begin(), labelFallbacks.end(), _fontFaceWstr)
++            == labelFallbacks.end())
++      labelFallbacks.push_back(_fontFaceWstr);
 +    DWRITE_UNICODE_RANGE range = {first, last};
 +    const WCHAR* familys = {_fontFaceWstr.c_str()};
 +    HR(pFontFallbackBuilder->AddMapping(&range, 1, &familys, 1));
@@ -21717,7 +21870,7 @@ index fee38f6c3f939a75ceb931859e49058ba976eef6..f1b0d9cdf7971436cc9910083b75e54a
    }
    // calc roundings start
 diff --git a/WeaselUI/WeaselPanel.cpp b/WeaselUI/WeaselPanel.cpp
-index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d68b5f197 100644
+index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..a62f263bc9c88f745e5770d8ce771eb3c8f4ce59 100644
 --- a/WeaselUI/WeaselPanel.cpp
 +++ b/WeaselUI/WeaselPanel.cpp
 @@ -1,5 +1,6 @@
@@ -21855,7 +22008,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
  
  // 更新界面
  void WeaselPanel::Refresh() {
-+  const bool style_changed = m_ostyle != m_style;
++  const bool style_changed = m_fonts_dirty || m_ostyle != m_style;
 +  const bool status_changed =
 +      !m_has_refreshed_status || !(m_ostatus == m_status);
    bool should_show_icon =
@@ -21882,7 +22035,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
    // check if to hide candidates window
    // show tips status, two kind of situation: 1) only aux strings, don't care
    // icon status; 2)only icon(ascii mode switching)
-@@ -155,82 +177,138 @@ void WeaselPanel::Refresh() {
+@@ -155,82 +177,139 @@ void WeaselPanel::Refresh() {
    // only RedrawWindow if no need to hide candidates window, or
    // inline_no_candidates
    if (!hide_candidates || inline_no_candidates) {
@@ -21951,11 +22104,8 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
 +    UINT x = 96, y = 96;
 +    if (SUCCEEDED(GetDpiForMonitor(target, MDT_EFFECTIVE_DPI, &x, &y)) && x)
 +      next = x;
-   }
--  m_ostyle = m_style;
--  dpi = dpiX;
--  dpiScaleLayout = (float)dpi / 96.0f;
-+  const bool style_changed = m_ostyle != m_style;
++  }
++  const bool style_changed = m_fonts_dirty || m_ostyle != m_style;
 +  if (forced || !pDWR || style_changed || dpi != next) {
 +    try {
 +      auto replacement = std::make_shared<DirectWriteResources>(m_style, next);
@@ -21963,8 +22113,12 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
 +    } catch (const ComException&) {
 +      return false;
 +    }
-+  }
+   }
+-  m_ostyle = m_style;
+-  dpi = dpiX;
+-  dpiScaleLayout = (float)dpi / 96.0f;
 +  if (style_changed) m_ostyle = m_style;
++  m_fonts_dirty = false;
 +  m_hMonitor = target;
 +  m_pending_dpi = 0;
 +  dpi = next;
@@ -22084,7 +22238,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
  }
  
  LRESULT WeaselPanel::OnMouseActivate(UINT uMsg,
-@@ -258,7 +336,7 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
+@@ -258,7 +337,7 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
                                       WPARAM wParam,
                                       LPARAM lParam,
                                       BOOL& bHandled) {
@@ -22093,7 +22247,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
      bHandled = true;
      return 0;
    }
-@@ -268,19 +346,19 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
+@@ -268,19 +347,19 @@ LRESULT WeaselPanel::OnLeftClickedUp(UINT uMsg,
  
    ::KillTimer(m_hWnd, AUTOREV_TIMER);
    bar_scale_ = 1.0;
@@ -22117,7 +22271,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
          if (!m_status.composing)
            DestroyWindow();
        }
-@@ -296,7 +374,7 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -296,7 +375,7 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
                                         WPARAM wParam,
                                         LPARAM lParam,
                                         BOOL& bHandled) {
@@ -22126,7 +22280,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
      bHandled = true;
      return 0;
    }
-@@ -306,13 +384,13 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -306,13 +385,13 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
  
    // capture
    if (m_style.click_to_capture) {
@@ -22143,7 +22297,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
        _CaptureRect(recth);
      else {
        // if shadow_color transparent, decrease the capture rectangle size
-@@ -388,14 +466,15 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -388,14 +467,15 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
        if (rect.PtInRect(point)) {
          bar_scale_ = 0.8f;
          // modify highlighted
@@ -22162,7 +22316,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
          bHandled = true;
          return 0;
        }
-@@ -405,72 +484,60 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
+@@ -405,72 +485,60 @@ LRESULT WeaselPanel::OnLeftClickedDown(UINT uMsg,
    return 0;
  }
  
@@ -22194,6 +22348,10 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
 -  if (m_style.hover_type == UIStyle::NONE)
 +  bHandled = TRUE;
 +  if (!m_layout || hide_candidates || m_style.hover_type == UIStyle::NONE)
++    return 0;
++  POINT point{};
++  if (!::GetCursorPos(&point) || !m_cursor.Moved(point) ||
++      !::ScreenToClient(m_hWnd, &point))
      return 0;
 -  if (m_mouse_entry == false) {
 -    TRACKMOUSEEVENT tme;
@@ -22202,10 +22360,6 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
 -    tme.dwHoverTime = 20;  // unit: ms
 -    tme.hwndTrack = m_hWnd;
 -    TrackMouseEvent(&tme);
-+  POINT point{};
-+  if (!::GetCursorPos(&point) || !m_cursor.Moved(point) ||
-+      !::ScreenToClient(m_hWnd, &point))
-+    return 0;
 +  if (!m_mouse_entry) {
 +    TRACKMOUSEEVENT tme = {sizeof(TRACKMOUSEEVENT), TME_LEAVE, m_hWnd, 0};
 +    m_mouse_entry = ::TrackMouseEvent(&tme) != FALSE;
@@ -22272,7 +22426,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
    return 0;
  }
  
-@@ -582,18 +649,22 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -582,18 +650,22 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
                                 const CRect& rc) {
    bool drawn = false;
    std::wstring const& t = text.str;
@@ -22303,7 +22457,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
  
        int x = rc.left;
        int y = rc.top;
-@@ -606,8 +677,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -606,8 +678,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
            rc_before = CRect(rc.left, y, rc.right, y + beforeSz.cy);
          else
            rc_before = CRect(x, rc.top, rc.left + beforeSz.cx, rc.bottom);
@@ -22314,7 +22468,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
          if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT)
            y += beforeSz.cy + DPI_SCALE(m_style.hilite_spacing);
          else
-@@ -623,8 +694,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -623,8 +695,8 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
            rc_hi = CRect(rc.left, y, rc.right, y + hilitedSz.cy);
          else
            rc_hi = CRect(x, rc.top, x + hilitedSz.cx, rc.bottom);
@@ -22325,7 +22479,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
          if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT)
            y += rc_hi.Height() + DPI_SCALE(m_style.hilite_spacing);
          else
-@@ -638,15 +709,15 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -638,15 +710,15 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
            rc_after = CRect(rc.left, y, rc.right, y + afterSz.cy);
          else
            rc_after = CRect(x, rc.top, x + afterSz.cx, rc.bottom);
@@ -22345,7 +22499,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
          COLORNOTTRANSPARENT(m_style.prevpage_color) &&
          COLORNOTTRANSPARENT(m_style.nextpage_color)) {
        const std::wstring pre = L"<";
-@@ -654,18 +725,18 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
+@@ -654,18 +726,18 @@ bool WeaselPanel::_DrawPreedit(const Text& text,
        CRect prc = m_layout->GetPrepageRect();
        // clickable color / disabled color
        int color =
@@ -22368,7 +22522,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
      }
      drawn = true;
    }
-@@ -681,11 +752,12 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
+@@ -681,11 +753,12 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
    IDWriteTextFormat1* txtFormat = pDWR->pPreeditTextFormat.Get();
  
    if (!t.empty()) {
@@ -22384,7 +22538,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
  
        int x = rc.left;
        int y = rc.top;
-@@ -702,16 +774,16 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
+@@ -702,16 +775,16 @@ bool WeaselPanel::_DrawPreeditBack(const Text& text,
            rc_hi = CRect(rc.left, y, rc.right, y + hilitedSz.cy);
          else
            rc_hi = CRect(x, rc.top, x + hilitedSz.cx, rc.bottom);
@@ -22407,7 +22561,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
          }
  
          rc_hi.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
-@@ -736,15 +808,9 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -736,15 +809,9 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
    const std::vector<Text>& candidates(m_ctx.cinfo.candies);
    const std::vector<Text>& comments(m_ctx.cinfo.comments);
    const std::vector<Text>& labels(m_ctx.cinfo.labels);
@@ -22426,7 +22580,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
    BackType bkType = BackType::CAND;
  
    CRect rect;
-@@ -753,7 +819,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -753,7 +820,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      // if candidate_shadow_color not transparent, draw candidate shadow first
      if (COLORNOTTRANSPARENT(m_style.candidate_shadow_color)) {
        for (auto i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
@@ -22435,7 +22589,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
            continue;  // draw non hilited candidates only
          rect = m_layout->GetCandidateRect((int)i);
          IsToRoundStruct rd = m_layout->GetRoundInfo(i);
-@@ -772,7 +838,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -772,7 +839,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      if ((COLORNOTTRANSPARENT(m_style.candidate_back_color) ||
           COLORNOTTRANSPARENT(m_style.candidate_border_color))) {
        for (auto i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
@@ -22444,7 +22598,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
            continue;
          rect = m_layout->GetCandidateRect((int)i);
          IsToRoundStruct rd = m_layout->GetRoundInfo(i);
-@@ -808,10 +874,10 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -808,10 +875,10 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      {
        rect = m_layout->GetHighlightRect();
        bool markSt = bar_scale_ == 1.0 || (!m_style.mark_text.empty());
@@ -22458,7 +22612,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
        }
        rect.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
                         DPI_SCALE(m_style.hilite_padding_y));
-@@ -859,7 +925,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -859,7 +926,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
      // begin draw candidate texts
      int label_text_color, candidate_text_color, comment_text_color;
      for (auto i = 0; i < m_candidateCount && i < MAX_CANDIDATES_COUNT; ++i) {
@@ -22467,25 +22621,44 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
          label_text_color = m_style.hilited_label_text_color;
          candidate_text_color = m_style.hilited_candidate_text_color;
          comment_text_color = m_style.hilited_comment_text_color;
-@@ -875,25 +941,25 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
-         rect = m_layout->GetCandidateLabelRect((int)i);
+@@ -868,32 +935,37 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+         candidate_text_color = m_style.candidate_text_color;
+         comment_text_color = m_style.comment_text_color;
+       }
+-      // Draw label
++      // Reuse the two layouts we draw, including DirectWrite's actual fallback
++      // runs. Only the label origin changes, never the candidate hit rectangle.
+       std::wstring label = m_layout->GetLabelText(
+           labels, (int)i, m_style.label_text_format.c_str());
+-      if (!label.empty()) {
+-        rect = m_layout->GetCandidateLabelRect((int)i);
++      const auto& text = candidates.at(i).str;
++      float baseline = 0.f;
++      float* align = pDWR->autoAlignLabels && !label.empty() &&
++                     m_style.layout_type != UIStyle::LAYOUT_VERTICAL_TEXT
++                         ? &baseline : nullptr;
++      if (!text.empty()) {
++        rect = m_layout->GetCandidateTextRect((int)i);
          if (m_istorepos)
            rect.OffsetRect(0, m_offsetys[i]);
 -        _TextOut(rect, label.c_str(), label.length(), label_text_color,
-+        _TextOut(rect, label, label.length(), label_text_color,
-                  labeltxtFormat.Get());
+-                 labeltxtFormat.Get());
++        _TextOut(rect, text, text.length(), candidate_text_color,
++                 txtFormat.Get(), &comments.at(i).str, &candidates.at(i).attributes,
++                 align);
        }
-       // Draw text
+-      // Draw text
 -      std::wstring text = candidates.at(i).str;
-+      const auto& text = candidates.at(i).str;
-       if (!text.empty()) {
-         rect = m_layout->GetCandidateTextRect((int)i);
+-      if (!text.empty()) {
+-        rect = m_layout->GetCandidateTextRect((int)i);
++      if (!label.empty()) {
++        rect = m_layout->GetCandidateLabelRect((int)i);
          if (m_istorepos)
            rect.OffsetRect(0, m_offsetys[i]);
 -        _TextOut(rect, text.c_str(), text.length(), candidate_text_color,
 -                 txtFormat.Get());
-+        _TextOut(rect, text, text.length(), candidate_text_color,
-+                 txtFormat.Get(), &comments.at(i).str, &candidates.at(i).attributes);
++        _TextOut(rect, label, label.length(), label_text_color,
++                 labeltxtFormat.Get(), nullptr, nullptr, align);
        }
        // Draw comment
 -      std::wstring comment = comments.at(i).str;
@@ -22499,7 +22672,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
                   commenttxtFormat.Get());
        }
        drawn = true;
-@@ -904,7 +970,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -904,7 +976,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
            COLORNOTTRANSPARENT(m_style.hilited_mark_color)) {
          CRect rc = m_layout->GetHighlightRect();
          if (m_istorepos)
@@ -22508,7 +22681,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
          rc.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
                         DPI_SCALE(m_style.hilite_padding_y));
          int vgap = m_layout->mark_height
-@@ -925,7 +991,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -925,7 +997,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
                         rc.left + DPI_SCALE(m_style.hilite_padding_x) +
                             m_layout->mark_width,
                         rc.bottom - vgap);
@@ -22517,7 +22690,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
                   m_style.hilited_mark_color, pDWR->pTextFormat.Get());
        }
      }
-@@ -933,55 +999,58 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -933,55 +1005,58 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
    return drawn;
  }
  
@@ -22620,7 +22793,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
      }
      // background and candidates back, hilite back drawing start
      if ((!m_ctx.empty() && !m_style.inline_preedit) ||
-@@ -1005,39 +1074,8 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
+@@ -1005,39 +1080,8 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
        drawn |= _DrawCandidates(memDC, true);
      // background and candidates back, hilite back drawing end
  
@@ -22660,7 +22833,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
        CRect iconRect(m_layout->GetStatusIconRect());
        if (m_istorepos && !m_ctx.aux.str.empty())
          iconRect.OffsetRect(0, m_offsety_aux);
-@@ -1045,31 +1083,96 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
+@@ -1045,31 +1089,96 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
                 !m_ctx.preedit.str.empty())
          iconRect.OffsetRect(0, m_offsety_preedit);
  
@@ -22773,7 +22946,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
    DoPaint(hdc);
    ReleaseDC(hdc);
  }
-@@ -1085,7 +1188,7 @@ void WeaselPanel::_LayerUpdate(const CRect& rc, CDCHandle dc) {
+@@ -1085,7 +1194,7 @@ void WeaselPanel::_LayerUpdate(const CRect& rc, CDCHandle dc) {
    BLENDFUNCTION bf = {AC_SRC_OVER, 0, 0XFF, AC_SRC_ALPHA};
    UpdateLayeredWindow(m_hWnd, ScreenDC, &WindowPosAtScreen, &sz, dc,
                        &PointOriginal, RGB(0, 0, 0), &bf, ULW_ALPHA);
@@ -22782,7 +22955,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
  }
  
  LRESULT WeaselPanel::OnCreate(UINT uMsg,
-@@ -1094,6 +1197,16 @@ LRESULT WeaselPanel::OnCreate(UINT uMsg,
+@@ -1094,6 +1203,16 @@ LRESULT WeaselPanel::OnCreate(UINT uMsg,
                                BOOL& bHandled) {
    m_mouse_entry = false;
    m_hoverIndex = -1;
@@ -22799,7 +22972,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
    Refresh();
    return TRUE;
  }
-@@ -1104,129 +1217,139 @@ LRESULT WeaselPanel::OnDestroy(UINT uMsg,
+@@ -1104,129 +1223,140 @@ LRESULT WeaselPanel::OnDestroy(UINT uMsg,
                                 BOOL& bHandled) {
    m_hoverIndex = -1;
    m_sticky = false;
@@ -23036,11 +23209,12 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
 -                           IDWriteTextFormat1* const pTextFormat) {
 +                           IDWriteTextFormat1* const pTextFormat,
 +                           const std::wstring* candidate_comment,
-+                           const std::vector<weasel::TextAttribute>* attributes) {
++                           const std::vector<weasel::TextAttribute>* attributes,
++                           float* candidateBaseline) {
    if (pTextFormat == NULL)
      return;
    float r = (float)(GetRValue(inColor)) / 255.0f;
-@@ -1239,8 +1362,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1239,8 +1369,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
    } else
      pDWR->SetBrushColor(D2D1::ColorF(r, g, b, alpha));
  
@@ -23060,7 +23234,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
    if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT) {
      DWRITE_FLOW_DIRECTION flow = m_style.vertical_text_left_to_right
                                       ? DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT
-@@ -1261,6 +1393,22 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1261,6 +1400,35 @@ void WeaselPanel::_TextOut(const CRect& rc,
      offsety += omt.top;
  
    if (pDWR->pTextLayout != NULL) {
@@ -23080,11 +23254,24 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..053e4b857bf0a19c9139e28e0d00299d
 +        }
 +      }
 +    }
++    if (candidateBaseline) {
++      DWRITE_LINE_METRICS line = {};
++      DWRITE_TEXT_METRICS box = {};
++      UINT32 count = 0;
++      if (SUCCEEDED(pDWR->pTextLayout->GetLineMetrics(&line, 1, &count)) &&
++          count == 1 && SUCCEEDED(pDWR->GetLayoutMetrics(&box))) {
++        const float fromTop = box.top + line.baseline;
++        if (candidate_comment)
++          *candidateBaseline = offsety + fromTop;
++        else if (*candidateBaseline > 0.f)
++          offsety = *candidateBaseline - fromTop;
++      }
++    }
      pDWR->DrawTextLayoutAt({offsetx, offsety});
  #if 0
      D2D1_RECT_F rectf =  D2D1::RectF(offsetx, offsety, offsetx + rc.Width(), offsety + rc.Height());
 diff --git a/WeaselUI/WeaselPanel.h b/WeaselUI/WeaselPanel.h
-index 478e79863ae4f1752a53b54715841b106f0ecf61..6d2c6eaa53f790a9d57fa0474f9e06e3aab21439 100644
+index 478e79863ae4f1752a53b54715841b106f0ecf61..6e548dfa2da690a03c1bff172891a6e28790b15c 100644
 --- a/WeaselUI/WeaselPanel.h
 +++ b/WeaselUI/WeaselPanel.h
 @@ -8,6 +8,8 @@
@@ -23118,7 +23305,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..6d2c6eaa53f790a9d57fa0474f9e06e3
    LRESULT OnMouseActivate(UINT uMsg,
                            WPARAM wParam,
                            LPARAM lParam,
-@@ -59,31 +64,32 @@ class WeaselPanel
+@@ -59,31 +64,33 @@ class WeaselPanel
  
    WeaselPanel(weasel::UI& ui);
    ~WeaselPanel();
@@ -23129,6 +23316,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..6d2c6eaa53f790a9d57fa0474f9e06e3
    void MoveTo(RECT const& rc);
    void Refresh();
 -  void DoPaint(CDCHandle dc);
++  void InvalidateFonts() { m_fonts_dirty = true; }
 +  void DoPaint(CDCHandle dc, const RECT* preview = nullptr);
 +  void RenderPreview(HDC dc, const RECT& bounds, UINT target_dpi);
    bool GetIsReposition() { return m_istorepos; }
@@ -23161,23 +23349,25 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..6d2c6eaa53f790a9d57fa0474f9e06e3
    bool _DrawPreedit(const Text& text, CDCHandle dc, const CRect& rc);
    bool _DrawPreeditBack(const Text& text, CDCHandle dc, const CRect& rc);
    bool _DrawCandidates(CDCHandle& dc, bool back = false);
-@@ -99,7 +105,9 @@ class WeaselPanel
+@@ -99,7 +106,10 @@ class WeaselPanel
                  const std::wstring& psz,
                  const size_t& cch,
                  const int& inColor,
 -                IDWriteTextFormat1* const pTextFormat = NULL);
 +                IDWriteTextFormat1* const pTextFormat = NULL,
 +                const std::wstring* candidate_comment = nullptr,
-+                const std::vector<weasel::TextAttribute>* attributes = nullptr);
++                const std::vector<weasel::TextAttribute>* attributes = nullptr,
++                float* candidateBaseline = nullptr);
  
    void _LayerUpdate(const CRect& rc, CDCHandle dc);
  
-@@ -107,25 +115,30 @@ class WeaselPanel
+@@ -107,25 +117,31 @@ class WeaselPanel
    weasel::Context& m_ctx;
    weasel::Context& m_octx;
    weasel::Status& m_status;
 +  weasel::Status m_ostatus;
 +  bool m_has_refreshed_status = false;
++  bool m_fonts_dirty = false;
    weasel::UIStyle& m_style;
    weasel::UIStyle& m_ostyle;
  
@@ -23218,7 +23408,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..6d2c6eaa53f790a9d57fa0474f9e06e3
    // for gdiplus drawings
    Gdiplus::GdiplusStartupInput _m_gdiplusStartupInput;
    ULONG_PTR _m_gdiplusToken;
-@@ -133,17 +146,20 @@ class WeaselPanel
+@@ -133,17 +149,20 @@ class WeaselPanel
    UINT dpi;
  
    CRect rcw;
@@ -23242,7 +23432,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..6d2c6eaa53f790a9d57fa0474f9e06e3
 -  bool m_redraw_by_monitor_change = false;
  };
 diff --git a/WeaselUI/WeaselUI.cpp b/WeaselUI/WeaselUI.cpp
-index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..1c1ea5464fa10431722d71b5af268bf739aa89a9 100644
+index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..d9ae8bad9ecf977f2b8e0fabc0cb92e03bcaf3e8 100644
 --- a/WeaselUI/WeaselUI.cpp
 +++ b/WeaselUI/WeaselUI.cpp
 @@ -8,102 +8,101 @@ class weasel::UIImpl {
@@ -23394,12 +23584,16 @@ index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..1c1ea5464fa10431722d71b5af268bf7
      // destroy panel
      if (pimpl_->panel.IsWindow()) {
        pimpl_->panel.DestroyWindow();
-@@ -149,12 +148,21 @@ bool UI::IsShown() const {
+@@ -149,12 +148,25 @@ bool UI::IsShown() const {
    return pimpl_ && pimpl_->IsShown();
  }
  
 +bool UI::HasWindow() const {
 +  return pimpl_ && pimpl_->panel.IsWindow();
++}
++
++void UI::InvalidateFonts() {
++  if (pimpl_) pimpl_->panel.InvalidateFonts();
 +}
 +
  void UI::Refresh() {
@@ -23416,7 +23610,7 @@ index 53a9b92fe20752ac1500a7149cf582bbc6ca95fd..1c1ea5464fa10431722d71b5af268bf7
  void UI::UpdateInputPosition(RECT const& rc) {
    if (pimpl_ && pimpl_->panel.IsWindow()) {
      pimpl_->panel.MoveTo(rc);
-@@ -162,10 +170,14 @@ void UI::UpdateInputPosition(RECT const& rc) {
+@@ -162,10 +174,14 @@ void UI::UpdateInputPosition(RECT const& rc) {
  }
  
  void UI::Update(const Context& ctx, const Status& status) {
@@ -25454,7 +25648,7 @@ index 09f22f91cc066f24a0a9a7648d1dc2e999f28e17..1f013efd76b890b2e023b8dc9700b817
    int candidate_shadow_color;
    int candidate_border_color;
 diff --git a/include/WeaselUI.h b/include/WeaselUI.h
-index da17956a275d73a1c67d3a6e070403b007376b94..60a4439dc67b801283647ae698d31c8f8f0fa021 100755
+index da17956a275d73a1c67d3a6e070403b007376b94..16397484560d3cb170fdb932be771f704997b93c 100644
 --- a/include/WeaselUI.h
 +++ b/include/WeaselUI.h
 @@ -1,4 +1,4 @@
@@ -25472,7 +25666,7 @@ index da17956a275d73a1c67d3a6e070403b007376b94..60a4439dc67b801283647ae698d31c8f
  
    // 销毁界面
    void Destroy(bool full = false);
-@@ -49,10 +49,14 @@ class UI {
+@@ -49,9 +49,14 @@ class UI {
    void ShowWithTimeout(size_t millisec);
    bool IsCountingDown() const;
    bool IsShown() const;
@@ -25480,14 +25674,14 @@ index da17956a275d73a1c67d3a6e070403b007376b94..60a4439dc67b801283647ae698d31c8f
  
    // 重绘界面
    void Refresh();
- 
++  void InvalidateFonts();
++
 +  // Draw into a settings control without creating a candidate window.
 +  void RenderPreview(HDC dc, const RECT& bounds, UINT dpi);
-+
+ 
    // 置输入焦点位置（光标跟随时移动候选窗）但不重绘
    void UpdateInputPosition(RECT const& rc);
- 
-@@ -78,6 +82,13 @@ class UI {
+@@ -78,6 +83,13 @@ class UI {
      _UICallback = func;
    }
  
@@ -25501,7 +25695,7 @@ index da17956a275d73a1c67d3a6e070403b007376b94..60a4439dc67b801283647ae698d31c8f
   private:
    UIImpl* pimpl_;
    PDWR pDWR;
-@@ -85,10 +96,13 @@ class UI {
+@@ -85,10 +97,13 @@ class UI {
    Context ctx_;
    Context octx_;
    Status status_;
@@ -25515,10 +25709,17 @@ index da17956a275d73a1c67d3a6e070403b007376b94..60a4439dc67b801283647ae698d31c8f
  };
  
  class DirectWriteResources {
-@@ -115,6 +129,19 @@ class DirectWriteResources {
-         reinterpret_cast<IDWriteTextLayout**>(
-             pTextLayout.ReleaseAndGetAddressOf()));
-   }
+@@ -109,12 +124,20 @@ class DirectWriteResources {
+                            const int& nCount,
+                            IDWriteTextFormat1* const txtFormat,
+                            const float& width,
+-                           const float& height) {
+-    return pDWFactory->CreateTextLayout(
+-        text.c_str(), nCount, txtFormat, width, height,
+-        reinterpret_cast<IDWriteTextLayout**>(
+-            pTextLayout.ReleaseAndGetAddressOf()));
+-  }
++                           const float& height);
 +  HRESULT CreateCommentTextLayout(const std::wstring& text,
 +                                   const int& nCount,
 +                                   IDWriteTextFormat1* const txtFormat,
@@ -25535,11 +25736,13 @@ index da17956a275d73a1c67d3a6e070403b007376b94..60a4439dc67b801283647ae698d31c8f
    void DrawRect(D2D1_RECT_F* const rect,
                  const float& strokeWidth = 1.0f,
                  ID2D1StrokeStyle* const sstyle = (ID2D1StrokeStyle*)0) {
-@@ -147,8 +174,11 @@ class DirectWriteResources {
+@@ -147,8 +170,13 @@ class DirectWriteResources {
    float dpiScaleFontPoint, dpiScaleLayout;
    ComPtr<ID2D1Factory> pD2d1Factory;
    ComPtr<IDWriteFactory2> pDWFactory;
 -  ComPtr<ID2D1DCRenderTarget> pRenderTarget;
++  ComPtr<IDWriteFontFallback> pScriptFonts;
++  bool autoAlignLabels = true;
 +  HRESULT SelectTarget(ID2D1RenderTarget* target);
 +  ComPtr<ID2D1DCRenderTarget> pDC;
 +  ComPtr<ID2D1RenderTarget> pRenderTarget;
@@ -25548,6 +25751,15 @@ index da17956a275d73a1c67d3a6e070403b007376b94..60a4439dc67b801283647ae698d31c8f
    ComPtr<IDWriteTextFormat1> pTextFormat;
    ComPtr<IDWriteTextFormat1> pLabelTextFormat;
    ComPtr<IDWriteTextFormat1> pCommentTextFormat;
+@@ -157,6 +185,8 @@ class DirectWriteResources {
+ 
+  private:
+   UIStyle& _style;
++  std::wstring labelFamily;
++  std::vector<std::wstring> labelFallbacks;
+   void _ParseFontFace(const std::wstring& fontFaceStr,
+                       DWRITE_FONT_WEIGHT& fontWeight,
+                       DWRITE_FONT_STYLE& fontStyle);
 diff --git a/include/WeaselUtility.h b/include/WeaselUtility.h
 index 54f840f..323abbd 100644
 --- a/include/WeaselUtility.h
@@ -30816,10 +31028,10 @@ index 892d1261e06690ee4c80965862c88fbd541ba232..00000000000000000000000000000000
 -                ImeEnumRegisterWord
 -                ImeSetCompositionString
 diff --git a/WeaselSetup/InstallOptionsDlg.cpp b/WeaselSetup/InstallOptionsDlg.cpp
-index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1c77f915c 100644
+index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..75996ab28011e438f3cb57a85229782cb31cad55 100644
 --- a/WeaselSetup/InstallOptionsDlg.cpp
 +++ b/WeaselSetup/InstallOptionsDlg.cpp
-@@ -4,49 +4,125 @@
+@@ -4,49 +4,148 @@
  #include <ShlObj.h>
  #pragma comment(lib, "Shell32.lib")
  
@@ -30887,7 +31099,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
 -  dir_.EnableWindow(user_dir.empty() ? FALSE : TRUE);
 +InstallOptionsDialog::InstallOptionsDialog(InputPreferences& prefs,
 +                                           const std::wstring& collection)
-+    : prefs_(prefs) {
++    : prefs_(prefs), installing_(!collection.empty()) {
 +  if (!collection.empty() && AddFontResourceExW(collection.c_str(), FR_PRIVATE, nullptr))
 +    private_font_ = collection;
 +}
@@ -30971,6 +31183,29 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
 +  dir_.SetWindowTextW(prefs_.user_dir.c_str());
 +  dir_.EnableWindow(custom);
 +  button_custom_dir_.EnableWindow(custom);
++  if (installing_) {
++    CheckDlgButton(IDC_INSTALL_CJK, prefs_.install_cjk ? BST_CHECKED : BST_UNCHECKED);
++    CheckDlgButton(IDC_INSTALL_LATIN, prefs_.install_latin ? BST_CHECKED : BST_UNCHECKED);
++    CheckDlgButton(IDC_INSTALL_MATH, prefs_.install_math ? BST_CHECKED : BST_UNCHECKED);
++  } else {
++    // The preferences-only dialog cannot install fonts.
++    for (int id : {IDC_INSTALL_FONTS, IDC_INSTALL_CJK, IDC_INSTALL_LATIN, IDC_INSTALL_MATH})
++      ::ShowWindow(GetDlgItem(id), SW_HIDE);
++    RECT gap{0, 0, 0, 65};
++    ::MapDialogRect(m_hWnd, &gap);
++    for (int id : {IDOK, IDCANCEL}) {
++      HWND button = GetDlgItem(id);
++      RECT rect;
++      ::GetWindowRect(button, &rect);
++      ::MapWindowPoints(HWND_DESKTOP, m_hWnd, reinterpret_cast<POINT*>(&rect), 2);
++      ::SetWindowPos(button, nullptr, rect.left, rect.top - gap.bottom, 0, 0,
++                     SWP_NOSIZE | SWP_NOZORDER);
++    }
++    RECT bounds;
++    GetWindowRect(&bounds);
++    SetWindowPos(nullptr, 0, 0, bounds.right - bounds.left,
++                 bounds.bottom - bounds.top - gap.bottom, SWP_NOMOVE | SWP_NOZORDER);
++  }
 +  InitCtrlRects();
    CenterWindow();
 -  return 0;
@@ -30978,7 +31213,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
  }
  
  LRESULT InstallOptionsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
-@@ -54,42 +130,52 @@ LRESULT InstallOptionsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
+@@ -54,42 +153,57 @@ LRESULT InstallOptionsDialog::OnClose(UINT, WPARAM, LPARAM, BOOL&) {
    return 0;
  }
  
@@ -31008,6 +31243,11 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
    } else {
 -    user_dir.clear();
 +    prefs_.user_dir.clear();
++  }
++  if (installing_) {
++    prefs_.install_cjk = IsDlgButtonChecked(IDC_INSTALL_CJK) == BST_CHECKED;
++    prefs_.install_latin = IsDlgButtonChecked(IDC_INSTALL_LATIN) == BST_CHECKED;
++    prefs_.install_math = IsDlgButtonChecked(IDC_INSTALL_MATH) == BST_CHECKED;
    }
    EndDialog(IDOK);
    return 0;
@@ -31050,7 +31290,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
    CShellFileOpenDialog fileOpenDlg(
        NULL, FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_PICKFOLDERS);
    CStringW text;
-@@ -117,6 +203,6 @@ LRESULT InstallOptionsDialog::OnUseCustomDir(WORD, WORD code, HWND, BOOL&) {
+@@ -117,6 +231,6 @@ LRESULT InstallOptionsDialog::OnUseCustomDir(WORD, WORD code, HWND, BOOL&) {
        }
      }
    }
@@ -31059,7 +31299,7 @@ index 54fce46c86a25ef0d87adc9db96ffbe8418426ff..6183c47ad26a560a6017c4ef03d5fff1
    return 0;
  }
 diff --git a/WeaselSetup/InstallOptionsDlg.h b/WeaselSetup/InstallOptionsDlg.h
-index 4a7ba6ecb2b71020969089817109fffdd018904e..a944d95e9cf0952042a8c51133cd100ee0d780ea 100644
+index 4a7ba6ecb2b71020969089817109fffdd018904e..17474e8a7e40df99c7ca1f863ad20274474af3e6 100644
 --- a/WeaselSetup/InstallOptionsDlg.h
 +++ b/WeaselSetup/InstallOptionsDlg.h
 @@ -2,6 +2,8 @@
@@ -31097,7 +31337,7 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..a944d95e9cf0952042a8c51133cd100e
  template <typename T>
  LSTATUS SetRegKeyValue(HKEY rootKey,
                         const wchar_t* subpath,
-@@ -67,43 +50,56 @@ LSTATUS SetRegKeyValue(HKEY rootKey,
+@@ -67,43 +50,60 @@ LSTATUS SetRegKeyValue(HKEY rootKey,
    return ret;
  }
  
@@ -31109,6 +31349,9 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..a944d95e9cf0952042a8c51133cd100e
 +  bool traditional = false;
 +  std::wstring glyph = L"SC";
 +  bool explicit_glyph = false;
++  bool install_cjk = true;
++  bool install_latin = true;
++  bool install_math = true;
 +  std::wstring user_dir;
 +};
 +
@@ -31175,16 +31418,17 @@ index 4a7ba6ecb2b71020969089817109fffdd018904e..a944d95e9cf0952042a8c51133cd100e
 -  CButton ok_;
 -  CButton ime_;
 +  InputPreferences& prefs_;
++  const bool installing_;
 +  std::wstring private_font_;
 +  CComboBox group_, glyph_;
    CButton button_custom_dir_;
    CEdit dir_;
  };
 diff --git a/WeaselSetup/resource.h b/WeaselSetup/resource.h
-index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..45d788c5130e3bd6412aa189454721860cdc34b1 100644
+index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..9806d83da8c50077fca77ab9d4b0a9cbe7375a85 100644
 --- a/WeaselSetup/resource.h
 +++ b/WeaselSetup/resource.h
-@@ -5,37 +5,29 @@
+@@ -5,37 +5,33 @@
  #define IDI_WEASELSETUP                 107
  #define IDR_WEASELSETUP                 107
  #define IDR_MAINFRAME                   128
@@ -31225,17 +31469,21 @@ index 6087c30b2ffd1f8cfe59fd8359c507573ae373b7..45d788c5130e3bd6412aa18945472186
 +#define IDC_GLYPH                       1006
  #define IDC_BUTTON_CUSTOM_DIR           1007
 +#define IDC_GLYPH_PREVIEW               1008
++#define IDC_INSTALL_FONTS               1009
++#define IDC_INSTALL_CJK                 1010
++#define IDC_INSTALL_LATIN               1011
++#define IDC_INSTALL_MATH                1012
 +#define IDS_PREVIEW_UNAVAILABLE         150
 +#define IDS_STR_ERR_RESTORE             151
  
  // Next default values for new objects
  // 
-@@ -43,7 +35,7 @@
+@@ -43,7 +39,7 @@
  #ifndef APSTUDIO_READONLY_SYMBOLS
  #define _APS_NEXT_RESOURCE_VALUE        205
  #define _APS_NEXT_COMMAND_VALUE         32775
 -#define _APS_NEXT_CONTROL_VALUE         1008
-+#define _APS_NEXT_CONTROL_VALUE         1009
++#define _APS_NEXT_CONTROL_VALUE         1013
  #define _APS_NEXT_SYMED_VALUE           101
  #endif
  #endif

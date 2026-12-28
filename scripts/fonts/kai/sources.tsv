@@ -1,0 +1,6 @@
+code	family	version	file	sha256	url
+SC	LXGW WenKai GB	v1.530	LXGWWenKaiGB-Regular.ttf	5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e	https://github.com/lxgw/LxgwWenKaiGB/releases/download/v1.530/LXGWWenKaiGB-Regular.ttf
+TC	Iansui	v1.020	Iansui-Regular.ttf	7f1aa62e9dcbf40d0ce41a5d3f1e5ea602e66c295778ac6fefb6b84d8ed08bd5	https://raw.githubusercontent.com/ButTaiwan/iansui/v1.020/fonts/ttf/Iansui-Regular.ttf
+HK	JyunsaiKaai	v0.3.1	JyunsaiKaai-Regular.ttf	945bffd30e313f316df19e4fd2704e944380092d90f764b909076e3aad2631d1	https://github.com/ItMarki/jyunsaikaai/releases/download/v0.3.1/JyunsaiKaai-Regular.ttf
+JP	Klee One SemiBold	1.000	KleeOne-SemiBold.ttf	9dbb25466c575f6dc8768a28845798f67fa5d47a5d20a6408c30c58d700a1044	https://raw.githubusercontent.com/fontworks-fonts/Klee/8b0532731b63ad8a445ca341d8d7d941079b83ab/fonts/ttf/KleeOne-SemiBold.ttf
+KR	LXGW WenKai KR	v0.902	LXGWWenKaiKR-Regular.ttf	202395030d07b078dfa5ae8f11f6ab0a5575dd5a49357fa560c319fef39bc5b0	https://github.com/lxgw/LxgwWenkaiKR/releases/download/v0.902/LXGWWenKaiKR-Regular.ttf

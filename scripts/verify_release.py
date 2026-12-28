@@ -125,7 +125,9 @@ def main():
         # notices, syntax and private markers using its own source inventory.
         if path.relative_to(ROOT).parts[0] == 'schemes':
             continue
-        if path.suffix.lower() in {'.ico', '.png'}:
+        if path.suffix.lower() in {'.ico', '.png'} or path.relative_to(ROOT).as_posix() in {
+                'installer/script-fonts/NotoSans-VariableFont_wdth,wght.ttf',
+                'installer/script-fonts/lmroman10-regular.otf', 'installer/script-fonts/latinmodern-math.otf'}:
             continue
         try:
             source = path.read_text(encoding='utf-8-sig')

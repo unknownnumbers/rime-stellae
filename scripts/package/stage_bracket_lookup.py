@@ -27,7 +27,8 @@ def stage_lookup(stage, image, revision):
     inventory['files'].append({'path': name, 'bytes': target.stat().st_size, 'sha256': digest})
     inventory['files'].sort(key=lambda row: row['path'])
     origins['files'].append({'installed_path': 'data/' + name, 'sha256': digest,
-                             'source': 'bracketLookup', 'source_ref': revision,
+                             'source': 'bracketLookup',
+                             'source_ref': origins.get('nativeBase', {}).get('buildRef', revision),
                              'corresponding_source': 'native/brackets/BracketLookup.cpp'})
     write_json(inventory_path, inventory)
     write_json(origin_path, origins)

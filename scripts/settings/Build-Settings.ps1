@@ -17,6 +17,8 @@ $parameters = @(
     ('/win32manifest:' + (Join-Path $PSScriptRoot 'Settings.manifest')),
     ('/win32icon:' + (Join-Path $root 'assets/icon/star-core.ico')),
     ('/resource:' + (Join-Path $PSScriptRoot 'Center.xaml') + ',Center.xaml'),
+    ('/resource:' + (Join-Path $root 'scripts/fonts/extra-fonts.tsv') + ',extra-fonts.tsv'),
+    ('/resource:' + (Join-Path $root 'scripts/fonts/collection-members.tsv') + ',collection-members.tsv'),
     ('/lib:' + (Join-Path $framework 'WPF')),
     '/r:WindowsBase.dll', '/r:PresentationCore.dll', '/r:PresentationFramework.dll',
     '/r:System.Xaml.dll', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll',
@@ -27,6 +29,7 @@ if($TestSource){
 }else{
     $parameters += '/target:winexe'
 }
+$parameters += Join-Path $root 'scripts/fonts/CandidateFontNative.cs'
 $parameters += Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.cs' -File | Sort-Object Name | Select-Object -ExpandProperty FullName
 $version = (Get-Content (Join-Path $root 'installer/bundle-inputs.json') -Raw -Encoding UTF8 | ConvertFrom-Json).bundleVersion
 $metadata = Join-Path $OutputDirectory 'SettingsVersion.g.cs'

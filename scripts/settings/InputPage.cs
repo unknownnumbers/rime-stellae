@@ -11,38 +11,7 @@ namespace Stellae.Settings
 {
     internal sealed partial class Center
     {
-        private static readonly string[] Glyphs = { "SC", "TC", "HK", "JP", "KR" };
         private const string Sample = "骨  直  令  返  海  花  雪  食";
-        private Dictionary<string, FontFamily> previews;
-
-        private void Preview(TextBlock sample, string code)
-        {
-            if (previews == null)
-            {
-                previews = new Dictionary<string, FontFamily>();
-                foreach (var family in platform.PreviewFamilies())
-                {
-                    string name = family.Source.Split('#').Last();
-                    if (name.StartsWith("Noto Sans CJK ", StringComparison.Ordinal) && !previews.ContainsKey(name))
-                        previews.Add(name, family);
-                    if (Glyphs.All(g => previews.ContainsKey("Noto Sans CJK " + g))) break;
-                }
-            }
-            FontFamily face;
-            if (previews.TryGetValue("Noto Sans CJK " + code, out face))
-            {
-                sample.FontFamily = face;
-                sample.Text = Sample;
-                sample.FontSize = 37;
-            }
-            else
-            {
-                sample.FontFamily = Window.FontFamily;
-                sample.Text = T("预览字体未安装", "預覽字型尚未安裝", "Preview font unavailable");
-                sample.FontSize = 15;
-            }
-            Identify(sample, "GlyphPreview", code + " " + sample.Text);
-        }
 
         private async Task InputPage()
         {
@@ -92,25 +61,6 @@ namespace Stellae.Settings
                 T("简体 (SC)", "簡體 (SC)", "Simplified (SC)"), T("繁体 (TC)", "繁體 (TC)", "Traditional (TC)")
             }, draft.Output, value => { draft.Output = value; refresh(); }));
 
-            var card = Card();
-            var specimen = Text(Sample, 37);
-            specimen.HorizontalAlignment = HorizontalAlignment.Center;
-            var face = Text("", 13, "#546D7F");
-            card.Children.Add(Row(Text(T("候选字形", "候選字形", "Candidate glyphs"), 15, "#172839", true), face));
-            Action preview = () => {
-                Preview(specimen, draft.Glyph);
-                face.Text = "Noto Sans CJK " + draft.Glyph;
-            };
-            card.Children.Add(Options("Glyph", Glyphs, Glyphs, draft.Glyph, code => { draft.Glyph = code; preview(); specimen.BringIntoView(); refresh(); }));
-            card.Children.Add(new Border {
-                Background = ColorBrush("#F3F7FA"), CornerRadius = new CornerRadius(8),
-                Height = 83, Margin = new Thickness(0, 13, 0, 0),
-                Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = specimen }
-            });
-            card.Children.Add(Note(T("单独指定的字体优先. 上屏后, 字形由当前应用的字体决定.",
-                "單獨指定的字型優先. 送出後, 字形由目前應用程式的字型決定.",
-                "Custom fonts take priority. After insertion, the app chooses its own font."), 10));
-            preview();
             refresh();
         }
 
@@ -119,7 +69,6 @@ namespace Stellae.Settings
             var args = new List<string>();
             if (initial.Group != draft.Group) args.Add("/group:" + draft.Group);
             if (initial.Output != draft.Output) args.Add(draft.Output == "TC" ? "/t" : "/s");
-            if (initial.Glyph != draft.Glyph) args.Add("/glyph:" + draft.Glyph);
             if (!String.Equals(initial.Folder, draft.Folder, StringComparison.OrdinalIgnoreCase))
                 args.Add("/userdir:" + draft.Folder);
             if (args.Count == 0) return;

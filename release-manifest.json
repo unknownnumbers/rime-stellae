@@ -1,9 +1,9 @@
 {
   "format": "stellae-source-release-v1",
-  "date": "2026-12-27",
+  "date": "2026-12-29",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
-  "bundleVersion": "2026.12.27.1",
+  "bundleVersion": "2026.12.29.1",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
   "productionInputSchemesIncluded": true,
@@ -17,8 +17,13 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 45728,
-      "sha256": "8cb8c39b603e98901d3212cc7d1ca5dfc485a3daacc6ad23d00d4df4c82c67c2"
+      "bytes": 49582,
+      "sha256": "73522dac07aabfbb3edcbb233172ef614de18ae3346d7ac764a3fb395ff76466"
+    },
+    {
+      "path": ".github/workflows/font-roundtrip.yml",
+      "bytes": 974,
+      "sha256": "740dd13fd2f68dc1480a72b666835a7616b256d9525936c47b6a533c7eb01785"
     },
     {
       "path": ".github/workflows/native.yml",
@@ -27,8 +32,8 @@
     },
     {
       "path": ".github/workflows/schemes.yml",
-      "bytes": 2565,
-      "sha256": "391d671ac1d96e21be61238bc9a42968d20f75a79d69bd7a9f2e502f2fa0a03f"
+      "bytes": 3803,
+      "sha256": "02f225140a1d1634d907aa62bc8f5ca1d22718b17fbf9df9f258e998677a710d"
     },
     {
       "path": ".github/workflows/verify.yml",
@@ -52,18 +57,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 4905,
-      "sha256": "b7e83f8f8d24937d43c73cab78f48d41685b526b44cd49cdce496e4b83c4cca4"
+      "bytes": 5429,
+      "sha256": "38d036d66eaa1d5ed789fa1f5776775a87ae4b6f6aed0bc13d91fdc971d506a1"
     },
     {
       "path": "README.md",
-      "bytes": 4374,
-      "sha256": "3a3a912e58f58b7ecd210d177359b8a4283935ab8bc376d22c00ccc374bffef6"
+      "bytes": 4858,
+      "sha256": "b6861244be4bddd1d92ce464d33648423e2e6413fbae0d66bc8d02eb80f765d1"
     },
     {
       "path": "README.zh-SC.md",
-      "bytes": 4386,
-      "sha256": "d4e9bee14f9eae7beffe5c7ad9d60bfb00ccabb26dc7fe6407546bc88472f077"
+      "bytes": 4864,
+      "sha256": "4d611ef41dbaa961213facca241f9046e9c778908b4b3e3acee83328219a0b02"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -112,13 +117,13 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 14747,
-      "sha256": "dc2e7006bdaa37754da49c1ae64401faf114cfb2b199912fc90042166d673796"
+      "bytes": 16003,
+      "sha256": "d7ac2d033d3d21ff36aa0e1f78878b1e806a329b6502e20d6c9fde7e6c22876e"
     },
     {
       "path": "docs/PC.md",
-      "bytes": 2530,
-      "sha256": "58639e93b2003637028f59dcdb745ccbafaa5c20476b9abef5ae805b904bef17"
+      "bytes": 3147,
+      "sha256": "528831f4c88185b877854ebe4cf29ae76ae3bd51dced79ede053be366066270a"
     },
     {
       "path": "docs/SOURCES.md",
@@ -127,18 +132,18 @@
     },
     {
       "path": "docs/manual/Manual.en.md",
-      "bytes": 30767,
-      "sha256": "d65e789449f6bfd265a652f97c74e8bb01351cbfcf7a25b92abb2ebe2d5325f9"
+      "bytes": 34082,
+      "sha256": "79404878f17fa06f0fd901af3d19230b960a2b57ec1e9b62f0d6079c768c2d20"
     },
     {
       "path": "docs/manual/Manual.zh-SC.md",
-      "bytes": 27729,
-      "sha256": "5b3e45cccc72d490c36437beb75683391cd243c2248180a73691403726e744bd"
+      "bytes": 30839,
+      "sha256": "cba8ca913f467ea556ceb52d51bd552e5d2316d181419859ffb34f5b46e1facc"
     },
     {
       "path": "docs/manual/Manual.zh-TC.md",
-      "bytes": 27671,
-      "sha256": "137d02e2ac5bfe140f07bf51290d2e30d5c406d9e46ed1829b41de786ba52c79"
+      "bytes": 30826,
+      "sha256": "529c40794ed2fa9878de5e3d2f90ce09677431a5bc4ebf9ef093b1fff5874aff"
     },
     {
       "path": "docs/rebuild/v0.17.4.61052.patch",
@@ -233,7 +238,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 10477,
-      "sha256": "67d65946f55104500c839f226b05f283feba6987dc6377e53e6899eb0b4dd939"
+      "sha256": "aacc8b60a8c9b54d55eb0d4889a7cffc167c207751a15fca2dce6f4f17b5b55c"
     },
     {
       "path": "installer/bundle.nsi",
@@ -262,8 +267,8 @@
     },
     {
       "path": "installer/install.nsi",
-      "bytes": 40987,
-      "sha256": "2e3151860050d3b3f4b7b4e7ed0f2f478890c646f91603ca30466e9c908fb5b7"
+      "bytes": 46056,
+      "sha256": "cd6f650774baaddea3696f9b06fba0573a6e0d98b4339539db6dfb1d693e5d0a"
     },
     {
       "path": "installer/migrations/source-layout.json",
@@ -274,6 +279,36 @@
       "path": "installer/migrations/upgrade.json",
       "bytes": 946,
       "sha256": "94ce36c8cc1f41ba8b8eda9d1dfb87cc1538b2db550fa134a626452f8978b3b9"
+    },
+    {
+      "path": "installer/script-fonts/GUST-FONT-LICENSE.txt",
+      "bytes": 1456,
+      "sha256": "2bd69affc3da00715116f713f57eab9707e96daf3562ad0215987b15b9c16f73"
+    },
+    {
+      "path": "installer/script-fonts/NOTICE.txt",
+      "bytes": 1047,
+      "sha256": "b3d52f926879574f018cb45ea8bc489d91d528329f5a7a5d182bfa00a14bab11"
+    },
+    {
+      "path": "installer/script-fonts/NotoSans-OFL.txt",
+      "bytes": 4396,
+      "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+    },
+    {
+      "path": "installer/script-fonts/NotoSans-VariableFont_wdth,wght.ttf",
+      "bytes": 2049096,
+      "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d"
+    },
+    {
+      "path": "installer/script-fonts/latinmodern-math.otf",
+      "bytes": 733736,
+      "sha256": "6075562b771f8b82f0c179e363389684f2dd09de30038269e2628e504bd7be0f"
+    },
+    {
+      "path": "installer/script-fonts/lmroman10-regular.otf",
+      "bytes": 111536,
+      "sha256": "1aa18cfefa58132c52ce5de70db1fd1154201c19cd2b2cdaffba4906a33e6852"
     },
     {
       "path": "installer/settings-update-baseline.json",
@@ -302,13 +337,13 @@
     },
     {
       "path": "licenses/build_index.py",
-      "bytes": 5184,
-      "sha256": "620477e8d373d17efeee9ce00ca5bdf1008d252384e84031cb632ef1686fbdc5"
+      "bytes": 5791,
+      "sha256": "2b076a5ac5c3a1f967b71c41a9f11f8f6d0017f162b70b33cd8938548786d367"
     },
     {
       "path": "licenses/file-licenses.json",
-      "bytes": 353422,
-      "sha256": "275ecb77eab748ddf5a0d83cb7c95a913d4cf7886716646af5e7ace895cedf8b"
+      "bytes": 360282,
+      "sha256": "496fb607949088a728419b4fcf3ad23d55718df1647e4aa9bccebbc087426aad"
     },
     {
       "path": "licenses/native-dependencies/boost/LICENSE_1_0.txt",
@@ -432,8 +467,8 @@
     },
     {
       "path": "licenses/package-sources.json",
-      "bytes": 15731,
-      "sha256": "79b857fe91d452066d9d3658a7eaa233d6856d178a7af2130374e2d967442d6e"
+      "bytes": 17099,
+      "sha256": "cbb35e5c7b48fd5e5b50aa2e3c3fd4965895fcb00dbea87c48cdd718b73ff5d5"
     },
     {
       "path": "licenses/package/7zip-LICENSE.txt",
@@ -618,7 +653,7 @@
     {
       "path": "native/frontend-source-files.json",
       "bytes": 27313,
-      "sha256": "3727d086e9ae0985f8accdfebf71c6ca49c5297b5d6bfc267e3379528d1a27b8"
+      "sha256": "75fbcc0471956f8593b1548035392bb2d4d8b573bb7d3b1a2c7b43daffe6c507"
     },
     {
       "path": "native/notification-inputs.json",
@@ -628,17 +663,17 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 19968,
-      "sha256": "b0e55753766902020237dfade20815957d49ee78d52f36773dfbec2270798a3a"
+      "sha256": "74fbcfc34cae21e13e6e62e3f57f44cf900b9aa66e30932982c90883f65183ff"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
-      "bytes": 2733,
-      "sha256": "3bdf248c476462236aa4bb4b2c2bac2262cd4728acb144b59df699bd22172a9f"
+      "bytes": 2800,
+      "sha256": "744ee7b54648c9085e33431d771300e591ea0a52be93568cd045b5d1398c46b7"
     },
     {
       "path": "native/tests/appearance/PaintTrace.inc",
-      "bytes": 6966,
-      "sha256": "28317e2d7e999595282d23c7ce548d822180937e09eb3437149303a600823423"
+      "bytes": 8392,
+      "sha256": "88be5c82f24b7fa2ae6c6db23548d00944392653801e77351fffd131ce5664bb"
     },
     {
       "path": "native/tests/appearance/Probe-LiveFont.py",
@@ -647,8 +682,8 @@
     },
     {
       "path": "native/tests/appearance/Test-LiveFont.ps1",
-      "bytes": 12258,
-      "sha256": "e60772e394bef6fd2134ca89d04976913ed7851561ecfbba9018fcbba2dda264"
+      "bytes": 12558,
+      "sha256": "644b4ca382e757628d8221773d4dd8cb95675fca4b526f1aac37ff77755efd06"
     },
     {
       "path": "native/tests/input-position/DialogDpiTests.cpp",
@@ -717,8 +752,8 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "bytes": 11130,
-      "sha256": "9112a4d3871de04c401154dd60ef79df1a4f7486313762e1cddc161b338de77a"
+      "bytes": 59493,
+      "sha256": "4c0fa460887209f3f48344fe94a9a6da63412a62d179c3e01ffa69351edd0e21"
     },
     {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
@@ -776,9 +811,14 @@
       "sha256": "d0ffac7bd97bfb2391267925bcbf9b0f4b8b8da73131f594a2bc6d2b32698bc4"
     },
     {
+      "path": "native/tests/installer/Test-FontRoundTrip.ps1",
+      "bytes": 1799,
+      "sha256": "a96e4fdd737284952550ed1a832bc3816a4a9744413122f52889a37cecb4e48e"
+    },
+    {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
-      "bytes": 14261,
-      "sha256": "5ace9585c0a105c4a72b1c91ac9a8e0f91a88f660402cb7c990cfc0f243081a5"
+      "bytes": 15538,
+      "sha256": "0c432e9082539db3427e83127ea29541f85566d91f4c037bba662b3265625169"
     },
     {
       "path": "native/tests/installer/Test-InstalledBundleReady.ps1",
@@ -812,8 +852,8 @@
     },
     {
       "path": "native/tests/installer/Test-SettingsCenter.ps1",
-      "bytes": 7615,
-      "sha256": "b8122532d3a715bf59d540b5332b5c68bfdcc35f180604aa61edec9e4b93e0ed"
+      "bytes": 9406,
+      "sha256": "dbbf616d54e4e499bde7e706a657e82e6797af8504f1a11d70419130da94b003"
     },
     {
       "path": "native/tests/installer/Test-Win11EquivalentPolicy.ps1",
@@ -992,8 +1032,8 @@
     },
     {
       "path": "native/weasel/stellae-61052.patch",
-      "bytes": 1282467,
-      "sha256": "c12b253f31240ff47e95913bf1e709e5b1bf0166b19bb031251b20c907ffb0aa"
+      "bytes": 1294375,
+      "sha256": "ac1ea80762ca1561cbe4ec4da5249316b0e60b0ba4ae35413cf641c49d48f23f"
     },
     {
       "path": "schemes/.gitattributes",
@@ -4326,19 +4366,24 @@
       "sha256": "2ead484190f5ee3f14b4d0e975e9378a6bf539e231c2e07bc3b959352746ccf8"
     },
     {
+      "path": "scripts/ci/reuse_native.py",
+      "bytes": 4150,
+      "sha256": "e3558ce9c6127d512d48714af344e35505fb55055f6268347071d097e7bfe5c2"
+    },
+    {
       "path": "scripts/ci/select_checks.py",
-      "bytes": 11274,
-      "sha256": "56882bde6872050a746a6ba87e7b2ad76a38f1490de8cd14d5ad00a5145bff02"
+      "bytes": 14176,
+      "sha256": "79684046c76442c3cfe9fa40b5546ade9195e8f14a164be8d9fb1d5a96d269d1"
     },
     {
       "path": "scripts/ci/test_select_checks.py",
-      "bytes": 8745,
-      "sha256": "01b6e508d533a778b510d1cd490ef373432ebd577a3727ad01a20a00b9470625"
+      "bytes": 11192,
+      "sha256": "28c5034007a9b572db45caf2b8738ceed7c78152c61bbdc968993bb0b535eac2"
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",
-      "bytes": 2960,
-      "sha256": "c3561249c318ab397386d700fb5d17b654ab87b33a90e233c955b52af4d3dcd6"
+      "bytes": 7819,
+      "sha256": "e52bdccd035fd36e45d709c5702bec66b69a88a5ade8a08418705ad152027b5f"
     },
     {
       "path": "scripts/fonts/Generate-ThemePreview.ps1",
@@ -4352,8 +4397,53 @@
     },
     {
       "path": "scripts/fonts/Install-CandidateFont.ps1",
-      "bytes": 10789,
-      "sha256": "b3f2b61f624f91195c6f088d82bfa9100f99f10bfba6e040fcd1f1023081a1fa"
+      "bytes": 10362,
+      "sha256": "7bdb2eb468b2c387fcc8ae0d7e19ad098e6eee8a2bdde61b7108b9bc2c8b2881"
+    },
+    {
+      "path": "scripts/fonts/build_font_pack.py",
+      "bytes": 8247,
+      "sha256": "7590a24dfd948d06104a069004acea5a7ddebbdc37023624bf22bd3385111ab7"
+    },
+    {
+      "path": "scripts/fonts/collection-members.tsv",
+      "bytes": 5407,
+      "sha256": "24e245d3f9cd422c0263d895eaa363a76ce712d5ddb98575179d86abd8a10617"
+    },
+    {
+      "path": "scripts/fonts/extra-fonts.tsv",
+      "bytes": 2299,
+      "sha256": "61be4c68b918e4c1de91b10d6892e4d24a8615a25cb590856aa9bca9368573f7"
+    },
+    {
+      "path": "scripts/fonts/kai/OFL.txt",
+      "bytes": 5938,
+      "sha256": "e094d4ba533983e74d64f821e9d775ae086b67907b232e875debf2a81b8ec509"
+    },
+    {
+      "path": "scripts/fonts/kai/build.py",
+      "bytes": 9703,
+      "sha256": "8c548d88ed0da990926ac56e01b1e518c69e1c43bbfaa299ce27c9dfad6fe989"
+    },
+    {
+      "path": "scripts/fonts/kai/licenses/Unicode-LICENSE.txt",
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    {
+      "path": "scripts/fonts/kai/region-forms.tsv",
+      "bytes": 6481,
+      "sha256": "196453edfc7f2bc49c2a0ca8aea16b971359e1bd1f981eb088fb8f9558237020"
+    },
+    {
+      "path": "scripts/fonts/kai/sc-forms.tsv",
+      "bytes": 16073,
+      "sha256": "540a16c8465fab68fadfb8c76442f7a6d45d8c6d52d42d6a0086c83b42e828b7"
+    },
+    {
+      "path": "scripts/fonts/kai/sources.tsv",
+      "bytes": 1067,
+      "sha256": "7dfd3ce873fade2f5f39cf45b6e25b49bf9e924821a86488b86e79844ea78182"
     },
     {
       "path": "scripts/native/Apply-Patches.ps1",
@@ -4402,8 +4492,13 @@
     },
     {
       "path": "scripts/package/Build-Bundle.ps1",
-      "bytes": 9943,
-      "sha256": "6b7f6ef2b8b96e7d16dd9b7a0c45028bb6f043f38bb2814d1571d1980e20c06b"
+      "bytes": 10425,
+      "sha256": "524e20105df3898b1d13227965f8ac99f0c75a95f89b1385fc81dccbcca5289e"
+    },
+    {
+      "path": "scripts/package/Build-Standard.ps1",
+      "bytes": 2737,
+      "sha256": "667567a377c81e7e5f2529f216d04656644a8f8b698bead615a940468223d6a9"
     },
     {
       "path": "scripts/package/Prepare-Package.ps1",
@@ -4422,8 +4517,8 @@
     },
     {
       "path": "scripts/package/apply_frontend_overlays.py",
-      "bytes": 16114,
-      "sha256": "4e7eb8cfc132e8b80747460d95e3d29e206fd96a7c8953cef374ba9fdfd1ccbb"
+      "bytes": 18007,
+      "sha256": "602633de9b5394af21263d97b2e86fae066579c284325a51466ac6ad927f8a95"
     },
     {
       "path": "scripts/package/apply_server_overlays.py",
@@ -4442,8 +4537,8 @@
     },
     {
       "path": "scripts/package/index_bundle.py",
-      "bytes": 9682,
-      "sha256": "9b9b7dad0fcee3a1be391a8dff985c80dd0b6a0e7249c04a2e764e5eaf3c6c54"
+      "bytes": 10821,
+      "sha256": "8d7a31e586a6eda2dc8fb04c91309da60dd2861f2e9e3ed9ae94d6e4928011e0"
     },
     {
       "path": "scripts/package/index_payload.py",
@@ -4452,8 +4547,8 @@
     },
     {
       "path": "scripts/package/prepare_bundle.py",
-      "bytes": 19742,
-      "sha256": "0d88e894f3833da9674233dce3068d9c8e3d38c0247e0b4ded6d4ded2d04090d"
+      "bytes": 19899,
+      "sha256": "aa0c65c4bd947a216041a5efaea81e8de624106e82408855c313b821463ecf69"
     },
     {
       "path": "scripts/package/render_installed_docs.py",
@@ -4462,8 +4557,8 @@
     },
     {
       "path": "scripts/package/stage_bracket_lookup.py",
-      "bytes": 1942,
-      "sha256": "750d72f706957755353a714918b559e0b764fd915e91ae6f3c6f16e2f1a91e4e"
+      "bytes": 2018,
+      "sha256": "27325662901af1f9a394ba0ee6b5720b216433d2573ed090ce14f49b32036786"
     },
     {
       "path": "scripts/package/stage_frontend_update.py",
@@ -4477,8 +4572,8 @@
     },
     {
       "path": "scripts/package/verify_bundle.py",
-      "bytes": 16307,
-      "sha256": "debd0a3ef0acbbc6b0c0dcfc939a43952988621594aad03582b84cd1c95e49af"
+      "bytes": 16989,
+      "sha256": "315532a5e06230853d98b21ff1df8611943ce879df66eaac2bf7b26e9192981d"
     },
     {
       "path": "scripts/package/verify_pe.py",
@@ -4487,43 +4582,93 @@
     },
     {
       "path": "scripts/settings/Build-Settings.ps1",
-      "bytes": 2119,
-      "sha256": "4f78cd66c888bd14a547274b7d74b6d6f3cf4506f34007971549f99df10f7d0b"
+      "bytes": 2389,
+      "sha256": "b78bb3dcaebd622f9b1d283fc4f166461bbb27f07b8c826ebcce2444c6c3040b"
+    },
+    {
+      "path": "scripts/settings/CandidateLabels.cs",
+      "bytes": 6533,
+      "sha256": "d4a3cff69c0b529eafea4dac77e38b7ce09749750fa2f055a01b23164e134214"
     },
     {
       "path": "scripts/settings/Center.cs",
-      "bytes": 12872,
-      "sha256": "c950167eac23442dfa2801bb3d90e89f97f80593ff49050473476e3679921b4a"
+      "bytes": 16749,
+      "sha256": "c3ec51c2f32f291866ccde8399f9d81c9c2051e5330a42b5604aa7c2ba88ce16"
     },
     {
       "path": "scripts/settings/Center.xaml",
-      "bytes": 12211,
-      "sha256": "7dd456502cb7e7959b40db36613fea9aa2cd3defcc5b4804bb3b89263482686a"
+      "bytes": 12655,
+      "sha256": "6f1d97aec5287121b6777d6e6bc7e5da100cbdf6adfdad602331b33e9276026e"
+    },
+    {
+      "path": "scripts/settings/CjkFamily.cs",
+      "bytes": 4084,
+      "sha256": "201f95a69ccee890a77b7bf2e2303ff54d9caba2e6e29a4789d3ca52821083e8"
+    },
+    {
+      "path": "scripts/settings/CjkFonts.cs",
+      "bytes": 4860,
+      "sha256": "2e52210cf11ef50fb74d2c02f8312008c2aef365f20556cea77b69c3a933d129"
+    },
+    {
+      "path": "scripts/settings/FontAsset.cs",
+      "bytes": 18694,
+      "sha256": "eaf5f3a6fb67303b763c49854d017bcf5af077a7a8535750ed095da91779352b"
+    },
+    {
+      "path": "scripts/settings/FontCatalog.cs",
+      "bytes": 3463,
+      "sha256": "8d981c2c162e6d254a1715e305c4768e54588ae5b815b89921021e5d3e3ec893"
+    },
+    {
+      "path": "scripts/settings/FontLibrary.cs",
+      "bytes": 16786,
+      "sha256": "d3acaa79918abc7b5be9b5824ec63241109c4c5c073978a4ab2868fa77468aa3"
     },
     {
       "path": "scripts/settings/InputPage.cs",
-      "bytes": 8175,
-      "sha256": "537607647c032b1be7d22957f2d3747cb17776d7f9907ced5fa05d83f0ac7f0e"
+      "bytes": 5417,
+      "sha256": "88af51b7af6c0910ac6d22f06a5c86a141594c5550652d99f256c50bce5aa966"
+    },
+    {
+      "path": "scripts/settings/PackCompiler.cs",
+      "bytes": 4247,
+      "sha256": "85711d41ee1252883caba360e5f5171740f9af91c4f909bb45b8ec55cfc58821"
+    },
+    {
+      "path": "scripts/settings/PackDeployment.cs",
+      "bytes": 10390,
+      "sha256": "d538bb55434c9017daa1526ebf53da9b5abde75a11e48ddbf6f603c424b47d99"
     },
     {
       "path": "scripts/settings/PackPage.cs",
-      "bytes": 13854,
-      "sha256": "a889a9c203257d479a0e178fc1650617e7e7ba95d2510ff1017cf28b3d0d2105"
+      "bytes": 18095,
+      "sha256": "a614bd80d0bcda5a06a402c33753481646647ff1b149d8138ce7a9900d080769"
     },
     {
       "path": "scripts/settings/Packs.cs",
-      "bytes": 15539,
-      "sha256": "bd6bf7fa4caee663010ff2d7dcacd8d3bcb883e924ab60b242f342f8f9bd9ace"
+      "bytes": 17282,
+      "sha256": "9a75f11f13ac6bbcaff6b210b26cae7d6c209a8500e1ef4725e6fbcd4dd887b7"
     },
     {
       "path": "scripts/settings/Platform.cs",
-      "bytes": 4772,
-      "sha256": "94e3b9ade57c4f81ecca12dafc352e2130d7a0b37a784f80b47892b7e59464ff"
+      "bytes": 9678,
+      "sha256": "2b35001b877147c3ded27708923cddd8d977c2f2f4d0660955bf3fcf4056c3c7"
+    },
+    {
+      "path": "scripts/settings/ScriptFonts.cs",
+      "bytes": 28512,
+      "sha256": "7801dbb51ea59fe19082b7828dea4c95501a859dedc5404d6efc2a4243902f89"
     },
     {
       "path": "scripts/settings/Settings.manifest",
       "bytes": 811,
       "sha256": "4a4479283c552280d0969fd453231619db88fa63cf7c01d0c42abb443ee22037"
+    },
+    {
+      "path": "scripts/settings/SetupExtras.cs",
+      "bytes": 6940,
+      "sha256": "165436ef2ef013f026295b14c3e52fe3fd60b3057dfc0901e96a5fdac0833e55"
     },
     {
       "path": "scripts/settings/ToolsPages.cs",
@@ -4532,8 +4677,8 @@
     },
     {
       "path": "scripts/verify_release.py",
-      "bytes": 9590,
-      "sha256": "be4679773ad38d707f9d241aac14eaf3fb410ef06ecd7a72804dab3867676230"
+      "bytes": 9821,
+      "sha256": "446c6b230e33fb75d79ade9b6221f2aef557e71fee6ba3d0425ec8f60a3d1665"
     }
   ]
 }

@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from select_checks import (
-    BUNDLE, FULL, LIFECYCLE, NATIVE, PROFILES, changed, compare, plan,
+    BUNDLE, FULL, LIFECYCLE, NATIVE, PROFILES, changed, compare, native_base, plan,
     previous_installer, select, upgrades,
 )
 
@@ -54,6 +54,25 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(select(["native/weasel/stellae-61052.patch"]),
                          NATIVE | {"input-preferences", "appearance-runtime"})
         self.assertEqual(select(["unknown"]), {"package"})
+
+    @patch("select_checks.bundle_inputs")
+    @patch("select_checks.changed")
+    @patch("select_checks.git", return_value="a"*40)
+    def test_reuse_only_for_an_unchanged_program(self, git, paths, spec):
+        base = "refs/tags/v2026.12.27.1"
+        jobs = BUNDLE | {"bundled-scheme", "official-scheme"}
+        paths.return_value = {"schemes/config/pc/cn_stellae.dict.yaml", "installer/bundle-inputs.json"}
+        spec.return_value = {"frontendVersion": "pinned"}
+        self.assertEqual(native_base(jobs, base, "owner/repo"), ("v2026.12.27.1", "a"*40))
+        spec.side_effect = [{"nativeEngines": {"x64": "old"}}, {"nativeEngines": {"x64": "new"}}]
+        self.assertEqual(native_base(jobs, base, "owner/repo"), ("", ""))
+        for name in ["scripts/settings/ToolsPages.cs", "native/weasel/stellae-61052.patch",
+                     "native/engine/librime-n01.patch", "native/brackets/BracketLookup.cpp",
+                     "scripts/native/Build-Engine.ps1", "assets/icon/star-core.ico"]:
+            paths.return_value = {name}
+            self.assertEqual(native_base(jobs, base, "owner/repo"), ("", ""), name)
+        for request in [FULL, LIFECYCLE, BUNDLE | {"settings-center"}, PROFILES]:
+            self.assertEqual(native_base(request, base, "owner/repo"), ("", ""))
 
     def test_settings_and_migration(self):
         self.assertEqual(select(["scripts/settings/PackPage.cs"]), BUNDLE | {"settings-center"})
@@ -112,6 +131,15 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(compare("base"), NATIVE | {"official-scheme"})
 
     @patch("select_checks.git")
+    def test_font_payload_and_mixed_installer_changes(self, git):
+        fonts = '+  SetOutPath "$INSTDIR\\script-fonts"\n+  File /r "script-fonts\\*"\n' \
+                '-  Delete "$R1\\script-fonts\\old.otf"\n-  RMDir "$R1\\script-fonts"'
+        git.side_effect = ["installer/install.nsi\0", fonts]
+        self.assertEqual(compare("base"), BUNDLE | {"fixtures", "appearance-runtime", "settings-center"})
+        git.side_effect = ["installer/install.nsi\0", fonts + '\n+  Call Migrate']
+        self.assertIn("installer-lifecycle", compare("base"))
+
+    @patch("select_checks.git")
     def test_native_metadata(self, git):
         git.side_effect = ["native/source-manifest.json\0native/tests/mode-icon/test.cpp\0",
                            '{"tests":[1],"date":"old"}', '{"tests":[2],"date":"new"}']
@@ -127,14 +155,22 @@ class RoutingTests(unittest.TestCase):
     @patch("select_checks.subprocess.check_output")
     @patch("select_checks.changed")
     def test_installer_reuse(self, diff, request):
-        run = {"id": 7, "head_sha": "same"}
+        run = {"id": 7, "head_sha": "same", "conclusion": "failure"}
         def try_reuse(expired=False):
             request.side_effect = [json.dumps({"workflow_runs": [run]}),
                                    json.dumps({"artifacts": [{"workflow_run": {"id": 7}, "expired": expired}]})]
             return previous_installer("owner/repo", "ci/settings-test")
         diff.return_value = {"native/tests/installer/Test-InputPreferences.ps1", "release-manifest.json"}
         self.assertEqual(try_reuse(), run)
+        self.assertNotIn("status=success", request.call_args_list[-2].args[0][-1])
         self.assertIsNone(try_reuse(expired=True))
+        run["conclusion"] = "cancelled"
+        self.assertIsNone(try_reuse())
+        run["conclusion"] = None
+        request.side_effect = [json.dumps({"workflow_runs": [run]}),
+                               json.dumps({"artifacts": [{"workflow_run": {"id": 7}, "expired": False}]}),
+                               json.dumps({"artifacts": []})]
+        self.assertIsNone(previous_installer("owner/repo", "ci/settings-test", standard=True))
         diff.return_value = {".github/workflows/bundle.yml", "scripts/ci/select_checks.py"}
         self.assertEqual(try_reuse(), run)
         diff.return_value = {"native/tests/appearance/Add-PaintTrace.ps1"}

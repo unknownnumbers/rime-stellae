@@ -4,6 +4,57 @@
   "project_program_license": "GPL-3.0-only",
   "project_original_documentation_license": "CC-BY-SA-4.0",
   "sources": {
+    "stellae-kai": {
+      "origin": "Stellae-Kai 0.102. LXGW WenKai GB and KR, Iansui, JyunsaiKaai and Klee One.",
+      "retained_terms": [
+        "OFL-1.1"
+      ],
+      "notices": [
+        "scripts/fonts/kai/OFL.txt"
+      ],
+      "evidence": [
+        "scripts/fonts/kai/sources.tsv"
+      ]
+    },
+    "kai-unihan": {
+      "origin": "Unicode 17.0.0 Unihan data for Stellae Kai glyph selection",
+      "retained_terms": [
+        "Unicode-3.0"
+      ],
+      "notices": [
+        "scripts/fonts/kai/licenses/Unicode-LICENSE.txt"
+      ],
+      "evidence": [
+        "scripts/fonts/kai/sc-forms.tsv",
+        "scripts/fonts/kai/region-forms.tsv"
+      ],
+      "url": "https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip"
+    },
+    "noto-sans": {
+      "origin": "The Noto Project Authors, google/fonts d50d12f162efc7bde4ce60f64b03949c56c9f317, ofl/notosans",
+      "retained_terms": [
+        "OFL-1.1"
+      ],
+      "notices": [
+        "installer/script-fonts/NotoSans-OFL.txt"
+      ],
+      "evidence": [
+        "installer/script-fonts/NotoSans-OFL.txt"
+      ]
+    },
+    "latin-modern": {
+      "origin": "GUST, Latin Modern 2.005 and Latin Modern Math 1.959",
+      "retained_terms": [
+        "GUST Font License (LPPL-1.3c or later)"
+      ],
+      "notices": [
+        "installer/script-fonts/GUST-FONT-LICENSE.txt",
+        "installer/script-fonts/NOTICE.txt"
+      ],
+      "evidence": [
+        "installer/script-fonts/NOTICE.txt"
+      ]
+    },
     "project-code": {
       "origin": "Rime Stellae contributors",
       "retained_terms": [
@@ -811,6 +862,15 @@
       ]
     },
     {
+      "path": ".github/workflows/font-roundtrip.yml",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": ".github/workflows/native.yml",
       "source_ids": [
         "project-code"
@@ -1204,6 +1264,64 @@
       ],
       "references": [
         "LICENSE"
+      ]
+    },
+    {
+      "path": "installer/script-fonts/GUST-FONT-LICENSE.txt",
+      "source_ids": [
+        "latin-modern"
+      ],
+      "references": [
+        "installer/script-fonts/GUST-FONT-LICENSE.txt",
+        "installer/script-fonts/NOTICE.txt"
+      ]
+    },
+    {
+      "path": "installer/script-fonts/latinmodern-math.otf",
+      "source_ids": [
+        "latin-modern"
+      ],
+      "references": [
+        "installer/script-fonts/GUST-FONT-LICENSE.txt",
+        "installer/script-fonts/NOTICE.txt"
+      ]
+    },
+    {
+      "path": "installer/script-fonts/lmroman10-regular.otf",
+      "source_ids": [
+        "latin-modern"
+      ],
+      "references": [
+        "installer/script-fonts/GUST-FONT-LICENSE.txt",
+        "installer/script-fonts/NOTICE.txt"
+      ]
+    },
+    {
+      "path": "installer/script-fonts/NOTICE.txt",
+      "source_ids": [
+        "latin-modern"
+      ],
+      "references": [
+        "installer/script-fonts/GUST-FONT-LICENSE.txt",
+        "installer/script-fonts/NOTICE.txt"
+      ]
+    },
+    {
+      "path": "installer/script-fonts/NotoSans-OFL.txt",
+      "source_ids": [
+        "noto-sans"
+      ],
+      "references": [
+        "installer/script-fonts/NotoSans-OFL.txt"
+      ]
+    },
+    {
+      "path": "installer/script-fonts/NotoSans-VariableFont_wdth,wght.ttf",
+      "source_ids": [
+        "noto-sans"
+      ],
+      "references": [
+        "installer/script-fonts/NotoSans-OFL.txt"
       ]
     },
     {
@@ -1965,6 +2083,15 @@
     },
     {
       "path": "native/tests/installer/Test-FontPresetPriority.ps1",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "native/tests/installer/Test-FontRoundTrip.ps1",
       "source_ids": [
         "project-code"
       ],
@@ -10184,6 +10311,15 @@
       ]
     },
     {
+      "path": "scripts/ci/reuse_native.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/ci/select_checks.py",
       "source_ids": [
         "project-code"
@@ -10229,7 +10365,34 @@
       ]
     },
     {
+      "path": "scripts/fonts/build_font_pack.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/fonts/CandidateFontNative.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/fonts/collection-members.tsv",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/fonts/extra-fonts.tsv",
       "source_ids": [
         "project-code"
       ],
@@ -10262,6 +10425,60 @@
       ],
       "references": [
         "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/fonts/kai/build.py",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/fonts/kai/licenses/Unicode-LICENSE.txt",
+      "source_ids": [
+        "kai-unihan"
+      ],
+      "references": [
+        "scripts/fonts/kai/licenses/Unicode-LICENSE.txt"
+      ]
+    },
+    {
+      "path": "scripts/fonts/kai/OFL.txt",
+      "source_ids": [
+        "stellae-kai"
+      ],
+      "references": [
+        "scripts/fonts/kai/OFL.txt"
+      ]
+    },
+    {
+      "path": "scripts/fonts/kai/region-forms.tsv",
+      "source_ids": [
+        "kai-unihan"
+      ],
+      "references": [
+        "scripts/fonts/kai/licenses/Unicode-LICENSE.txt"
+      ]
+    },
+    {
+      "path": "scripts/fonts/kai/sc-forms.tsv",
+      "source_ids": [
+        "kai-unihan"
+      ],
+      "references": [
+        "scripts/fonts/kai/licenses/Unicode-LICENSE.txt"
+      ]
+    },
+    {
+      "path": "scripts/fonts/kai/sources.tsv",
+      "source_ids": [
+        "stellae-kai"
+      ],
+      "references": [
+        "scripts/fonts/kai/OFL.txt"
       ]
     },
     {
@@ -10365,6 +10582,15 @@
     },
     {
       "path": "scripts/package/Build-Bundle.ps1",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/package/Build-Standard.ps1",
       "source_ids": [
         "project-code"
       ],
@@ -10508,6 +10734,15 @@
       ]
     },
     {
+      "path": "scripts/settings/CandidateLabels.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/settings/Center.cs",
       "source_ids": [
         "project-code"
@@ -10526,7 +10761,70 @@
       ]
     },
     {
+      "path": "scripts/settings/CjkFamily.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/settings/CjkFonts.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/settings/FontAsset.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/settings/FontCatalog.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/settings/FontLibrary.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/settings/InputPage.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/settings/PackCompiler.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/settings/PackDeployment.cs",
       "source_ids": [
         "project-code"
       ],
@@ -10562,7 +10860,25 @@
       ]
     },
     {
+      "path": "scripts/settings/ScriptFonts.cs",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
       "path": "scripts/settings/Settings.manifest",
+      "source_ids": [
+        "project-code"
+      ],
+      "references": [
+        "LICENSE"
+      ]
+    },
+    {
+      "path": "scripts/settings/SetupExtras.cs",
       "source_ids": [
         "project-code"
       ],

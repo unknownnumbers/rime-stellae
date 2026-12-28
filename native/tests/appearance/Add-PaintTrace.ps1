@@ -43,9 +43,11 @@ $text = Replace-Anchor $text @'
 $text = Replace-Anchor $text '    pDWR->DrawTextLayoutAt({offsetx, offsety});' @'
     pDWR->DrawTextLayoutAt({offsetx, offsety});
     if (AppearancePaintTrace::active && candidate_comment &&
-        pTextFormat == pDWR->pTextFormat.Get())
+        pTextFormat == pDWR->pTextFormat.Get()) {
       AppearancePaintTrace::active->ObserveLayout(pDWR->pTextLayout.Get(),
                                                  pDWR->pDWFactory.Get());
+      AppearancePaintTrace::active->ObserveRadical(*pDWR);
+    }
 '@
 
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PaintTrace.inc') -Destination $include

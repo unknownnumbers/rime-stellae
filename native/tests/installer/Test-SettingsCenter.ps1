@@ -56,6 +56,10 @@ public static class SettingsWindows {
 $dialog=[Diagnostics.Process]::Start((Join-Path $picker 'StellaeSetup.exe'),'/choose /interactive')
 try{
     $hwnd=Wait-Window $dialog
+    foreach ($id in 1010,1011,1012) {
+        $option=[SettingsWindows]::GetDlgItem($hwnd,$id)
+        Confirm-Setting ([SettingsWindows]::SendMessageW($option,0xF0,0,0).ToInt32() -eq 1) "Font option $id starts checked"
+    }
     $box=[SettingsWindows]::GetDlgItem($hwnd,1006)
     $sample=[SettingsWindows]::GetDlgItem($hwnd,1008)
     Confirm-Setting ($box -ne [IntPtr]::Zero -and $sample -ne [IntPtr]::Zero) 'Fresh chooser offers the live glyph preview'
@@ -88,10 +92,32 @@ try{
 }finally{if(-not $dialog.HasExited){$dialog.Kill()}}
 Confirm-Setting (-not (Test-Path -LiteralPath (Join-Path $picker 'input.ini')) -and -not (Test-Path -LiteralPath $key)) 'No settings persisted after cancel'
 
+# Accept a mixed selection without installing anything. Only the staging INI changes.
+$dialog=[Diagnostics.Process]::Start((Join-Path $picker 'StellaeSetup.exe'),'/choose /interactive')
+try{
+    $hwnd=Wait-Window $dialog
+    foreach ($id in 1010,1012,1) {
+        $option=[SettingsWindows]::GetDlgItem($hwnd,$id)
+        $null=[SettingsWindows]::SendMessageW($option,0xF5,0,0)
+    }
+    Confirm-Setting ($dialog.WaitForExit(10000) -and $dialog.ExitCode -eq 0) 'Accept individual font choices'
+    $ini=Get-Content -LiteralPath (Join-Path $picker 'input.ini')
+    Confirm-Setting ($ini -contains 'InstallCjkFont=0' -and $ini -contains 'InstallLatinFont=1' -and
+        $ini -contains 'InstallMathFont=0' -and -not (Test-Path -LiteralPath $key)) 'Only Noto Sans staged, Windows unchanged'
+}finally{if(-not $dialog.HasExited){$dialog.Kill()}}
+
 $install=[Diagnostics.Process]::Start($Installer,'/S')
 Confirm-Setting ($install.WaitForExit(480000) -and $install.ExitCode -in 0,3010) 'Fresh offline installation'
 $prefs=Get-ItemProperty -LiteralPath $key
 Confirm-Setting ($prefs.InputLanguageId -eq 0x0c04 -and $prefs.OutputScript -ceq 'SC' -and $prefs.GlyphRegion -ceq 'SC') 'HK group with SC output and SC glyphs'
+Confirm-Setting ($prefs.InstallCjkFont -eq '1' -and $prefs.InstallLatinFont -eq '1' -and
+    $prefs.InstallMathFont -eq '1') 'All default fonts selected on a fresh install'
+Add-Type -LiteralPath (Join-Path $program 'CandidateFontNative.cs')
+foreach ($family in 'Noto Sans CJK HK','Noto Sans','Latin Modern Math') {
+    Confirm-Setting ([StellaeCandidateFontNative]::HasFontFamily($family)) "$family available to Windows"
+}
+Confirm-Setting ((Get-ChildItem -LiteralPath (Join-Path $program 'font-library') -File).Count -eq 3) 'Default fonts available for offline reinstallation'
+Confirm-Setting ((Get-ChildItem -LiteralPath (Join-Path $program 'offline') -Filter '*.zip').Count -eq 6) 'Standard includes six offline archives'
 $exe=Join-Path $program 'StellaeSettings.exe'
 Confirm-Setting (Test-Path -LiteralPath $exe) 'Settings executable installed'
 foreach($removed in 'curl.exe','rime-install.bat','rime-install-config.bat','curl-ca-bundle.crt'){

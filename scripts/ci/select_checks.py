@@ -2,6 +2,7 @@
 """Select the checks and packaging inputs needed by a push or release."""
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 from urllib.parse import urlencode
@@ -28,6 +29,8 @@ def checks_for(path):
         return set()
     if path.startswith(".github/workflows/"):
         return set()
+    if path == "scripts/ci/reuse_native.py":
+        return BUNDLE | {"bundled-scheme"}
     if path == "scripts/ci/Test-StellaeScheme.ps1":
         return {"stellae-scheme"}
     if path == "scripts/ci/Test-InstallerFixtures.ps1" or path in FIXTURE_TESTS:
@@ -81,9 +84,11 @@ def checks_for(path):
         checks = BUNDLE | {"settings-center"}
         if path.endswith(("/InputPage.cs", "/Platform.cs")):
             checks.add("input-preferences")
-        if path.endswith("/ToolsPages.cs"):
-            checks.add("appearance-runtime")  # Includes dictionary commands.
+        if path.endswith(("/ToolsPages.cs", "/ScriptFonts.cs")):
+            checks.add("appearance-runtime")
         return checks
+    if path.startswith("installer/script-fonts/"):
+        return BUNDLE | {"settings-center", "appearance-runtime", "fixtures"}
     if path.startswith(("scripts/fonts/", "installer/default-fonts/", "installer/AppearanceConfig.",
                         "installer/default.yaml")):
         return BUNDLE | {"appearance-runtime", "fixtures"}
@@ -157,6 +162,16 @@ def changed(base, head="HEAD"):
 
 def compare(base, head="HEAD"):
     paths = changed(base, head)
+    if "installer/install.nsi" in paths:
+        # Font payload entries only. Changes to installer logic still select lifecycle tests.
+        patch = git("diff", "-U0", base, head, "--", "installer/install.nsi")
+        lines = [s[1:].strip() for s in patch.splitlines()
+                 if s.startswith(("+", "-")) and not s.startswith(("+++ ", "--- "))]
+        if lines and all(re.fullmatch(
+                r'(?:File /r "script-fonts\\\*"|(?:SetOutPath|RMDir) "\$(?:R1|INSTDIR)\\script-fonts"'
+                r'|Delete "\$(?:R1|INSTDIR)\\script-fonts\\[\w.-]+")', s) for s in lines):
+            paths.remove("installer/install.nsi")
+            paths.add("installer/script-fonts/")
     if "installer/bundle-inputs.json" in paths and bundle_inputs(base) == bundle_inputs(head):
         # A version bump requests fresh distributables without widening the test plan.
         paths.remove("installer/bundle-inputs.json")
@@ -173,23 +188,58 @@ def installer_input(path):
     return not path.startswith(("native/tests/", "schemes/tests/", "scripts/ci/"))
 
 
-def previous_installer(repo, branch):
-    """Reuse only a successful push on this branch with unchanged installer inputs."""
+def previous_installer(repo, branch, standard=False):
+    """Use a verified test artifact from this branch, independent of downstream test results."""
     def api(endpoint):
         return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/actions/{endpoint}"]))
 
-    params = urlencode(dict(branch=branch, event="push", status="success", per_page=30))
+    params = urlencode(dict(branch=branch, event="push", per_page=30))
     runs = api("workflows/bundle.yml/runs?" + params)["workflow_runs"]
-    artifacts = api("artifacts?name=appearance-test-input&per_page=50")["artifacts"]
-    available = {item["workflow_run"]["id"] for item in artifacts if not item["expired"]}
+    # The workflow only uploads these inputs after validating the packaged binaries.
+    # A test-only fix can consume the same installer while unrelated tests are running.
+    def available_runs(name):
+        artifacts = api(f"artifacts?name={name}&per_page=50")["artifacts"]
+        return {item["workflow_run"]["id"] for item in artifacts if not item["expired"]}
+
+    available = available_runs("appearance-test-input")
+    if standard:
+        available &= available_runs("standard-test-input")
     for run in runs:
-        if run["id"] not in available:
+        if run["id"] not in available or run.get("conclusion") == "cancelled":
             continue
         ref = run["head_sha"]
         if any(installer_input(path) for path in changed(ref)):
             return None
         return run
     return None
+
+
+def latest_tag(repo):
+    return subprocess.check_output(["gh", "api", f"repos/{repo}/releases/latest",
+                                    "--jq", ".tag_name"], text=True).strip()
+
+
+def native_base(jobs, base, repo):
+    # Tests that use a traced server, engine build tree or freshly linked client need build artifacts.
+    if "bundle" not in jobs or jobs & (INSTALLED | {"installer-lifecycle", "learning", "frontend-tests",
+                                                    "compatibility-client", "deployment"}):
+        return "", ""
+    tag = base[10:] if base.startswith("refs/tags/") else latest_tag(repo)
+    if not re.fullmatch(r"v\d{4}\.\d{2}\.\d{2}\.\d+", tag):
+        return "", ""
+    ref = "refs/tags/" + tag
+    revision = git("rev-parse", ref + "^{commit}").strip()
+    if git("merge-base", revision, "HEAD").strip() != revision:
+        return "", ""
+    # Eligibility always compares with the published release, even on a follow-up test push.
+    paths = changed(revision)
+    if any((path.startswith(("native/", "scripts/native/", "scripts/settings/", "schemes/native/"))
+            and not path.startswith("native/tests/") and not path.endswith(".md"))
+           or path == "assets/icon/star-core.ico" for path in paths):
+        return "", ""
+    if "installer/bundle-inputs.json" in paths and bundle_inputs(revision) != bundle_inputs("HEAD"):
+        return "", ""
+    return tag, revision
 
 
 def plan(env):
@@ -203,8 +253,7 @@ def plan(env):
     else:
         # A release must cover all commits since publication, even on a later push.
         repo = env["GITHUB_REPOSITORY"]
-        tag = subprocess.check_output(["gh", "api", f"repos/{repo}/releases/latest",
-                                       "--jq", ".tag_name"], text=True).strip()
+        tag = latest_tag(repo)
         base = "refs/tags/" + tag
         subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], check=True)
     return compare(base), base
@@ -217,13 +266,18 @@ def main():
     reuse = None
     if jobs & INSTALLED and "bundle" not in jobs:
         try:
-            reuse = previous_installer(env["GITHUB_REPOSITORY"], branch)
+            reuse = previous_installer(env["GITHUB_REPOSITORY"], branch, "settings-center" in jobs)
         except subprocess.CalledProcessError:
             print("Installer unavailable. Building the required inputs.")
         if not reuse:
             jobs = normalize(jobs | BUNDLE)
 
+    tag, revision = native_base(jobs, base, env["GITHUB_REPOSITORY"])
+    if tag:
+        jobs -= {"frontend-images", "runtime-engines"}
     output = {
+        "native-tag": tag,
+        "native-ref": revision,
         "jobs": json.dumps(sorted(jobs)),
         "installed": str(bool(jobs & INSTALLED)).lower(),
         "upgrades": json.dumps(upgrades(jobs)),
@@ -236,6 +290,8 @@ def main():
     summary = ("Full suite" if base == "full" else f"Changes since `{base}`") + ".\n\n"
     summary += "Script checks and exact spelling tests.\n\n"
     summary += "Additional jobs: " + (", ".join(sorted(jobs)) or "none") + "."
+    if tag:
+        summary += f"\n\nNative binaries and matching engine sources from {tag}. No native compilation."
     if reuse:
         summary += f"\n\nInstaller from [run {reuse['id']}]({reuse['html_url']})."
     print(summary)

@@ -11,7 +11,7 @@ using System.Threading;
 
 namespace Stellae.Settings
 {
-    internal enum PackError { Invalid, Personal, LocalOnly, Changed, Busy, Deployment, Recovery, Cleanup }
+    internal enum PackError { Invalid, Personal, LocalOnly, Changed, Busy, Deployment, Recovery, Cleanup, BaseMissing, Reload }
 
     internal sealed class PackException : Exception
     {
@@ -36,6 +36,14 @@ namespace Stellae.Settings
         private sealed class Member { internal long Size; internal uint Adler; }
 
         internal bool Same(Pack other) { return other != null && manifest == other.manifest; }
+
+        internal long Bytes { get { return files.Values.Sum(f => f.Size); } }
+        internal bool SameFile(Pack other, string name)
+        {
+            Member old;
+            return other != null && other.files.TryGetValue(name, out old) &&
+                   files[name].Size == old.Size && files[name].Adler == old.Adler;
+        }
 
         private static void Require(bool value)
         {
@@ -165,7 +173,7 @@ namespace Stellae.Settings
 
         // The published module format includes a length and Adler-32 per file.
         // Verify while copying. For removals this also protects hand-edited files.
-        private void CopyMember(string relative, Stream input, Stream output)
+        private void CopyMember(string relative, Stream input, Stream output, Action<int> advance)
         {
             var member = files[relative];
             byte[] buffer = new byte[65536];
@@ -177,6 +185,7 @@ namespace Stellae.Settings
                 size += length;
                 if (size > member.Size) throw new PackException(output == null ? PackError.Personal : PackError.Invalid);
                 if (output != null) output.Write(buffer, 0, length);
+                if (advance != null) advance(length);
                 for (int i = 0; i < length; )
                 {
                     int stop = Math.Min(i + 5552, length);
@@ -188,7 +197,7 @@ namespace Stellae.Settings
                 throw new PackException(output == null ? PackError.Personal : PackError.Invalid);
         }
 
-        private void Extract(string dir)
+        private void Extract(string dir, Action<int> advance)
         {
             using (var zip = ZipFile.OpenRead(Archive))
             {
@@ -203,7 +212,7 @@ namespace Stellae.Settings
                     if (entry == null || entry.Length != files[name].Size) throw new PackException(PackError.Changed);
                     using (var src = entry.Open())
                     using (var dst = new FileStream(target, FileMode.CreateNew, FileAccess.Write))
-                        CopyMember(name, src, dst);
+                        CopyMember(name, src, dst, advance);
                     if (name.EndsWith(".dict.yaml", StringComparison.Ordinal))
                     {
                         using (var reader = new StreamReader(target, Encoding.UTF8))
@@ -217,7 +226,7 @@ namespace Stellae.Settings
             }
         }
 
-        private void CheckOriginal(string root, string prefix = "")
+        private void CheckOriginal(string root, Action<int> advance, string prefix = "")
         {
             foreach (string path in Directory.EnumerateFileSystemEntries(Path.Combine(root, prefix)))
             {
@@ -225,11 +234,11 @@ namespace Stellae.Settings
                 string name = prefix + Path.GetFileName(path);
                 if (name == Manifest) continue;
                 if (name == "english_index" && Directory.Exists(path) && files.Keys.Any(n => n.StartsWith("english_index/")))
-                    CheckOriginal(root, "english_index/");
+                    CheckOriginal(root, advance, "english_index/");
                 else
                 {
                     if (!files.ContainsKey(name) || !File.Exists(path)) throw new PackException(PackError.Personal);
-                    using (var input = File.OpenRead(path)) CopyMember(name, input, null);
+                    using (var input = File.OpenRead(path)) CopyMember(name, input, null, advance);
                 }
             }
         }
@@ -246,7 +255,14 @@ namespace Stellae.Settings
             }
         }
 
+        // Initial installation still has to build the entire workspace.
         internal static void Apply(string user, IList<Change> plan, Func<bool> deploy)
+        {
+            Stage(user, plan, null, (stage, items) => Swap(user, stage, items, deploy));
+        }
+
+        internal static void Stage(string user, IList<Change> plan, Func<Pack, bool, Action<int>> progress,
+                                   Action<string, List<string>> publish)
         {
             if (plan.Count == 0) return;
             Require(plan.Select(c => c.Id).Distinct().Count() == plan.Count);
@@ -255,74 +271,91 @@ namespace Stellae.Settings
             using (var writer = new Mutex(true, @"Local\StellaePreferenceWrite", out created))
             {
                 if (!created) throw new PackException(PackError.Busy);
-                try { ApplyBatch(user, plan, deploy); }
+                try
+                {
+                    string stage = Path.Combine(user, ".stellae-packs-" + Guid.NewGuid().ToString("N"));
+                    var items = new List<string>();
+                    Directory.CreateDirectory(stage);
+                    bool keep = false;
+                    try
+                    {
+                        foreach (var change in plan)
+                        {
+                            var current = Installed(user, change.Id);
+                            if (current == null ? change.Before != null : !current.Same(change.Before))
+                                throw new PackException(PackError.Changed);
+                            string item = Path.Combine("stellae_dlc", change.Id);
+                            items.Add(item);
+                            if (current != null)
+                                current.CheckOriginal(Path.Combine(user, item), progress == null ? null : progress(current, true));
+                            if (change.After != null)
+                                change.After.Extract(Path.Combine(stage, item), progress == null ? null : progress(change.After, false));
+                        }
+                        publish(stage, items);
+                    }
+                    catch (PackException ex) { keep = ex.Reason == PackError.Recovery; throw; }
+                    finally
+                    {
+                        if (!keep)
+                        {
+                            try { Directory.Delete(stage, true); }
+                            catch (IOException) { throw new PackException(PackError.Cleanup, stage); }
+                            catch (UnauthorizedAccessException) { throw new PackException(PackError.Cleanup, stage); }
+                        }
+                    }
+                }
                 finally { writer.ReleaseMutex(); }
             }
         }
 
-        // Swap directories on the same volume. Only the four module directories
-        // are ever moved. User dictionaries and learned entries stay in place.
-        private static void ApplyBatch(string user, IList<Change> plan, Func<bool> deploy)
+        private static void Move(string from, string to)
         {
-            string root = Path.Combine(user, "stellae_dlc");
-            string stage = Path.Combine(user, ".stellae-packs-" + Guid.NewGuid().ToString("N"));
-            var replaced = new List<string>();
-            var added = new List<string>();
-            bool attempted = false, keep = false;
-            Directory.CreateDirectory(stage);
+            Directory.CreateDirectory(Path.GetDirectoryName(to));
+            if (Directory.Exists(from)) Directory.Move(from, to);
+            else File.Move(from, to);
+        }
+
+        // Swap only planned module folders and generated files on the same volume.
+        // Keep the previous entries until every move and activation has succeeded.
+        internal static void Swap(string user, string stage, List<string> items, Func<bool> deploy)
+        {
+            var undo = new Stack<Action>();
+            bool attempted = false;
             try
             {
-                foreach (var change in plan)
+                foreach (string item in items)
                 {
-                    var current = Installed(user, change.Id);
-                    if (current == null ? change.Before != null : !current.Same(change.Before))
-                        throw new PackException(PackError.Changed);
-                    if (current != null) current.CheckOriginal(Path.Combine(root, change.Id));
-                    if (change.After != null) change.After.Extract(Path.Combine(stage, "new-" + change.Id));
-                }
-                Directory.CreateDirectory(root);
-                foreach (var change in plan)
-                {
-                    string target = Path.Combine(root, change.Id);
-                    if (change.Before != null)
+                    string next = Path.Combine(stage, item);
+                    string target = Path.Combine(user, item);
+                    string old = Path.Combine(stage, "old", item);
+                    if (item.StartsWith("build" + Path.DirectorySeparatorChar) && Directory.Exists(target))
+                        throw new PackException(PackError.Personal);
+                    if (Directory.Exists(target) || File.Exists(target))
                     {
-                        Directory.Move(target, Path.Combine(stage, "old-" + change.Id));
-                        replaced.Add(change.Id);
+                        Move(target, old);
+                        undo.Push(() => Move(old, target));
                     }
-                    if (change.After != null)
+                    if (Directory.Exists(next) || File.Exists(next))
                     {
-                        Directory.Move(Path.Combine(stage, "new-" + change.Id), target);
-                        added.Add(change.Id);
+                        Move(next, target);
+                        undo.Push(() => Move(target, next));
                     }
                 }
-                attempted = true;
-                if (!deploy()) throw new PackException(PackError.Deployment);
+                if (deploy != null)
+                {
+                    attempted = true;
+                    if (!deploy()) throw new PackException(PackError.Deployment);
+                }
             }
             catch
             {
                 try
                 {
-                    foreach (var id in added)
-                        Directory.Move(Path.Combine(root, id), Path.Combine(stage, "new-" + id));
-                    foreach (var id in replaced)
-                        Directory.Move(Path.Combine(stage, "old-" + id), Path.Combine(root, id));
+                    while (undo.Count > 0) undo.Pop()();
                     if (attempted && !deploy()) throw new PackException(PackError.Recovery);
                 }
-                catch
-                {
-                    keep = true;
-                    throw new PackException(PackError.Recovery, stage);
-                }
+                catch { throw new PackException(PackError.Recovery, stage); }
                 throw;
-            }
-            finally
-            {
-                if (!keep)
-                {
-                    try { Directory.Delete(stage, true); }
-                    catch (IOException) { throw new PackException(PackError.Cleanup, stage); }
-                    catch (UnauthorizedAccessException) { throw new PackException(PackError.Cleanup, stage); }
-                }
             }
         }
     }
