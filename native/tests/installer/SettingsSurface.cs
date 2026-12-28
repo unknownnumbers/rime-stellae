@@ -343,12 +343,17 @@ internal static class SettingsSurface
                 if (prompt == null || !prompt.Contains("Noto Sans (Windows)") ||
                     !prompt.Contains("Regular") || !files.All(f => f.Matches(key)))
                     throw new Exception("cancelling the external font warning");
+                Console.WriteLine("PASS external font identification, selection and cancelled removal");
                 key.SetValue(files[1].Name, source);
                 try { FontAsset.Unregister(key, files); throw new Exception("stale font removal accepted"); }
                 catch (IOException) { if (!files[0].Matches(key)) throw; }
+                Console.WriteLine("PASS stale registration rejected");
                 key.SetValue(files[1].Name, files[1].FilePath);
-                if (!FontAsset.Unregister(key, files) || key.ValueCount != 1 || File.Exists(first) ||
-                    File.Exists(second) || !File.Exists(source)) throw new Exception("external file removal scope");
+                var released = FontAsset.Unregister(key, files, StellaeCandidateFontNative.NotifyFontChange);
+                Console.WriteLine("External fonts: released={0} registry entries={1} first={2} second={3}",
+                    released, key.ValueCount, File.Exists(first), File.Exists(second));
+                if (!released || key.ValueCount != 1 || File.Exists(first) || File.Exists(second) ||
+                    !File.Exists(source)) throw new Exception("external file removal scope");
                 if (!files[0].Font.Available())
                 {
                     center = new Center(api);
@@ -369,9 +374,8 @@ internal static class SettingsSurface
         finally
         {
             Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(subkey, false);
-            File.Delete(first);
-            File.Delete(second);
-            Directory.Delete(folder);
+            // Do not mask the original test failure with an exception from mapped files.
+            if (!File.Exists(first) && !File.Exists(second)) Directory.Delete(folder);
         }
     }
 

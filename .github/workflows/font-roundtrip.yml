@@ -1,33 +1,48 @@
-name: Settings font round trip
+name: Check the Standard settings surface
 on:
   push:
-    branches: [ci/font-roundtrip-*]
+    branches: ['ci/font-roundtrip-standard-20261229']
 permissions:
   contents: read
+  actions: read
 jobs:
   settings:
     runs-on: windows-2022
-    timeout-minutes: 12
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
         with:
+          path: frontend
           persist-credentials: false
-          sparse-checkout: |
-            native/tests/installer
-            scripts/settings
-            scripts/fonts
-            installer
-            assets/icon
-      - name: Exercise font removal, installation and previews in one window
-        shell: pwsh
-        run: |
-          & ./native/tests/installer/Test-FontRoundTrip.ps1 -OutputDirectory "$env:RUNNER_TEMP/FontRoundTrip"
-      - name: Save test results
-        if: always()
-        uses: actions/upload-artifact@v4
+      - uses: ./frontend/scripts/ci/installer-input
         with:
-          name: settings-font-roundtrip
+          run-id: '52383550237'
+          revision: 75a8e50f1a68600c5c58c2570480d39de258c851
+      - uses: actions/download-artifact@v4
+        with:
+          name: standard-test-input
+          path: ${{ runner.temp }}/standard-test
+          github-token: ${{ github.token }}
+          run-id: '52383550237'
+      - name: Stage the public test fixture outside the installed product
+        run: |
+          $zip=Join-Path $env:RUNNER_TEMP 'computer.zip'
+          Invoke-WebRequest 'https://github.com/unknownnumbers/rime-stellae/releases/download/v2026.12.08.2/stellae-dlc-computer-2026.12.08.2.zip' -OutFile $zip
+          if((Get-FileHash -LiteralPath $zip).Hash -ne 'fd96e36e28c2b220dfbee3ab5b2a22bb68d2b37d0853116f5ac4347443d95966'){throw 'The test pack changed'}
+      - name: Verify pre-install preview, input, themes, dictionaries and local ZIP deployment
+        run: |
+          $installer=Get-ChildItem -LiteralPath (Join-Path $env:RUNNER_TEMP 'standard-test') -Filter '*-standard-installer.exe' -File
+          ./native/tests/installer/Test-SettingsCenter.ps1 -Installer $installer.FullName -Pack (Join-Path $env:RUNNER_TEMP 'computer.zip')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: settings-center
           path: |
-            ${{ runner.temp }}/FontRoundTrip/views-eng/*.png
-            ${{ runner.temp }}/FontRoundTrip/*.log
-          if-no-files-found: ignore
+            ${{ runner.temp }}/settings-checks/**/*.png
+            ${{ runner.temp }}/settings-checks/*.log
+            ${{ runner.temp }}/settings-checks/*.json
+          retention-days: 14
