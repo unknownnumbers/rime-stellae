@@ -349,11 +349,30 @@ internal static class SettingsSurface
                 catch (IOException) { if (!files[0].Matches(key)) throw; }
                 Console.WriteLine("PASS stale registration rejected");
                 key.SetValue(files[1].Name, files[1].FilePath);
-                var released = FontAsset.Unregister(key, files, StellaeCandidateFontNative.NotifyFontChange);
-                Console.WriteLine("External fonts: released={0} registry entries={1} first={2} second={3}",
-                    released, key.ValueCount, File.Exists(first), File.Exists(second));
-                if (!released || key.ValueCount != 1 || File.Exists(first) || File.Exists(second) ||
-                    !File.Exists(source)) throw new Exception("external file removal scope");
+                // Previewing metadata can keep a font mapped for the life of the process.
+                // Make the busy case deterministic regardless of the Windows font cache.
+                using (File.Open(first, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (File.Open(second, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    if (FontAsset.Unregister(key, files, StellaeCandidateFontNative.NotifyFontChange) ||
+                        key.ValueCount != 1 || (string)key.GetValue("outside") != source ||
+                        !File.Exists(first) || !File.Exists(second) || !File.Exists(source))
+                        throw new Exception("busy external font removal scope");
+                }
+                Console.WriteLine("PASS busy fonts unregistered and reported as in use");
+
+                // Exercise actual deletion with the same identities on fresh, unmapped copies.
+                var free = files.Select(f => {
+                    string path = Path.Combine(folder, "free-" + f.Name + ".ttf");
+                    File.Copy(source, path);
+                    key.SetValue(f.Name, path);
+                    return new FontAsset.UserFile(f.Font, f.Name, path, f.Style, false, f.Regular);
+                }).ToArray();
+                if (!FontAsset.Unregister(key, free, StellaeCandidateFontNative.NotifyFontChange) ||
+                    key.ValueCount != 1 || (string)key.GetValue("outside") != source ||
+                    free.Any(f => File.Exists(f.FilePath)) || !File.Exists(source))
+                    throw new Exception("external file removal scope");
+                Console.WriteLine("PASS unlocked copies deleted, original font preserved");
                 if (!files[0].Font.Available())
                 {
                     center = new Center(api);
@@ -375,7 +394,7 @@ internal static class SettingsSurface
         {
             Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(subkey, false);
             // Do not mask the original test failure with an exception from mapped files.
-            if (!File.Exists(first) && !File.Exists(second)) Directory.Delete(folder);
+            if (!Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
         }
     }
 
