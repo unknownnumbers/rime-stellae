@@ -752,8 +752,8 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "bytes": 59493,
-      "sha256": "4c0fa460887209f3f48344fe94a9a6da63412a62d179c3e01ffa69351edd0e21"
+      "bytes": 61276,
+      "sha256": "cea0180a46a7d8b828315752c6f39d76f85e47d48b1ce4f961603f967f86c59c"
     },
     {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
@@ -852,8 +852,8 @@
     },
     {
       "path": "native/tests/installer/Test-SettingsCenter.ps1",
-      "bytes": 9406,
-      "sha256": "dbbf616d54e4e499bde7e706a657e82e6797af8504f1a11d70419130da94b003"
+      "bytes": 9992,
+      "sha256": "dd6aa3d3a6b6d22221ab71a199805dc5503bd8a5f26e74b91191c86af48a6712"
     },
     {
       "path": "native/tests/installer/Test-Win11EquivalentPolicy.ps1",

@@ -152,5 +152,14 @@ try{
     & $testExe $root installed $Pack
     if($LASTEXITCODE){throw 'Settings surface or native integration failed'}
 }finally{Remove-Item -LiteralPath $testExe -Force}
+# The preview process has exited, so even WPF-mapped test fonts must now be removable.
+$fontTests = @(Get-ChildItem -LiteralPath (Join-Path $root 'views-installed') -Directory |
+    Where-Object { $_.Name -match '^StellaeFontTest-[0-9a-f]{32}$' })
+if ($fontTests.Count -ne 1) { throw 'Expected one temporary font fixture' }
+foreach ($file in 'renamed.ttf','second.ttf') {
+    Remove-Item -LiteralPath (Join-Path $fontTests[0].FullName $file) -ErrorAction Stop
+}
+[System.IO.Directory]::Delete($fontTests[0].FullName)
+Confirm-Setting $true 'Preview released both temporary fonts on exit'
 Confirm-Setting $true 'Theme, live preview, input persistence, local pack activation and removal'
 [ordered]@{passed=$true;checks=$checks}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $root 'settings-result.json') -Encoding utf8
