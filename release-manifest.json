@@ -663,7 +663,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 19968,
-      "sha256": "74fbcfc34cae21e13e6e62e3f57f44cf900b9aa66e30932982c90883f65183ff"
+      "sha256": "769acf689cc2dbb9ba093fa6c9b16ae8871eda7afaafb4bb8738d642568b8c29"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",

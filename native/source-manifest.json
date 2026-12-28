@@ -333,7 +333,7 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "sha256": "4c0fa460887209f3f48344fe94a9a6da63412a62d179c3e01ffa69351edd0e21",
+      "sha256": "cea0180a46a7d8b828315752c6f39d76f85e47d48b1ce4f961603f967f86c59c",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -348,7 +348,7 @@
     },
     {
       "path": "native/tests/installer/Test-InputPreferences.ps1",
-      "sha256": "ddb2506fcc6d08a28c39d81641554377645ff4006f58abf9ce4f08402fe6d160",
+      "sha256": "0c432e9082539db3427e83127ea29541f85566d91f4c037bba662b3265625169",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
@@ -368,7 +368,7 @@
     },
     {
       "path": "native/tests/installer/Test-SettingsCenter.ps1",
-      "sha256": "b47d05e032a197b93680f6108d1c676ae99ce7b8920747a5e2c8a3005d87c0b1",
+      "sha256": "dd6aa3d3a6b6d22221ab71a199805dc5503bd8a5f26e74b91191c86af48a6712",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {
