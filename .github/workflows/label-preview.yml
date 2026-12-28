@@ -1,0 +1,36 @@
+name: Candidate label preview
+on:
+  push:
+    branches: ['ci/label-fonts-20261229']
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            native
+            scripts/native
+      - uses: microsoft/setup-msbuild@v2
+        with:
+          vs-version: '[17.0,18.0)'
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Assemble the pinned frontend
+        run: ./scripts/native/Prepare-Sources.ps1 -Variant stellae-61052 -Destination "$env:RUNNER_TEMP/frontend-source"
+      - name: Build only the x64 candidate server
+        run: ./scripts/native/Build-FrontendOverlay.ps1 -Architecture x64 -ServerOnly -SourcePath "$env:RUNNER_TEMP/frontend-source" -CacheDirectory "$env:RUNNER_TEMP/frontend-cache" -OutputDirectory "$env:RUNNER_TEMP/frontend-output"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: label-preview-x64
+          path: ${{ runner.temp }}/frontend-output/release
+          if-no-files-found: error
+          retention-days: 3

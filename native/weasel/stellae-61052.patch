@@ -19880,10 +19880,10 @@ index e13d9be..bda3522 100644
 +    os.cp(path.join(target:targetdir(), "stellae*.pdb"), "$(projectdir)/output")
 +  end)
 diff --git a/WeaselUI/DirectWriteResources.cpp b/WeaselUI/DirectWriteResources.cpp
-index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..ec8bc454cfa810185105d56aaf55798f906c4c5f 100644
+index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..8cff4fc59360196f6fc83df289a1859e684c76dc 100644
 --- a/WeaselUI/DirectWriteResources.cpp
 +++ b/WeaselUI/DirectWriteResources.cpp
-@@ -1,278 +1,431 @@
+@@ -1,278 +1,467 @@
 -#include "stdafx.h"
 -#include <string>
 -#include <algorithm>
@@ -20196,9 +20196,25 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..ec8bc454cfa810185105d56aaf55798f
 +    {0x2308, 0x230b}, {0x25a1, 0x25a1}, {0x25b3, 0x25b3},
 +    {0x27c0, 0x27ff}, {0x2900, 0x2aff}, {0x1d400, 0x1d7ff}};
 +
++void ReadCandidateLabels(wstring& custom, bool& align) {
++  ATL::CRegKey key;
++  if (key.Open(HKEY_CURRENT_USER, STELLAE_REG_KEY,
++               KEY_QUERY_VALUE | KEY_WOW64_32KEY) != ERROR_SUCCESS) return;
++  // Follow mode keeps the last custom family for the settings page.
++  wchar_t values[512] = {};
++  DWORD bytes = sizeof(values) - 3 * sizeof(wchar_t);
++  if (RegGetValueW(key, nullptr, L"CandidateLabels", RRF_RT_REG_MULTI_SZ,
++                   nullptr, values, &bytes) != ERROR_SUCCESS) return;
++  const wchar_t* mode = values;
++  const wchar_t* baseline = mode + wcslen(mode) + 1;
++  const wchar_t* family = baseline + wcslen(baseline) + 1;
++  if (wcscmp(mode, L"custom") == 0) custom = family;
++  align = wcscmp(baseline, L"layout") != 0;
++}
++
 +ComPtr<IDWriteFontFallback> ScriptFonts(IDWriteFactory2* factory) {
 +  // REG_MULTI_SZ has one tab-delimited priority list per character group.
-+  wstring names[] = {L"Latin Modern Roman 10", L"Latin Modern Math", L"Latin Modern Math"};
++  wstring names[] = {L"Noto Sans", L"Latin Modern Math", L"Latin Modern Math"};
 +  ATL::CRegKey key;
 +  DWORD bytes = 0;
 +  if (key.Open(HKEY_CURRENT_USER, STELLAE_REG_KEY,
@@ -20258,6 +20274,7 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..ec8bc454cfa810185105d56aaf55798f
 +      DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory),
 +      reinterpret_cast<IUnknown**>(pDWFactory.ReleaseAndGetAddressOf())));
 +  pScriptFonts = ScriptFonts(pDWFactory.Get());
++  ReadCandidateLabels(labelFamily, autoAlignLabels);
 +  // Fonts and layout already use physical pixels. Keep the DC at 1:1.
 +  const D2D1_PIXEL_FORMAT format = D2D1::PixelFormat(
 +      DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED);
@@ -20553,6 +20570,20 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..ec8bc454cfa810185105d56aaf55798f
 +  ComPtr<IDWriteFontFallbackBuilder> pFontFallbackBuilder = NULL;
 +  HR(pDWFactory->CreateFontFallbackBuilder(
 +      pFontFallbackBuilder.ReleaseAndGetAddressOf()));
++  // init_font processes candidates before labels. Only the label format
++  // extends the CJK family list to the digits and ASCII period in "%s.".
++  const bool candidate = textFormat.Get() == pTextFormat.Get();
++  if (candidate) {
++    labelFallbacks.clear();
++    if (!labelFamily.empty()) labelFallbacks.push_back(labelFamily);
++  }
++  if (textFormat.Get() == pLabelTextFormat.Get()) {
++    const DWRITE_UNICODE_RANGE numbers[] = {{0x2e, 0x2e}, {0x30, 0x39}};
++    for (const auto& family : labelFallbacks) {
++      const WCHAR* name = family.c_str();
++      HR(pFontFallbackBuilder->AddMapping(numbers, _countof(numbers), &name, 1));
++    }
++  }
 +  HR(pFontFallbackBuilder->AddMappings(pScriptFonts.Get()));
 +  vector<wstring> fallbackFontsVector;
 +  for (UINT32 i = 0; i < fontVector.size(); i++) {
@@ -20581,6 +20612,11 @@ index 07d3481e64dcb3c7bb1f9f3596dc44ef1faef1c2..ec8bc454cfa810185105d56aaf55798f
 +      lastWstr = L"10ffff";
 +    }
 +    UINT first = GetValue(firstWstr, 0), last = GetValue(lastWstr, 0x10ffff);
++    if (candidate && first <= 0x4e00 && last >= 0x4e00 &&
++        !_fontFaceWstr.empty() &&
++        std::find(labelFallbacks.begin(), labelFallbacks.end(), _fontFaceWstr)
++            == labelFallbacks.end())
++      labelFallbacks.push_back(_fontFaceWstr);
 +    DWRITE_UNICODE_RANGE range = {first, last};
 +    const WCHAR* familys = {_fontFaceWstr.c_str()};
 +    HR(pFontFallbackBuilder->AddMapping(&range, 1, &familys, 1));
@@ -21834,7 +21870,7 @@ index fee38f6c3f939a75ceb931859e49058ba976eef6..f1b0d9cdf7971436cc9910083b75e54a
    }
    // calc roundings start
 diff --git a/WeaselUI/WeaselPanel.cpp b/WeaselUI/WeaselPanel.cpp
-index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a858712c35 100644
+index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..a62f263bc9c88f745e5770d8ce771eb3c8f4ce59 100644
 --- a/WeaselUI/WeaselPanel.cpp
 +++ b/WeaselUI/WeaselPanel.cpp
 @@ -1,5 +1,6 @@
@@ -22068,10 +22104,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
 +    UINT x = 96, y = 96;
 +    if (SUCCEEDED(GetDpiForMonitor(target, MDT_EFFECTIVE_DPI, &x, &y)) && x)
 +      next = x;
-   }
--  m_ostyle = m_style;
--  dpi = dpiX;
--  dpiScaleLayout = (float)dpi / 96.0f;
++  }
 +  const bool style_changed = m_fonts_dirty || m_ostyle != m_style;
 +  if (forced || !pDWR || style_changed || dpi != next) {
 +    try {
@@ -22080,7 +22113,10 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
 +    } catch (const ComException&) {
 +      return false;
 +    }
-+  }
+   }
+-  m_ostyle = m_style;
+-  dpi = dpiX;
+-  dpiScaleLayout = (float)dpi / 96.0f;
 +  if (style_changed) m_ostyle = m_style;
 +  m_fonts_dirty = false;
 +  m_hMonitor = target;
@@ -22312,6 +22348,10 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
 -  if (m_style.hover_type == UIStyle::NONE)
 +  bHandled = TRUE;
 +  if (!m_layout || hide_candidates || m_style.hover_type == UIStyle::NONE)
++    return 0;
++  POINT point{};
++  if (!::GetCursorPos(&point) || !m_cursor.Moved(point) ||
++      !::ScreenToClient(m_hWnd, &point))
      return 0;
 -  if (m_mouse_entry == false) {
 -    TRACKMOUSEEVENT tme;
@@ -22320,10 +22360,6 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
 -    tme.dwHoverTime = 20;  // unit: ms
 -    tme.hwndTrack = m_hWnd;
 -    TrackMouseEvent(&tme);
-+  POINT point{};
-+  if (!::GetCursorPos(&point) || !m_cursor.Moved(point) ||
-+      !::ScreenToClient(m_hWnd, &point))
-+    return 0;
 +  if (!m_mouse_entry) {
 +    TRACKMOUSEEVENT tme = {sizeof(TRACKMOUSEEVENT), TME_LEAVE, m_hWnd, 0};
 +    m_mouse_entry = ::TrackMouseEvent(&tme) != FALSE;
@@ -22585,25 +22621,44 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
          label_text_color = m_style.hilited_label_text_color;
          candidate_text_color = m_style.hilited_candidate_text_color;
          comment_text_color = m_style.hilited_comment_text_color;
-@@ -875,25 +942,25 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
-         rect = m_layout->GetCandidateLabelRect((int)i);
+@@ -868,32 +935,37 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+         candidate_text_color = m_style.candidate_text_color;
+         comment_text_color = m_style.comment_text_color;
+       }
+-      // Draw label
++      // Reuse the two layouts we draw, including DirectWrite's actual fallback
++      // runs. Only the label origin changes, never the candidate hit rectangle.
+       std::wstring label = m_layout->GetLabelText(
+           labels, (int)i, m_style.label_text_format.c_str());
+-      if (!label.empty()) {
+-        rect = m_layout->GetCandidateLabelRect((int)i);
++      const auto& text = candidates.at(i).str;
++      float baseline = 0.f;
++      float* align = pDWR->autoAlignLabels && !label.empty() &&
++                     m_style.layout_type != UIStyle::LAYOUT_VERTICAL_TEXT
++                         ? &baseline : nullptr;
++      if (!text.empty()) {
++        rect = m_layout->GetCandidateTextRect((int)i);
          if (m_istorepos)
            rect.OffsetRect(0, m_offsetys[i]);
 -        _TextOut(rect, label.c_str(), label.length(), label_text_color,
-+        _TextOut(rect, label, label.length(), label_text_color,
-                  labeltxtFormat.Get());
+-                 labeltxtFormat.Get());
++        _TextOut(rect, text, text.length(), candidate_text_color,
++                 txtFormat.Get(), &comments.at(i).str, &candidates.at(i).attributes,
++                 align);
        }
-       // Draw text
+-      // Draw text
 -      std::wstring text = candidates.at(i).str;
-+      const auto& text = candidates.at(i).str;
-       if (!text.empty()) {
-         rect = m_layout->GetCandidateTextRect((int)i);
+-      if (!text.empty()) {
+-        rect = m_layout->GetCandidateTextRect((int)i);
++      if (!label.empty()) {
++        rect = m_layout->GetCandidateLabelRect((int)i);
          if (m_istorepos)
            rect.OffsetRect(0, m_offsetys[i]);
 -        _TextOut(rect, text.c_str(), text.length(), candidate_text_color,
 -                 txtFormat.Get());
-+        _TextOut(rect, text, text.length(), candidate_text_color,
-+                 txtFormat.Get(), &comments.at(i).str, &candidates.at(i).attributes);
++        _TextOut(rect, label, label.length(), label_text_color,
++                 labeltxtFormat.Get(), nullptr, nullptr, align);
        }
        // Draw comment
 -      std::wstring comment = comments.at(i).str;
@@ -22617,7 +22672,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
                   commenttxtFormat.Get());
        }
        drawn = true;
-@@ -904,7 +971,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -904,7 +976,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
            COLORNOTTRANSPARENT(m_style.hilited_mark_color)) {
          CRect rc = m_layout->GetHighlightRect();
          if (m_istorepos)
@@ -22626,7 +22681,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
          rc.InflateRect(DPI_SCALE(m_style.hilite_padding_x),
                         DPI_SCALE(m_style.hilite_padding_y));
          int vgap = m_layout->mark_height
-@@ -925,7 +992,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -925,7 +997,7 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
                         rc.left + DPI_SCALE(m_style.hilite_padding_x) +
                             m_layout->mark_width,
                         rc.bottom - vgap);
@@ -22635,7 +22690,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
                   m_style.hilited_mark_color, pDWR->pTextFormat.Get());
        }
      }
-@@ -933,55 +1000,58 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
+@@ -933,55 +1005,58 @@ bool WeaselPanel::_DrawCandidates(CDCHandle& dc, bool back) {
    return drawn;
  }
  
@@ -22738,7 +22793,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
      }
      // background and candidates back, hilite back drawing start
      if ((!m_ctx.empty() && !m_style.inline_preedit) ||
-@@ -1005,39 +1075,8 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
+@@ -1005,39 +1080,8 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
        drawn |= _DrawCandidates(memDC, true);
      // background and candidates back, hilite back drawing end
  
@@ -22778,7 +22833,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
        CRect iconRect(m_layout->GetStatusIconRect());
        if (m_istorepos && !m_ctx.aux.str.empty())
          iconRect.OffsetRect(0, m_offsety_aux);
-@@ -1045,31 +1084,96 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
+@@ -1045,31 +1089,96 @@ void WeaselPanel::DoPaint(CDCHandle dc) {
                 !m_ctx.preedit.str.empty())
          iconRect.OffsetRect(0, m_offsety_preedit);
  
@@ -22891,7 +22946,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
    DoPaint(hdc);
    ReleaseDC(hdc);
  }
-@@ -1085,7 +1189,7 @@ void WeaselPanel::_LayerUpdate(const CRect& rc, CDCHandle dc) {
+@@ -1085,7 +1194,7 @@ void WeaselPanel::_LayerUpdate(const CRect& rc, CDCHandle dc) {
    BLENDFUNCTION bf = {AC_SRC_OVER, 0, 0XFF, AC_SRC_ALPHA};
    UpdateLayeredWindow(m_hWnd, ScreenDC, &WindowPosAtScreen, &sz, dc,
                        &PointOriginal, RGB(0, 0, 0), &bf, ULW_ALPHA);
@@ -22900,7 +22955,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
  }
  
  LRESULT WeaselPanel::OnCreate(UINT uMsg,
-@@ -1094,6 +1198,16 @@ LRESULT WeaselPanel::OnCreate(UINT uMsg,
+@@ -1094,6 +1203,16 @@ LRESULT WeaselPanel::OnCreate(UINT uMsg,
                                BOOL& bHandled) {
    m_mouse_entry = false;
    m_hoverIndex = -1;
@@ -22917,7 +22972,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
    Refresh();
    return TRUE;
  }
-@@ -1104,129 +1218,139 @@ LRESULT WeaselPanel::OnDestroy(UINT uMsg,
+@@ -1104,129 +1223,140 @@ LRESULT WeaselPanel::OnDestroy(UINT uMsg,
                                 BOOL& bHandled) {
    m_hoverIndex = -1;
    m_sticky = false;
@@ -23154,11 +23209,12 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
 -                           IDWriteTextFormat1* const pTextFormat) {
 +                           IDWriteTextFormat1* const pTextFormat,
 +                           const std::wstring* candidate_comment,
-+                           const std::vector<weasel::TextAttribute>* attributes) {
++                           const std::vector<weasel::TextAttribute>* attributes,
++                           float* candidateBaseline) {
    if (pTextFormat == NULL)
      return;
    float r = (float)(GetRValue(inColor)) / 255.0f;
-@@ -1239,8 +1363,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1239,8 +1369,17 @@ void WeaselPanel::_TextOut(const CRect& rc,
    } else
      pDWR->SetBrushColor(D2D1::ColorF(r, g, b, alpha));
  
@@ -23178,7 +23234,7 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
    if (m_style.layout_type == UIStyle::LAYOUT_VERTICAL_TEXT) {
      DWRITE_FLOW_DIRECTION flow = m_style.vertical_text_left_to_right
                                       ? DWRITE_FLOW_DIRECTION_LEFT_TO_RIGHT
-@@ -1261,6 +1394,22 @@ void WeaselPanel::_TextOut(const CRect& rc,
+@@ -1261,6 +1400,35 @@ void WeaselPanel::_TextOut(const CRect& rc,
      offsety += omt.top;
  
    if (pDWR->pTextLayout != NULL) {
@@ -23198,11 +23254,24 @@ index 18964a0f8907121ef3ad49ac39a139b7e21a2eae..9b08f46d526464e8f4186a0461e331a8
 +        }
 +      }
 +    }
++    if (candidateBaseline) {
++      DWRITE_LINE_METRICS line = {};
++      DWRITE_TEXT_METRICS box = {};
++      UINT32 count = 0;
++      if (SUCCEEDED(pDWR->pTextLayout->GetLineMetrics(&line, 1, &count)) &&
++          count == 1 && SUCCEEDED(pDWR->GetLayoutMetrics(&box))) {
++        const float fromTop = box.top + line.baseline;
++        if (candidate_comment)
++          *candidateBaseline = offsety + fromTop;
++        else if (*candidateBaseline > 0.f)
++          offsety = *candidateBaseline - fromTop;
++      }
++    }
      pDWR->DrawTextLayoutAt({offsetx, offsety});
  #if 0
      D2D1_RECT_F rectf =  D2D1::RectF(offsetx, offsety, offsetx + rc.Width(), offsety + rc.Height());
 diff --git a/WeaselUI/WeaselPanel.h b/WeaselUI/WeaselPanel.h
-index 478e79863ae4f1752a53b54715841b106f0ecf61..0d1b1c32570c3d95534938a8052a0c8fe207b6a7 100644
+index 478e79863ae4f1752a53b54715841b106f0ecf61..6e548dfa2da690a03c1bff172891a6e28790b15c 100644
 --- a/WeaselUI/WeaselPanel.h
 +++ b/WeaselUI/WeaselPanel.h
 @@ -8,6 +8,8 @@
@@ -23280,18 +23349,19 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..0d1b1c32570c3d95534938a8052a0c8f
    bool _DrawPreedit(const Text& text, CDCHandle dc, const CRect& rc);
    bool _DrawPreeditBack(const Text& text, CDCHandle dc, const CRect& rc);
    bool _DrawCandidates(CDCHandle& dc, bool back = false);
-@@ -99,7 +106,9 @@ class WeaselPanel
+@@ -99,7 +106,10 @@ class WeaselPanel
                  const std::wstring& psz,
                  const size_t& cch,
                  const int& inColor,
 -                IDWriteTextFormat1* const pTextFormat = NULL);
 +                IDWriteTextFormat1* const pTextFormat = NULL,
 +                const std::wstring* candidate_comment = nullptr,
-+                const std::vector<weasel::TextAttribute>* attributes = nullptr);
++                const std::vector<weasel::TextAttribute>* attributes = nullptr,
++                float* candidateBaseline = nullptr);
  
    void _LayerUpdate(const CRect& rc, CDCHandle dc);
  
-@@ -107,25 +116,31 @@ class WeaselPanel
+@@ -107,25 +117,31 @@ class WeaselPanel
    weasel::Context& m_ctx;
    weasel::Context& m_octx;
    weasel::Status& m_status;
@@ -23338,7 +23408,7 @@ index 478e79863ae4f1752a53b54715841b106f0ecf61..0d1b1c32570c3d95534938a8052a0c8f
    // for gdiplus drawings
    Gdiplus::GdiplusStartupInput _m_gdiplusStartupInput;
    ULONG_PTR _m_gdiplusToken;
-@@ -133,17 +148,20 @@ class WeaselPanel
+@@ -133,17 +149,20 @@ class WeaselPanel
    UINT dpi;
  
    CRect rcw;
@@ -25578,7 +25648,7 @@ index 09f22f91cc066f24a0a9a7648d1dc2e999f28e17..1f013efd76b890b2e023b8dc9700b817
    int candidate_shadow_color;
    int candidate_border_color;
 diff --git a/include/WeaselUI.h b/include/WeaselUI.h
-index da17956a275d73a1c67d3a6e070403b007376b94..4c630d39c27dc3a7976d6a17028eb60e3b2b6fd6 100755
+index da17956a275d73a1c67d3a6e070403b007376b94..16397484560d3cb170fdb932be771f704997b93c 100644
 --- a/include/WeaselUI.h
 +++ b/include/WeaselUI.h
 @@ -1,4 +1,4 @@
@@ -25666,12 +25736,13 @@ index da17956a275d73a1c67d3a6e070403b007376b94..4c630d39c27dc3a7976d6a17028eb60e
    void DrawRect(D2D1_RECT_F* const rect,
                  const float& strokeWidth = 1.0f,
                  ID2D1StrokeStyle* const sstyle = (ID2D1StrokeStyle*)0) {
-@@ -147,8 +170,12 @@ class DirectWriteResources {
+@@ -147,8 +170,13 @@ class DirectWriteResources {
    float dpiScaleFontPoint, dpiScaleLayout;
    ComPtr<ID2D1Factory> pD2d1Factory;
    ComPtr<IDWriteFactory2> pDWFactory;
 -  ComPtr<ID2D1DCRenderTarget> pRenderTarget;
 +  ComPtr<IDWriteFontFallback> pScriptFonts;
++  bool autoAlignLabels = true;
 +  HRESULT SelectTarget(ID2D1RenderTarget* target);
 +  ComPtr<ID2D1DCRenderTarget> pDC;
 +  ComPtr<ID2D1RenderTarget> pRenderTarget;
@@ -25680,6 +25751,15 @@ index da17956a275d73a1c67d3a6e070403b007376b94..4c630d39c27dc3a7976d6a17028eb60e
    ComPtr<IDWriteTextFormat1> pTextFormat;
    ComPtr<IDWriteTextFormat1> pLabelTextFormat;
    ComPtr<IDWriteTextFormat1> pCommentTextFormat;
+@@ -157,6 +185,8 @@ class DirectWriteResources {
+ 
+  private:
+   UIStyle& _style;
++  std::wstring labelFamily;
++  std::vector<std::wstring> labelFallbacks;
+   void _ParseFontFace(const std::wstring& fontFaceStr,
+                       DWRITE_FONT_WEIGHT& fontWeight,
+                       DWRITE_FONT_STYLE& fontStyle);
 diff --git a/include/WeaselUtility.h b/include/WeaselUtility.h
 index 54f840f..323abbd 100644
 --- a/include/WeaselUtility.h

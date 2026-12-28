@@ -5,12 +5,14 @@ param(
     [Parameter(Mandatory)][string]$CacheDirectory,
     [Parameter(Mandatory)][string]$OutputDirectory,
     [switch]$DeployerOnly,
+    [switch]$ServerOnly,
     [switch]$ClientOnly,
     [switch]$LegacyDualRuntime
 )
 if ($Architecture -ceq 'x86' -and -not $LegacyDualRuntime) { $ClientOnly = $true }
 if ($LegacyDualRuntime -and ($Architecture -cne 'x86' -or $ClientOnly)) { throw 'The historical full frontend scope targets x86 only.' }
 if ($DeployerOnly -and $ClientOnly) { throw 'Select either the settings component or client images.' }
+if ($ServerOnly -and ($Architecture -cne 'x64' -or $ClientOnly -or $DeployerOnly)) { throw 'Server-only builds target x64.' }
 if ($ClientOnly -and $Architecture -cne 'x86') { throw 'The compatibility client build targets x86.' }
 . (Join-Path $PSScriptRoot 'Common.ps1')
 if (-not $IsWindows) { throw 'Build the frontend with the Windows MSVC toolchain.' }
@@ -21,7 +23,9 @@ $configuration = $inputs.architectures[$Architecture]
 $version = (Get-NativeManifest).variants['stellae-61052'].sourceVersion
 $machine = [int]$configuration.machine
 $platform = $configuration.platform
-$paths = if ($DeployerOnly) {
+$paths = if ($ServerOnly) {
+    @('StellaeServer.exe')
+} elseif ($DeployerOnly) {
     if ($Architecture -cne 'x64') { throw 'The settings component targets x64 Windows.' }
     @('StellaeDeployer.exe')
 } elseif ($ClientOnly) {
@@ -111,11 +115,11 @@ Run $boostTool @('-j2','--with-filesystem','--with-json','--with-locale','--with
 Run 'cscript.exe' @('//nologo','render.js','weasel.props','BOOST_ROOT','PLATFORM_TOOLSET','VERSION_MAJOR','VERSION_MINOR','VERSION_PATCH','WEASEL_BUILD','PRODUCT_VERSION','FILE_VERSION') $source 'properties.log'
 $archive = Join-Path $release 'candidate-source.zip'
 $null = Export-NativeAssemblySource $source 'stellae-61052' $archive
-$targets = if ($DeployerOnly) { @('WeaselDeployer') } elseif ($ClientOnly) { @('WeaselTSF','WeaselSetup') } else { @('WeaselTSF','WeaselServer','WeaselDeployer') }
+$targets = if ($ServerOnly) { @('WeaselServer') } elseif ($DeployerOnly) { @('WeaselDeployer') } elseif ($ClientOnly) { @('WeaselTSF','WeaselSetup') } else { @('WeaselTSF','WeaselServer','WeaselDeployer') }
 foreach ($target in $targets) {
     Run 'msbuild.exe' @('weasel.sln','/m',('/t:'+$target+':Rebuild'),'/p:Configuration=Release',('/p:Platform='+$platform),'/v:minimal') $source ($target+'.log')
 }
-if (-not $DeployerOnly) {
+if (-not $DeployerOnly -and -not $ServerOnly) {
     $deadlineTest = Join-Path $out 'PipeDeadlineTests.exe'
     Run 'cl.exe' @('/nologo','/std:c++17','/EHsc','/MT','/utf-8','/DUNICODE','/D_UNICODE',
         '/DBOOST_USE_WINAPI_VERSION=0x0603','/DWINVER=0x0603',
@@ -139,6 +143,6 @@ $records = foreach ($relative in $paths) {
     Copy-Item -LiteralPath $image -Destination (Join-Path $release $name)
     [ordered]@{name=$name;installedRelativePath=$relative;machine=$machine;version=$version;bytes=(Get-Item -LiteralPath $image).Length;sha256=(Hash $image)}
 }
-$scope = if ($DeployerOnly) { 'settings-component' } elseif ($ClientOnly) { 'frontend-client-images' } else { 'frontend-images' }
+$scope = if ($ServerOnly) { 'server-only' } elseif ($DeployerOnly) { 'settings-component' } elseif ($ClientOnly) { 'frontend-client-images' } else { 'frontend-images' }
 [ordered]@{passed=$true;buildScope=$scope;architecture=$Architecture;sourceVersion=$version;products=@($records);candidateSourceArchiveSha256=(Hash $archive);symbolsBundled=$false;engineBundled=$false;engineRebuilt=$false;optInNumericTraceCompiled=$false} |
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $release 'build-result.json') -Encoding utf8
