@@ -508,6 +508,8 @@ jobs:
       contains(fromJSON(needs.scope.outputs.jobs), 'bundle') }}
     runs-on: windows-2022
     timeout-minutes: 90
+    env:
+      ENGINE_LIB: ${{ contains(fromJSON(needs.scope.outputs.native), 'engine') && 'released-native' || 'runtime-engines/x64/dist/lib' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -574,10 +576,9 @@ jobs:
         if: contains(fromJSON(needs.scope.outputs.jobs), 'bundled-scheme')
         run: |
           $released=Join-Path $env:RUNNER_TEMP 'released-native'
-          $engine=Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib/rime.dll'
+          $engine=Join-Path $env:RUNNER_TEMP "$env:ENGINE_LIB/rime.dll"
           $sources=Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/assembled-source.zip'
-          if(Test-Path -LiteralPath "$released/rime.dll"){
-            $engine=Join-Path $released 'rime.dll'
+          if($env:ENGINE_LIB -eq 'released-native'){
             $sources=Join-Path $released 'engine-n01-x64-source.zip'
           }
           $lookup=$released
@@ -591,12 +592,12 @@ jobs:
         run: ./scripts/ci/Test-InstallerFixtures.ps1 -WorkDirectory $env:RUNNER_TEMP
       - name: Test native learning store migration with PowerShell 7
         if: contains(fromJSON(needs.scope.outputs.jobs), 'learning')
-        run: ./native/tests/installer/Test-LearningStore.ps1 -EngineDirectory (Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'learning-store-policy')
+        run: ./native/tests/installer/Test-LearningStore.ps1 -EngineDirectory (Join-Path $env:RUNNER_TEMP $env:ENGINE_LIB) -OutputDirectory (Join-Path $env:RUNNER_TEMP 'learning-store-policy')
       - name: Test native learning store migration with Windows PowerShell 5
         if: contains(fromJSON(needs.scope.outputs.jobs), 'learning')
         run: |
           $ps5=Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
-          & $ps5 -NoProfile -NonInteractive -ExecutionPolicy Bypass -File native/tests/installer/Test-LearningStore.ps1 -EngineDirectory (Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'learning-store-policy-ps5')
+          & $ps5 -NoProfile -NonInteractive -ExecutionPolicy Bypass -File native/tests/installer/Test-LearningStore.ps1 -EngineDirectory (Join-Path $env:RUNNER_TEMP $env:ENGINE_LIB) -OutputDirectory (Join-Path $env:RUNNER_TEMP 'learning-store-policy-ps5')
           if($LASTEXITCODE){throw 'Windows PowerShell 5 learning migration tests failed'}
       - name: Provision the pinned NSIS compiler
         run: |

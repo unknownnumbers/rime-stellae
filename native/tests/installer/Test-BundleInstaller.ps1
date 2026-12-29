@@ -228,4 +228,4 @@ Check 'Uninstall preserves synthetic learning database' (@(Get-ChildItem -Litera
 Check 'Official frontend source and service preserved' ((Get-FileHash -LiteralPath (Join-Path $officialRoot 'WeaselServer.exe')).Hash -ceq $officialHash -and (($officialPids -join ',') -ceq ((@(Get-Process WeaselServer -ErrorAction SilentlyContinue|Select-Object -ExpandProperty Id|Sort-Object)) -join ',')))
 [ordered]@{passed=$true;bundleVersion=$inputs.bundleVersion;frontendVersion=$inputs.frontendVersion;physicalKeyboardTested=$false;actualWindows11Tested=$false;checks=$checks}|ConvertTo-Json -Depth 8|Set-Content -LiteralPath (Join-Path $out 'result.json') -Encoding UTF8
 
-# CI simulation of a settings build and installer test change. No runtime edits.
+# CI simulation of a settings build and installer test change. Verify the selected runtime directory.
