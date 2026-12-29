@@ -253,6 +253,43 @@ class RuntimeEngineTests(unittest.TestCase):
             self.run_package_script('verify_bundle.py', *args)
         self.assertIn('excluded legacy backend', failure.exception.stderr)
 
+    def check_mixed_release(self, reused):
+        self.select_x64_backend_and_compatibility_clients()
+        old = 'b' * 40
+        previous = self.root / 'previous'
+        shutil.copytree(self.stage, previous)
+        prior_sources = self.root / 'prior-sources'
+        overlay.apply(previous, self.products, self.products, old, self.engines, self.native, prior_sources)
+        for source in prior_sources.glob('*.zip'):
+            shutil.copyfile(source, previous / source.name)
+        save(previous / 'native-base.json', {
+            'tag': 'v2026.12.29.1', 'releaseRef': old, 'components': dict.fromkeys(reused, old),
+        })
+        # The reused component has no fresh build directory.
+        products = self.root / 'absent' if 'frontend' in reused else self.products
+        engines = self.root / 'absent' if 'engine' in reused else self.engines
+        proof = overlay.apply(self.stage, products, products, REF, engines, self.native, self.sources, previous)
+        refs = proof['nativeBuildRefs']
+        self.assertEqual({key for key, value in refs.items() if value == old}, reused)
+        write(self.stage / 'StellaeSettings.exe', image(overlay.MACHINES['x64'], 'offline-center'))
+        self.run_package_script('index_bundle.py', '--stage', self.stage, '--ref', REF)
+        extracted = self.root / 'mixed-extraction'
+        shutil.copytree(self.stage, extracted)
+        report = self.root / 'mixed-report.json'
+        self.run_package_script('verify_bundle.py', '--stage', self.stage, '--extracted', extracted,
+                                '--engine-sources', self.sources, '--report', report)
+        payload = overlay.load(report)
+        self.assertEqual(payload['sourceRef'], REF)
+        self.assertEqual(payload['settingsCenter']['sourceRef'], refs['settings'])
+        self.assertEqual({r['sourceRef'] for r in payload['rebuiltImages']}, {refs['frontend']})
+        self.assertEqual(payload['rebuiltRuntimeEngines'][0]['sourceRef'], refs['engine'])
+
+    def test_reuse_only_engine_and_reader(self):
+        self.check_mixed_release({'engine', 'lookup'})
+
+    def test_reuse_only_frontend_and_center(self):
+        self.check_mixed_release({'frontend', 'settings'})
+
     def test_x64_package_rejects_a_staged_legacy_backend(self):
         self.select_x64_backend_and_compatibility_clients()
         write(self.stage / 'Win32/rime.dll', image(overlay.MACHINES['x86'], 'unexpected-backend'))

@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
+import hashlib
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from select_checks import (
-    BUNDLE, FULL, LIFECYCLE, NATIVE, PROFILES, changed, compare, release_parts, changed_components, COMPONENTS, native_changes, retry_checks, plan,
+    BUNDLE, COMPONENTS, FULL, LIFECYCLE, NATIVE, PROFILES, changed, changed_components,
+    compare, native_changes, plan, release_parts, retry_checks,
     previous_build, previous_installer, select, upgrades,
 )
 
@@ -135,6 +139,20 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(select(["schemes/scripts/upgrade/LearningStore.lua"]),
                          BUNDLE | {"public-upgrade", "learning"})
 
+    def test_offline_font_inputs_do_not_require_a_trace_server(self):
+        self.assertEqual(select(["scripts/fonts/kai/build.py"]), BUNDLE | {"fixtures"})
+        self.assertEqual(select(["scripts/fonts/collection-members.tsv"]),
+                         BUNDLE | {"settings-center", "fixtures"})
+
+    @patch("select_checks.git")
+    def test_engine_version_and_its_test_record_are_isolated(self, git):
+        git.side_effect = ["installer/bundle-inputs.json\0", '{"nativeEngines":{"x64":"old"}}',
+                           '{"nativeEngines":{"x64":"new"}}']
+        jobs = compare("base")
+        self.assertIn("deployment", jobs)
+        self.assertNotIn("appearance-runtime", jobs)
+        self.assertNotIn("frontend-tests", jobs)
+
     def test_dictionary_routes(self):
         self.assertEqual(select(["schemes/config/pc/cn_stellae.dict.yaml",
                                  "schemes/config/official-weasel/cn_stellae.dict.yaml",
@@ -233,6 +251,36 @@ class RoutingTests(unittest.TestCase):
         self.assertIsNone(try_reuse())
         diff.return_value = {"schemes/config/pc/cn_stellae.schema.yaml"}
         self.assertIsNone(try_reuse())
+
+
+class InventoryTests(unittest.TestCase):
+    def test_sync_only_derived_entries_and_verify_read_only(self):
+        from scripts.verify_release import sync_native_inventory
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            for sub in ("native", "installer"):
+                (root / sub).mkdir()
+            (root / "test.ps1").write_bytes(b"test")
+            (root / "frontend.patch").write_bytes(b"patch")
+            digest = hashlib.sha256(b"patch").hexdigest()
+            native = root / "native/source-manifest.json"
+            pinned = root / "installer/bundle-inputs.json"
+            native.write_text(json.dumps({
+                "patches": [{"id": "stellae61052", "path": "frontend.patch", "sha256": "stale"}],
+                "tests": [{"path": "test.ps1", "sha256": "stale"}]}))
+            pinned.write_text(json.dumps({"external": "fixed", "nativeFrontend": {
+                "sourceFiles": {"drawer.cpp": "stale"}}}))
+            (root / "native/frontend-source-files.json").write_text(json.dumps({
+                "patchSha256": digest, "files": [{"path": "drawer.cpp", "sha256": "current"}]}))
+            with self.assertRaises(SystemExit):
+                sync_native_inventory(root)
+            self.assertIn("stale", native.read_text())
+            self.assertEqual(len(sync_native_inventory(root, write=True)), 3)
+            self.assertEqual(sync_native_inventory(root), [])
+            self.assertEqual(json.loads(pinned.read_bytes())["external"], "fixed")
+            (root / "frontend.patch").write_bytes(b"new patch")
+            with self.assertRaisesRegex(SystemExit, "patched frontend"):
+                sync_native_inventory(root, write=True)
 
 
 if __name__ == "__main__":
