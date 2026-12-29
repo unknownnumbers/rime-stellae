@@ -1101,3 +1101,5 @@ internal static class SettingsSurface
         }
     }
 }
+
+// Recheck only the settings surface against the installer from this branch.

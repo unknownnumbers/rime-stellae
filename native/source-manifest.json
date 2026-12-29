@@ -333,7 +333,7 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "sha256": "cea0180a46a7d8b828315752c6f39d76f85e47d48b1ce4f961603f967f86c59c",
+      "sha256": "691341780b76b0cd2cc5de371d98c21cce12993c19376bc5b27d620929c52ee9",
       "scope": "Fixed synthetic native and installer regression fixture"
     },
     {

@@ -663,7 +663,7 @@
     {
       "path": "native/source-manifest.json",
       "bytes": 19968,
-      "sha256": "769acf689cc2dbb9ba093fa6c9b16ae8871eda7afaafb4bb8738d642568b8c29"
+      "sha256": "4deaca930796d9b77970be391cbdf2c4bc2fba55e0af4370deb267a91f0d1b4b"
     },
     {
       "path": "native/tests/appearance/Add-PaintTrace.ps1",
@@ -752,8 +752,8 @@
     },
     {
       "path": "native/tests/installer/SettingsSurface.cs",
-      "bytes": 61276,
-      "sha256": "cea0180a46a7d8b828315752c6f39d76f85e47d48b1ce4f961603f967f86c59c"
+      "bytes": 61354,
+      "sha256": "691341780b76b0cd2cc5de371d98c21cce12993c19376bc5b27d620929c52ee9"
     },
     {
       "path": "native/tests/installer/Test-AppearanceConfig.ps1",
@@ -4372,13 +4372,13 @@
     },
     {
       "path": "scripts/ci/select_checks.py",
-      "bytes": 22878,
-      "sha256": "9a1b5e321b9dabf8860ae424f9f996c0407e9cd64e6d9fd239b3df6b35cc496a"
+      "bytes": 23554,
+      "sha256": "ec9c8ccdf669e71095041d8203555ed2df39281d35c1f80f946f82d588027e08"
     },
     {
       "path": "scripts/ci/test_select_checks.py",
-      "bytes": 14357,
-      "sha256": "fc91d4ca0126b968b0ada00ab8b7ee3fe417fe7e4c03bbcef2d5b51571ee4bfa"
+      "bytes": 16881,
+      "sha256": "277f70d3a6e903eeb87c2db93525a2d822eb7aed06fb2025af59718e51620677"
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",

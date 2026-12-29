@@ -87,6 +87,11 @@ def checks_for(path):
         if path.endswith(("/ToolsPages.cs", "/ScriptFonts.cs")):
             checks.add("appearance-runtime")
         return checks
+    if path.startswith(("scripts/fonts/kai/", "scripts/fonts/build_font_pack.")):
+        return BUNDLE | {"fixtures"}
+    if path in {"scripts/fonts/extra-fonts.tsv", "scripts/fonts/collection-members.tsv",
+                "scripts/fonts/CandidateFontNative.cs"}:
+        return BUNDLE | {"settings-center", "fixtures"}
     if path.startswith("installer/script-fonts/"):
         return BUNDLE | {"settings-center", "appearance-runtime", "fixtures"}
     if path.startswith(("scripts/fonts/", "installer/default-fonts/", "installer/AppearanceConfig.",
@@ -178,10 +183,16 @@ def compare(base, head="HEAD"):
                 r'|Delete "\$(?:R1|INSTDIR)\\script-fonts\\[\w.-]+")', s) for s in lines):
             paths.remove("installer/install.nsi")
             paths.add("installer/script-fonts/")
-    if "installer/bundle-inputs.json" in paths and bundle_inputs(base) == bundle_inputs(head):
-        # A version bump requests fresh distributables without widening the test plan.
-        paths.remove("installer/bundle-inputs.json")
-        return normalize(select(paths) | BUNDLE)
+    if "installer/bundle-inputs.json" in paths:
+        old, new = bundle_inputs(base), bundle_inputs(head)
+        keys = {k for k in old.keys() | new.keys() if old.get(k) != new.get(k)}
+        if not keys:
+            # A version bump requests fresh distributables without widening the test plan.
+            paths.remove("installer/bundle-inputs.json")
+            return normalize(select(paths) | BUNDLE)
+        if keys <= {"nativeEngines", "previousRuntimeBuild"}:
+            paths.remove("installer/bundle-inputs.json")
+            paths.add("native/engine/")
     return select(paths)
 
 
@@ -372,10 +383,10 @@ def release_parts(jobs, base, repo):
     if jobs & {"frontend-tests", "appearance-runtime"}:
         # The instrumented server is never distributed with a release.
         parts.discard("frontend")
-    if "vocabulary" in jobs or tag < "v2026.12.29.1":
+    if "vocabulary" in jobs:
         parts.discard("vocabulary")
-    if tag < "v2026.12.29.1":
-        parts.discard("fonts")
+    if tuple(map(int, tag[1:].split("."))) < (2026, 12, 29, 1):
+        parts -= {"vocabulary", "fonts"}  # Older releases lack the separate offline packs.
     return tag, revision, parts
 
 
