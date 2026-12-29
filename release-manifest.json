@@ -3,7 +3,7 @@
   "date": "2026-12-29",
   "kind": "frontend-and-input-scheme-source",
   "frontendVersion": "0.17.4.61052",
-  "bundleVersion": "2026.12.29.1",
+  "bundleVersion": "2026.12.29.2",
   "nativeBinariesIncluded": false,
   "personalLearningIncluded": false,
   "productionInputSchemesIncluded": true,
@@ -238,7 +238,7 @@
     {
       "path": "installer/bundle-inputs.json",
       "bytes": 10477,
-      "sha256": "f49167d0941311ac89f61f7d90c516a9a12a5cb1eb2435d621c9dfb3dc95f623"
+      "sha256": "b5093b222b12c99b7c4b37584f8356989d556afb45c82fea216adc9fd8c421f0"
     },
     {
       "path": "installer/bundle.nsi",
@@ -767,8 +767,8 @@
     },
     {
       "path": "native/tests/installer/Test-BundleInstaller.ps1",
-      "bytes": 20848,
-      "sha256": "cbc2b8d64e143efa9cb42b1efb77f64c749ef885408e998300a8cc5210f6a884"
+      "bytes": 20930,
+      "sha256": "1a2ac3af9f9ae33f2e6433c9bb07916634fa0a6359ba7b61c9cd396b6acd0167"
     },
     {
       "path": "native/tests/installer/Test-BundleNotices.ps1",
@@ -4582,8 +4582,8 @@
     },
     {
       "path": "scripts/settings/Build-Settings.ps1",
-      "bytes": 2389,
-      "sha256": "b78bb3dcaebd622f9b1d283fc4f166461bbb27f07b8c826ebcce2444c6c3040b"
+      "bytes": 2471,
+      "sha256": "e7f8a970d8416b291824b1acaf15e08fc40452777cc5941f614657474a5fe0e6"
     },
     {
       "path": "scripts/settings/CandidateLabels.cs",

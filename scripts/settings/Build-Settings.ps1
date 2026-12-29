@@ -44,3 +44,5 @@ try {
 } finally {
     Remove-Item -LiteralPath $metadata -Force
 }
+
+# CI simulation of a settings build and installer test change. No runtime edits.
