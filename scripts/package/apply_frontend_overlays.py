@@ -188,7 +188,7 @@ def checked_engine(artifact, arch, variant, native_manifest, engine_sources, pre
 
 
 def apply(stage, products, sources, source_ref, engines=None, native_manifest=None, engine_sources=None,
-          released=None):
+          released=None, built_ref=None):
     if not re.fullmatch('[a-f0-9]{40}', source_ref):
         raise ValueError('Use the exact frontend source revision')
     inputs = load(stage / 'bundle-inputs.json')
@@ -212,15 +212,21 @@ def apply(stage, products, sources, source_ref, engines=None, native_manifest=No
     provenance_path = stage / 'bundle-provenance.json'
     provenance = load(provenance_path)
     base = load(stage / 'base-package-license-index.json')
-    build_ref = source_ref
+    refs = dict(frontend=built_ref or source_ref, engine=built_ref or source_ref,
+                settings=source_ref, lookup=source_ref)
+    reuse = {}
     if released:
         base_info = load(released / 'native-base.json')
         previous = load(released / 'server-overlay-verification.json')
-        build_ref = base_info['buildRef']
-        if (not re.fullmatch('[a-f0-9]{40}', build_ref) or not previous['passed']
+        reuse = base_info['components']
+        if (not reuse or reuse.keys() - refs.keys() or not previous['passed']
                 or previous['sourceRef'] != base_info['releaseRef']):
             raise ValueError('Released program and source records differ')
+        refs.update(reuse)
         provenance['nativeBase'] = base_info
+    if not all(re.fullmatch('[a-f0-9]{40}', value) for value in refs.values()):
+        raise ValueError('Invalid native component revision')
+    provenance['nativeBuildRefs'] = refs
     excluded = excluded_native_paths(inputs)
     excluded_records = excluded_native_records(inputs, base['files'])
     if provenance.get('excludedNativeImages', []) != excluded_records:
@@ -246,7 +252,8 @@ def apply(stage, products, sources, source_ref, engines=None, native_manifest=No
             raise ValueError(f'The original native provenance differs: {name}')
         replacement = {
             'installed_path': name, 'source': kind, 'sha256': sha,
-            'original_sha256': old_sha, 'source_ref': build_ref, 'architecture': arch,
+            'original_sha256': old_sha, 'architecture': arch,
+            'source_ref': refs['engine' if kind == 'rebuiltRuntimeEngine' else 'frontend'],
             'generated_source_ids': ['project-code'], **source,
         }
         shutil.copyfile(path, stage / name)
@@ -254,44 +261,37 @@ def apply(stage, products, sources, source_ref, engines=None, native_manifest=No
         provenance['files'][previous[0]] = replacement
         return replacement
 
-    if released:
-        engine_sources.mkdir()
-        published = {row['installed_path']: row for row in
-                     previous['rebuiltImages'] + previous['rebuiltRuntimeEngines']}
-        for arch, names in frontend_spec.items():
+    for arch, names in frontend_spec.items():
+        if 'frontend' in reuse:
             for name in names:
-                row = published[name]
                 changes.append(replace(name, released / name, arch, 'rebuiltFrontend', {
                     'corresponding_source': 'bundle-project-source.zip',
-                    'transformation': row['transformation'],
+                    'transformation': 'reuse the verified frontend from ' + base_info['tag'],
                 }))
-        for arch, (variant, name) in selected_engines.items():
-            row = published[name]
-            archive = f'{variant}-{arch}-source.zip'
-            shutil.copyfile(released / archive, engine_sources / archive)
-            engine_changes.append(replace(name, released / name, arch, 'rebuiltRuntimeEngine', {
-                'variant': variant, 'transformation': row['transformation'],
-                'native_manifest_sha256': row['native_manifest_sha256'],
-                'corresponding_source': archive,
-                'corresponding_source_sha256': row['corresponding_source_sha256'],
-            }))
-    else:
-        engine_inputs = {}
-        if engine_spec:
-            engine_sources.mkdir()
-            for arch, (variant, name) in selected_engines.items():
-                path, details = checked_engine(engines / arch, arch, variant, native_manifest,
-                                               engine_sources, previous_build)
-                engine_inputs[arch] = (name, path, details)
-        for arch, expected_products in frontend_spec.items():
+        else:
             for name, (path, _) in checked_products(products / arch, sources / arch,
                     arch, inputs['frontendVersion'], source_files,
-                    client_only=expected_products != PRODUCTS[arch]).items():
+                    client_only=names != PRODUCTS[arch]).items():
                 changes.append(replace(name, path, arch, 'rebuiltFrontend', {
                     'corresponding_source': 'bundle-project-source.zip',
                     'transformation': 'rebuild the frontend from the pinned sources and patch',
                 }))
-        for arch, (name, path, details) in engine_inputs.items():
+    if engine_spec:
+        engine_sources.mkdir()
+    for arch, (variant, name) in selected_engines.items():
+        if 'engine' in reuse:
+            row = next(r for r in previous['rebuiltRuntimeEngines'] if r['installed_path'] == name)
+            archive = f'{variant}-{arch}-source.zip'
+            shutil.copyfile(released / archive, engine_sources / archive)
+            engine_changes.append(replace(name, released / name, arch, 'rebuiltRuntimeEngine', {
+                'variant': variant, 'transformation': 'reuse the verified engine from ' + base_info['tag'],
+                'native_manifest_sha256': row['native_manifest_sha256'],
+                'corresponding_source': archive,
+                'corresponding_source_sha256': row['corresponding_source_sha256'],
+            }))
+        else:
+            path, details = checked_engine(engines / arch, arch, variant, native_manifest,
+                                           engine_sources, previous_build)
             engine_changes.append(replace(name, path, arch, 'rebuiltRuntimeEngine', {
                 'transformation': 'rebuild the runtime engine from the pinned sources and patch',
                 **details,
@@ -300,7 +300,7 @@ def apply(stage, products, sources, source_ref, engines=None, native_manifest=No
         if digest(stage / name) != sha:
             raise ValueError(f'Native replacement does not match the reviewed set: {name}')
     save(provenance_path, provenance)
-    result = {'passed': True, 'sourceRef': source_ref, 'rebuiltImages': changes,
+    result = {'passed': True, 'sourceRef': source_ref, 'rebuiltImages': changes, 'nativeBuildRefs': refs,
               'nativeImages': len(base_images),
               'unchangedNativeImages': len(base_images) - len(changes) - len(engine_changes),
               'runtimeEnginesPreserved': not engine_changes}
@@ -325,6 +325,7 @@ if __name__ == '__main__':
     parser.add_argument('--native-manifest', type=Path)
     parser.add_argument('--engine-sources', type=Path)
     parser.add_argument('--released', type=Path)
+    parser.add_argument('--built-ref')
     args = parser.parse_args()
     print(json.dumps(apply(args.stage, args.products, args.sources, args.source_ref,
-                           args.engines, args.native_manifest, args.engine_sources, args.released)))
+                           args.engines, args.native_manifest, args.engine_sources, args.released, args.built_ref)))

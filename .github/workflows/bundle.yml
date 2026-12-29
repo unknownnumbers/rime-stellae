@@ -32,6 +32,9 @@ jobs:
       jobs: ${{ steps.plan.outputs.jobs }}
       upgrades: ${{ steps.plan.outputs.upgrades }}
       installed: ${{ steps.plan.outputs.installed }}
+      native: ${{ steps.plan.outputs.native }}
+      packs: ${{ steps.plan.outputs.packs }}
+      trace: ${{ steps.plan.outputs.trace }}
       built-run: ${{ steps.plan.outputs.built-run }}
       built-ref: ${{ steps.plan.outputs.built-ref }}
       native-tag: ${{ steps.plan.outputs.native-tag }}
@@ -47,6 +50,10 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/ci/
+            /scripts/verify_release.py
+            /native/frontend-source-files.json
+            /native/weasel/
+            /native/engine/
             /native/tests/
             /native/source-manifest.json
             /installer/bundle-inputs.json
@@ -63,6 +70,7 @@ jobs:
       - name: Test routing and compile Python tests
         shell: bash
         run: |
+          python -c "from scripts.verify_release import ROOT, sync_native_inventory; sync_native_inventory(ROOT)"
           python -m unittest discover -s scripts/ci
           python -m compileall -q native/tests schemes/tests
       - name: Check PowerShell and exercise dictionary spelling
@@ -70,11 +78,95 @@ jobs:
 
   vocabulary:
     needs: scope
-    if: needs.scope.outputs.built-run == '' && (contains(fromJSON(needs.scope.outputs.jobs), 'base-data') || contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') || contains(fromJSON(needs.scope.outputs.jobs), 'bundle'))
+    if: >-
+      needs.scope.outputs.built-run == '' &&
+      (contains(fromJSON(needs.scope.outputs.jobs), 'base-data') ||
+      contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') ||
+      (contains(fromJSON(needs.scope.outputs.jobs), 'bundle') && !contains(fromJSON(needs.scope.outputs.packs), 'vocabulary')))
     uses: ./.github/workflows/schemes.yml
     with:
       check-base: ${{ contains(fromJSON(needs.scope.outputs.jobs), 'base-data') }}
-      build-modules: ${{ contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') || contains(fromJSON(needs.scope.outputs.jobs), 'bundle') }}
+      build-modules: ${{ contains(fromJSON(needs.scope.outputs.jobs), 'vocabulary') || (contains(fromJSON(needs.scope.outputs.jobs), 'bundle') && !contains(fromJSON(needs.scope.outputs.packs), 'vocabulary')) }}
+
+  released:
+    needs: scope
+    if: needs.scope.outputs.native != '[]' || needs.scope.outputs.packs != '[]'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ci
+            installer
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract only unchanged components from the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.scope.outputs.native-tag }}
+          REVISION: ${{ needs.scope.outputs.native-ref }}
+          PARTS: ${{ join(fromJSON(needs.scope.outputs.native), ' ') }} ${{ join(fromJSON(needs.scope.outputs.packs), ' ') }}
+        run: |
+          $parts = $env:PARTS.Trim() -split '\s+'
+          $version = (Get-Content installer/bundle-inputs.json -Raw | ConvertFrom-Json).bundleVersion
+          python scripts/ci/reuse_native.py $env:TAG $env:REVISION "$env:RUNNER_TEMP/released-native" --parts @parts --version $version
+      - uses: actions/upload-artifact@v4
+        if: needs.scope.outputs.native != '[]'
+        with:
+          name: released-native
+          path: |
+            ${{ runner.temp }}/released-native/*.exe
+            ${{ runner.temp }}/released-native/*.dll
+            ${{ runner.temp }}/released-native/*.json
+            ${{ runner.temp }}/released-native/*-source.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: needs.scope.outputs.packs != '[]'
+        with:
+          name: released-packs
+          path: ${{ runner.temp }}/released-native/stellae-dlc-*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  fonts:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.jobs), 'bundle') && !contains(fromJSON(needs.scope.outputs.packs), 'fonts')
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/fonts
+            installer/script-fonts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        id: fonts
+        if: inputs.scope != 'full' && !startsWith(github.ref_name, 'release/stellae-major-')
+        with:
+          path: ${{ runner.temp }}/font-pack.zip
+          key: stellae-fonts-v2-${{ hashFiles('frontend/scripts/fonts/*.tsv', 'frontend/scripts/fonts/build_font_pack.py', 'frontend/scripts/fonts/kai/**', 'frontend/installer/script-fonts/**') }}
+      - name: Package optional fonts from official distributions
+        if: steps.fonts.outputs.cache-hit != 'true'
+        run: python scripts/fonts/build_font_pack.py --cache (Join-Path $env:RUNNER_TEMP 'font-sources') --output (Join-Path $env:RUNNER_TEMP 'font-pack.zip')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optional-fonts
+          path: ${{ runner.temp }}/font-pack.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
 
   unit-tests:
     needs: scope
@@ -223,7 +315,7 @@ jobs:
       - name: Compile the x64 backend or x86 compatibility clients
         env:
           APPEARANCE_ARCHITECTURE: ${{ matrix.architecture }}
-          BUILD_TEST_INPUT: ${{ needs.scope.outputs.installed }}
+          BUILD_TEST_INPUT: ${{ needs.scope.outputs.trace }}
         run: |
           $source = Join-Path $env:RUNNER_TEMP 'frontend-source'
           $out = Join-Path $env:RUNNER_TEMP 'frontend-output'
@@ -263,7 +355,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: matrix.architecture == 'x64' && needs.scope.outputs.installed == 'true'
+        if: matrix.architecture == 'x64' && needs.scope.outputs.trace == 'true'
         with:
           name: appearance-test-server
           path: ${{ runner.temp }}/frontend-output/appearance-test-server
@@ -279,8 +371,11 @@ jobs:
           retention-days: 7
 
   compatibility-client:
-    needs: [scope, frontend-images, runtime-engines]
-    if: contains(fromJSON(needs.scope.outputs.jobs), 'compatibility-client')
+    needs: [scope, frontend-images, runtime-engines, released]
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' && contains(fromJSON(needs.scope.outputs.jobs), 'compatibility-client') &&
+      (needs.frontend-images.result == 'success' || (needs.released.result == 'success' && contains(fromJSON(needs.scope.outputs.native), 'frontend'))) &&
+      (needs.runtime-engines.result == 'success' || (needs.released.result == 'success' && contains(fromJSON(needs.scope.outputs.native), 'engine'))) }}
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -298,10 +393,17 @@ jobs:
         with:
           arch: x86
       - uses: actions/download-artifact@v4
+        if: contains(fromJSON(needs.scope.outputs.native), 'frontend') || contains(fromJSON(needs.scope.outputs.native), 'engine')
+        with:
+          name: released-native
+          path: ${{ runner.temp }}/released-native
+      - uses: actions/download-artifact@v4
+        if: needs.frontend-images.result == 'success'
         with:
           name: frontend-images-x64
           path: ${{ runner.temp }}/compatibility-backend
       - uses: actions/download-artifact@v4
+        if: needs.runtime-engines.result == 'success'
         with:
           name: bundle-runtime-x64
           path: ${{ runner.temp }}/compatibility-engine
@@ -312,8 +414,10 @@ jobs:
           ./scripts/native/Build-FrontendOverlay.ps1 -Architecture x86 -ClientOnly -SourcePath $source -CacheDirectory (Join-Path $env:RUNNER_TEMP 'compatibility-cache') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'compatibility-client-build')
           $output=Join-Path $source 'output'
           $backend=Join-Path $env:RUNNER_TEMP 'compatibility-backend'
+          if('${{ needs.frontend-images.result }}' -eq 'skipped'){$backend=Join-Path $env:RUNNER_TEMP 'released-native'}
           Copy-Item -LiteralPath (Join-Path $backend 'StellaeServer.exe') -Destination $output
           $engine=Join-Path $env:RUNNER_TEMP 'compatibility-engine/dist/lib/rime.dll'
+          if('${{ needs.runtime-engines.result }}' -eq 'skipped'){$engine=Join-Path $env:RUNNER_TEMP 'released-native/rime.dll'}
           Copy-Item -LiteralPath $engine -Destination $output
           $shared=Join-Path $output 'data'
           $null=New-Item -ItemType Directory -Path $shared -Force
@@ -398,13 +502,10 @@ jobs:
           retention-days: 14
 
   bundle:
-    needs: [scope, frontend-images, runtime-engines, vocabulary]
+    needs: [scope, frontend-images, runtime-engines, vocabulary, released, fonts]
     if: >-
-      ${{ !cancelled() && needs.scope.result == 'success' &&
-      contains(fromJSON(needs.scope.outputs.jobs), 'bundle') &&
-      (needs.scope.outputs.built-run != '' || (needs.vocabulary.result == 'success' &&
-      (needs.scope.outputs.native-tag != '' ||
-      (needs.frontend-images.result == 'success' && needs.runtime-engines.result == 'success')))) }}
+      ${{ !cancelled() && !contains(needs.*.result, 'failure') && needs.scope.result == 'success' &&
+      contains(fromJSON(needs.scope.outputs.jobs), 'bundle') }}
     runs-on: windows-2022
     timeout-minutes: 90
     steps:
@@ -416,37 +517,38 @@ jobs:
         with:
           python-version: '3.12'
       - uses: ilammy/msvc-dev-cmd@v1
-        if: needs.scope.outputs.native-tag == ''
+        if: ${{ !contains(fromJSON(needs.scope.outputs.native), 'lookup') }}
         with:
           arch: x64
       - uses: actions/download-artifact@v4
-        if: needs.scope.outputs.native-tag == ''
+        if: ${{ !contains(fromJSON(needs.scope.outputs.native), 'frontend') }}
         with:
           name: frontend-images-x64
           github-token: ${{ github.token }}
           run-id: ${{ needs.scope.outputs.built-run || github.run_id }}
           path: ${{ runner.temp }}/frontend-overlays/x64
       - uses: actions/download-artifact@v4
-        if: needs.scope.outputs.native-tag == ''
+        if: ${{ !contains(fromJSON(needs.scope.outputs.native), 'frontend') }}
         with:
           name: frontend-images-x86
           github-token: ${{ github.token }}
           run-id: ${{ needs.scope.outputs.built-run || github.run_id }}
           path: ${{ runner.temp }}/frontend-overlays/x86
       - uses: actions/download-artifact@v4
-        if: needs.scope.outputs.native-tag == ''
+        if: ${{ !contains(fromJSON(needs.scope.outputs.native), 'engine') }}
         with:
           name: bundle-runtime-x64
           github-token: ${{ github.token }}
           run-id: ${{ needs.scope.outputs.built-run || github.run_id }}
           path: ${{ runner.temp }}/runtime-engines/x64
-      - name: Extract released programs and matching engine source
-        if: needs.scope.outputs.native-tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NATIVE_TAG: ${{ needs.scope.outputs.native-tag }}
-          NATIVE_REF: ${{ needs.scope.outputs.native-ref }}
-        run: python scripts/ci/reuse_native.py $env:NATIVE_TAG $env:NATIVE_REF (Join-Path $env:RUNNER_TEMP 'released-native')
+      - uses: actions/download-artifact@v4
+        if: needs.scope.outputs.native != '[]'
+        with:
+          name: released-native
+          path: ${{ runner.temp }}/released-native
+      - name: Check deployment on a reused engine
+        if: contains(fromJSON(needs.scope.outputs.native), 'engine') && contains(fromJSON(needs.scope.outputs.jobs), 'deployment')
+        run: ./native/tests/installer/Test-ConfigDeployment.ps1 -Engine "$env:RUNNER_TEMP/released-native/rime.dll" -OutputDirectory "$env:RUNNER_TEMP/config-deployment-test"
       - name: Check source and fixed scheme input
         id: inputs
         run: |
@@ -471,13 +573,17 @@ jobs:
       - name: Verify the base scheme on the engine selected for this installer
         if: contains(fromJSON(needs.scope.outputs.jobs), 'bundled-scheme')
         run: |
-          $lookup=Join-Path $env:RUNNER_TEMP 'released-native'
-          if(Test-Path -LiteralPath $lookup){
-            $engine=Join-Path $lookup 'rime.dll'
-          }else{
-            $engine=Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib/rime.dll'
+          $released=Join-Path $env:RUNNER_TEMP 'released-native'
+          $engine=Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/dist/lib/rime.dll'
+          $sources=Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/assembled-source.zip'
+          if(Test-Path -LiteralPath "$released/rime.dll"){
+            $engine=Join-Path $released 'rime.dll'
+            $sources=Join-Path $released 'engine-n01-x64-source.zip'
+          }
+          $lookup=$released
+          if(-not (Test-Path -LiteralPath "$lookup/stellae_bracket_lookup.dll")){
             $lookup=Join-Path $env:RUNNER_TEMP 'profile-lookup'
-            ./scripts/native/Build-BracketLookup.ps1 -Engine $engine -EngineSources (Join-Path $env:RUNNER_TEMP 'runtime-engines/x64/assembled-source.zip') -OutputDirectory $lookup
+            ./scripts/native/Build-BracketLookup.ps1 -Engine $engine -EngineSources $sources -OutputDirectory $lookup
           }
           ./scripts/ci/Test-StellaeScheme.ps1 -Engine $engine -Lookup (Join-Path $lookup 'stellae_bracket_lookup.dll') -WorkDirectory $env:RUNNER_TEMP
       - name: Check synthetic installer fixtures
@@ -511,36 +617,36 @@ jobs:
           $process=Start-Process -FilePath $installer -ArgumentList "/S /D=$root" -WindowStyle Hidden -PassThru -Wait
           if ($process.ExitCode -or ((& $compiler /VERSION | Out-String).Trim()) -cne 'v3.11') { throw 'NSIS 3.11 setup failed.' }
       - uses: actions/download-artifact@v4
+        if: ${{ !contains(fromJSON(needs.scope.outputs.packs), 'vocabulary') }}
         with:
           name: stellae-vocabulary-${{ steps.inputs.outputs.bundle_version }}
           github-token: ${{ github.token }}
           run-id: ${{ needs.scope.outputs.built-run || github.run_id }}
           path: ${{ runner.temp }}/offline-modules
-      - uses: actions/cache@v4
-        id: fonts
+      - uses: actions/download-artifact@v4
+        if: needs.scope.outputs.packs != '[]'
         with:
-          path: ${{ runner.temp }}/font-pack.zip
-          key: stellae-fonts-v1-${{ hashFiles('scripts/fonts/extra-fonts.tsv', 'scripts/fonts/collection-members.tsv', 'scripts/fonts/build_font_pack.py', 'scripts/fonts/kai/**', 'installer/script-fonts/**') }}
-      - name: Package optional fonts from official distributions
-        if: steps.fonts.outputs.cache-hit != 'true'
-        run: python scripts/fonts/build_font_pack.py --cache (Join-Path $env:RUNNER_TEMP 'font-sources') --output (Join-Path $env:RUNNER_TEMP 'font-pack.zip')
+          name: released-packs
+          path: ${{ runner.temp }}/offline-modules
+      - uses: actions/download-artifact@v4
+        if: needs.fonts.result == 'success'
+        with:
+          name: optional-fonts
+          path: ${{ runner.temp }}
       - name: Compile and extract the dated installer
         run: |
           $overlays=Join-Path $env:RUNNER_TEMP 'frontend-overlays'
           $spec=Get-Content -LiteralPath installer/bundle-inputs.json -Raw|ConvertFrom-Json
           $schemeArchive=Join-Path $env:RUNNER_TEMP "scheme-input/stellae-$($spec.schemes.version)-schemes.zip"
           $released=Join-Path $env:RUNNER_TEMP 'released-native'
-          $native = if(Test-Path -LiteralPath $released){
-            @{ReleasedNativeDirectory=$released}
-          }else{
-            @{NativeProductDirectory=$overlays; NativeSourceDirectory=$overlays; NativeEngineDirectory=(Join-Path $env:RUNNER_TEMP 'runtime-engines')}
-          }
+          $native=@{NativeProductDirectory=$overlays; NativeSourceDirectory=$overlays; NativeEngineDirectory=(Join-Path $env:RUNNER_TEMP 'runtime-engines'); NativeBuildRef='${{ needs.scope.outputs.built-ref }}'}
+          if(Test-Path -LiteralPath $released){ $native.ReleasedNativeDirectory=$released }
           ./scripts/package/Build-Bundle.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'bundle') -SchemeArchive $schemeArchive @native
           if ($spec.schemes.version -ceq $spec.bundleVersion) {
             Copy-Item -Path (Join-Path $env:RUNNER_TEMP 'scheme-input/*.zip') -Destination (Join-Path $env:RUNNER_TEMP 'bundle/release')
           }
       - uses: actions/download-artifact@v4
-        if: needs.scope.outputs.installed == 'true'
+        if: needs.scope.outputs.trace == 'true'
         with:
           name: appearance-test-server
           github-token: ${{ github.token }}
@@ -563,30 +669,32 @@ jobs:
           }
           $required=@('stellaex64.dll','StellaeDeployer.exe','StellaeServer.exe','stellae.dll','StellaeSetup.exe')
           foreach ($name in $required) {
-            if (@($proof.rebuiltImages | Where-Object { $_.path -ceq $name -and $_.sourceRef -ceq $env:GITHUB_SHA }).Count -ne 1) {
+            if (@($proof.rebuiltImages | Where-Object { $_.path -ceq $name -and $_.sourceRef -ceq $proof.nativeBuildRefs.frontend }).Count -ne 1) {
               throw "The installer did not verify a rebuilt appearance binary: $name"
             }
           }
-          $testRoot=Join-Path $env:RUNNER_TEMP 'appearance-test-server'
-          $testServer=Join-Path $testRoot 'StellaeServer.AppearanceTrace.exe'
-          $testProof=Get-Content -LiteralPath (Join-Path $testRoot 'appearance-test-server-proof.json') -Raw | ConvertFrom-Json
-          $cleanProof=@($proof.rebuiltImages | Where-Object { $_.path -ceq 'StellaeServer.exe' })[0]
-          $sourceArchive=Join-Path $env:RUNNER_TEMP 'frontend-overlays/x64/candidate-source.zip'
-          if ($testProof.sourceRef -cne '${{ needs.scope.outputs.built-ref }}' -or $testProof.cleanServerSha256 -cne $cleanProof.sha256 -or
-              (Get-FileHash -LiteralPath $testServer).Hash -ine $testProof.traceServerSha256 -or
-              (Get-FileHash -LiteralPath $sourceArchive).Hash -ine $testProof.nativeSourceArchiveSha256) {
-            throw 'The isolated tracer must match the source used by the verified installer.'
-          }
           Copy-Item -LiteralPath (Join-Path $release "stellae-$($spec.bundleVersion)-installer.exe") -Destination (Join-Path $out 'stellae-installer.exe')
           Copy-Item -LiteralPath (Join-Path $release 'payload-verification.json') -Destination $out
-          Copy-Item -LiteralPath $testServer,(Join-Path $testRoot 'appearance-test-server-proof.json') -Destination $out
-          # Reuse the API headers already compiled into this frontend.
-          $archive=[IO.Compression.ZipFile]::OpenRead($sourceArchive)
-          try {
-            foreach($name in 'rime_api.h','rime_levers_api.h'){
-              [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry("librime/src/$name"),(Join-Path $out $name))
+          if ('${{ needs.scope.outputs.trace }}' -eq 'true') {
+            $testRoot=Join-Path $env:RUNNER_TEMP 'appearance-test-server'
+            $testServer=Join-Path $testRoot 'StellaeServer.AppearanceTrace.exe'
+            $testProof=Get-Content -LiteralPath (Join-Path $testRoot 'appearance-test-server-proof.json') -Raw | ConvertFrom-Json
+            $cleanProof=@($proof.rebuiltImages | Where-Object { $_.path -ceq 'StellaeServer.exe' })[0]
+            $sourceArchive=Join-Path $env:RUNNER_TEMP 'frontend-overlays/x64/candidate-source.zip'
+            if ($testProof.sourceRef -cne '${{ needs.scope.outputs.built-ref }}' -or $testProof.cleanServerSha256 -cne $cleanProof.sha256 -or
+                (Get-FileHash -LiteralPath $testServer).Hash -ine $testProof.traceServerSha256 -or
+                (Get-FileHash -LiteralPath $sourceArchive).Hash -ine $testProof.nativeSourceArchiveSha256) {
+              throw 'The isolated tracer must match the source used by the verified installer.'
             }
-          } finally { $archive.Dispose() }
+            Copy-Item -LiteralPath $testServer,(Join-Path $testRoot 'appearance-test-server-proof.json') -Destination $out
+            # Reuse the API headers already compiled into this frontend.
+            $archive=[IO.Compression.ZipFile]::OpenRead($sourceArchive)
+            try {
+              foreach($name in 'rime_api.h','rime_levers_api.h'){
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry("librime/src/$name"),(Join-Path $out $name))
+              }
+            } finally { $archive.Dispose() }
+          }
           $files=@(Get-ChildItem -LiteralPath $out -Recurse -File | Sort-Object FullName | ForEach-Object {
             @{path=[IO.Path]::GetRelativePath($out,$_.FullName).Replace('\','/'); sha256=(Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant()}
           })
@@ -600,26 +708,38 @@ jobs:
           retention-days: 7
           compression-level: 0
 
-      - name: Test actual installation, shared-only input, upgrades and uninstall
-        if: contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle')
-        env:
-          STELLAE_INSTALLER_POLICY_TRACE: '1'
-        run: ./native/tests/installer/Test-BundleInstaller.ps1 -PackageDirectory (Join-Path $env:RUNNER_TEMP 'bundle') -SchemeSource (Join-Path $env:GITHUB_WORKSPACE 'frontend/schemes') -OutputDirectory (Join-Path $env:RUNNER_TEMP 'installer-validation')
-      - name: Record installer lifecycle validation
+      - name: Verify lifecycle prerequisites and record the installer revision
         if: contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle')
         run: |
-          $checks=@((Join-Path $env:RUNNER_TEMP 'shared-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'installer-validation/result.json'),(Join-Path $env:RUNNER_TEMP 'installer-validation/installed-ready/result.json'),(Join-Path $env:RUNNER_TEMP 'profile-policy/win11-equivalent-policy-result.json'),(Join-Path $env:RUNNER_TEMP 'bundle/stage/output/server-overlay-verification.json'),(Join-Path $env:RUNNER_TEMP 'source-profile-tests/proof.json'))
+          $checks=@((Join-Path $env:RUNNER_TEMP 'shared-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'profile-policy/win11-equivalent-policy-result.json'),(Join-Path $env:RUNNER_TEMP 'bundle/stage/output/server-overlay-verification.json'),(Join-Path $env:RUNNER_TEMP 'source-profile-tests/proof.json'))
           $checks+=@((Join-Path $env:RUNNER_TEMP 'appearance-config-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'appearance-config-policy-ps5/result.json'))
           $checks+=@((Join-Path $env:RUNNER_TEMP 'learning-store-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'learning-store-policy-ps5/result.json'))
           $checks+=@((Join-Path $env:RUNNER_TEMP 'dlc-namespace-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'dlc-namespace-policy-ps5/result.json'))
           foreach($path in $checks){$report=Get-Content -LiteralPath $path -Raw|ConvertFrom-Json;if(-not $report.passed){throw 'A required validation failed'}}
-          $release=Join-Path $env:RUNNER_TEMP 'bundle/release'
-          $overlay=Get-Content -LiteralPath (Join-Path $release 'frontend-overlay-verification.json') -Raw|ConvertFrom-Json
-          if ($overlay.runtimeEnginesPreserved -ne $false -or $overlay.rebuiltRuntimeEngines.Count -ne 1 -or $overlay.backendArchitecture -cne 'x64') { throw 'The installer must contain only the rebuilt x64 backend.' }
-          $spec=Get-Content -LiteralPath installer/bundle-inputs.json -Raw|ConvertFrom-Json
-          [ordered]@{passed=$true;validationScope='installer-lifecycle';nativeBuildRef='${{ needs.scope.outputs.built-ref }}';bundleVersion=$spec.bundleVersion;frontendVersion=$spec.frontendVersion;sourceRef=$env:GITHUB_SHA;backendArchitecture='x64';compatibilityClientArchitectures=@('x86');rebuiltImages=$overlay.rebuiltImages.Count;rebuiltRuntimeEngines=$overlay.rebuiltRuntimeEngines.Count;unchangedNativeImages=$overlay.unchangedNativeImages;sourceDerivedN01Checks=[int]$env:STELLAE_N01_CHECKS;sharedOnlyN01InputTested=$true;bundlePresetAndUserPriorityTested=$true;actualInstalledProfileReadyWithoutTestRedeploy=$true;bare61052UpgradeTested=$true;installedUpgradeAndUninstallTested=$true;physicalKeyboardTested=$false;actualWindows11Tested=$false}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $release 'validation.json') -Encoding UTF8
+          $bundle=Join-Path $env:RUNNER_TEMP 'bundle'
+          [ordered]@{sourceRef=$env:GITHUB_SHA; checks=[int]$env:STELLAE_N01_CHECKS} | ConvertTo-Json |
+            Set-Content -LiteralPath (Join-Path $bundle 'lifecycle.json') -Encoding utf8NoBOM
+      - uses: actions/upload-artifact@v4
+        if: contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle')
+        with:
+          name: lifecycle-test-input
+          path: |
+            ${{ runner.temp }}/bundle/lifecycle.json
+            ${{ runner.temp }}/bundle/inputs/frontend-61052.exe
+            ${{ runner.temp }}/bundle/inputs/frontend-61052-source.zip
+            ${{ runner.temp }}/bundle/inputs/official-weasel-0.17.4.exe
+            ${{ runner.temp }}/bundle/stage/output/bundle-inputs.json
+            ${{ runner.temp }}/bundle/stage/output/shared-payload/data/default.yaml
+            ${{ runner.temp }}/bundle/stage/output/stellae.dll
+            ${{ runner.temp }}/bundle/stage/output/stellaex64.dll
+            ${{ runner.temp }}/bundle/stage/output/StellaeServer.exe
+            ${{ runner.temp }}/bundle/stage/output/StellaeSetup.exe
+            ${{ runner.temp }}/bundle/stage/output/StellaeDeployer.exe
+            ${{ runner.temp }}/bundle/stage/output/rime.dll
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
       - name: Record targeted package validation
-        if: ${{ !contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle') }}
         env:
           SELECTED: ${{ needs.scope.outputs.jobs }}
         run: |
@@ -630,6 +750,9 @@ jobs:
             passed=$true
             validationScope='targeted'
             nativeBase=$proof.nativeBase
+            nativeBuildRefs=$proof.nativeBuildRefs
+            reusedPacks=('${{ needs.scope.outputs.packs }}' | ConvertFrom-Json -NoEnumerate)
+            installerLifecycleEvidence=if('installer-lifecycle' -in ($env:SELECTED | ConvertFrom-Json)){'installer-lifecycle-validation'}else{$null}
             bundleVersion=(Get-Content installer/bundle-inputs.json -Raw | ConvertFrom-Json).bundleVersion
             sourceRef=$env:GITHUB_SHA
             selectedChecks=($env:SELECTED | ConvertFrom-Json -NoEnumerate)
@@ -643,7 +766,9 @@ jobs:
           $bundle=Join-Path $env:RUNNER_TEMP 'bundle'
           $modules=Join-Path $env:RUNNER_TEMP 'offline-modules'
           $version='${{ steps.inputs.outputs.bundle_version }}'
-          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'font-pack.zip') -Destination (Join-Path $modules "stellae-dlc-fonts-$version.zip")
+          if('${{ needs.fonts.result }}' -eq 'success'){
+            Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'font-pack.zip') -Destination (Join-Path $modules "stellae-dlc-fonts-$version.zip")
+          }
           ./scripts/package/Build-Standard.ps1 -OutputDirectory $bundle -ModuleDirectory $modules
           Rename-Item -LiteralPath (Join-Path $bundle "release/stellae-$version-installer.exe") -NewName "stellae-$version-mini-installer.exe"
       - uses: actions/upload-artifact@v4
@@ -661,6 +786,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: stellae-${{ steps.inputs.outputs.bundle_version }}-release
+          compression-level: 0
           path: ${{ runner.temp }}/bundle/release
           if-no-files-found: error
           retention-days: 30
@@ -681,15 +807,87 @@ jobs:
             ${{ runner.temp }}/learning-store-policy-ps5/**/*.json
             ${{ runner.temp }}/dlc-namespace-policy/**/*.json
             ${{ runner.temp }}/dlc-namespace-policy-ps5/**/*.json
-            ${{ runner.temp }}/installer-validation/*.json
-            ${{ runner.temp }}/installer-validation/*.log
-            ${{ runner.temp }}/installer-validation/installed-ready/*.json
-            ${{ runner.temp }}/installer-validation/shared-x64/**/result*.json
             ${{ runner.temp }}/profile-policy/*.json
             ${{ runner.temp }}/source-profile-tests/proof.json
             ${{ runner.temp }}/source-profile-tests/rebuilt-binaries.json
             ${{ runner.temp }}/stellae-english-dlc/results.json
             ${{ github.workspace }}/policy-diagnostics/*.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  installer-lifecycle:
+    name: Installer lifecycle
+    needs: [scope, bundle]
+    if: >-
+      ${{ !cancelled() && needs.scope.result == 'success' &&
+      contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle') &&
+      (needs.bundle.result == 'success' || needs.scope.outputs.installer-run != '') }}
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: ./frontend/scripts/ci/installer-input
+        with:
+          run-id: ${{ needs.scope.outputs.installer-run || github.run_id }}
+          revision: ${{ needs.scope.outputs.installer-ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: lifecycle-test-input
+          path: ${{ runner.temp }}/bundle
+          run-id: ${{ needs.scope.outputs.installer-run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Test actual installation, shared-only input, upgrades and uninstall
+        env:
+          STELLAE_INSTALLER_POLICY_TRACE: '1'
+          INSTALLER_REF: ${{ needs.scope.outputs.installer-ref }}
+        run: |
+          $pkg=Join-Path $env:RUNNER_TEMP 'bundle'
+          $inputRoot=Join-Path $env:RUNNER_TEMP 'appearance-test-input'
+          $info=Get-Content "$pkg/lifecycle.json" -Raw | ConvertFrom-Json
+          $proof=Get-Content "$inputRoot/payload-verification.json" -Raw | ConvertFrom-Json
+          if (!$proof.passed -or $info.sourceRef -cne $env:INSTALLER_REF -or $proof.sourceRef -cne $env:INSTALLER_REF) {
+            throw 'Installer and lifecycle inputs must refer to the same validated package'
+          }
+          $spec=Get-Content "$pkg/stage/output/bundle-inputs.json" -Raw | ConvertFrom-Json
+          $null=New-Item -ItemType Directory -Path "$pkg/release"
+          Copy-Item -LiteralPath "$inputRoot/stellae-installer.exe" -Destination "$pkg/release/stellae-$($spec.bundleVersion)-installer.exe"
+          $out=Join-Path $env:RUNNER_TEMP 'installer-validation'
+          ./native/tests/installer/Test-BundleInstaller.ps1 -PackageDirectory $pkg -SchemeSource (Join-Path $env:GITHUB_WORKSPACE 'frontend/schemes') -OutputDirectory $out
+          if($LASTEXITCODE){throw 'Installer lifecycle failed'}
+          foreach ($report in "$out/result.json","$out/installed-ready/result.json"){
+            if(-not (Get-Content $report -Raw | ConvertFrom-Json).passed){throw "Failed validation in $report"}
+          }
+          [ordered]@{
+            passed=$true
+            validationScope='installer-lifecycle'
+            sourceRef=$info.sourceRef
+            testRef=$env:GITHUB_SHA
+            bundleVersion=$spec.bundleVersion
+            nativeBuildRefs=$proof.nativeBuildRefs
+            sourceDerivedN01Checks=$info.checks
+            sharedOnlyN01InputTested=$true
+            bundlePresetAndUserPriorityTested=$true
+            actualInstalledProfileReadyWithoutTestRedeploy=$true
+            bare61052UpgradeTested=$true
+            installedUpgradeAndUninstallTested=$true
+            physicalKeyboardTested=$false
+            actualWindows11Tested=$false
+          } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath "$out/validation.json" -Encoding utf8NoBOM
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installer-lifecycle-validation
+          path: |
+            ${{ runner.temp }}/installer-validation/*.json
+            ${{ runner.temp }}/installer-validation/*.log
+            ${{ runner.temp }}/installer-validation/installed-ready/*.json
+            ${{ runner.temp }}/installer-validation/shared-x64/**/result*.json
           if-no-files-found: warn
           retention-days: 14
 

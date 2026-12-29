@@ -91,8 +91,12 @@ full_frontend = 'nativeFrontend' in inputs
 overlay = load(a.stage / 'server-overlay-verification.json')
 source_ref = manifest['sourceRef']
 native_base = provenance.get('nativeBase')
-native_ref = native_base['buildRef'] if native_base else source_ref
-if overlay.get('nativeBase') != native_base or not re.fullmatch('[a-f0-9]{40}', native_ref):
+default_ref = (native_base or {}).get('buildRef', source_ref)
+refs = provenance.get('nativeBuildRefs', dict.fromkeys(['frontend', 'engine', 'lookup', 'settings'], default_ref))
+if (overlay.get('nativeBase') != native_base or overlay.get('nativeBuildRefs', refs) != refs
+        or set(refs) != {'frontend', 'engine', 'lookup', 'settings'}
+        or any(not re.fullmatch('[a-f0-9]{40}', ref) for ref in refs.values())
+        or any(refs.get(k) != v for k, v in (native_base or {}).get('components', {}).items())):
     raise SystemExit('Native build provenance differs from the package record')
 if inputs.get('schemes', {}).get('sourceDirectory') == 'schemes':
     archive_record = provenance['schemeArchive']
@@ -144,7 +148,7 @@ if inputs.get('offlineSettings'):
     source = licenses.get(center, {})
     if (center not in staged_images or image_machine(a.stage / center) != MACHINES['x64']
             or source.get('corresponding_source') != 'scripts/settings'
-            or source.get('rebuild_source_ref') != native_ref
+            or source.get('rebuild_source_ref') != refs['settings']
             or source.get('sha256') != installed.get(center, {}).get('sha256')
             or source.get('source_ids') != ['project-code']):
         raise SystemExit('The local settings center is missing or has a different build identity.')
@@ -154,7 +158,7 @@ if (shared / 'lua/ui/bracket_draft.lua').is_file():
     staged_reader = 'shared-payload/' + reader
     reader_file = a.stage / staged_reader
     origin = current.pop(reader, {})
-    if (origin.get('source') != 'bracketLookup' or origin.get('source_ref') != native_ref
+    if (origin.get('source') != 'bracketLookup' or origin.get('source_ref') != refs['lookup']
             or origin.get('corresponding_source') != 'native/brackets/BracketLookup.cpp'
             or staged_reader not in staged_images or image_machine(reader_file) != MACHINES['x64']
             or digest(reader_file) != origin.get('sha256') or installed.get(reader, {}).get('sha256') != origin['sha256']
@@ -191,6 +195,7 @@ for name, arch in (expected | expected_engines).items():
     row = current[name]
     machine = MACHINES[arch]
     engine = name in expected_engines
+    native_ref = refs['engine' if engine else 'frontend']
     kind = 'rebuiltRuntimeEngine' if engine else ('rebuiltFrontend' if full_frontend else 'rebuiltServer')
     label = 'runtime engine' if engine else ('frontend' if full_frontend else 'server')
     if engine:
@@ -265,6 +270,7 @@ report = {'format': 'stellae-bundle-extraction-v1', 'passed': True,
           'verifiedInputFiles': len(manifest['files']), 'installedProfileRecordsVerified': len(profile_records),
           'extractedFiles': len(files), 'reusedImages': retained, 'rebuiltImages': rebuilt,
           'nativeImages': len(current), 'physicalKeyboardTested': False}
+report['nativeBuildRefs'] = refs
 if native_base:
     report['nativeBase'] = native_base
 if excluded_records:
@@ -272,7 +278,7 @@ if excluded_records:
                   excludedNativeImages=excluded_records)
 if inputs.get('offlineSettings'):
     report['settingsCenter'] = {'path': center, 'sha256': installed[center]['sha256'],
-                                'sourceRef': native_ref, 'source': 'scripts/settings'}
+                                'sourceRef': refs['settings'], 'source': 'scripts/settings'}
 if not full_frontend:
     report['sourceRunId'] = overlay['runId']
 if rebuilt_engines:

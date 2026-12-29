@@ -5,6 +5,7 @@ param(
  [string]$NativeProductDirectory,
  [string]$NativeSourceDirectory,
  [string]$ReleasedNativeDirectory,
+ [string]$NativeBuildRef,
  [string]$NativeEngineDirectory,
  [string]$SourceRef=$env:GITHUB_SHA,
  [string]$SchemeArchive,
@@ -22,8 +23,11 @@ if(-not $inputs.schemes -or $inputs.schemes.sourceDirectory -cne 'schemes' -or $
 if(Test-Path -LiteralPath $OutputDirectory){throw 'Use a new package output directory'}
 $null=New-Item -ItemType Directory -Path $OutputDirectory
 $output=(Resolve-Path -LiteralPath $OutputDirectory).Path
+$reuse=@{}
 if($ReleasedNativeDirectory){
-  $NativeProductDirectory=$NativeSourceDirectory=$NativeEngineDirectory=$ReleasedNativeDirectory
+  $reuse=(Get-Content -LiteralPath (Join-Path $ReleasedNativeDirectory 'native-base.json') -Raw | ConvertFrom-Json -AsHashtable).components
+  if($reuse.ContainsKey('frontend')){$NativeProductDirectory=$NativeSourceDirectory=$ReleasedNativeDirectory}
+  if($reuse.ContainsKey('engine')){$NativeEngineDirectory=$ReleasedNativeDirectory}
 }
 $nativeProducts=(Resolve-Path -LiteralPath $NativeProductDirectory).Path
 $nativeSources=(Resolve-Path -LiteralPath $NativeSourceDirectory).Path
@@ -35,6 +39,7 @@ if($inputs.PSObject.Properties['nativeEngines']){
   $engineSourceDirectory=Join-Path $output 'engine-sources'
   $engineArguments=@('--engines',$engineDirectory,'--native-manifest',(Join-Path $repo 'native/source-manifest.json'),'--engine-sources',$engineSourceDirectory)
   $runtimeSources=@('--engine-sources',$engineSourceDirectory)
+  if($NativeBuildRef){$engineArguments+=@('--built-ref',$NativeBuildRef)}
   if($ReleasedNativeDirectory){$engineArguments+=@('--released',$ReleasedNativeDirectory)}
 }elseif($NativeEngineDirectory){throw 'Unexpected runtime engine artifacts'}
 $cache=Join-Path $output 'inputs'
@@ -91,12 +96,15 @@ $stage=Join-Path $output 'stage/output'
 if($LASTEXITCODE){throw 'Bundle source assembly failed'}
 & python (Join-Path $PSScriptRoot 'apply_frontend_overlays.py') --stage $stage --products $nativeProducts --sources $nativeSources --source-ref $SourceRef @engineArguments
 if($LASTEXITCODE){throw 'Native frontend verification failed'}
-if($ReleasedNativeDirectory){
+if($reuse.ContainsKey('lookup')){
   $lookupBuild=$ReleasedNativeDirectory
-  Copy-Item -LiteralPath (Join-Path $ReleasedNativeDirectory 'StellaeSettings.exe') -Destination $stage
 }else{
   $lookupBuild=Join-Path $output 'bracket-lookup'
   & (Join-Path $repo 'scripts/native/Build-BracketLookup.ps1') -Engine (Join-Path $stage 'rime.dll') -EngineSources (Join-Path $engineSourceDirectory 'engine-n01-x64-source.zip') -OutputDirectory $lookupBuild
+}
+if($reuse.ContainsKey('settings')){
+  Copy-Item -LiteralPath (Join-Path $ReleasedNativeDirectory 'StellaeSettings.exe') -Destination $stage
+}else{
   & (Join-Path $repo 'scripts/settings/Build-Settings.ps1') -OutputDirectory $stage
 }
 & python (Join-Path $PSScriptRoot 'stage_bracket_lookup.py') --stage $stage --image (Join-Path $lookupBuild 'stellae_bracket_lookup.dll') --source-ref $SourceRef

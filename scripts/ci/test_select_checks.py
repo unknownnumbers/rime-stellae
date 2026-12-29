@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from select_checks import (
-    BUNDLE, FULL, LIFECYCLE, NATIVE, PROFILES, changed, compare, native_base, plan,
+    BUNDLE, FULL, LIFECYCLE, NATIVE, PROFILES, changed, compare, release_parts, changed_components, COMPONENTS, native_changes, retry_checks, plan,
     previous_build, previous_installer, select, upgrades,
 )
 
@@ -72,21 +72,61 @@ class RoutingTests(unittest.TestCase):
     @patch("select_checks.bundle_inputs")
     @patch("select_checks.changed")
     @patch("select_checks.git", return_value="a"*40)
-    def test_reuse_only_for_an_unchanged_program(self, git, paths, spec):
-        base = "refs/tags/v2026.12.27.1"
+    def test_release_components(self, git, paths, spec):
+        base = "refs/tags/v2026.12.29.1"
         jobs = BUNDLE | {"bundled-scheme", "official-scheme"}
         paths.return_value = {"schemes/config/pc/cn_stellae.dict.yaml", "installer/bundle-inputs.json"}
         spec.return_value = {"frontendVersion": "pinned"}
-        self.assertEqual(native_base(jobs, base, "owner/repo"), ("v2026.12.27.1", "a"*40))
-        spec.side_effect = [{"nativeEngines": {"x64": "old"}}, {"nativeEngines": {"x64": "new"}}]
-        self.assertEqual(native_base(jobs, base, "owner/repo"), ("", ""))
-        for name in ["scripts/settings/ToolsPages.cs", "native/weasel/stellae-61052.patch",
-                     "native/engine/librime-n01.patch", "native/brackets/BracketLookup.cpp",
-                     "scripts/native/Build-Engine.ps1", "assets/icon/star-core.ico"]:
-            paths.return_value = {name}
-            self.assertEqual(native_base(jobs, base, "owner/repo"), ("", ""), name)
-        for request in [FULL, LIFECYCLE, BUNDLE | {"settings-center"}, PROFILES]:
-            self.assertEqual(native_base(request, base, "owner/repo"), ("", ""))
+        parts = lambda checks: release_parts(checks, base, "owner/repo")[2]
+        self.assertEqual(parts(jobs), COMPONENTS)
+        self.assertEqual(parts(LIFECYCLE), COMPONENTS)
+        self.assertFalse(parts(PROFILES))
+        self.assertFalse(release_parts(FULL, "full", "owner/repo")[2])
+        spec.side_effect = [{"nativeEngines": {"x64": "a"}}, {"nativeEngines": {"x64": "b"}}]
+        self.assertEqual(parts(jobs), COMPONENTS - {"engine", "lookup"})
+        for path, rebuild in [
+            ("scripts/settings/PackPage.cs", {"settings"}),
+            ("scripts/fonts/CandidateFontNative.cs", {"settings"}),
+            ("scripts/fonts/kai/region-forms.tsv", {"fonts"}),
+            ("scripts/fonts/extra-fonts.tsv", {"fonts", "settings"}),
+            ("native/weasel/stellae-61052.patch", {"frontend"}),
+            ("native/engine/librime-n01.patch", {"engine", "lookup"}),
+            ("native/brackets/BracketLookup.cpp", {"lookup"}),
+            ("scripts/native/Build-Engine.ps1", {"engine", "lookup"}),
+            ("schemes/dlc/sources/poetry/notes.tsv", {"vocabulary"}),
+            ("schemes/scripts/data/dlc_readings.py", {"vocabulary"}),
+            ("assets/icon/star-core.ico", {"frontend", "settings"}),
+        ]:
+            paths.return_value = {path}
+            self.assertEqual(parts(jobs), COMPONENTS - rebuild, path)
+        paths.return_value = {"scripts/settings/Center.cs"}
+        self.assertEqual(parts(BUNDLE | {"settings-center"}), COMPONENTS - {"settings"})
+        self.assertNotIn("frontend", parts(BUNDLE | {"appearance-runtime"}))
+        git.return_value = "different"
+        git.side_effect = ["newer", "not-an-ancestor"]
+        self.assertEqual(parts(BUNDLE), set())
+
+    def test_manifest_does_not_cross_invalidate(self):
+        old = {"patches": [{"id": "coreN01", "sha256": "old"}, {"id": "stellae61052"}]}
+        new = {"patches": [{"id": "coreN01", "sha256": "new"}, {"id": "stellae61052"}]}
+        self.assertEqual(native_changes(old, new), {"engine"})
+        new["patches"][1]["sha256"] = "updated"
+        self.assertEqual(native_changes(old, new), {"engine", "frontend"})
+        self.assertEqual(native_changes({"date": 1}, {"tests": [1]}), set())
+        self.assertEqual(changed_components({"native/tests/installer/SettingsSurface.cs"}, "old"), set())
+
+    @patch("select_checks.changed")
+    def test_retry_after_test_only_change(self, diff):
+        env = dict(GITHUB_EVENT_NAME="push", BEFORE="a"*40)
+        diff.return_value = {"native/tests/installer/SettingsSurface.cs", "release-manifest.json"}
+        self.assertEqual(retry_checks(env, "refs/tags/v2026.12.29.1"), {"settings-center"})
+        self.assertFalse(retry_checks(env, "full"))
+        diff.return_value.add("scripts/settings/Center.cs")
+        self.assertFalse(retry_checks(env, "base"))
+        diff.return_value = {"native/tests/installer/Test-BundleInstaller.ps1"}
+        self.assertEqual(retry_checks(env, "base"), {"installer-lifecycle"})
+        diff.return_value = {"native/tests/appearance/Add-PaintTrace.ps1"}
+        self.assertFalse(retry_checks(env, "base"))
 
     def test_settings_and_migration(self):
         self.assertEqual(select(["scripts/settings/PackPage.cs"]), BUNDLE | {"settings-center"})

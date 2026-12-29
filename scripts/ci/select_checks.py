@@ -162,6 +162,12 @@ def changed(base, head="HEAD"):
 
 def compare(base, head="HEAD"):
     paths = changed(base, head)
+    if "native/source-manifest.json" in paths:
+        # Changes to engine-only records must not trigger frontend tests.
+        components = native_changes(native_inputs(base), native_inputs(head))
+        if components == {"engine"}:
+            paths.remove("native/source-manifest.json")
+            paths.add("native/engine/")
     if "installer/install.nsi" in paths:
         # Font payload entries only. Changes to installer logic still select lifecycle tests.
         patch = git("diff", "-U0", base, head, "--", "installer/install.nsi")
@@ -188,7 +194,7 @@ def installer_input(path):
     return not path.startswith(("native/tests/", "schemes/tests/", "scripts/ci/"))
 
 
-def previous_installer(repo, branch, standard=False):
+def previous_installer(repo, branch, standard=False, trace=False, lifecycle=False):
     """Use a verified test artifact from this branch, independent of downstream test results."""
     def api(endpoint):
         return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/actions/{endpoint}"]))
@@ -204,6 +210,10 @@ def previous_installer(repo, branch, standard=False):
     available = available_runs("appearance-test-input")
     if standard:
         available &= available_runs("standard-test-input")
+    if trace:
+        available &= available_runs("appearance-test-server")
+    if lifecycle:
+        available &= available_runs("lifecycle-test-input")
     for run in runs:
         if run["id"] not in available or run.get("conclusion") == "cancelled":
             continue
@@ -214,7 +224,7 @@ def previous_installer(repo, branch, standard=False):
     return None
 
 
-def previous_build(env):
+def previous_build(env, jobs=None, parts=None):
     """Resume a release after correcting the packaging inventory, without recompiling."""
     ref, branch = env.get("BEFORE"), env["GITHUB_REF_NAME"]
     if (not branch.startswith("release/stellae-") or not ref or ref == "0" * 40
@@ -241,18 +251,28 @@ def previous_build(env):
 
     query = urlencode(dict(head_sha=ref, branch=branch, event="push", status="completed"))
     for run in api("workflows/bundle.yml/runs?" + query)["workflow_runs"]:
-        jobs = api(f"runs/{run['id']}/jobs?per_page=100")["jobs"]
-        passed = {job["name"] for job in jobs if job["conclusion"] == "success"}
-        required = {"Select checks and test scripts", "compatibility-client", "vocabulary / modules",
-                    "runtime-engines (x64, x64, engine-n01)",
-                    "Build frontend and application compatibility clients (x86)",
-                    "Build frontend and application compatibility clients (x64)"}
+        results = api(f"runs/{run['id']}/jobs?per_page=100")["jobs"]
+        passed = {job["name"] for job in results if job["conclusion"] == "success"}
+        required = {"Select checks and test scripts"}
+        wanted = set()
+        if not jobs or "frontend-images" in jobs:
+            required.update("Build frontend and application compatibility clients (" + arch + ")"
+                            for arch in ("x86", "x64"))
+            wanted.update({"frontend-images-x86", "frontend-images-x64"})
+        if not jobs or "runtime-engines" in jobs:
+            required.add("runtime-engines (x64, x64, engine-n01)")
+            wanted.add("bundle-runtime-x64")
+        if not jobs or "compatibility-client" in jobs:
+            required.add("compatibility-client")
+        if not jobs or "appearance-runtime" in jobs:
+            wanted.add("appearance-test-server")
+        if not parts or "vocabulary" not in parts:
+            required.add("vocabulary / modules")
+            wanted.add("stellae-vocabulary-" + inputs(ref)[0]["bundleVersion"])
         if required <= passed:
             artifacts = api(f"runs/{run['id']}/artifacts")["artifacts"]
             names = {item["name"] for item in artifacts if not item["expired"]}
-            version = inputs(ref)[0]["bundleVersion"]
-            if {"frontend-images-x86", "frontend-images-x64", "bundle-runtime-x64",
-                    "appearance-test-server", "stellae-vocabulary-" + version} <= names:
+            if wanted <= names:
                 return run
     return None
 
@@ -262,27 +282,119 @@ def latest_tag(repo):
                                     "--jq", ".tag_name"], text=True).strip()
 
 
-def native_base(jobs, base, repo):
-    # Tests that use a traced server, engine build tree or freshly linked client need build artifacts.
-    if "bundle" not in jobs or jobs & (INSTALLED | {"installer-lifecycle", "learning", "frontend-tests",
-                                                    "compatibility-client", "deployment"}):
-        return "", ""
+COMPONENTS = {"frontend", "engine", "lookup", "settings", "vocabulary", "fonts"}
+NATIVE_COMPONENTS = COMPONENTS - {"vocabulary", "fonts"}
+
+
+def native_changes(old, new):
+    """Avoid coupling a Weasel patch to N01 through their shared inventory."""
+    result = set()
+    for key in old.keys() | new.keys():
+        left, right = old.get(key), new.get(key)
+        if left == right:
+            continue
+        if key in {"patches", "assets", "variants", "sources"}:
+            if key in {"patches", "assets"}:
+                left, right = ({row["id"]: row for row in items} for items in (left, right))
+            for name in left.keys() | right.keys():
+                if left.get(name) == right.get(name):
+                    continue
+                if name in {"stellae61052", "weasel", "stellae-61052", "boost", "deps-x64", "deps-x86"}:
+                    result.add("frontend")
+                elif name in {"engine-n01", "coreN01", "luaN01", "librime119", "librimeLua119",
+                              "luaThirdparty119", "octagram119", "predict", "boost-1.92", "deps-1.19-x64"}:
+                    result.add("engine")
+                else:
+                    result.update({"frontend", "engine"})
+        elif key == "enginePlugins":
+            result.add("engine")
+        elif key not in {"tests", "date"}:
+            result.update({"frontend", "engine"})
+    return result
+
+
+def changed_components(paths, revision):
+    result = set()
+    for p in paths:
+        if p.endswith(".md") and not p.startswith("scripts/fonts/kai/"):
+            continue
+        if p == "native/source-manifest.json":
+            result.update(native_changes(native_inputs(revision), native_inputs("HEAD")))
+        elif p == "installer/bundle-inputs.json":
+            old, new = bundle_inputs(revision), bundle_inputs("HEAD")
+            for key in old.keys() | new.keys():
+                if old.get(key) == new.get(key):
+                    continue
+                if key in {"nativeEngines", "previousRuntimeBuild"}:
+                    result.add("engine")
+                elif key in {"frontendVersion", "nativeFrontend", "frontendInstaller", "frontendSources"}:
+                    result.add("frontend")
+                elif key == "offlineSettings":
+                    result.add("settings")
+                elif key not in {"schemes", "indexedMath", "sevenZipSources"}:
+                    result.update(NATIVE_COMPONENTS)
+        elif p.startswith(("native/tests/", "scripts/native/Test-")):
+            continue
+        elif p.startswith(("native/engine/", "scripts/native/Build-Engine.")):
+            result.add("engine")
+        elif p.startswith(("native/brackets/", "scripts/native/Build-BracketLookup.")):
+            result.add("lookup")
+        elif p.startswith(("native/weasel/", "native/frontend-", "scripts/native/Build-Frontend",
+                           "scripts/native/Build-Weasel.", "scripts/native/Build-ServerNotification.")):
+            result.add("frontend")
+        elif p.startswith(("native/", "scripts/native/", "schemes/native/")):
+            result.update({"frontend", "engine"})
+        elif p.startswith("scripts/settings/") or p == "scripts/fonts/CandidateFontNative.cs":
+            result.add("settings")
+        elif p == "assets/icon/star-core.ico":
+            result.update({"frontend", "settings"})
+        elif p in {"scripts/fonts/extra-fonts.tsv", "scripts/fonts/collection-members.tsv"}:
+            result.update({"fonts", "settings"})
+        elif p.startswith(("scripts/fonts/kai/", "scripts/fonts/build_font_pack.", "installer/script-fonts/")):
+            result.add("fonts")
+        elif p.startswith(("schemes/dlc/", "schemes/scripts/build_dlc.", "schemes/scripts/data/")):
+            result.add("vocabulary")
+    if "engine" in result:
+        result.add("lookup")  # The reader links against the selected engine's API.
+    return result
+
+
+def release_parts(jobs, base, repo):
+    if "bundle" not in jobs or base == "full":
+        return "", "", set()
     tag = base[10:] if base.startswith("refs/tags/") else latest_tag(repo)
     if not re.fullmatch(r"v\d{4}\.\d{2}\.\d{2}\.\d+", tag):
-        return "", ""
-    ref = "refs/tags/" + tag
-    revision = git("rev-parse", ref + "^{commit}").strip()
+        return "", "", set()
+    revision = git("rev-parse", "refs/tags/" + tag + "^{commit}").strip()
     if git("merge-base", revision, "HEAD").strip() != revision:
-        return "", ""
-    # Eligibility always compares with the published release, even on a follow-up test push.
-    paths = changed(revision)
-    if any((path.startswith(("native/", "scripts/native/", "scripts/settings/", "schemes/native/"))
-            and not path.startswith("native/tests/") and not path.endswith(".md"))
-           or path == "assets/icon/star-core.ico" for path in paths):
-        return "", ""
-    if "installer/bundle-inputs.json" in paths and bundle_inputs(revision) != bundle_inputs("HEAD"):
-        return "", ""
-    return tag, revision
+        return "", "", set()
+    parts = COMPONENTS - changed_components(changed(revision), revision)
+    if jobs & {"frontend-tests", "appearance-runtime"}:
+        # The instrumented server is never distributed with a release.
+        parts.discard("frontend")
+    if "vocabulary" in jobs or tag < "v2026.12.29.1":
+        parts.discard("vocabulary")
+    if tag < "v2026.12.29.1":
+        parts.discard("fonts")
+    return tag, revision, parts
+
+
+def retry_checks(env, base):
+    """Test-only pushes can follow a failed release build without replacing its binaries."""
+    if base == "full" or env.get("GITHUB_EVENT_NAME") != "push":
+        return set()
+    previous = env.get("BEFORE")
+    if not previous or previous == "0" * 40:
+        return set()
+    paths = changed(previous)
+    if not paths or any(installer_input(p) for p in paths):
+        return set()
+    tests = select(paths)
+    if tests <= INSTALLED:
+        return tests
+    if paths - GENERATED == {"native/tests/installer/Test-BundleInstaller.ps1"}:
+        return {"installer-lifecycle"}
+    return set()
 
 
 def plan(env):
@@ -307,29 +419,42 @@ def main():
     branch = env["GITHUB_REF_NAME"]
     jobs, base = plan(env)
     reuse = None
-    if jobs & INSTALLED and "bundle" not in jobs:
+    retry = retry_checks(env, base)
+    if retry or (jobs & INSTALLED and "bundle" not in jobs):
+        targets = retry or jobs
         try:
-            reuse = previous_installer(env["GITHUB_REPOSITORY"], branch, "settings-center" in jobs)
+            reuse = previous_installer(env["GITHUB_REPOSITORY"], branch, "settings-center" in targets,
+                                       "appearance-runtime" in targets, "installer-lifecycle" in targets)
         except subprocess.CalledProcessError:
             print("Installer unavailable. Building the required inputs.")
-        if not reuse:
+        if reuse and retry:
+            jobs = retry
+            base = reuse["head_sha"]
+        elif not reuse:
             jobs = normalize(jobs | BUNDLE)
 
-    tag, revision = native_base(jobs, base, env["GITHUB_REPOSITORY"])
-    if tag:
-        jobs -= {"frontend-images", "runtime-engines"}
+    tag, revision, parts = release_parts(jobs, base, env["GITHUB_REPOSITORY"])
+    if "frontend" in parts:
+        jobs.discard("frontend-images")
+    if "engine" in parts:
+        jobs.discard("runtime-engines")
     built = None
-    if not tag and base != "full" and BUNDLE <= jobs and "compatibility-client" in jobs:
-        built = previous_build(env)
+    if base != "full" and "bundle" in jobs and jobs & {"frontend-images", "runtime-engines"}:
+        built = previous_build(env, jobs, parts)
         if built:
             jobs -= {"frontend-images", "runtime-engines", "compatibility-client", "frontend-tests"}
+    native = sorted(parts & NATIVE_COMPONENTS)
+    packs = sorted(parts - NATIVE_COMPONENTS)
     output = {
+        "native": json.dumps(native),
+        "packs": json.dumps(packs),
+        "trace": str("appearance-runtime" in jobs).lower(),
         "built-run": built["id"] if built else "",
         "built-ref": built["head_sha"] if built else env["GITHUB_SHA"],
         "native-tag": tag,
         "native-ref": revision,
         "jobs": json.dumps(sorted(jobs)),
-        "installed": str(bool(jobs & INSTALLED)).lower(),
+        "installed": str(bool(jobs & (INSTALLED | {"installer-lifecycle"}))).lower(),
         "upgrades": json.dumps(upgrades(jobs)),
         "run": reuse["id"] if reuse else "",
         "revision": reuse["head_sha"] if reuse else env["GITHUB_SHA"],
@@ -340,12 +465,14 @@ def main():
     summary = ("Full suite" if base == "full" else f"Changes since `{base}`") + ".\n\n"
     summary += "Script checks and exact spelling tests.\n\n"
     summary += "Additional jobs: " + (", ".join(sorted(jobs)) or "none") + "."
-    if tag:
-        summary += f"\n\nNative binaries and matching engine sources from {tag}. No native compilation."
+    if parts:
+        summary += f"\n\nReuse from {tag}: " + ", ".join(sorted(parts)) + "."
+    if "bundle" in jobs and not built:
+        summary += "\n\nNew inputs: " + (", ".join(sorted(COMPONENTS - parts)) or "none") + "."
     if reuse:
         summary += f"\n\nInstaller from [run {reuse['id']}]({reuse['html_url']})."
     if built:
-        summary += f"\n\nVerified frontend, engine, compatibility and dictionary inputs from [run {built['id']}]({built['html_url']})."
+        summary += f"\n\nVerified build inputs from [run {built['id']}]({built['html_url']})."
     print(summary)
     with open(env["GITHUB_STEP_SUMMARY"], "a") as dest:
         print(summary, file=dest)

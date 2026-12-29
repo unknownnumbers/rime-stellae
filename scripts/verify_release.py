@@ -93,6 +93,45 @@ def verify_licenses(payload):
     return len(records), len(originals)
 
 
+def sync_native_inventory(root, write=False):
+    """Derive local test, patch and installer identities from the reviewed source tree."""
+    native = root / 'native/source-manifest.json'
+    installer = root / 'installer/bundle-inputs.json'
+    manifest = json.loads(native.read_bytes())
+    spec = json.loads(installer.read_bytes())
+    index = json.loads((root / 'native/frontend-source-files.json').read_bytes())
+    sources = {row['path']: row['sha256'] for row in index['files'] if not row.get('deleted')}
+    changes = []
+
+    def update(row, key, value, name):
+        if row[key] != value:
+            changes.append(name)
+            row[key] = value
+
+    for row in manifest['patches'] + manifest['tests']:
+        if 'sha256' not in row:
+            continue
+        name = row['path']
+        digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
+        if row.get('id') == 'stellae61052' and digest != index['patchSha256']:
+            raise SystemExit('Refresh native/frontend-source-files.json from the patched frontend sources first.')
+        update(row, 'sha256', digest, name)
+
+    selected = spec['nativeFrontend']['sourceFiles']
+    for path in selected:
+        if path not in sources:
+            raise SystemExit('Missing pinned frontend file in native/frontend-source-files.json: ' + path)
+        update(selected, path, sources[path], path)
+    if changes and not write:
+        raise SystemExit('Run scripts/verify_release.py --write-manifest to sync: ' + ', '.join(changes))
+    if changes:
+        for path, obj in ((native, manifest), (installer, spec)):
+            if json.loads(path.read_bytes()) != obj:
+                path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
+        print('Updated native inputs: ' + ', '.join(changes))
+    return changes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write-manifest', action='store_true', help='Record a new reviewed source snapshot before committing')
@@ -106,12 +145,9 @@ def main():
         if args.require_yaml:
             command.append('--require-yaml')
         subprocess.run(command, cwd=ROOT / 'schemes', check=True)
-    inputs = json.loads((ROOT / 'installer/bundle-inputs.json').read_bytes())
-    index = json.loads((ROOT / 'native/frontend-source-files.json').read_bytes())
-    sources = {f['path']: f['sha256'] for f in index['files'] if not f.get('deleted')}
-    for path, sha in inputs['nativeFrontend']['sourceFiles'].items():
-        if sources.get(path) != sha:
-            raise SystemExit(f'Update installer/bundle-inputs.json for native source: {path}')
+    sync_native_inventory(ROOT, args.write_manifest)
+    if args.write_manifest:
+        subprocess.run([sys.executable, str(ROOT / 'licenses/build_index.py')], cwd=ROOT, check=True)
     payload = files()
     forbidden_extensions = {'.dll', '.exe', '.pdb', '.dmp', '.log', '.userdb'}
     for path in payload:

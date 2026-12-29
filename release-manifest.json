@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 50435,
-      "sha256": "780b6ce20b1edabec71c88277e0c61c9b7d26b1df9a1bde898dbde5135de3e3e"
+      "bytes": 58776,
+      "sha256": "2fc4a190208f9a6d395b5b582bca40a962b0f513188e11958e18771caa29bcc4"
     },
     {
       "path": ".github/workflows/font-roundtrip.yml",
@@ -4367,18 +4367,18 @@
     },
     {
       "path": "scripts/ci/reuse_native.py",
-      "bytes": 4150,
-      "sha256": "e3558ce9c6127d512d48714af344e35505fb55055f6268347071d097e7bfe5c2"
+      "bytes": 5911,
+      "sha256": "02608e1e7fe4abdc99c723282660d704310347ca1d87322777848b65f21db27b"
     },
     {
       "path": "scripts/ci/select_checks.py",
-      "bytes": 17088,
-      "sha256": "30202324460a276298b282f45d88b0d39785857561e25f3c8d1ee7b263810635"
+      "bytes": 22878,
+      "sha256": "9a1b5e321b9dabf8860ae424f9f996c0407e9cd64e6d9fd239b3df6b35cc496a"
     },
     {
       "path": "scripts/ci/test_select_checks.py",
-      "bytes": 12019,
-      "sha256": "5f707111aa46ab60732dbfb9aac1cbd53787c480898a67f01236ffe6fd898eaf"
+      "bytes": 14357,
+      "sha256": "fc91d4ca0126b968b0ada00ab8b7ee3fe417fe7e4c03bbcef2d5b51571ee4bfa"
     },
     {
       "path": "scripts/fonts/CandidateFontNative.cs",
@@ -4492,8 +4492,8 @@
     },
     {
       "path": "scripts/package/Build-Bundle.ps1",
-      "bytes": 10425,
-      "sha256": "524e20105df3898b1d13227965f8ac99f0c75a95f89b1385fc81dccbcca5289e"
+      "bytes": 10822,
+      "sha256": "e2dc949f325c75447ca68e296bc49b5d8de82635ade04b49e26917ecd175d393"
     },
     {
       "path": "scripts/package/Build-Standard.ps1",
@@ -4517,8 +4517,8 @@
     },
     {
       "path": "scripts/package/apply_frontend_overlays.py",
-      "bytes": 18007,
-      "sha256": "602633de9b5394af21263d97b2e86fae066579c284325a51466ac6ad927f8a95"
+      "bytes": 18163,
+      "sha256": "a23a47534484941a31bbc1cc20d0b4b8890be6a7c7ae4129cd3d0147bdc1c964"
     },
     {
       "path": "scripts/package/apply_server_overlays.py",
@@ -4537,8 +4537,8 @@
     },
     {
       "path": "scripts/package/index_bundle.py",
-      "bytes": 10821,
-      "sha256": "8d7a31e586a6eda2dc8fb04c91309da60dd2861f2e9e3ed9ae94d6e4928011e0"
+      "bytes": 10828,
+      "sha256": "00a0fa18128eb57d3db00f1ee3e62207750e6668830e612469646b4b2ae3777a"
     },
     {
       "path": "scripts/package/index_payload.py",
@@ -4557,8 +4557,8 @@
     },
     {
       "path": "scripts/package/stage_bracket_lookup.py",
-      "bytes": 2018,
-      "sha256": "27325662901af1f9a394ba0ee6b5720b216433d2573ed090ce14f49b32036786"
+      "bytes": 2021,
+      "sha256": "11100667c0c9021dabbf63f9bf5a78ef41e119c47dce71468fc95b4efead9376"
     },
     {
       "path": "scripts/package/stage_frontend_update.py",
@@ -4572,8 +4572,8 @@
     },
     {
       "path": "scripts/package/verify_bundle.py",
-      "bytes": 16989,
-      "sha256": "315532a5e06230853d98b21ff1df8611943ce879df66eaac2bf7b26e9192981d"
+      "bytes": 17450,
+      "sha256": "938afc6350a386700e45883f9b01f5ddb69ebf4bbdd41d2f506e776ef991c91a"
     },
     {
       "path": "scripts/package/verify_pe.py",
@@ -4677,8 +4677,8 @@
     },
     {
       "path": "scripts/verify_release.py",
-      "bytes": 10270,
-      "sha256": "68a457ec63eb5cca522c4dc29f4ff5e6cdbea4bdff384680ba53d24f6e51264a"
+      "bytes": 11854,
+      "sha256": "8c313458704b6483aa9cc2dbcb41f13e2b0b4cfda507dfd917ecb4cc91029596"
     }
   ]
 }

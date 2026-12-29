@@ -112,7 +112,7 @@ for path in sorted(root.rglob('*')):
                 row['engine_variant']=origin['variant']
     elif relative == 'StellaeSettings.exe':
         row.update(corresponding_source='scripts/settings',
-                   rebuild_source_ref=provenance.get('nativeBase',{}).get('buildRef',a.ref),
+                   rebuild_source_ref=provenance.get('nativeBuildRefs', {}).get('settings', a.ref),
                    license_record={'terms':'GPL-3.0-only','references':['LICENSE.txt']},
                    source_ids=['project-code'])
     elif origin and origin['source']=='officialSharedData':
