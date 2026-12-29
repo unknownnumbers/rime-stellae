@@ -712,7 +712,7 @@ jobs:
       - name: Verify lifecycle prerequisites and record the installer revision
         if: contains(fromJSON(needs.scope.outputs.jobs), 'installer-lifecycle')
         run: |
-          $checks=@((Join-Path $env:RUNNER_TEMP 'shared-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'profile-policy/win11-equivalent-policy-result.json'),(Join-Path $env:RUNNER_TEMP 'bundle/stage/output/server-overlay-verification.json'),(Join-Path $env:RUNNER_TEMP 'source-profile-tests/proof.json'))
+          $checks=@((Join-Path $env:RUNNER_TEMP 'shared-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'bundle/stage/output/server-overlay-verification.json'),(Join-Path $env:RUNNER_TEMP 'source-profile-tests/proof.json'))
           $checks+=@((Join-Path $env:RUNNER_TEMP 'appearance-config-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'appearance-config-policy-ps5/result.json'))
           $checks+=@((Join-Path $env:RUNNER_TEMP 'learning-store-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'learning-store-policy-ps5/result.json'))
           $checks+=@((Join-Path $env:RUNNER_TEMP 'dlc-namespace-policy/result.json'),(Join-Path $env:RUNNER_TEMP 'dlc-namespace-policy-ps5/result.json'))
@@ -808,7 +808,6 @@ jobs:
             ${{ runner.temp }}/learning-store-policy-ps5/**/*.json
             ${{ runner.temp }}/dlc-namespace-policy/**/*.json
             ${{ runner.temp }}/dlc-namespace-policy-ps5/**/*.json
-            ${{ runner.temp }}/profile-policy/*.json
             ${{ runner.temp }}/source-profile-tests/proof.json
             ${{ runner.temp }}/source-profile-tests/rebuilt-binaries.json
             ${{ runner.temp }}/stellae-english-dlc/results.json
@@ -861,7 +860,7 @@ jobs:
           $out=Join-Path $env:RUNNER_TEMP 'installer-validation'
           ./native/tests/installer/Test-BundleInstaller.ps1 -PackageDirectory $pkg -SchemeSource (Join-Path $env:GITHUB_WORKSPACE 'frontend/schemes') -OutputDirectory $out
           if($LASTEXITCODE){throw 'Installer lifecycle failed'}
-          foreach ($report in "$out/result.json","$out/installed-ready/result.json"){
+          foreach ($report in "$out/result.json","$out/installed-ready/result.json","$env:RUNNER_TEMP/profile-policy/win11-equivalent-policy-result.json"){
             if(-not (Get-Content $report -Raw | ConvertFrom-Json).passed){throw "Failed validation in $report"}
           }
           [ordered]@{
@@ -885,6 +884,7 @@ jobs:
         with:
           name: installer-lifecycle-validation
           path: |
+            ${{ runner.temp }}/profile-policy/*.json
             ${{ runner.temp }}/installer-validation/*.json
             ${{ runner.temp }}/installer-validation/*.log
             ${{ runner.temp }}/installer-validation/installed-ready/*.json

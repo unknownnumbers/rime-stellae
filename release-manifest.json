@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/bundle.yml",
-      "bytes": 58822,
-      "sha256": "10b1ff90918347d6fd89d4da3b61a2f51279ad6ba1399d3fce65309627fa24e4"
+      "bytes": 58810,
+      "sha256": "af85cea6ec49a3c2a9dcf53fdfab788a6bd0f77bef843341b0c4728a8fce64ca"
     },
     {
       "path": ".github/workflows/font-roundtrip.yml",
@@ -767,8 +767,8 @@
     },
     {
       "path": "native/tests/installer/Test-BundleInstaller.ps1",
-      "bytes": 20951,
-      "sha256": "058305b0b1da889b41e7401fefd89cb2ed7a738b20d8cdf90e0aa4e77036f8e5"
+      "bytes": 20970,
+      "sha256": "e6a9a2c7d9b2f7e5708623c6fe19ff4847d7f42c8280ff0c0029207e7756be30"
     },
     {
       "path": "native/tests/installer/Test-BundleNotices.ps1",
@@ -4582,8 +4582,8 @@
     },
     {
       "path": "scripts/settings/Build-Settings.ps1",
-      "bytes": 2492,
-      "sha256": "444d75f9705cb9f86ee7ab93e70b28e7157e3944cb43d75013c353e706de2905"
+      "bytes": 2511,
+      "sha256": "189b9d3d797fb4d2610dae8a8cbd10c42f4506f96f18b76979c2fe6bc432d4e6"
     },
     {
       "path": "scripts/settings/CandidateLabels.cs",

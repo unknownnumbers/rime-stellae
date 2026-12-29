@@ -45,4 +45,4 @@ try {
     Remove-Item -LiteralPath $metadata -Force
 }
 
-# CI simulation of a settings build and installer test change. Verify the selected runtime directory.
+# CI simulation of a settings build and installer test change. Check the installer and profile evidence in their own VM.
